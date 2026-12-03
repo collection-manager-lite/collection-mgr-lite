@@ -13,7 +13,7 @@ This card covers images and other files attached to objects, and your public web
 - How many objects are marked Public.
 - Whether the public website is on, and how many changes are waiting to be published.
 
-Nothing is public until you choose. Every new record is Private by default, and the website and open API are switched off until an Admin turns them on in [Features](help:settings-features).
+Nothing is public until you choose. Every new record is Private by default. New images, audio and video take the visibility of their object when uploaded (so photos of a Public object are Public straight away), and you can change each one afterwards. Attachments and stories always start Private. The website and open API are switched off until an Admin turns them on in [Features](help:settings-features).
 
 Upload images, audio and video on an object's Media tab. Smaller image sizes are made in the background; see [Media sizes](help:settings-media-sizes).
 

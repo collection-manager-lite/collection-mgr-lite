@@ -57,7 +57,7 @@
 			<input bind:this={cameraInput} type="file" name="files" accept="image/*" capture="environment" class="sr-only" onchange={() => uploadForm?.requestSubmit()} aria-label="Take a photo" />
 			<Button onclick={() => fileInput?.click()} disabled={busy}><Upload /> {busy ? 'Uploading...' : 'Upload images, audio or video'}</Button>
 			<Button variant="outline" class="md:hidden" onclick={() => cameraInput?.click()} disabled={busy}><Camera /> Take a photo</Button>
-			<p class="text-sm text-muted-foreground">The first image becomes the primary image. Files are kept exactly as uploaded; smaller sizes are made for lists and the website.</p>
+			<p class="text-sm text-muted-foreground">The first image becomes the primary image. New files take this object's visibility ({data.object.visibility === 'public' ? 'Public' : data.object.visibility === 'restricted' ? 'Restricted' : 'Private'}). Files are kept exactly as uploaded; smaller sizes are made for lists and the website.</p>
 		</form>
 	{/if}
 

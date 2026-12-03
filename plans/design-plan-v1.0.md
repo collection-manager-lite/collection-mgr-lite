@@ -111,7 +111,7 @@ When accessioning, the app suggests the next number: a new acquisition gets the 
 - **Private:** staff only (the default for new records).
 - **Restricted:** staff only, with a reason from the pick list shown as a warning banner (for example culturally sensitive, donor condition, privacy, security).
 
-A media item is only published when both it and its object are Public. A child of an assembly is only published when its parent is Public. Stories and attachments follow the same rule: they are only published when both they and their object are Public.
+New media takes the object's visibility when it is uploaded (a Public object's new photos are Public, a Restricted object's keep its reason); it can then be changed per item. Attachments and stories always start Private. A media item is only published when both it and its object are Public. A child of an assembly is only published when its parent is Public. Stories and attachments follow the same rule: they are only published when both they and their object are Public.
 
 **Rights.** Rights statements are picked from a short list seeded with the six Creative Commons licences, CC0, Public Domain Mark, "All rights reserved" and "Copyright undetermined". Rights attach to media; object descriptions take a site wide default licence. The website prints the licence and attribution under every image.
 
@@ -356,6 +356,7 @@ Every design question raised has been answered; the table records each decision,
 | Stories (Phase 2) | Built as a Stories tab with a Tiptap editor saving Markdown, an "As told by" line, an optional featured image from the object's images and a staff only source note. The website shows them on the object page and on a Stories page whose cards link to the story on the object page. |
 | Attachments (Phase 2) | Built as an Attachments tab. Accepted types: PDF, Word, OpenDocument, RTF, text, Markdown, spreadsheets, slides and scanned images. PDFs get a first page preview (poppler) and open in a pdf.js viewer; other types download. Public attachments on Public objects are downloads on the object page. |
 | Stories and attachments in the API | Planned with the open API in Phase 3; the public views they will read already exist. |
+| New media visibility | New media inherits the object's visibility at upload, then can be changed per item; attachments and stories stay Private by default (Kevin, 3 December 2026). |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |

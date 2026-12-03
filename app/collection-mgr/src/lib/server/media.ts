@@ -64,7 +64,10 @@ export function mediaPath(rel: string): string {
 }
 
 export async function uploadMedia(objectId: number, files: File[], userId: string) {
-	const [obj] = await db().select({ id: schema.object.id, status: schema.object.status }).from(schema.object).where(eq(schema.object.id, objectId));
+	const [obj] = await db()
+		.select({ id: schema.object.id, status: schema.object.status, visibility: schema.object.visibility, restrictedReasonId: schema.object.restrictedReasonId })
+		.from(schema.object)
+		.where(eq(schema.object.id, objectId));
 	if (!obj) throw new MediaRuleError('Object not found.');
 	if (obj.status === 'deleted' || obj.status === 'exited') throw new MediaRuleError('This record is read only.');
 	const { uploadLimitMb } = await getSetting('regional');
@@ -124,6 +127,9 @@ export async function uploadMedia(objectId: number, files: File[], userId: strin
 				isPrimary: makePrimary,
 				sortOrder: sort,
 				rightsId: defaultMediaRightsId,
+				// New media starts with the object's visibility (decided 2026-12-03); it can be changed per item.
+				visibility: obj.visibility,
+				restrictedReasonId: obj.visibility === 'restricted' ? obj.restrictedReasonId : null,
 				derivativeStatus: kind === 'image' ? 'pending' : 'none',
 				createdBy: userId,
 				updatedBy: userId
@@ -131,7 +137,7 @@ export async function uploadMedia(objectId: number, files: File[], userId: strin
 			.returning({ id: m.id });
 		sort += 10;
 		created.push(row.id);
-		await audit({ userId, table: 'media', recordId: row.id, action: 'create', changes: diff(null, { objectId, filename: f.name, kind, isPrimary: makePrimary }) });
+		await audit({ userId, table: 'media', recordId: row.id, action: 'create', changes: diff(null, { objectId, filename: f.name, kind, isPrimary: makePrimary, visibility: obj.visibility }) });
 		if (kind === 'image') await queueDerivatives(row.id);
 	}
 	return created;
