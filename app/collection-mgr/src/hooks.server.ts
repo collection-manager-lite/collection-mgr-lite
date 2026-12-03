@@ -53,6 +53,9 @@ const guard: Handle = async ({ event, resolve }) => {
 	if (path.startsWith('/admin/settings') && event.locals.user.role !== 'admin') {
 		error(403, 'Only Admins can change settings.');
 	}
+	if (path.startsWith('/admin/locations') && event.locals.user.role !== 'admin') {
+		error(403, 'Only Admins can manage locations.');
+	}
 	return resolve(event);
 };
 

@@ -20,7 +20,7 @@ Every object moves through up to six stages, and the dashboard has one card for 
 
 ## Where to start
 
-1. Set up your [locations](help:locations): your building, rooms, cases and shelves.
+1. An Admin sets up your [locations](help:locations): your building, rooms, cases and shelves.
 2. If you are an Admin, check [branding](help:settings-branding), [email](help:settings-email) and [users](help:settings-users).
 3. Recording objects arrives in the next build phase.
 

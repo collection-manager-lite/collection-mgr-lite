@@ -13,4 +13,4 @@ Every object always has one current location. When you move an object, the app r
 - How many are public display locations.
 - Objects still sitting in **Intake**, which is where new arrivals go until you move them.
 
-Open **Locations** to build your location tree. See [Locations](help:locations).
+Admins open **Locations** in the Admin part of the menu to build the location tree. Users pick from that tree when they move objects. See [Locations](help:locations).

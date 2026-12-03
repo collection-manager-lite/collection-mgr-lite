@@ -98,7 +98,7 @@
 			{ label: 'Objects in storage', value: 0 },
 			{ label: 'Objects still in Intake', value: 0 }
 		]}
-		link={{ href: '/admin/locations', label: 'Open locations' }}
+		link={data.user.role === 'admin' ? { href: '/admin/locations', label: 'Open locations' } : null}
 	/>
 	<StageCard
 		stage={5}

@@ -10,11 +10,11 @@ import Users from '@lucide/svelte/icons/users';
  */
 export const mainNav = [
 	{ href: '/admin', label: 'Dashboard', icon: House, exact: true },
-	{ href: '/admin/locations', label: 'Locations', icon: MapPin },
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
 ];
 
 export const adminNav = [
+	{ href: '/admin/locations', label: 'Locations', icon: MapPin },
 	{ href: '/admin/settings/users', label: 'Users', icon: Users },
 	{ href: '/admin/settings', label: 'Settings', icon: Settings, notPrefix: '/admin/settings/users' }
 ];

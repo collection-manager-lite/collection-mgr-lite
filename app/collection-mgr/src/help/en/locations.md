@@ -1,11 +1,13 @@
 ---
 title: Locations
 summary: Building your tree of buildings, rooms, cases and shelves.
-section: Everyday tasks
+section: Admin guide
 order: 10
 spectrum: Location and movement control
 ---
 Locations are the places an object can be. They form a tree: a site or building, rooms inside it, then cases, shelves, drawers or boxes.
+
+Only Admins can build and change the location tree; you find it under **Locations** in the Admin part of the menu. Users choose from these locations when they record or move an object.
 
 ## Add a location
 
