@@ -10,7 +10,7 @@ Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Do
 
 1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
 2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments (with PDF preview) and stories, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
-3. **UX:** a branded, responsive dashboard of four cards (Onboarding, Collection, Locations, Media and publishing) that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
+3. **UX:** a branded, responsive dashboard of six cards, one per Spectrum stage (Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit), that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
 4. **Architecture:** one container running SvelteKit, an Astro site builder, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
 5. **Outputs:** a static public website built with Astro on request and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
 
@@ -117,16 +117,18 @@ A media item is only published when both it and its object are Public. A child o
 
 **Privacy and Australian context (assumption).** Party contact details and valuations are staff only and never reach the website, API or public exports, consistent with the Australian Privacy Principles and the state privacy laws that apply to councils. Defaults use metric units, YYYY-MM-DD dates, the Australia/Sydney time zone and AUD, and the Restricted reasons include "Aboriginal and Torres Strait Islander cultural material" with an optional community consultation note, reflecting Indigenous Cultural and Intellectual Property (ICIP) practice. Every one of these defaults can be changed by an Admin in Settings; none is hard coded.
 
-## 3. UX: four cards, three levels deep
+## 3. UX: six cards, three levels deep
 
-The dashboard shows four cards, and every task is at most three clicks away: Card, List, Record. Each card shows a count, the items needing attention, and one primary button.
+The dashboard shows six cards, one for each stage of the simplified Spectrum workflow, and every task is at most three clicks away: Card, List, Record. Each card shows a count, the items needing attention, and one primary button.
 
 | Card | Headline count | Needs attention | Primary button | Drill down list |
 | --- | --- | --- | --- | --- |
-| Onboarding | Objects Received or Under review | Received more than 30 days ago with no decision | Receive an object | Intake queue with Accession, Decline buttons; CSV import |
-| Collection | Accessioned objects | Missing location detail, no primary image, incomplete core record | Find an object | Searchable list, filters by location, type, visibility; tree view for assemblies |
-| Locations | Locations in use | Objects in the default Intake location | Move objects | Location tree with object counts; click a location to see its contents |
+| Object entry | Objects Received or Under review | Received more than 30 days ago with no decision | Record a new entry | Intake queue with Received and Under review tabs; Approve and Decline buttons; CSV import |
+| Acquisition and accessioning | Objects approved and waiting for an accession number | Approved objects with no accession number or no acquisition paperwork attached | Accession objects | Waiting list with proposed Year.Acquisition.Item numbers; bulk Accession |
+| Cataloguing | Accessioned objects | No primary image, incomplete core record | Find an object | Searchable list, filters by location, type, visibility and collection group; tree view for assemblies; bulk actions |
+| Locations and movement | Locations in use | Objects still in the default Intake location | Move objects | Location tree with object counts; click a location to see its contents; recent moves |
 | Media and publishing | Public objects on the website | Public objects with no image or no rights statement; website changes not yet published | Publish site | Media library, rights, website preview, API settings |
+| Object exit | Exits in progress | Exits started but not completed | Start an exit | Exits in progress and completed, with reason (return, disposal, transfer) |
 
 **Record page.** One page per object with tabs: Summary (core fields, condition, labelled custom fields, collection group and primary image), Media (upload, drag to reorder, star to set primary), Location (current place, Move button, history), History (procedure events and the full change log), Attachments (documents with PDF preview), Stories, Valuations, and Parts (child objects, only shown for assemblies).
 
@@ -161,7 +163,7 @@ Colours are stored as theme tokens and injected as CSS variables at request time
 | --- | --- | --- | --- | --- |
 | Phone (under 768 px) | Header with menu button; key actions in a bottom bar | Cards stacked, one column | Tables become tappable card rows | Full screen sheets; camera upload to photograph an object at intake |
 | Tablet (768 to 1279 px) | Collapsible side menu | Two column card grid | Tables with fewer columns | Side sheets |
-| Desktop (1280 px and up) | Fixed side menu | Four card grid | Full tables with column choice | Side sheets and inline edit |
+| Desktop (1280 px and up) | Fixed side menu | Three column grid (two rows of three cards) | Full tables with column choice | Side sheets and inline edit |
 
 Touch targets are at least 44 px, and every screen is tested at 360, 768 and 1280 px wide in both light and dark mode before release.
 
@@ -169,7 +171,7 @@ Touch targets are at least 44 px, and every screen is tested at 360, 768 and 128
 
 | Where | What it shows | Example |
 | --- | --- | --- |
-| "?" button on every card and page | A side panel with that topic: what it is for, the steps, tips, and the Spectrum procedure it maps to | Onboarding: "Receiving an object" in five steps |
+| "?" button on every card and page | A side panel with that topic: what it is for, the steps, tips, and the Spectrum procedure it maps to | Object entry: "Receiving an object" in five steps |
 | First visit intro | A short dismissible banner the first time a user opens a card; can be reshown from the user menu | "This is where new arrivals wait until you accept them into the collection." |
 | Empty states | When a list is empty, a sentence on what goes here and the button to start | "No locations yet. Start with your building, then add rooms and shelves." |
 | Field hints | One line under or beside fields that need explaining | Accession number: "Year.Acquisition.Item, suggested for you" |
@@ -206,7 +208,7 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 3. **Signing in:** the user enters their email, receives a 6 digit code valid for a few minutes, and enters it. Only emails of users an Admin has added can sign in; there is no self registration. Repeated failed attempts are rate limited.
 4. **Recovery:** if email breaks and no one can sign in, a documented command inside the container prints a one time Admin sign in code to the console, so a self hoster is never locked out.
 
-The same SMTP settings send user invitations and, later, optional notices such as "objects waiting in Onboarding for over 30 days".
+The same SMTP settings send user invitations and, the optional weekly reminder about objects waiting in Object entry for over 30 days (see Feature switches).
 
 **Media pipeline.** Media files are never stored in the database: they live as ordinary files in the `/data/media` folder, a mounted Docker volume, so they survive container upgrades and rebuilds, and the database holds only each file's path, checksum and metadata. On upload the original is stored untouched under a content hash path and its checksum recorded. A job then generates the derivatives defined in settings. Default sizes:
 
@@ -245,8 +247,9 @@ The website and API both read through a single "public view" of the data, so the
 | Public website | Off | Public pages return "not found"; the site root goes to the staff sign in page. Visibility settings are kept, ready for when it is turned on. |
 | Open API | Off | All `/api/v1` routes return "not found" and the API documentation is hidden. |
 | Download built site | Off | The download button is hidden. |
+| Email reminders for waiting objects | On | No reminder emails are sent. When on, Admins get one email a week listing objects waiting in Object entry for more than 30 days; the day and the 30 day threshold are configurable. Needs working SMTP settings. |
 
-The switches only control what is exposed publicly; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
+The public switches only control what is exposed publicly, and the reminder switch only controls email; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
 
 **Public collections website (static, built with Astro)**
 
@@ -310,13 +313,14 @@ Every design question raised has been answered; the table records each decision,
 | Database packaging | PostgreSQL runs inside the single container. An external `DATABASE_URL` stays an advanced option only. |
 | Secure web address | Automatic HTTPS (Let's Encrypt) built into the container; can be switched off behind an existing proxy. |
 | Public website | Static site built with Astro from Public records when a User or Admin clicks Publish; optional auto publish, off by default. |
-| Feature switches | Public website, open API and built site download toggled in Settings; all off at install. |
+| Feature switches | Public website, open API and built site download toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |
+| Dashboard | Six cards, one per Spectrum stage: Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit. |
 | Scope | Five Spectrum procedures in v1; Inventory (stocktake) and loans in v2. |
 | Object numbering | Permanent object number from onboarding (`OBJ-000123`, prefix configurable); status shows progress. |
 | Accession numbers | Separate field, format Year.Acquisition.Item, for example 2026.3.1. |
 | Deleting records | Logical deletes by status only; only never accessioned objects can be Deleted; Admins can restore. |
 | Collection groups | Default grouping is a collection received as a whole (for example a pottery collection); other groupings later. |
-| Pick lists | Admin managed lists for object type, materials, condition and other reasons; free text subject tags. |
+| Pick lists | Admin managed lists for object type, materials, condition and other reasons; free text subject tags. Condition labels are maintained inside Settings, Pick lists. |
 | Condition | Simple condition, note and date per object; labels come from the pick list in Settings. |
 | Custom fields | Three text and two date fields, shown only when an Admin labels them, each with a website toggle. |
 | Valuations | Recorded against objects, visible to staff only. |
@@ -330,6 +334,8 @@ Every design question raised has been answered; the table records each decision,
 | Delivery | Built together as a project; no time estimates. |
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
+| Shared code | Code shared by the two apps (database schema, public view, UI pieces) lives in /app/packages. |
+| Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
