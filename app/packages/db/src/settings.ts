@@ -145,6 +145,8 @@ export interface WebsiteSettings {
 	aboutText: string;
 	/** How many objects with images the home page features. */
 	featuredCount: number;
+	/** How many objects each page of the website's Objects list and collection pages shows. */
+	objectsPerPage: number;
 	gridDensity: 'comfortable' | 'compact';
 	imagePosition: 'left' | 'top';
 	/** Show "On display at" for objects in public display locations. */
@@ -363,6 +365,7 @@ export const settingDefaults: SettingsMap = {
 		aboutTitle: 'About',
 		aboutText: '',
 		featuredCount: 8,
+		objectsPerPage: 48,
 		gridDensity: 'comfortable',
 		imagePosition: 'left',
 		showDisplayLocation: true

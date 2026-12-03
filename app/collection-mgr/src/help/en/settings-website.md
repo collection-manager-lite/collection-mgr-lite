@@ -23,6 +23,7 @@ Simple formatting works in the welcome and About text: `**bold**`, `*italics*`, 
 ## Layout
 
 - **Featured objects:** how many recently updated Public objects with an image appear on the home page. 0 hides the section.
+- **Objects per page:** how many objects each page of the website's Objects list and collection pages shows (48 at install, 12 to 200). Visitors move between pages with Previous, Next and page numbers. Smaller pages load faster on phones, which matters most for large collections.
 - **Object grid:** comfortable (bigger pictures) or compact (more per row).
 - **Image on object pages:** beside the details on wide screens, or above them.
 - **Show "Currently on display at":** for objects in locations marked as a public display. Storage places are never shown.

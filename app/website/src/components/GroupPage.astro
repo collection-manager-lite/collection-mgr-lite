@@ -1,0 +1,24 @@
+---
+import ObjectCard from './ObjectCard.astro';
+import Pager from './Pager.astro';
+import { groupUrl, objectByNumber, pagesOf, paragraphs, perPage, url, type SiteGroup, type SiteObject } from '../lib/data';
+interface Props {
+	group: SiteGroup;
+	page: number;
+}
+const { group: g, page } = Astro.props;
+const objects = g.objects.map((n) => objectByNumber.get(n)).filter((o): o is SiteObject => !!o);
+const pages = pagesOf(objects);
+const shown = pages[page - 1] ?? [];
+const first = (page - 1) * perPage + 1;
+---
+<nav class="crumbs" aria-label="Breadcrumb"><a href={url('/collections/')}>Collections</a>{page > 1 && <> / <a href={groupUrl(g.id)}>{g.name}</a></>}</nav>
+<div data-pagefind-body={page === 1 ? '' : undefined}>
+	<h1>{g.name}</h1>
+	{page === 1 && g.description && <div class="prose" set:html={paragraphs(g.description)} />}
+</div>
+<p class="result-count">
+	{pages.length > 1 ? `${first} to ${first + shown.length - 1} of ${objects.length} objects` : `${objects.length} ${objects.length === 1 ? 'object' : 'objects'}`}
+</p>
+<ul class="grid">{shown.map((o) => <ObjectCard object={o} />)}</ul>
+<Pager first={groupUrl(g.id)} page={page} pages={pages.length} />

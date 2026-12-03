@@ -92,6 +92,8 @@ export interface SiteSettings {
 	logoLight: string | null;
 	logoDark: string | null;
 	featuredCount: number;
+	/** Objects per page on the Objects list and collection pages (older snapshots lack it). */
+	objectsPerPage?: number;
 	gridDensity: 'comfortable' | 'compact';
 	imagePosition: 'left' | 'top';
 	textLicence: Licence | null;
@@ -201,4 +203,19 @@ export function plainText(md: string): string {
 /** Sorted unique values for filters. */
 export function uniqueSorted(values: (string | null | undefined)[]): string[] {
 	return [...new Set(values.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
+}
+
+/** Objects per page on the Objects list and collection pages (a Website setting). */
+export const perPage = Math.min(200, Math.max(12, Math.round(site.objectsPerPage ?? 48)));
+
+/** Split a list into pages of `perPage`; always at least one (possibly empty) page. */
+export function pagesOf<T>(list: T[]): T[][] {
+	const pages: T[][] = [];
+	for (let i = 0; i < list.length; i += perPage) pages.push(list.slice(i, i + perPage));
+	return pages.length ? pages : [[]];
+}
+
+/** Address of page `n` (from 1) of a paged list whose first page is at `first`. */
+export function pageUrl(first: string, n: number): string {
+	return n <= 1 ? first : `${first.replace(/\/$/, '')}/page/${n}/`;
 }

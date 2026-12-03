@@ -84,7 +84,7 @@ The staff app builds the website when someone presses **Publish website** (`src/
 3. Public image sizes and logos are copied in, Pagefind indexes the result, and the `current` link is switched to the new build (the old one becomes `previous` for rollback).
 4. `SITE_DIR/live` points at `current` only while the Public website switch is on. Caddy serves `live` and sends `/admin`, `/api` and `/healthz` to the app.
 
-Staff can preview the current build at `/admin/website/preview/` even while the website is off. To work on templates alone, run `npm run dev -w website`; it uses `app/website/sample-data.json` (the Hitchhiker sample, so images show as missing). In development set `SITE_DIR=./.data/site` in `.env`.
+Staff can preview the current build at `/admin/website/preview/` even while the website is off. To work on templates alone, run `npm run dev -w website`; it uses `app/website/sample-data.json` (the Hitchhiker sample, so images show as missing). Paging works in that mode, but searching and filtering the Objects list need the browse index made at publish, so test them through the staff preview. In development set `SITE_DIR=./.data/site` in `.env`.
 
 ## Docker
 

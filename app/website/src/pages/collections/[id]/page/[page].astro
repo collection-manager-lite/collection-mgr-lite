@@ -1,0 +1,19 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import GroupPage from '../../../../components/GroupPage.astro';
+import { data, objectByNumber, pagesOf, summary, type SiteGroup } from '../../../../lib/data';
+
+// Page 1 of a collection is /collections/<id>/; these are pages 2 onwards.
+export function getStaticPaths() {
+	return data.groups.flatMap((g) =>
+		pagesOf(g.objects.filter((n) => objectByNumber.has(n)))
+			.slice(1)
+			.map((_, i) => ({ params: { id: String(g.id), page: String(i + 2) }, props: { group: g } }))
+	);
+}
+const { group: g } = Astro.props as { group: SiteGroup };
+const page = Number(Astro.params.page);
+---
+<Base title={`${g.name}, page ${page}`} description={summary(g.description) || undefined}>
+	<GroupPage group={g} page={page} />
+</Base>

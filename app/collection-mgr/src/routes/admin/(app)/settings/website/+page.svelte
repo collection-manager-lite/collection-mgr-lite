@@ -122,6 +122,11 @@
 				<p class="text-xs text-muted-foreground">The most recently updated Public objects with an image. 0 hides the section.</p>
 			</div>
 			<div class="grid gap-2">
+				<Label for="objectsPerPage">Objects per page</Label>
+				<Input id="objectsPerPage" name="objectsPerPage" type="number" min={12} max={200} bind:value={w.objectsPerPage} />
+				<p class="text-xs text-muted-foreground">How many objects each page of the Objects list and collection pages shows (12 to 200). Smaller pages load faster on phones.</p>
+			</div>
+			<div class="grid gap-2">
 				<Label for="gridDensity">Object grid</Label>
 				<NativeSelect class="w-full" id="gridDensity" name="gridDensity" bind:value={w.gridDensity}>
 					<option value="comfortable">Comfortable (larger pictures)</option>

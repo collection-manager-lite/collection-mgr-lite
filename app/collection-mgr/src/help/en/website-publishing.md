@@ -49,6 +49,8 @@ If your council or host wants plain web files, an Admin can switch on **Built si
 
 Visitors can search and filter objects. The search index is made at each publish, so it always matches what is published.
 
+The Objects list and each collection page show one page of objects at a time (set **Objects per page** in [Settings, Website](help:settings-website)). Searching or filtering on the Objects list looks through every Public object, not only the page on screen, and shows matches a page at a time with **Show more**. This keeps the website quick on phones even for collections with tens of thousands of objects.
+
 ## Words, colours and logos
 
 Colours, logos and footer text come from [Branding](help:settings-branding). The home page text, About page and layout are in [Website settings](help:settings-website). Changes show after the next publish.

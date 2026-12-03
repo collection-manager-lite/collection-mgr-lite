@@ -1,0 +1,26 @@
+---
+import { pageUrl } from '../lib/data';
+interface Props {
+	/** Address of the first page, for example /objects/ */
+	first: string;
+	page: number;
+	pages: number;
+}
+const { first, page, pages } = Astro.props;
+// Show the first, last and two pages either side of this one.
+const nums = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+---
+{pages > 1 && (
+	<nav class="pager" aria-label="Pages">
+		{page > 1 ? <a href={pageUrl(first, page - 1)} rel="prev">Previous</a> : <span aria-hidden="true">Previous</span>}
+		<ol>
+			{nums.map((n, i) => (
+				<>
+					{i > 0 && n - nums[i - 1] > 1 && <li aria-hidden="true">...</li>}
+					<li>{n === page ? <span aria-current="page">{n}</span> : <a href={pageUrl(first, n)}>{n}</a>}</li>
+				</>
+			))}
+		</ol>
+		{page < pages ? <a href={pageUrl(first, page + 1)} rel="next">Next</a> : <span aria-hidden="true">Next</span>}
+	</nav>
+)}

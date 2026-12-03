@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ObjectBrowser from '../../../components/ObjectBrowser.astro';
+import { data, pagesOf } from '../../../lib/data';
+
+// Page 1 is /objects/; these are pages 2 onwards.
+export function getStaticPaths() {
+	return pagesOf(data.objects)
+		.slice(1)
+		.map((_, i) => ({ params: { page: String(i + 2) } }));
+}
+const page = Number(Astro.params.page);
+---
+<Base title={`Objects, page ${page}`} description={`Browse ${data.objects.length} objects from the collection.`}>
+	<ObjectBrowser page={page} />
+	<noscript><p class="small">Search and filters need JavaScript. Use the page links to browse every object.</p></noscript>
+</Base>

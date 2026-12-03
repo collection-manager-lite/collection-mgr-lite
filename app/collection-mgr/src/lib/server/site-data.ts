@@ -107,6 +107,7 @@ export interface SiteSnapshot {
 		logoLight: string | null;
 		logoDark: string | null;
 		featuredCount: number;
+		objectsPerPage: number;
 		gridDensity: 'comfortable' | 'compact';
 		imagePosition: 'left' | 'top';
 		textLicence: { label: string; code: string | null; url: string | null } | null;
@@ -319,6 +320,7 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 				logoLight: logo(branding.logoLight, 'light'),
 				logoDark: logo(branding.logoDark, 'dark'),
 				featuredCount: website.featuredCount,
+				objectsPerPage: website.objectsPerPage,
 				gridDensity: website.gridDensity,
 				imagePosition: website.imagePosition,
 				textLicence

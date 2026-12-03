@@ -166,3 +166,14 @@ main.wrap { padding-top: 2rem; padding-bottom: 3rem; min-height: 60vh; }
 .doc-title { font-weight: 600; }
 .doc-meta { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
 .doc-desc { margin: 0.35rem 0 0; }
+
+/* Pages of objects */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; margin: 2rem 0 0; }
+.pager ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0; margin: 0; }
+.pager a, .pager span { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 0.6rem; border-radius: 8px; }
+.pager a { color: var(--fg); border: 1px solid var(--line); text-decoration: none; }
+.pager span[aria-current] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.pager > span[aria-hidden] { color: var(--muted); }
+.more[hidden] { display: none; }
+.more { display: flex; justify-content: center; margin: 2rem 0 0; }
+.more button { font: inherit; min-height: 44px; padding: 0 1.25rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }

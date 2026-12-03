@@ -1,0 +1,150 @@
+---
+/**
+ * One page of the Objects list. Pages are plain static HTML (perPage objects
+ * each), so the list stays light however big the collection is. When a
+ * visitor searches or filters, the script asks the browse index
+ * (/pagefind-objects/, built from the same snapshot at publish) for matching
+ * objects and shows them a page at a time instead of the static page.
+ */
+import ObjectCard from './ObjectCard.astro';
+import Pager from './Pager.astro';
+import { data, pagesOf, perPage, uniqueSorted, url } from '../lib/data';
+interface Props {
+	page: number;
+}
+const { page } = Astro.props;
+const pages = pagesOf(data.objects);
+const objects = pages[page - 1] ?? [];
+const types = uniqueSorted(data.objects.map((o) => o.objectType));
+const materials = uniqueSorted(data.objects.flatMap((o) => o.materials));
+const makers = uniqueSorted(data.objects.map((o) => o.maker));
+const tags = uniqueSorted(data.objects.flatMap((o) => o.tags));
+const anyDisplay = data.objects.some((o) => o.onDisplayAt);
+const total = data.objects.length;
+const first = (page - 1) * perPage + 1;
+---
+<h1>Objects</h1>
+<form class="filters" id="filters" role="search" aria-label="Filter objects" data-base={url('/')} data-per-page={perPage}>
+	<label>Search<input type="search" name="q" placeholder="Title, number or maker" /></label>
+	{types.length > 0 && (
+		<label>Object type<select name="type"><option value="">Any type</option>{types.map((t) => <option>{t}</option>)}</select></label>
+	)}
+	{materials.length > 0 && (
+		<label>Material<select name="material"><option value="">Any material</option>{materials.map((t) => <option>{t}</option>)}</select></label>
+	)}
+	{makers.length > 0 && (
+		<label>Maker<select name="maker"><option value="">Any maker</option>{makers.map((t) => <option>{t}</option>)}</select></label>
+	)}
+	{tags.length > 0 && (
+		<label>Subject<select name="tag"><option value="">Any subject</option>{tags.map((t) => <option>{t}</option>)}</select></label>
+	)}
+	{data.groups.length > 0 && (
+		<label>Collection<select name="group"><option value="">Any collection</option>{data.groups.map((g) => <option value={g.id}>{g.name}</option>)}</select></label>
+	)}
+	<label>Made from (year)<input type="number" name="from" inputmode="numeric" /></label>
+	<label>Made to (year)<input type="number" name="to" inputmode="numeric" /></label>
+	{anyDisplay && (
+		<label>On display<select name="display"><option value="">All objects</option><option value="1">On display now</option></select></label>
+	)}
+</form>
+<p class="result-count" id="count" aria-live="polite">
+	{total === 0 ? '0 objects' : pages.length > 1 ? `${first} to ${first + objects.length - 1} of ${total} objects` : `${total} ${total === 1 ? 'object' : 'objects'}`}
+</p>
+<div id="browse">
+	<ul class="grid">{objects.map((o) => <ObjectCard object={o} />)}</ul>
+	<Pager first={url('/objects/')} page={page} pages={pages.length} />
+</div>
+<div id="found" hidden>
+	<ul class="grid" id="found-list"></ul>
+	<div class="more" id="more" hidden><button type="button">Show more</button></div>
+</div>
+<script is:inline>
+	(() => {
+		const form = document.getElementById('filters');
+		const base = form.dataset.base.replace(/\/?$/, '/');
+		const size = Number(form.dataset.perPage) || 48;
+		const count = document.getElementById('count');
+		const browse = document.getElementById('browse');
+		const found = document.getElementById('found');
+		const list = document.getElementById('found-list');
+		const more = document.getElementById('more');
+		const staticCount = count.textContent;
+		const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+		const params = new URLSearchParams(location.search);
+		for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+		let pf = null;
+		let years = null;
+		let results = [];
+		let shown = 0;
+		let run = 0;
+		const index = () => (pf ??= import(base + 'pagefind-objects/pagefind.js').then(async (m) => (await m.options({ baseUrl: base }), m)));
+		const card = (d) => {
+			const m = d.meta || {};
+			const img = m.thumb ? `<img src="${esc(base + m.thumb.replace(/^\//, ''))}" alt="${esc(m.alt)}" loading="lazy" />` : '<span>No image yet</span>';
+			return `<li class="card"><a href="${esc(base + d.url.replace(/^\//, ''))}"><div class="thumb">${img}</div><div class="card-body"><span class="card-title">${esc(m.title)}</span><span class="card-meta">${esc(m.line)}</span></div></a></li>`;
+		};
+		const showMore = async () => {
+			const mine = run;
+			const next = await Promise.all(results.slice(shown, shown + size).map((r) => r.data()));
+			if (mine !== run) return;
+			list.insertAdjacentHTML('beforeend', next.map(card).join(''));
+			shown += next.length;
+			more.hidden = shown >= results.length;
+		};
+		more.querySelector('button').addEventListener('click', showMore);
+		const apply = async () => {
+			const f = Object.fromEntries(new FormData(form));
+			const p = new URLSearchParams();
+			for (const [k, v] of Object.entries(f)) if (v) p.set(k, v);
+			history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+			const mine = ++run;
+			if (!p.toString()) {
+				found.hidden = true;
+				browse.hidden = false;
+				count.textContent = staticCount;
+				return;
+			}
+			const filters = {};
+			if (f.type) filters.type = f.type;
+			if (f.material) filters.material = f.material;
+			if (f.maker) filters.maker = f.maker;
+			if (f.tag) filters.subject = f.tag;
+			if (f.group) filters.collection = f.group;
+			if (f.display) filters.display = '1';
+			// Years: an object matches when any year it was made falls in the range.
+			const from = f.from ? Number(f.from) : null;
+			const to = f.to ? Number(f.to) : null;
+			if (from !== null || to !== null) {
+				filters.year = { any: [] };
+			}
+			count.textContent = 'Searching...';
+			try {
+				const m = await index();
+				if (filters.year) {
+					// Only years some object has are listed in the index, so the list stays short.
+					years ??= Object.keys((await m.filters()).year ?? {});
+					filters.year.any = years.filter((y) => (from === null || Number(y) >= from) && (to === null || Number(y) <= to));
+					if (!filters.year.any.length) filters.year.any = ['none'];
+				}
+				const q = (f.q || '').trim();
+				const r = await m.search(q || null, q ? { filters } : { filters, sort: { order: 'asc' } });
+				if (mine !== run) return;
+				results = r?.results ?? [];
+			} catch {
+				if (mine !== run) return;
+				count.textContent = 'Search is not available right now.';
+				return;
+			}
+			shown = 0;
+			list.innerHTML = '';
+			browse.hidden = true;
+			found.hidden = false;
+			count.textContent = `${results.length} ${results.length === 1 ? 'object' : 'objects'}`;
+			await showMore();
+		};
+		let timer;
+		form.addEventListener('input', () => (clearTimeout(timer), (timer = setTimeout(apply, 250))));
+		form.addEventListener('submit', (e) => (e.preventDefault(), apply()));
+		if (params.toString()) apply();
+	})();
+</script>
