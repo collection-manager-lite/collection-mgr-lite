@@ -370,6 +370,15 @@ export const object = pgTable(
 		/** Status to go back to when an Admin reverses a completed exit. */
 		statusBeforeExit: objectStatusEnum('status_before_exit'),
 
+		/**
+		 * Everything the Objects search box looks in (numbers, title, maker, receipt,
+		 * subject tags, entry note, description), kept by Postgres and indexed with
+		 * trigrams so a search reads the index instead of every row. Staff only.
+		 */
+		searchText: text('search_text').generatedAlwaysAs(
+			sql`object_search_text(object_number, accession_number, title, maker, description, receipt_number, entry_note, subject_tags)`
+		),
+
 		/** CSV import batch that created this object, so a batch can be undone together. */
 		importBatchId: integer('import_batch_id'),
 
@@ -389,6 +398,8 @@ export const object = pgTable(
 		// Catalogue order (accession number, then object number) for lists, the API and exports.
 		index('object_catalogue_order_idx').on(t.accessionSortKey, t.objectNumber),
 		index('object_import_batch_idx').on(t.importBatchId),
+		index('object_entry_party_idx').on(t.entryPartyId),
+		index('object_search_trgm_idx').using('gin', sql`${t.searchText} gin_trgm_ops`),
 		index('object_missing_idx').on(t.missingAt),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
 		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),

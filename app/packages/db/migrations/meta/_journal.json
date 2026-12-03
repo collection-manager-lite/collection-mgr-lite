@@ -78,6 +78,13 @@
       "when": 1796335386281,
       "tag": "0010_capacity_public_view",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796335633745,
+      "tag": "0011_capacity_search",
+      "breakpoints": true
     }
   ]
 }

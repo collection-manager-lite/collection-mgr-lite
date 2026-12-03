@@ -729,17 +729,12 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	const q = f.q?.trim();
 	if (q) {
 		const like = likePattern(q);
+		// search_text holds numbers, title, maker, receipt, tags, entry note and description,
+		// trigram indexed; the source's name is matched through the party index.
 		where.push(
 			or(
-				ilike(o.objectNumber, like),
-				ilike(o.accessionNumber, like),
-				ilike(o.title, like),
-				ilike(o.maker, like),
-				ilike(o.description, like),
-				ilike(o.receiptNumber, like),
-				ilike(o.entryNote, like),
-				sql`EXISTS (SELECT 1 FROM unnest(${o.subjectTags}) t WHERE t ILIKE ${like})`,
-				sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.entryPartyId} AND p.name ILIKE ${like})`
+				ilike(o.searchText, like),
+				sql`${o.entryPartyId} = ANY (ARRAY(SELECT p.id FROM ${schema.party} p WHERE p.name ILIKE ${like}))`
 			)!
 		);
 	}
