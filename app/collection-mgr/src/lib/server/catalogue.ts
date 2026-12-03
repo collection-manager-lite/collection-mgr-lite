@@ -1,8 +1,9 @@
 /** Rights statements, collection groups and valuations. */
-import { and, asc, count, desc, eq, max, ne } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNull, max, ne, or, sql } from 'drizzle-orm';
+import { likePattern } from '../table';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
-import { findOrCreateParty } from './objects';
+import { findOrCreateParty, setCollectionGroup } from './objects';
 
 export class CatalogueRuleError extends Error {}
 
@@ -119,6 +120,101 @@ export async function saveGroup(id: number | null, input: GroupInput, userId: st
 		await audit({ userId, table: 'collection_group', recordId: id, action: 'update', changes });
 	}
 	return id;
+}
+
+export async function getGroup(id: number) {
+	const g = schema.collectionGroup;
+	const [row] = await db()
+		.select({
+			id: g.id,
+			name: g.name,
+			description: g.description,
+			acquisitionReference: g.acquisitionReference,
+			visibility: g.visibility,
+			active: g.active,
+			sourceName: schema.party.name
+		})
+		.from(g)
+		.leftJoin(schema.party, eq(schema.party.id, g.sourcePartyId))
+		.where(eq(g.id, id));
+	return row ?? null;
+}
+
+const memberFields = {
+	id: schema.object.id,
+	objectNumber: schema.object.objectNumber,
+	accessionNumber: schema.object.accessionNumber,
+	accessionSortKey: schema.object.accessionSortKey,
+	title: schema.object.title,
+	status: schema.object.status,
+	decision: schema.object.decision,
+	visibility: schema.object.visibility,
+	parentId: schema.object.parentId,
+	primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = ${schema.object.id} AND m.is_primary AND m.active LIMIT 1)`
+};
+
+/** Every object in a collection group, except deleted ones. */
+export async function groupMembers(groupId: number) {
+	const o = schema.object;
+	return db()
+		.select(memberFields)
+		.from(o)
+		.where(and(eq(o.collectionGroupId, groupId), ne(o.status, 'deleted')))
+		.orderBy(asc(o.accessionSortKey), asc(o.objectNumber));
+}
+
+/** Statuses whose records can still change, so they can join or leave a collection. */
+const EDITABLE = ['received', 'under_review', 'accessioned'] as const;
+
+/**
+ * Objects that could be added to a collection group: editable, not already in it, matching
+ * the object number, accession number or title. Each says which group it is in now, because
+ * an object belongs to one group and adding it moves it.
+ */
+export async function groupCandidates(groupId: number, q: string, limit = 50) {
+	const o = schema.object;
+	const other = schema.collectionGroup;
+	const term = q.trim();
+	const rows = await db()
+		.select({ ...memberFields, currentGroupId: o.collectionGroupId, currentGroup: other.name })
+		.from(o)
+		.leftJoin(other, eq(other.id, o.collectionGroupId))
+		.where(
+			and(
+				inArray(o.status, [...EDITABLE]),
+				or(isNull(o.collectionGroupId), ne(o.collectionGroupId, groupId)),
+				term ? or(ilike(o.objectNumber, likePattern(term)), ilike(o.accessionNumber, likePattern(term)), ilike(o.title, likePattern(term))) : undefined
+			)
+		)
+		.orderBy(asc(o.accessionSortKey), asc(o.objectNumber))
+		.limit(limit + 1);
+	return { rows: rows.slice(0, limit), more: rows.length > limit };
+}
+
+/** Add objects to a group (moving them out of any other group). Returns how many changed. */
+export async function addToGroup(groupId: number, ids: number[], userId: string) {
+	if (!ids.length) throw new CatalogueRuleError('Choose at least one object to add.');
+	const g = await getGroup(groupId);
+	if (!g) throw new CatalogueRuleError('Collection not found.');
+	if (!g.active) throw new CatalogueRuleError('This collection is retired. Restore it before adding objects.');
+	return setCollectionGroup(ids, groupId, userId);
+}
+
+/**
+ * Take objects out of a group. Only membership changes: the objects themselves are kept.
+ * Objects that are not in this group are left alone. Returns how many changed and how many
+ * could not change because their records are read only (exited).
+ */
+export async function removeFromGroup(groupId: number, ids: number[], userId: string) {
+	if (!ids.length) throw new CatalogueRuleError('Select at least one object to remove.');
+	const o = schema.object;
+	const inGroup = await db()
+		.select({ id: o.id })
+		.from(o)
+		.where(and(inArray(o.id, ids), eq(o.collectionGroupId, groupId), ne(o.status, 'deleted')));
+	const wanted = inGroup.map((r) => r.id);
+	const removed = await setCollectionGroup(wanted, null, userId);
+	return { removed, skipped: wanted.length - removed };
 }
 
 export async function setGroupActive(id: number, active: boolean, userId: string) {

@@ -35,11 +35,9 @@
 		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right' }
 	];
 	let open = $state(false);
-	let editing = $state({ id: 0, name: '', description: '', acquisitionReference: '', sourceName: '', visibility: 'private', active: true });
-	function start(g: G | null) {
-		editing = g
-			? { id: g.id, name: g.name, description: g.description ?? '', acquisitionReference: g.acquisitionReference ?? '', sourceName: g.sourceName ?? '', visibility: g.visibility, active: g.active }
-			: { id: 0, name: '', description: '', acquisitionReference: '', sourceName: '', visibility: 'private', active: true };
+	let editing = $state({ name: '', description: '', acquisitionReference: '', sourceName: '', visibility: 'private' });
+	function start() {
+		editing = { name: '', description: '', acquisitionReference: '', sourceName: '', visibility: 'private' };
 		open = true;
 	}
 </script>
@@ -52,16 +50,16 @@
 {/snippet}
 
 {#snippet cell({ row: g, id }: { row: G; id: string })}
-	{#if id === 'name'}<span class="font-medium">{g.name}</span> {#if !g.active}<Badge variant="outline">Retired</Badge>{/if}
+	{#if id === 'name'}<a class="font-medium hover:underline" href="/admin/collections/{g.id}">{g.name}</a> {#if !g.active}<Badge variant="outline">Retired</Badge>{/if}
 	{:else if id === 'from'}{g.sourceName ?? ''}
 	{:else if id === 'objects'}<a class="hover:underline" href="/admin/objects?status=all&group={g.id}">{g.objects}</a>
 	{:else if id === 'visibility'}<VisibilityBadge value={g.visibility} />
-	{:else if id === 'actions'}<Button variant="outline" size="sm" onclick={() => start(g)}>Edit</Button>
+	{:else if id === 'actions'}<Button variant="outline" size="sm" href="/admin/collections/{g.id}">Edit</Button>
 	{/if}
 {/snippet}
 
 <PageHeader title="Collections" description="Groups of objects that arrived together, such as a donated pottery collection." helpTopic="collections">
-	{#snippet actions()}<Button onclick={() => start(null)}><Plus /> Add collection</Button>{/snippet}
+	{#snippet actions()}<Button onclick={() => start()}><Plus /> Add collection</Button>{/snippet}
 </PageHeader>
 
 <IntroBanner id="collections">
@@ -75,7 +73,7 @@
 		{#snippet empty()}
 			<EmptyState title="No collection groups yet">
 				{#snippet children()}When a whole collection arrives at once, group its objects here so they stay linked.{/snippet}
-				{#snippet actions()}<Button onclick={() => start(null)}><Plus /> Add collection</Button>{/snippet}
+				{#snippet actions()}<Button onclick={() => start()}><Plus /> Add collection</Button>{/snippet}
 			</EmptyState>
 		{/snippet}
 	</DataTable>
@@ -83,9 +81,19 @@
 
 <Sheet.Root bind:open>
 	<Sheet.Content class="overflow-y-auto p-6">
-		<Sheet.Title class="text-lg font-semibold">{editing.id ? 'Edit collection' : 'Add a collection'}</Sheet.Title>
-		<form method="POST" action="?/save" use:enhance={withToast({ onSuccess: () => (open = false) })} class="mt-4 grid gap-4">
-			{#if editing.id}<input type="hidden" name="id" value={editing.id} />{/if}
+		<Sheet.Title class="text-lg font-semibold">Add a collection</Sheet.Title>
+		<Sheet.Description class="text-sm text-muted-foreground">After saving, the collection opens so you can add its objects.</Sheet.Description>
+		<form
+			method="POST"
+			action="?/save"
+			use:enhance={withToast({
+				onSuccess: (d) => {
+					open = false;
+					if (d?.id) goto(`/admin/collections/${d.id}`);
+				}
+			})}
+			class="mt-4 grid gap-4"
+		>
 			<div class="grid gap-2"><Label for="g-name">Name</Label><Input id="g-name" name="name" bind:value={editing.name} required placeholder="For example: Hartley kiln pottery collection" /></div>
 			<div class="grid gap-2"><Label for="g-desc">Description</Label><Textarea id="g-desc" name="description" bind:value={editing.description} rows={3} /></div>
 			<div class="grid gap-2"><Label for="g-src">Came from</Label><Input id="g-src" name="sourceName" bind:value={editing.sourceName} placeholder="Donor, vendor or previous owner" /></div>
@@ -97,10 +105,7 @@
 					<option value="private">Private (staff only)</option>
 				</NativeSelect>
 			</div>
-			<div class="flex flex-wrap justify-between gap-2 border-t pt-4">
-				{#if editing.id}
-					<Button type="submit" variant="ghost" formaction={editing.active ? '?/retire' : '?/restore'} class={editing.active ? 'text-destructive' : ''}>{editing.active ? 'Retire' : 'Restore'}</Button>
-				{:else}<span></span>{/if}
+			<div class="flex justify-end gap-2 border-t pt-4">
 				<Button type="submit">Save</Button>
 			</div>
 		</form>

@@ -5,7 +5,7 @@ import { toast } from 'svelte-sonner';
  * Standard progressive enhancement for settings forms: show a toast with the
  * action's `ok` or `error` message and keep what the user typed.
  */
-export function withToast(opts: { onSuccess?: () => void; setBusy?: (b: boolean) => void } = {}): SubmitFunction {
+export function withToast(opts: { onSuccess?: (data: Record<string, unknown> | undefined) => void; setBusy?: (b: boolean) => void } = {}): SubmitFunction {
 	return () => {
 		opts.setBusy?.(true);
 		return async ({ result, update }) => {
@@ -13,7 +13,7 @@ export function withToast(opts: { onSuccess?: () => void; setBusy?: (b: boolean)
 			if (result.type === 'success') {
 				const msg = (result.data as { ok?: string } | undefined)?.ok;
 				if (msg) toast.success(msg);
-				opts.onSuccess?.();
+				opts.onSuccess?.(result.data as Record<string, unknown> | undefined);
 			} else if (result.type === 'failure') {
 				toast.error((result.data as { error?: string } | undefined)?.error ?? 'That did not work.');
 			} else if (result.type === 'error') {
