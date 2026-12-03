@@ -1,0 +1,87 @@
+<script lang="ts">
+	import { formatDateTime, formatDay } from '#lib/format.ts';
+	import type { RecordData } from './types.ts';
+
+	let { data }: { data: RecordData } = $props();
+	const EVENT: Record<string, string> = {
+		entry: 'Received (Object entry)',
+		review: 'Under review',
+		approve: 'Approved for the collection',
+		decline: 'Declined',
+		accession: 'Accessioned',
+		accession_number_change: 'Accession number changed',
+		exit: 'Exited',
+		delete: 'Deleted (entered in error)',
+		restore: 'Restored'
+	};
+	const ACTION: Record<string, string> = {
+		create: 'Created',
+		update: 'Edited',
+		status: 'Status changed',
+		approve: 'Approved',
+		decline: 'Declined',
+		'undo-decision': 'Decision undone',
+		accession: 'Accessioned',
+		'accession-number': 'Accession number changed',
+		move: 'Moved',
+		delete: 'Deleted',
+		restore: 'Restored'
+	};
+	const FIELD: Record<string, string> = {
+		objectTypeId: 'Object type',
+		materialIds: 'Materials',
+		subjectTags: 'Subject tags',
+		heightMm: 'Height (mm)',
+		widthMm: 'Width (mm)',
+		depthMm: 'Depth (mm)',
+		weightG: 'Weight (g)',
+		conditionId: 'Condition',
+		currentLocationId: 'Location',
+		collectionGroupId: 'Collection group',
+		parentId: 'Part of',
+		restrictedReasonId: 'Restricted reason'
+	};
+	const label = (k: string) => FIELD[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ (\d)/, ' $1');
+	const show = (v: unknown) => (v === null || v === undefined || v === '' ? 'empty' : Array.isArray(v) ? v.join(', ') || 'empty' : String(v));
+	const fmt = (d: Date | string) => formatDateTime(d, data.display.dateFormat, data.display.timeZone);
+</script>
+
+<div class="grid gap-4 lg:grid-cols-2">
+	<section class="rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 font-semibold">Procedures</h2>
+		<ol class="divide-y">
+			{#each data.events as e (e.id)}
+				<li class="px-5 py-3 text-sm">
+					<p class="font-medium">{EVENT[e.type] ?? e.type}{#if e.details && typeof e.details === 'object' && 'accessionNumber' in e.details}: <span class="font-mono">{String(e.details.accessionNumber)}</span>{/if}</p>
+					<p class="text-muted-foreground">
+						{e.firstName ? `${e.firstName} ${e.lastName}` : 'System'}, {fmt(e.at)}{#if e.eventDate}, dated {formatDay(e.eventDate, data.display.dateFormat)}{/if}
+					</p>
+					{#if e.notes}<p class="mt-1 whitespace-pre-line">{e.notes}</p>{/if}
+				</li>
+			{:else}
+				<li class="px-5 py-6 text-sm text-muted-foreground">No procedures recorded.</li>
+			{/each}
+		</ol>
+	</section>
+	<section class="rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 font-semibold">Change log</h2>
+		<ol class="divide-y">
+			{#each data.changes as c (c.id)}
+				<li class="px-5 py-3 text-sm">
+					<p class="font-medium">{ACTION[c.action] ?? c.action}</p>
+					<p class="text-muted-foreground">{c.firstName ? `${c.firstName} ${c.lastName}` : 'System'}, {fmt(c.at)}</p>
+					{#if c.changes && typeof c.changes === 'object'}
+						<ul class="mt-1 grid gap-0.5 text-xs">
+							{#each Object.entries(c.changes as Record<string, { before: unknown; after: unknown }>) as [k, v] (k)}
+								<li><span class="font-medium">{label(k)}:</span> {show(v.before)} <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> {show(v.after)}</li>
+							{/each}
+						</ul>
+					{/if}
+					{#if c.note}<p class="mt-1 text-xs">{c.note}</p>{/if}
+				</li>
+			{:else}
+				<li class="px-5 py-6 text-sm text-muted-foreground">No changes recorded.</li>
+			{/each}
+		</ol>
+	</section>
+</div>

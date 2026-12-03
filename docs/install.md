@@ -71,6 +71,16 @@ docker exec -it collection-mgr cml-recover your.email@example.org
 
 On the sign in page enter your email, choose **I already have a code**, and enter the printed code. Add `--make-admin` to make that person an active Admin as well. Then fix the mail settings in Settings, Email.
 
+## Sample data for testing
+
+To try the app with some objects already in it, load the Hitchhiker's Guide sample set after you have signed in once:
+
+```
+docker exec -it collection-mgr cml-seed hitchhiker
+```
+
+It adds five locations and 24 objects. Running it twice is safe. See `app/collection-mgr/seed/README.md` for what it loads. Do not load sample data into a live collection.
+
 ## Settings you can pass to the container
 
 Only addresses and secrets are set this way. Everything else is configured by an Admin in the app's Settings.

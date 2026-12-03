@@ -1,0 +1,184 @@
+/** Rights statements, collection groups and valuations. */
+import { and, asc, count, desc, eq, max, ne } from 'drizzle-orm';
+import { audit, diff } from './audit';
+import { db, schema } from './db';
+import { findOrCreateParty } from './objects';
+
+export class CatalogueRuleError extends Error {}
+
+// ---------------------------------------------------------------------------
+// Rights statements
+// ---------------------------------------------------------------------------
+
+export async function allRights(includeRetired = false) {
+	return db()
+		.select()
+		.from(schema.rights)
+		.where(includeRetired ? undefined : eq(schema.rights.active, true))
+		.orderBy(asc(schema.rights.sortOrder), asc(schema.rights.label));
+}
+
+export interface RightsInput {
+	label: string;
+	licenceCode: string | null;
+	url: string | null;
+	holder: string | null;
+	notes: string | null;
+}
+
+function cleanRights(input: RightsInput): RightsInput {
+	const label = input.label.trim();
+	if (!label) throw new CatalogueRuleError('Give the rights statement a name.');
+	const url = input.url?.trim() || null;
+	if (url && !/^https?:\/\//i.test(url)) throw new CatalogueRuleError('The link must start with https:// or http://');
+	return { label, licenceCode: input.licenceCode?.trim() || null, url, holder: input.holder?.trim() || null, notes: input.notes?.trim() || null };
+}
+
+export async function saveRights(id: number | null, input: RightsInput, userId: string) {
+	const v = cleanRights(input);
+	if (id === null) {
+		const [{ top }] = await db().select({ top: max(schema.rights.sortOrder) }).from(schema.rights);
+		const [row] = await db().insert(schema.rights).values({ ...v, sortOrder: (top ?? 0) + 10 }).returning({ id: schema.rights.id });
+		await audit({ userId, table: 'rights', recordId: row.id, action: 'create', changes: diff(null, { ...v }) });
+		return row.id;
+	}
+	const [cur] = await db().select().from(schema.rights).where(eq(schema.rights.id, id));
+	if (!cur) throw new CatalogueRuleError('Rights statement not found.');
+	const changes = diff({ label: cur.label, licenceCode: cur.licenceCode, url: cur.url, holder: cur.holder, notes: cur.notes }, { ...v });
+	if (Object.keys(changes).length) {
+		await db().update(schema.rights).set(v).where(eq(schema.rights.id, id));
+		await audit({ userId, table: 'rights', recordId: id, action: 'update', changes });
+	}
+	return id;
+}
+
+export async function setRightsActive(id: number, active: boolean, userId: string) {
+	await db().update(schema.rights).set({ active }).where(eq(schema.rights.id, id));
+	await audit({ userId, table: 'rights', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
+}
+
+// ---------------------------------------------------------------------------
+// Collection groups
+// ---------------------------------------------------------------------------
+
+export async function allGroups(includeRetired = false) {
+	const g = schema.collectionGroup;
+	return db()
+		.select({
+			id: g.id,
+			name: g.name,
+			description: g.description,
+			acquisitionReference: g.acquisitionReference,
+			visibility: g.visibility,
+			active: g.active,
+			sourcePartyId: g.sourcePartyId,
+			sourceName: schema.party.name,
+			objects: count(schema.object.id)
+		})
+		.from(g)
+		.leftJoin(schema.party, eq(schema.party.id, g.sourcePartyId))
+		.leftJoin(schema.object, and(eq(schema.object.collectionGroupId, g.id), ne(schema.object.status, 'deleted')))
+		.where(includeRetired ? undefined : eq(g.active, true))
+		.groupBy(g.id, schema.party.name)
+		.orderBy(desc(g.active), asc(g.name));
+}
+
+export interface GroupInput {
+	name: string;
+	description: string | null;
+	acquisitionReference: string | null;
+	sourceName: string | null;
+	visibility: 'public' | 'private' | 'restricted';
+}
+
+export async function saveGroup(id: number | null, input: GroupInput, userId: string) {
+	const name = input.name.trim();
+	if (!name) throw new CatalogueRuleError('Give the collection a name.');
+	const sourcePartyId = input.sourceName?.trim() ? await findOrCreateParty({ name: input.sourceName }, userId) : null;
+	const v = {
+		name,
+		description: input.description?.trim() || null,
+		acquisitionReference: input.acquisitionReference?.trim() || null,
+		sourcePartyId,
+		visibility: input.visibility === 'restricted' ? ('private' as const) : input.visibility
+	};
+	const g = schema.collectionGroup;
+	if (id === null) {
+		const [row] = await db().insert(g).values({ ...v, createdBy: userId, updatedBy: userId }).returning({ id: g.id });
+		await audit({ userId, table: 'collection_group', recordId: row.id, action: 'create', changes: diff(null, v) });
+		return row.id;
+	}
+	const [cur] = await db().select().from(g).where(eq(g.id, id));
+	if (!cur) throw new CatalogueRuleError('Collection not found.');
+	const changes = diff(
+		{ name: cur.name, description: cur.description, acquisitionReference: cur.acquisitionReference, sourcePartyId: cur.sourcePartyId, visibility: cur.visibility },
+		v
+	);
+	if (Object.keys(changes).length) {
+		await db().update(g).set({ ...v, updatedBy: userId }).where(eq(g.id, id));
+		await audit({ userId, table: 'collection_group', recordId: id, action: 'update', changes });
+	}
+	return id;
+}
+
+export async function setGroupActive(id: number, active: boolean, userId: string) {
+	await db().update(schema.collectionGroup).set({ active, updatedBy: userId }).where(eq(schema.collectionGroup.id, id));
+	await audit({ userId, table: 'collection_group', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
+}
+
+// ---------------------------------------------------------------------------
+// Valuations (staff only)
+// ---------------------------------------------------------------------------
+
+export const VALUATION_TYPES = [
+	{ value: 'insurance', label: 'Insurance' },
+	{ value: 'market', label: 'Market' },
+	{ value: 'replacement', label: 'Replacement' },
+	{ value: 'other', label: 'Other' }
+] as const;
+
+export async function valuationsFor(objectId: number) {
+	const v = schema.valuation;
+	return db()
+		.select({
+			id: v.id,
+			amount: v.amount,
+			currency: v.currency,
+			valuedOn: v.valuedOn,
+			type: v.type,
+			valuer: v.valuer,
+			notes: v.notes,
+			active: v.active,
+			firstName: schema.user.firstName,
+			lastName: schema.user.lastName
+		})
+		.from(v)
+		.leftJoin(schema.user, eq(schema.user.id, v.createdBy))
+		.where(eq(v.objectId, objectId))
+		.orderBy(desc(v.active), desc(v.valuedOn), desc(v.id));
+}
+
+export interface ValuationInput {
+	amount: number;
+	currency: string;
+	valuedOn: string;
+	type: 'insurance' | 'market' | 'replacement' | 'other';
+	valuer: string | null;
+	notes: string | null;
+}
+
+export async function addValuation(objectId: number, input: ValuationInput, userId: string) {
+	if (!Number.isFinite(input.amount) || input.amount < 0) throw new CatalogueRuleError('Enter an amount of zero or more.');
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(input.valuedOn)) throw new CatalogueRuleError('Enter the date of the valuation.');
+	if (!/^[A-Z]{3}$/.test(input.currency)) throw new CatalogueRuleError('Use a three letter currency code, for example AUD.');
+	const [row] = await db()
+		.insert(schema.valuation)
+		.values({ objectId, ...input, valuer: input.valuer?.trim() || null, notes: input.notes?.trim() || null, createdBy: userId, updatedBy: userId })
+		.returning({ id: schema.valuation.id });
+	await audit({ userId, table: 'valuation', recordId: row.id, action: 'create', changes: diff(null, { objectId, ...input }) });
+}
+
+export async function setValuationActive(id: number, active: boolean, userId: string) {
+	await db().update(schema.valuation).set({ active, updatedBy: userId }).where(eq(schema.valuation.id, id));
+	await audit({ userId, table: 'valuation', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
+}

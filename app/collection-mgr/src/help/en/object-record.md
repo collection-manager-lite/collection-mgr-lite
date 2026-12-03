@@ -1,0 +1,25 @@
+---
+title: The object record
+summary: Everything about one object, and the actions you can take on it.
+section: Everyday tasks
+order: 4
+spectrum: Cataloguing
+---
+Open any object from a list or the search box at the top to see its record. The header shows its object number, accession number, status, visibility and current location.
+
+## Tabs
+
+- **Summary:** the core record, how it came in, and any custom fields.
+- **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
+- **Location:** the current location and the full location history.
+- **Parts:** the parts that make up this object, if it is an assembly.
+- **Valuations:** staff only, never shown publicly. Older valuations stay in the list when a new one is added.
+- **History:** procedures (entry, review, decision, accession) and the change log of every field edit, with who made it.
+
+## Actions
+
+The buttons at the top change with the object's stage: **Start review**, **Approve or decline** (or **Decide**), **Accession** and **Edit**. To move an object, open the **Location** tab and choose **Move**. The collection group is set when you edit the record.
+
+Under **More actions** (the three dots) you will find **Change visibility**, **Print record** and, before accessioning, **Undo decision**. Admins also see **Change accession number** and **Delete (entered in error)**.
+
+**Delete** is only for objects recorded by mistake, before they are accessioned. It never removes the record: it marks the object as deleted and hides it from lists. An Admin can find it under the Deleted filter in Objects and **Restore** it.

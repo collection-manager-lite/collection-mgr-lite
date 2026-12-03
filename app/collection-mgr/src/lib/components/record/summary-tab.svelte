@@ -1,0 +1,129 @@
+<script lang="ts">
+	import Thumb from '#lib/components/records/thumb.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { formatDay } from '#lib/format.ts';
+	import { describeSize } from '#lib/units.ts';
+	import type { RecordData } from './types.ts';
+
+	let { data }: { data: RecordData } = $props();
+	const o = $derived(data.object);
+	const lookup = (list: keyof RecordData['lookups'], id: number | null) => (id ? (data.lookups[list].find((x) => x.id === id)?.label ?? '') : '');
+	const materials = $derived(o.materialIds.map((id) => lookup('material', id)).filter(Boolean));
+	const size = $derived(describeSize(o, data.display.units));
+	const primary = $derived(data.media.find((m) => m.isPrimary && m.active));
+	const df = $derived(data.display.dateFormat);
+	const made = $derived(
+		[o.dateMade, (o.dateMadeFrom || o.dateMadeTo) && !(o.dateMadeFrom === o.dateMadeTo && o.dateMade === String(o.dateMadeFrom)) ? `(${o.dateMadeFrom ?? '?'} to ${o.dateMadeTo ?? '?'})` : ''].filter(Boolean).join(' ')
+	);
+	const custom = $derived(
+		(
+			[
+				['text1', o.customText1, false],
+				['text2', o.customText2, false],
+				['text3', o.customText3, false],
+				['date1', o.customDate1, true],
+				['date2', o.customDate2, true]
+			] as const
+		)
+			.filter(([k]) => data.display.customFields[k].label)
+			.map(([k, v, isDate]) => ({ label: data.display.customFields[k].label, value: isDate ? formatDay(v, df) : v }))
+	);
+</script>
+
+{#snippet field(label: string, value: string | null | undefined, wide = false)}
+	<div class={wide ? 'sm:col-span-2' : ''}>
+		<dt class="text-xs font-medium text-muted-foreground">{label}</dt>
+		<dd class="mt-0.5 text-sm whitespace-pre-line {value ? '' : 'text-muted-foreground'}">{value || 'Not recorded'}</dd>
+	</div>
+{/snippet}
+
+<div class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+	<div class="grid gap-6">
+		<section class="rounded-xl border bg-card p-5 shadow-xs">
+			<h2 class="mb-4 font-semibold">Core record</h2>
+			<dl class="grid gap-4 sm:grid-cols-2">
+				{@render field('Description', o.description, true)}
+				{@render field('Object type', lookup('object_type', o.objectTypeId))}
+				{@render field('Materials', materials.join(', '))}
+				{@render field('Maker', o.maker)}
+				{@render field('Date made', made)}
+				{@render field('Size', size + (o.dimensionsNote ? (size ? ', ' : '') + o.dimensionsNote : ''))}
+				{@render field('Credit line', o.creditLine)}
+				<div class="sm:col-span-2">
+					<dt class="text-xs font-medium text-muted-foreground">Subject tags</dt>
+					<dd class="mt-1 flex flex-wrap gap-1">
+						{#each o.subjectTags as t (t)}<Badge variant="secondary">{t}</Badge>{:else}<span class="text-sm text-muted-foreground">None</span>{/each}
+					</dd>
+				</div>
+				{@render field('Inscriptions and marks', o.inscription, true)}
+			</dl>
+		</section>
+
+		<section class="rounded-xl border bg-card p-5 shadow-xs">
+			<h2 class="mb-4 font-semibold">Condition</h2>
+			<dl class="grid gap-4 sm:grid-cols-2">
+				{@render field('Condition', lookup('condition', o.conditionId))}
+				{@render field('Checked on', formatDay(o.conditionDate, df))}
+				{@render field('Condition notes', o.conditionNote, true)}
+			</dl>
+		</section>
+
+		{#if custom.length}
+			<section class="rounded-xl border bg-card p-5 shadow-xs">
+				<h2 class="mb-4 font-semibold">More fields</h2>
+				<dl class="grid gap-4 sm:grid-cols-2">
+					{#each custom as c (c.label)}{@render field(c.label, c.value)}{/each}
+				</dl>
+			</section>
+		{/if}
+
+		<section class="rounded-xl border bg-card p-5 shadow-xs">
+			<h2 class="mb-4 font-semibold">How it came in</h2>
+			<dl class="grid gap-4 sm:grid-cols-2">
+				{@render field('Brought in by', data.entryParty?.name)}
+				{@render field('Contact (staff only)', [data.entryParty?.email, data.entryParty?.phone].filter(Boolean).join(', '))}
+				{@render field('Date received', formatDay(o.entryDate, df))}
+				{@render field('Reason', lookup('entry_reason', o.entryReasonId))}
+				{@render field('Receipt number', o.receiptNumber)}
+				{@render field('Entry notes', o.entryNote)}
+				{#if o.status === 'accessioned' || o.acquisitionMethodId}
+					{@render field('Acquisition method', lookup('acquisition_method', o.acquisitionMethodId))}
+					{@render field('Acquired from', data.acquisitionParty?.name)}
+					{@render field('Date acquired', formatDay(o.acquisitionDate, df))}
+					{@render field('Transfer of title', o.titleTransferred ? 'Confirmed' : 'Not confirmed')}
+					{@render field('Approval note', o.acquisitionNote, true)}
+				{/if}
+				{#if o.decisionNote}{@render field('Decision note', o.decisionNote, true)}{/if}
+			</dl>
+		</section>
+
+		{#if o.notes}
+			<section class="rounded-xl border bg-card p-5 shadow-xs">
+				<h2 class="mb-2 font-semibold">Staff notes</h2>
+				<p class="text-sm whitespace-pre-line">{o.notes}</p>
+			</section>
+		{/if}
+	</div>
+
+	<aside class="grid content-start gap-4">
+		<div class="rounded-xl border bg-card p-3 shadow-xs">
+			{#if primary}
+				<a href="?tab=media"><Thumb mediaId={primary.id} size="medium" alt={primary.altText ?? o.title} class="aspect-square w-full" /></a>
+				{#if primary.caption}<p class="mt-2 text-xs text-muted-foreground">{primary.caption}</p>{/if}
+			{:else}
+				<a href="?tab=media" class="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-md bg-muted text-sm text-muted-foreground hover:underline">
+					No image yet<span class="text-xs">Add one in Media</span>
+				</a>
+			{/if}
+		</div>
+		<div class="rounded-xl border bg-card p-4 text-sm shadow-xs">
+			<dl class="grid gap-3">
+				<div><dt class="text-xs text-muted-foreground">Location</dt><dd><a href="?tab=location" class="hover:underline">{data.locations.find((l) => l.id === o.currentLocationId)?.path ?? 'Retired location'}</a></dd></div>
+				{#if data.group}<div><dt class="text-xs text-muted-foreground">Collection group</dt><dd><a href="/admin/objects?status=all&group={data.group.id}" class="hover:underline">{data.group.name}</a></dd></div>{/if}
+				{#if data.parent}<div><dt class="text-xs text-muted-foreground">Part of</dt><dd><a href="/admin/objects/{data.parent.objectNumber}" class="hover:underline">{data.parent.accessionNumber ?? data.parent.objectNumber}, {data.parent.title}</a></dd></div>{/if}
+				{#if data.parts.length}<div><dt class="text-xs text-muted-foreground">Parts</dt><dd><a href="?tab=parts" class="hover:underline">{data.parts.length} parts</a></dd></div>{/if}
+				<div><dt class="text-xs text-muted-foreground">Last changed</dt><dd>{data.names.updatedBy ?? 'Unknown'}</dd></div>
+			</dl>
+		</div>
+	</aside>
+</div>

@@ -32,7 +32,7 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 
 | Spectrum procedure | Release | How Lite simplifies it |
 | --- | --- | --- |
-| Object entry | v1 | One "Received" form: who brought it, date, reason (potential acquisition, enquiry, loan), receipt number auto generated. |
+| Object entry | v1 | One "Received" form: who brought it, date, reason (potential acquisition, enquiry, loan), receipt number auto generated (`R-000045`, prefix and length configurable). One entry can record several objects that arrived together; they share the receipt number and each gets its own object number. |
 | Acquisition and accessioning | v1 | One "Accession" action: method (donation, purchase, bequest, field collection, transfer), source, date, approval note, transfer of title confirmed (yes/no plus file). Adds the accession number (Year.Acquisition.Item, for example 2026.3.1) alongside the object number. |
 | Location and movement control | v1 | Every object has a current location; moving it writes a history row automatically. Bulk move from a list. |
 | Cataloguing | v1 | A short core record (see Data model) plus optional extra fields grouped under "More detail". |
@@ -302,6 +302,8 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 2. Publish (v1.0) | Public website; visibility rules; CSV import and export; object exit; backups and restore | **Pilot website goes live** |
 | 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
 
+**Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file. The real CSV import arrives in Phase 2.
+
 Phase 0 also sets up the help framework and its build check, so every later feature ships with its help. **Admin dashboard (v2, bookmarked).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
 
 Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
@@ -338,6 +340,8 @@ Every design question raised has been answered; the table records each decision,
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
 | Shared code | Code shared by the two apps (database schema, public view, UI pieces) lives in /app/packages. |
 | Location codes | Every location has a short unique code as well as its name; CSV imports refer to locations by code. |
+| Receipt numbers | Each arrival gets a receipt number (`R-000045`, prefix and length configurable) shared by all objects recorded in that entry. |
+| Valuation age | The Cataloguing card flags objects whose latest valuation is older than 5 years; the age is configurable in Defaults. |
 | CSV import and locations | Imports never create locations, for Admins or Users. If any row has an unknown location code the whole batch is rejected, to keep the location hierarchy maintained properly. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |

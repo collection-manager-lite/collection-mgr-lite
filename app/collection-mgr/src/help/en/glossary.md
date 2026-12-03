@@ -17,6 +17,10 @@ standalone: true
 
 **Intake:** the location where new arrivals wait until you move them.
 
+**Location code:** a short unique code for a location, such as `STORE-B2`, used in CSV files.
+
+**Receipt number:** the number given to one arrival, shared by all the objects that came in together.
+
 **Object number:** the permanent number every object gets when it first arrives, for example OBJ-000123. It never changes.
 
 **Private, Public, Restricted:** who can see a record. Private is staff only, Public can appear on your website, Restricted is staff only with a warning, such as for culturally sensitive material.

@@ -9,6 +9,6 @@ Cataloguing is describing an object properly: what it is, what it is made of, wh
 
 The record shows a short set of core fields. Everything else sits behind **More detail**, so you only fill in what you need.
 
-This card will show how many records are complete and which ones are missing key details, such as a description or object type.
+The card shows how many accessioned records are complete and how many are missing key details, such as a description, object type or primary image. Choose **Incomplete** in Objects to see them. It also counts objects whose latest valuation is older than the age set in [Defaults and numbering](help:settings-defaults).
 
-Cataloguing arrives in the next build phase.
+See [The object record](help:object-record) and [Editing an object](help:object-edit).

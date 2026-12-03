@@ -1,0 +1,860 @@
+/**
+ * Objects: entry, review, accessioning, cataloguing, moves and Admin
+ * corrections. Every change writes the audit log; status changes also write a
+ * procedure event. Nothing is ever deleted: Deleted is a status.
+ */
+import {
+	accessionSortKey,
+	formatAccession,
+	formatSequenceNumber,
+	nextAcquisitionNumber,
+	partLetter,
+	validAccessionNumber
+} from '#lib/numbering.ts';
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { audit, diff } from './audit';
+import { db, schema } from './db';
+import { getSetting } from './settings';
+
+const o = schema.object;
+
+export class ObjectRuleError extends Error {}
+
+export type ObjectStatus = (typeof schema.objectStatusEnum.enumValues)[number];
+export type Visibility = (typeof schema.visibilityEnum.enumValues)[number];
+type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
+
+export const STATUS_LABELS: Record<ObjectStatus, string> = {
+	received: 'Received',
+	under_review: 'Under review',
+	accessioned: 'Accessioned',
+	exited: 'Exited',
+	deleted: 'Deleted'
+};
+
+// ---------------------------------------------------------------------------
+// Numbers
+// ---------------------------------------------------------------------------
+
+async function nextObjectNumber(tx: Tx): Promise<string> {
+	const { objectPrefix, objectDigits } = await getSetting('numbering');
+	// A prefix change never renames old objects, so skip any number already taken.
+	for (;;) {
+		const [{ n }] = (await tx.execute(sql`SELECT nextval('object_number_seq')::int AS n`)) as unknown as { n: number }[];
+		const num = formatSequenceNumber(objectPrefix, objectDigits, n);
+		const taken = await tx.select({ id: o.id }).from(o).where(eq(o.objectNumber, num));
+		if (!taken.length) return num;
+	}
+}
+
+async function nextReceiptNumber(tx: Tx): Promise<string> {
+	const { receiptPrefix, receiptDigits } = await getSetting('numbering');
+	const [{ n }] = (await tx.execute(sql`SELECT nextval('receipt_number_seq')::int AS n`)) as unknown as { n: number }[];
+	return formatSequenceNumber(receiptPrefix, receiptDigits, n);
+}
+
+export async function allAccessionNumbers(): Promise<string[]> {
+	const rows = await db().select({ a: o.accessionNumber }).from(o).where(isNotNull(o.accessionNumber));
+	return rows.map((r) => r.a!);
+}
+
+// ---------------------------------------------------------------------------
+// Parties
+// ---------------------------------------------------------------------------
+
+export interface PartyInput {
+	id?: number | null;
+	name: string;
+	kind?: 'person' | 'organisation' | 'unknown';
+	email?: string | null;
+	phone?: string | null;
+}
+
+/** Use an existing party (by id, or exact name) or create a new one. */
+export async function findOrCreateParty(input: PartyInput, userId: string, tx: Tx | ReturnType<typeof db> = db()): Promise<number | null> {
+	if (input.id) return input.id;
+	const name = input.name.trim();
+	if (!name) return null;
+	const found = await tx
+		.select({ id: schema.party.id })
+		.from(schema.party)
+		.where(and(sql`lower(${schema.party.name}) = ${name.toLowerCase()}`, eq(schema.party.active, true)))
+		.limit(1);
+	if (found.length) {
+		// Fill in contact details we did not have before; never overwrite.
+		if (input.email || input.phone) {
+			await tx
+				.update(schema.party)
+				.set({
+					email: sql`coalesce(${schema.party.email}, ${input.email || null})`,
+					phone: sql`coalesce(${schema.party.phone}, ${input.phone || null})`
+				})
+				.where(eq(schema.party.id, found[0].id));
+		}
+		return found[0].id;
+	}
+	const [row] = await tx
+		.insert(schema.party)
+		.values({
+			name,
+			kind: input.kind ?? 'person',
+			email: input.email?.trim() || null,
+			phone: input.phone?.trim() || null,
+			createdBy: userId,
+			updatedBy: userId
+		})
+		.returning({ id: schema.party.id });
+	await audit({ userId, table: 'party', recordId: row.id, action: 'create', changes: diff(null, { name }) });
+	return row.id;
+}
+
+export async function partyNames(): Promise<{ id: number; name: string }[]> {
+	return db()
+		.select({ id: schema.party.id, name: schema.party.name })
+		.from(schema.party)
+		.where(eq(schema.party.active, true))
+		.orderBy(asc(schema.party.name))
+		.limit(2000);
+}
+
+// ---------------------------------------------------------------------------
+// Object entry
+// ---------------------------------------------------------------------------
+
+export interface EntryInput {
+	party: PartyInput;
+	entryDate: string;
+	entryReasonId: number | null;
+	entryNote: string | null;
+	locationId: number | null;
+	objects: { title: string; description: string | null; objectTypeId: number | null }[];
+}
+
+/** Record one arrival: one receipt number, one or more objects, each with its own permanent object number. */
+export async function recordEntry(input: EntryInput, userId: string) {
+	const items = input.objects.filter((x) => x.title.trim());
+	if (!items.length) throw new ObjectRuleError('Give at least one object a title.');
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(input.entryDate)) throw new ObjectRuleError('Enter the date it arrived.');
+	const records = await getSetting('records');
+	const locationId = input.locationId ?? records.intakeLocationId;
+	if (!locationId) throw new ObjectRuleError('Choose where the objects are now.');
+	await assertActiveLocation(locationId);
+
+	const created = await db().transaction(async (tx) => {
+		const partyId = await findOrCreateParty(input.party, userId, tx);
+		const receipt = await nextReceiptNumber(tx);
+		const out: { id: number; objectNumber: string; title: string }[] = [];
+		for (const item of items) {
+			const objectNumber = await nextObjectNumber(tx);
+			const [row] = await tx
+				.insert(o)
+				.values({
+					objectNumber,
+					title: item.title.trim(),
+					description: item.description?.trim() || null,
+					objectTypeId: item.objectTypeId,
+					status: 'received',
+					currentLocationId: locationId,
+					visibility: records.defaultVisibility === 'restricted' ? 'private' : records.defaultVisibility,
+					receiptNumber: receipt,
+					entryDate: input.entryDate,
+					entryReasonId: input.entryReasonId,
+					entryPartyId: partyId,
+					entryNote: input.entryNote?.trim() || null,
+					createdBy: userId,
+					updatedBy: userId
+				})
+				.returning({ id: o.id, objectNumber: o.objectNumber, title: o.title });
+			await tx.insert(schema.movement).values({ objectId: row.id, fromLocationId: null, toLocationId: locationId, movedBy: userId, reason: 'Received' });
+			await tx.insert(schema.procedureEvent).values({
+				objectId: row.id,
+				type: 'entry',
+				eventDate: input.entryDate,
+				userId,
+				notes: input.entryNote?.trim() || null,
+				details: { receiptNumber: receipt }
+			});
+			out.push(row);
+		}
+		return { receipt, objects: out };
+	});
+	for (const c of created.objects) {
+		await audit({ userId, table: 'object', recordId: c.id, action: 'create', changes: diff(null, { objectNumber: c.objectNumber, title: c.title, status: 'received' }) });
+	}
+	return created;
+}
+
+async function assertActiveLocation(id: number) {
+	const [loc] = await db().select({ active: schema.location.active }).from(schema.location).where(eq(schema.location.id, id));
+	if (!loc?.active) throw new ObjectRuleError('Choose an active location.');
+}
+
+async function loadStatuses(ids: number[]) {
+	if (!ids.length) throw new ObjectRuleError('Select at least one object.');
+	return db()
+		.select({ id: o.id, status: o.status, objectNumber: o.objectNumber, decision: o.decision, parentId: o.parentId })
+		.from(o)
+		.where(inArray(o.id, ids));
+}
+
+/** Received > Under review. */
+export async function startReview(ids: number[], userId: string) {
+	const rows = await loadStatuses(ids);
+	const ok = rows.filter((r) => r.status === 'received');
+	for (const r of ok) {
+		await db().update(o).set({ status: 'under_review', updatedBy: userId }).where(eq(o.id, r.id));
+		await db().insert(schema.procedureEvent).values({ objectId: r.id, type: 'review', userId });
+		await audit({ userId, table: 'object', recordId: r.id, action: 'status', changes: { status: { before: 'received', after: 'under_review' } } });
+	}
+	return ok.length;
+}
+
+/** Approve (goes to Accessioning) or decline (waits to be returned through Object exit). */
+export async function decide(ids: number[], decision: 'approved' | 'declined', note: string | null, userId: string) {
+	const rows = await loadStatuses(ids);
+	const ok = rows.filter((r) => r.status === 'received' || r.status === 'under_review');
+	if (!ok.length) throw new ObjectRuleError('Only objects in Object entry can be approved or declined.');
+	for (const r of ok) {
+		await db()
+			.update(o)
+			.set({ status: 'under_review', decision, decisionAt: new Date(), decisionBy: userId, decisionNote: note?.trim() || null, updatedBy: userId })
+			.where(eq(o.id, r.id));
+		await db().insert(schema.procedureEvent).values({ objectId: r.id, type: decision === 'approved' ? 'approve' : 'decline', userId, notes: note?.trim() || null });
+		await audit({ userId, table: 'object', recordId: r.id, action: decision === 'approved' ? 'approve' : 'decline', changes: { decision: { before: r.decision, after: decision } }, note });
+	}
+	return ok.length;
+}
+
+/** Take back an approval or decline, so the object waits for a decision again. */
+export async function clearDecision(id: number, userId: string) {
+	const [r] = await loadStatuses([id]);
+	if (!r || r.status === 'accessioned' || !r.decision) throw new ObjectRuleError('There is no decision to undo.');
+	await db().update(o).set({ decision: null, decisionAt: null, decisionBy: null, updatedBy: userId }).where(eq(o.id, id));
+	await db().insert(schema.procedureEvent).values({ objectId: id, type: 'review', userId, notes: 'Decision undone' });
+	await audit({ userId, table: 'object', recordId: id, action: 'undo-decision', changes: { decision: { before: r.decision, after: null } } });
+}
+
+// ---------------------------------------------------------------------------
+// Accessioning
+// ---------------------------------------------------------------------------
+
+export interface ProposalRow {
+	id: number;
+	objectNumber: string;
+	title: string;
+	accessionNumber: string;
+	parts: { id: number; objectNumber: string; accessionNumber: string }[];
+}
+
+/**
+ * Suggest accession numbers. Separately: each object gets its own new
+ * acquisition number (2026.19.1, 2026.20.1). Together: they share one
+ * acquisition (2026.19.1, 2026.19.2). Parts of an assembly add letters.
+ */
+export async function proposeAccessionNumbers(ids: number[], together: boolean, year: number): Promise<ProposalRow[]> {
+	if (!ids.length) return [];
+	const used = new Set(await allAccessionNumbers());
+	const rows = await db()
+		.select({ id: o.id, objectNumber: o.objectNumber, title: o.title })
+		.from(o)
+		.where(and(inArray(o.id, ids), isNull(o.accessionNumber), ne(o.status, 'deleted')))
+		.orderBy(asc(o.objectNumber));
+	const children = await db()
+		.select({ id: o.id, parentId: o.parentId, objectNumber: o.objectNumber })
+		.from(o)
+		.where(and(inArray(o.parentId, rows.map((r) => r.id).concat(-1)), isNull(o.accessionNumber), inArray(o.status, ['received', 'under_review'])))
+		.orderBy(asc(o.objectNumber));
+	const top = rows.filter((r) => !children.some((c) => c.id === r.id));
+	let acq = nextAcquisitionNumber(used, year);
+	let item = 1;
+	return top.map((r) => {
+		const base = formatAccession(year, acq, item);
+		if (together) item++;
+		else acq++;
+		const parts = children.filter((c) => c.parentId === r.id).map((c, i) => ({ id: c.id, objectNumber: c.objectNumber, accessionNumber: `${base}${partLetter(i)}` }));
+		return { ...r, accessionNumber: base, parts };
+	});
+}
+
+export interface AccessionInput {
+	/** object id > accession number (parts included). */
+	numbers: Record<number, string>;
+	acquisitionMethodId: number | null;
+	acquisitionParty: PartyInput | null;
+	acquisitionDate: string | null;
+	acquisitionNote: string | null;
+	titleTransferred: boolean;
+	/** Create a collection group for these objects. */
+	groupName: string | null;
+	groupId: number | null;
+}
+
+export async function accession(input: AccessionInput, userId: string) {
+	const ids = Object.keys(input.numbers).map(Number);
+	if (!ids.length) throw new ObjectRuleError('Select at least one object.');
+	const seen = new Set<string>();
+	for (const [id, num] of Object.entries(input.numbers)) {
+		const problem = validAccessionNumber(num);
+		if (problem) throw new ObjectRuleError(problem);
+		const key = num.trim().toLowerCase();
+		if (seen.has(key)) throw new ObjectRuleError(`${num} is given to more than one object.`);
+		seen.add(key);
+		input.numbers[Number(id)] = num.trim();
+	}
+	const clash = await db()
+		.select({ a: o.accessionNumber, n: o.objectNumber })
+		.from(o)
+		.where(inArray(sql`lower(${o.accessionNumber})`, [...seen]));
+	if (clash.length) throw new ObjectRuleError(`${clash[0].a} is already used by ${clash[0].n}. Choose another number.`);
+	const rows = await loadStatuses(ids);
+	const bad = rows.find((r) => r.status !== 'received' && r.status !== 'under_review');
+	if (bad) throw new ObjectRuleError(`${bad.objectNumber} is not waiting in Object entry, so it cannot be accessioned.`);
+	if (rows.length !== ids.length) throw new ObjectRuleError('One of the objects was not found.');
+
+	const done = await db().transaction(async (tx) => {
+		const partyId = input.acquisitionParty ? await findOrCreateParty(input.acquisitionParty, userId, tx) : null;
+		let groupId = input.groupId;
+		if (!groupId && input.groupName?.trim()) {
+			const [g] = await tx
+				.insert(schema.collectionGroup)
+				.values({ name: input.groupName.trim(), sourcePartyId: partyId, createdBy: userId, updatedBy: userId })
+				.returning({ id: schema.collectionGroup.id });
+			groupId = g.id;
+		}
+		const now = new Date();
+		for (const r of rows) {
+			const num = input.numbers[r.id];
+			await tx
+				.update(o)
+				.set({
+					status: 'accessioned',
+					accessionNumber: num,
+					accessionSortKey: accessionSortKey(num),
+					decision: 'approved',
+					decisionAt: sql`coalesce(${o.decisionAt}, now())`,
+					decisionBy: sql`coalesce(${o.decisionBy}, ${userId})`,
+					acquisitionMethodId: input.acquisitionMethodId,
+					acquisitionPartyId: partyId ?? sql`${o.entryPartyId}`,
+					acquisitionDate: input.acquisitionDate || null,
+					acquisitionNote: input.acquisitionNote?.trim() || null,
+					titleTransferred: input.titleTransferred,
+					accessionedAt: now,
+					accessionedBy: userId,
+					...(groupId ? { collectionGroupId: groupId } : {}),
+					updatedBy: userId
+				})
+				.where(eq(o.id, r.id));
+			await tx.insert(schema.procedureEvent).values({
+				objectId: r.id,
+				type: 'accession',
+				eventDate: input.acquisitionDate || null,
+				userId,
+				notes: input.acquisitionNote?.trim() || null,
+				details: { accessionNumber: num, titleTransferred: input.titleTransferred }
+			});
+		}
+		return { groupId };
+	});
+	for (const r of rows) {
+		await audit({
+			userId,
+			table: 'object',
+			recordId: r.id,
+			action: 'accession',
+			changes: { status: { before: r.status, after: 'accessioned' }, accessionNumber: { before: null, after: input.numbers[r.id] } }
+		});
+	}
+	return { count: rows.length, groupId: done.groupId };
+}
+
+/** Admin correction of an accession number. Logged. */
+export async function changeAccessionNumber(id: number, value: string, reason: string, userId: string) {
+	const problem = validAccessionNumber(value);
+	if (problem) throw new ObjectRuleError(problem);
+	if (!reason.trim()) throw new ObjectRuleError('Say why the number is changing.');
+	const num = value.trim();
+	const [cur] = await db().select({ a: o.accessionNumber, status: o.status }).from(o).where(eq(o.id, id));
+	if (!cur?.a) throw new ObjectRuleError('This object has no accession number to change.');
+	if (cur.a === num) return;
+	const clash = await db().select({ n: o.objectNumber }).from(o).where(and(sql`lower(${o.accessionNumber}) = ${num.toLowerCase()}`, ne(o.id, id)));
+	if (clash.length) throw new ObjectRuleError(`${num} is already used by ${clash[0].n}.`);
+	await db().update(o).set({ accessionNumber: num, accessionSortKey: accessionSortKey(num), updatedBy: userId }).where(eq(o.id, id));
+	await db().insert(schema.procedureEvent).values({ objectId: id, type: 'accession_number_change', userId, notes: reason.trim(), details: { before: cur.a, after: num } });
+	await audit({ userId, table: 'object', recordId: id, action: 'accession-number', changes: { accessionNumber: { before: cur.a, after: num } }, note: reason.trim() });
+}
+
+// ---------------------------------------------------------------------------
+// Delete and restore (Admin)
+// ---------------------------------------------------------------------------
+
+export async function deleteObject(id: number, reason: string, userId: string) {
+	const [r] = await loadStatuses([id]);
+	if (!r) throw new ObjectRuleError('Object not found.');
+	if (r.status !== 'received' && r.status !== 'under_review')
+		throw new ObjectRuleError('Only objects that were never accessioned can be deleted. Accessioned objects leave through Object exit.');
+	if (!reason.trim()) throw new ObjectRuleError('Say why it is being deleted, for example "entered twice".');
+	await db().update(o).set({ status: 'deleted', statusBeforeDelete: r.status, updatedBy: userId }).where(eq(o.id, id));
+	await db().insert(schema.procedureEvent).values({ objectId: id, type: 'delete', userId, notes: reason.trim() });
+	await audit({ userId, table: 'object', recordId: id, action: 'delete', changes: { status: { before: r.status, after: 'deleted' } }, note: reason.trim() });
+}
+
+export async function restoreObject(id: number, userId: string) {
+	const [r] = await db().select({ status: o.status, before: o.statusBeforeDelete }).from(o).where(eq(o.id, id));
+	if (r?.status !== 'deleted') throw new ObjectRuleError('This object is not deleted.');
+	const back = r.before ?? 'received';
+	await db().update(o).set({ status: back, statusBeforeDelete: null, updatedBy: userId }).where(eq(o.id, id));
+	await db().insert(schema.procedureEvent).values({ objectId: id, type: 'restore', userId });
+	await audit({ userId, table: 'object', recordId: id, action: 'restore', changes: { status: { before: 'deleted', after: back } } });
+}
+
+// ---------------------------------------------------------------------------
+// Cataloguing
+// ---------------------------------------------------------------------------
+
+/** Fields a User may edit on the record page. Numbers, status and location have their own actions. */
+export const EDITABLE_FIELDS = [
+	'title',
+	'description',
+	'objectTypeId',
+	'materialIds',
+	'subjectTags',
+	'maker',
+	'dateMade',
+	'dateMadeFrom',
+	'dateMadeTo',
+	'heightMm',
+	'widthMm',
+	'depthMm',
+	'weightG',
+	'dimensionsNote',
+	'creditLine',
+	'conditionId',
+	'conditionNote',
+	'conditionDate',
+	'inscription',
+	'notes',
+	'parentId',
+	'collectionGroupId',
+	'visibility',
+	'restrictedReasonId',
+	'restrictedNote',
+	'customText1',
+	'customText2',
+	'customText3',
+	'customDate1',
+	'customDate2',
+	'entryReasonId',
+	'entryNote',
+	'acquisitionMethodId',
+	'acquisitionDate',
+	'acquisitionNote',
+	'titleTransferred'
+] as const;
+export type EditableField = (typeof EDITABLE_FIELDS)[number];
+export type ObjectPatch = Partial<Record<EditableField, unknown>>;
+
+export async function updateObject(id: number, patch: ObjectPatch, userId: string) {
+	const [cur] = await db().select().from(o).where(eq(o.id, id));
+	if (!cur) throw new ObjectRuleError('Object not found.');
+	if (cur.status === 'deleted' || cur.status === 'exited') throw new ObjectRuleError('This record is read only.');
+	const next: Record<string, unknown> = {};
+	for (const k of EDITABLE_FIELDS) if (k in patch) next[k] = patch[k];
+	if ('title' in next && !String(next.title ?? '').trim()) throw new ObjectRuleError('Give the object a title.');
+	const vis = (next.visibility ?? cur.visibility) as Visibility;
+	const reason = 'restrictedReasonId' in next ? next.restrictedReasonId : cur.restrictedReasonId;
+	if (vis === 'restricted' && !reason) throw new ObjectRuleError('Choose a reason for Restricted.');
+	if (vis !== 'restricted' && 'visibility' in next) next.restrictedReasonId = null;
+	if (next.parentId !== undefined && next.parentId !== null) await assertValidParent(id, next.parentId as number);
+	const from = next.dateMadeFrom as number | null | undefined;
+	const to = next.dateMadeTo as number | null | undefined;
+	if (from && to && from > to) throw new ObjectRuleError('"Made from" must be the same year as or before "made to".');
+
+	const before = Object.fromEntries(Object.keys(next).map((k) => [k, (cur as Record<string, unknown>)[k]]));
+	const changes = diff(before, next);
+	if (!Object.keys(changes).length) return false;
+	await db().update(o).set({ ...next, updatedBy: userId }).where(eq(o.id, id));
+	await audit({ userId, table: 'object', recordId: id, action: 'update', changes });
+	return true;
+}
+
+async function assertValidParent(id: number, parentId: number) {
+	if (parentId === id) throw new ObjectRuleError('An object cannot be part of itself.');
+	let cur: number | null = parentId;
+	const seen = new Set<number>();
+	while (cur !== null) {
+		if (cur === id || seen.has(cur)) throw new ObjectRuleError('That would make the object part of one of its own parts.');
+		seen.add(cur);
+		const [r] = await db().select({ p: o.parentId, s: o.status }).from(o).where(eq(o.id, cur));
+		if (!r) throw new ObjectRuleError('That parent object was not found.');
+		if (cur === parentId && r.s === 'deleted') throw new ObjectRuleError('That parent object is deleted.');
+		cur = r.p;
+	}
+}
+
+/** Bulk visibility change. */
+export async function setVisibility(ids: number[], visibility: Visibility, restrictedReasonId: number | null, userId: string) {
+	if (visibility === 'restricted' && !restrictedReasonId) throw new ObjectRuleError('Choose a reason for Restricted.');
+	let n = 0;
+	for (const id of ids) {
+		try {
+			if (await updateObject(id, { visibility, restrictedReasonId: visibility === 'restricted' ? restrictedReasonId : null }, userId)) n++;
+		} catch (e) {
+			if (!(e instanceof ObjectRuleError)) throw e;
+		}
+	}
+	return n;
+}
+
+export async function setCollectionGroup(ids: number[], groupId: number | null, userId: string) {
+	let n = 0;
+	for (const id of ids) {
+		try {
+			if (await updateObject(id, { collectionGroupId: groupId }, userId)) n++;
+		} catch (e) {
+			if (!(e instanceof ObjectRuleError)) throw e;
+		}
+	}
+	return n;
+}
+
+// ---------------------------------------------------------------------------
+// Moves
+// ---------------------------------------------------------------------------
+
+/** Move objects (and, by default, their parts) to a location. Every move writes a history row. */
+export async function moveObjects(ids: number[], toLocationId: number, reason: string | null, includeParts: boolean, userId: string) {
+	if (!ids.length) throw new ObjectRuleError('Select at least one object.');
+	await assertActiveLocation(toLocationId);
+	let all = [...new Set(ids)];
+	if (includeParts) {
+		let frontier = all;
+		while (frontier.length) {
+			const kids = await db()
+				.select({ id: o.id })
+				.from(o)
+				.where(and(inArray(o.parentId, frontier), inArray(o.status, ['received', 'under_review', 'accessioned'])));
+			frontier = kids.map((k) => k.id).filter((k) => !all.includes(k));
+			all = all.concat(frontier);
+		}
+	}
+	const rows = await db()
+		.select({ id: o.id, from: o.currentLocationId, status: o.status })
+		.from(o)
+		.where(inArray(o.id, all));
+	const movable = rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && r.from !== toLocationId);
+	if (!movable.length) return 0;
+	await db().transaction(async (tx) => {
+		for (const r of movable) {
+			await tx.update(o).set({ currentLocationId: toLocationId, updatedBy: userId }).where(eq(o.id, r.id));
+			await tx.insert(schema.movement).values({ objectId: r.id, fromLocationId: r.from, toLocationId, movedBy: userId, reason: reason?.trim() || null });
+		}
+	});
+	for (const r of movable) {
+		await audit({ userId, table: 'object', recordId: r.id, action: 'move', changes: { currentLocationId: { before: r.from, after: toLocationId } }, note: reason });
+	}
+	return movable.length;
+}
+
+export async function objectCountsByLocation(): Promise<Record<number, number>> {
+	const rows = await db()
+		.select({ loc: o.currentLocationId, n: count() })
+		.from(o)
+		.where(inArray(o.status, ['received', 'under_review', 'accessioned']))
+		.groupBy(o.currentLocationId);
+	return Object.fromEntries(rows.map((r) => [r.loc, r.n]));
+}
+
+const fromLoc = alias(schema.location, 'from_loc');
+const toLoc = alias(schema.location, 'to_loc');
+
+export async function recentMoves(opts: { locationId?: number; objectId?: number; limit?: number }) {
+	const where: SQL[] = [];
+	if (opts.locationId) where.push(or(eq(schema.movement.toLocationId, opts.locationId), eq(schema.movement.fromLocationId, opts.locationId))!);
+	if (opts.objectId) where.push(eq(schema.movement.objectId, opts.objectId));
+	return db()
+		.select({
+			id: schema.movement.id,
+			at: schema.movement.movedAt,
+			reason: schema.movement.reason,
+			objectId: o.id,
+			objectNumber: o.objectNumber,
+			accessionNumber: o.accessionNumber,
+			title: o.title,
+			fromId: fromLoc.id,
+			fromName: fromLoc.name,
+			toId: toLoc.id,
+			toName: toLoc.name,
+			firstName: schema.user.firstName,
+			lastName: schema.user.lastName
+		})
+		.from(schema.movement)
+		.innerJoin(o, eq(o.id, schema.movement.objectId))
+		.innerJoin(toLoc, eq(toLoc.id, schema.movement.toLocationId))
+		.leftJoin(fromLoc, eq(fromLoc.id, schema.movement.fromLocationId))
+		.leftJoin(schema.user, eq(schema.user.id, schema.movement.movedBy))
+		.where(where.length ? and(...where) : undefined)
+		.orderBy(desc(schema.movement.movedAt), desc(schema.movement.id))
+		.limit(opts.limit ?? 20);
+}
+
+// ---------------------------------------------------------------------------
+// Lists
+// ---------------------------------------------------------------------------
+
+export interface ObjectFilters {
+	q?: string;
+	statuses?: ObjectStatus[];
+	decision?: 'approved' | 'declined' | 'none' | null;
+	objectTypeId?: number | null;
+	locationIds?: number[] | null;
+	visibility?: Visibility | null;
+	groupId?: number | null;
+	attention?: 'missing-core' | 'no-image' | 'waiting' | null;
+	waitingDays?: number;
+	sort?: 'oldest' | 'newest' | 'number' | 'accession' | 'title' | 'updated';
+	page?: number;
+	pageSize?: number;
+}
+
+const primaryMedia = alias(schema.media, 'primary_media');
+
+function filterWhere(f: ObjectFilters): SQL | undefined {
+	const where: SQL[] = [];
+	if (f.statuses?.length) where.push(inArray(o.status, f.statuses));
+	else where.push(ne(o.status, 'deleted'));
+	if (f.decision === 'none') where.push(isNull(o.decision));
+	else if (f.decision) where.push(eq(o.decision, f.decision));
+	if (f.objectTypeId) where.push(eq(o.objectTypeId, f.objectTypeId));
+	if (f.locationIds?.length) where.push(inArray(o.currentLocationId, f.locationIds));
+	if (f.visibility) where.push(eq(o.visibility, f.visibility));
+	if (f.groupId) where.push(eq(o.collectionGroupId, f.groupId));
+	if (f.attention === 'missing-core') where.push(or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, ''))!);
+	if (f.attention === 'no-image')
+		where.push(sql`NOT EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`);
+	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);
+	const q = f.q?.trim();
+	if (q) {
+		const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+		where.push(
+			or(
+				ilike(o.objectNumber, like),
+				ilike(o.accessionNumber, like),
+				ilike(o.title, like),
+				ilike(o.maker, like),
+				ilike(o.description, like),
+				ilike(o.receiptNumber, like),
+				sql`EXISTS (SELECT 1 FROM unnest(${o.subjectTags}) t WHERE t ILIKE ${like})`,
+				sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.entryPartyId} AND p.name ILIKE ${like})`
+			)!
+		);
+	}
+	return and(...where);
+}
+
+export async function listObjects(f: ObjectFilters) {
+	const pageSize = Math.min(Math.max(f.pageSize ?? 25, 1), 200);
+	const page = Math.max(f.page ?? 1, 1);
+	const where = filterWhere(f);
+	const order = {
+		oldest: [asc(o.entryDate), asc(o.id)],
+		newest: [desc(o.createdAt), desc(o.id)],
+		number: [asc(o.objectNumber)],
+		accession: [asc(o.accessionSortKey), asc(o.objectNumber)],
+		title: [asc(o.title), asc(o.id)],
+		updated: [desc(o.updatedAt), desc(o.id)]
+	}[f.sort ?? 'newest'];
+	const typeL = alias(schema.lookup, 'type_l');
+	const [rows, [{ total }]] = await Promise.all([
+		db()
+			.select({
+				id: o.id,
+				objectNumber: o.objectNumber,
+				accessionNumber: o.accessionNumber,
+				title: o.title,
+				description: o.description,
+				status: o.status,
+				decision: o.decision,
+				decisionAt: o.decisionAt,
+				visibility: o.visibility,
+				entryDate: o.entryDate,
+				receiptNumber: o.receiptNumber,
+				accessionedAt: o.accessionedAt,
+				objectTypeId: o.objectTypeId,
+				objectType: typeL.label,
+				locationId: o.currentLocationId,
+				parentId: o.parentId,
+				partyName: schema.party.name,
+				primaryMediaId: primaryMedia.id,
+				primaryReady: sql<boolean>`${primaryMedia.derivativeStatus} = 'ready'`,
+				parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`
+			})
+			.from(o)
+			.leftJoin(typeL, eq(typeL.id, o.objectTypeId))
+			.leftJoin(schema.party, eq(schema.party.id, o.entryPartyId))
+			.leftJoin(primaryMedia, and(eq(primaryMedia.objectId, o.id), eq(primaryMedia.isPrimary, true), eq(primaryMedia.active, true)))
+			.where(where)
+			.orderBy(...order)
+			.limit(pageSize)
+			.offset((page - 1) * pageSize),
+		db().select({ total: count() }).from(o).where(where)
+	]);
+	return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+export async function countObjects(f: ObjectFilters): Promise<number> {
+	const [{ n }] = await db().select({ n: count() }).from(o).where(filterWhere(f));
+	return n;
+}
+
+/** Ids of every object matching a filter (for "select all matching"). */
+export async function matchingIds(f: ObjectFilters, limit = 5000): Promise<number[]> {
+	const rows = await db().select({ id: o.id }).from(o).where(filterWhere(f)).limit(limit);
+	return rows.map((r) => r.id);
+}
+
+// ---------------------------------------------------------------------------
+// One record
+// ---------------------------------------------------------------------------
+
+export async function getObjectByNumber(objectNumber: string) {
+	const [row] = await db().select().from(o).where(eq(o.objectNumber, objectNumber));
+	if (!row) return null;
+	const ids = [row.entryPartyId, row.acquisitionPartyId].filter((x): x is number => !!x);
+	const userIds = [row.createdBy, row.updatedBy, row.decisionBy, row.accessionedBy].filter((x): x is string => !!x);
+	const [parties, users, parent, parts, group, events] = await Promise.all([
+		ids.length ? db().select().from(schema.party).where(inArray(schema.party.id, ids)) : [],
+		userIds.length
+			? db().select({ id: schema.user.id, name: schema.user.name }).from(schema.user).where(inArray(schema.user.id, userIds))
+			: [],
+		row.parentId
+			? db().select({ id: o.id, objectNumber: o.objectNumber, accessionNumber: o.accessionNumber, title: o.title }).from(o).where(eq(o.id, row.parentId))
+			: [],
+		db()
+			.select({ id: o.id, objectNumber: o.objectNumber, accessionNumber: o.accessionNumber, title: o.title, status: o.status, locationId: o.currentLocationId })
+			.from(o)
+			.where(and(eq(o.parentId, row.id), ne(o.status, 'deleted')))
+			.orderBy(asc(o.accessionSortKey), asc(o.objectNumber)),
+		row.collectionGroupId
+			? db().select({ id: schema.collectionGroup.id, name: schema.collectionGroup.name }).from(schema.collectionGroup).where(eq(schema.collectionGroup.id, row.collectionGroupId))
+			: [],
+		db()
+			.select({
+				id: schema.procedureEvent.id,
+				type: schema.procedureEvent.type,
+				at: schema.procedureEvent.at,
+				eventDate: schema.procedureEvent.eventDate,
+				notes: schema.procedureEvent.notes,
+				details: schema.procedureEvent.details,
+				firstName: schema.user.firstName,
+				lastName: schema.user.lastName
+			})
+			.from(schema.procedureEvent)
+			.leftJoin(schema.user, eq(schema.user.id, schema.procedureEvent.userId))
+			.where(eq(schema.procedureEvent.objectId, row.id))
+			.orderBy(desc(schema.procedureEvent.at), desc(schema.procedureEvent.id))
+	]);
+	const userName = (id: string | null) => users.find((u) => u.id === id)?.name ?? null;
+	return {
+		object: row,
+		entryParty: parties.find((p) => p.id === row.entryPartyId) ?? null,
+		acquisitionParty: parties.find((p) => p.id === row.acquisitionPartyId) ?? null,
+		parent: parent[0] ?? null,
+		parts,
+		group: group[0] ?? null,
+		events,
+		names: {
+			createdBy: userName(row.createdBy),
+			updatedBy: userName(row.updatedBy),
+			decisionBy: userName(row.decisionBy),
+			accessionedBy: userName(row.accessionedBy)
+		}
+	};
+}
+
+export async function objectChangeLog(id: number) {
+	return db()
+		.select({
+			id: schema.auditLog.id,
+			at: schema.auditLog.at,
+			action: schema.auditLog.action,
+			changes: schema.auditLog.changes,
+			note: schema.auditLog.note,
+			firstName: schema.user.firstName,
+			lastName: schema.user.lastName
+		})
+		.from(schema.auditLog)
+		.leftJoin(schema.user, eq(schema.user.id, schema.auditLog.userId))
+		.where(and(eq(schema.auditLog.tableName, 'object'), eq(schema.auditLog.recordId, String(id))))
+		.orderBy(desc(schema.auditLog.id))
+		.limit(200);
+}
+
+/** Small object picker data (for "Part of"), searching by number or title. */
+export async function findObjects(q: string, limit = 20) {
+	const like = `%${q.trim().replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+	return db()
+		.select({ id: o.id, objectNumber: o.objectNumber, accessionNumber: o.accessionNumber, title: o.title })
+		.from(o)
+		.where(and(ne(o.status, 'deleted'), or(ilike(o.objectNumber, like), ilike(o.accessionNumber, like), ilike(o.title, like))))
+		.orderBy(asc(o.objectNumber))
+		.limit(limit);
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
+export async function dashboardCounts(waitingDays: number, year: number) {
+	const n = (where: SQL | undefined) =>
+		db()
+			.select({ n: count() })
+			.from(o)
+			.where(where)
+			.then((r) => r[0]?.n ?? 0);
+	const inEntry = inArray(o.status, ['received', 'under_review']);
+	const records = getSetting('records');
+	const valuationYears = (await records).valuationYears ?? 5;
+	const [received, review, waiting, approved, declined, accessioned, accessionedYear, missingCore, noImage, publicCount, inIntake, valuationOld, last] =
+		await Promise.all([
+			n(eq(o.status, 'received')),
+			n(and(eq(o.status, 'under_review'), isNull(o.decision))),
+			n(and(inEntry, isNull(o.decision), sql`${o.entryDate} < (current_date - ${waitingDays}::int)`)),
+			n(and(inEntry, eq(o.decision, 'approved'))),
+			n(and(inEntry, eq(o.decision, 'declined'))),
+			n(eq(o.status, 'accessioned')),
+			n(and(eq(o.status, 'accessioned'), sql`extract(year from ${o.accessionedAt}) = ${year}`)),
+			n(and(eq(o.status, 'accessioned'), or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, '')))),
+			n(and(eq(o.status, 'accessioned'), sql`NOT EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`)),
+			n(and(eq(o.status, 'accessioned'), eq(o.visibility, 'public'))),
+			records.then((r) => (r.intakeLocationId ? n(and(eq(o.currentLocationId, r.intakeLocationId), ne(o.status, 'deleted'), ne(o.status, 'exited'))) : 0)),
+			n(
+				and(
+					eq(o.status, 'accessioned'),
+					sql`EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active)`,
+					sql`NOT EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active AND v.valued_on > current_date - make_interval(years => ${valuationYears}::int))`
+				)
+			),
+			db()
+				.select({ a: o.accessionNumber })
+				.from(o)
+				.where(isNotNull(o.accessionedAt))
+				.orderBy(desc(o.accessionedAt), desc(o.accessionSortKey))
+				.limit(1)
+		]);
+	return {
+		received,
+		review,
+		waiting,
+		approved,
+		declined,
+		accessioned,
+		accessionedYear,
+		missingCore,
+		noImage,
+		publicCount,
+		inIntake,
+		valuationOld,
+		lastAccession: last[0]?.a ?? null
+	};
+}

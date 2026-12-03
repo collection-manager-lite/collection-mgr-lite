@@ -5,10 +5,12 @@ import { db, schema } from './db';
 
 /**
  * Settings are read on almost every request (branding, features), so they are
- * cached in memory. This app runs as a single process, so invalidating the
- * cache on save is enough.
+ * cached in memory. Saving clears the cache, and it also reloads every 30 seconds.
  */
 let cache: Partial<SettingsMap> | null = null;
+let loadedAt = 0;
+/** Changes made outside this process, such as by cml-seed, show within this time. */
+const CACHE_MS = 30_000;
 
 async function loadAll(): Promise<Partial<SettingsMap>> {
 	const rows = await db().select().from(schema.setting);
@@ -21,7 +23,10 @@ async function loadAll(): Promise<Partial<SettingsMap>> {
 }
 
 export async function getSetting<K extends SettingsKey>(key: K): Promise<SettingsMap[K]> {
-	if (!cache) cache = await loadAll();
+	if (!cache || Date.now() - loadedAt > CACHE_MS) {
+		cache = await loadAll();
+		loadedAt = Date.now();
+	}
 	return structuredClone(cache[key] as SettingsMap[K]);
 }
 

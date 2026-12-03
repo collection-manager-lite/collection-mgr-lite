@@ -12,7 +12,7 @@ Only Admins can build and change the location tree; you find it under **Location
 ## Add a location
 
 1. Choose **Add location** for a top level place, or **Inside** on an existing row to add a place within it.
-2. Give it a name and choose its kind.
+2. Give it a **code** and a name, and choose its kind. The code is short and unique, such as `STORE-B2`; it is suggested from the name and you can change it. CSV imports refer to locations by code, and an import is rejected if any code does not exist, so build the tree before importing.
 3. Turn on **Public display** if visitors can see objects there.
 
 ## Change the order or move a location
@@ -21,7 +21,7 @@ Use the up and down arrows to reorder places at the same level. To move a locati
 
 ## Retire a location
 
-Locations are never deleted. **Retire** hides a location you no longer use; turn on **Show retired** to see and restore it. You must retire or move the places inside it first.
+Locations are never deleted. **Retire** hides a location you no longer use; turn on **Show retired** to see and restore it. You must retire or move the places inside it, and move out any objects, first.
 
 ## Intake
 

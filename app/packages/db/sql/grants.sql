@@ -16,3 +16,8 @@ REVOKE UPDATE ON TABLE "audit_log" FROM :app_role;
 
 -- Migration bookkeeping is not the app's business.
 REVOKE ALL ON ALL TABLES IN SCHEMA drizzle FROM :app_role;
+
+-- Background jobs (pg-boss) keep their own tables in the pgboss schema, owned
+-- by the app so it can create and tidy them. No collection data lives there.
+CREATE SCHEMA IF NOT EXISTS pgboss AUTHORIZATION :app_role;
+ALTER SCHEMA pgboss OWNER TO :app_role;

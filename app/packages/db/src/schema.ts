@@ -1,9 +1,10 @@
 /**
  * Database schema for Collection Manager Lite.
  *
- * Phase 0 holds the foundation tables: staff users and Better Auth's own
- * tables, settings, the location tree, Admin pick lists and the audit log.
- * Object, media, party and the other collection tables arrive in Phase 1.
+ * Phase 0: staff users and Better Auth's own tables, settings, the location
+ * tree, Admin pick lists and the audit log.
+ * Phase 1: objects, parties, collection groups, movements, procedure events,
+ * media, rights statements and valuations.
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -19,7 +20,9 @@ import {
 	check,
 	index,
 	integer,
+	date,
 	jsonb,
+	numeric,
 	pgEnum,
 	pgTable,
 	text,
@@ -140,6 +143,8 @@ export const location = pgTable(
 	{
 		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
 		parentId: integer('parent_id').references((): AnyPgColumn => location.id),
+		/** Short unique code, for example STORE-A-B3. Used in CSV import and on labels. */
+		code: text('code').notNull(),
 		name: text('name').notNull(),
 		kind: locationKindEnum('kind').notNull().default('room'),
 		description: text('description'),
@@ -152,6 +157,7 @@ export const location = pgTable(
 	},
 	(t) => [
 		index('location_parent_idx').on(t.parentId),
+		uniqueIndex('location_code_uq').on(sql`upper(${t.code})`),
 		check('location_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`)
 	]
 );
@@ -169,6 +175,7 @@ export const lookupListEnum = pgEnum('lookup_list', [
 	'acquisition_method',
 	'entry_reason'
 ]);
+
 
 /** All Admin managed pick lists. Retired values stay on old records. */
 export const lookup = pgTable(
@@ -203,4 +210,284 @@ export const auditLog = pgTable(
 		note: text('note')
 	},
 	(t) => [index('audit_log_record_idx').on(t.tableName, t.recordId), index('audit_log_at_idx').on(t.at)]
+);
+
+// ---------------------------------------------------------------------------
+// Phase 1: core records
+// ---------------------------------------------------------------------------
+
+export const visibilityEnum = pgEnum('visibility', ['public', 'private', 'restricted']);
+
+/**
+ * Object status, changed only by action buttons (see the design plan):
+ * received > under_review > accessioned > exited, plus deleted (entered in
+ * error, only before accessioning, Admin can restore).
+ */
+export const objectStatusEnum = pgEnum('object_status', ['received', 'under_review', 'accessioned', 'exited', 'deleted']);
+
+/** Acquisition decision taken while an object is in Object entry. */
+export const decisionEnum = pgEnum('acquisition_decision', ['approved', 'declined']);
+
+export const partyKindEnum = pgEnum('party_kind', ['person', 'organisation', 'unknown']);
+
+/** People and organisations. Contact details are staff only, never public. */
+export const party = pgTable(
+	'party',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		name: text('name').notNull(),
+		kind: partyKindEnum('kind').notNull().default('person'),
+		email: text('email'),
+		phone: text('phone'),
+		address: text('address'),
+		notes: text('notes'),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [index('party_name_idx').on(t.name)]
+);
+
+/** A collection received as a whole, such as a pottery collection. */
+export const collectionGroup = pgTable('collection_group', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	name: text('name').notNull(),
+	description: text('description'),
+	sourcePartyId: integer('source_party_id').references(() => party.id),
+	acquisitionReference: text('acquisition_reference'),
+	visibility: visibilityEnum('visibility').notNull().default('private'),
+	active: boolean('active').notNull().default(true),
+	createdBy: text('created_by').references(() => user.id),
+	updatedBy: text('updated_by').references(() => user.id),
+	...timestamps
+});
+
+/** Reusable rights statements (Creative Commons and others). Admin managed. */
+export const rights = pgTable('rights', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	label: text('label').notNull(),
+	licenceCode: text('licence_code'),
+	url: text('url'),
+	holder: text('holder'),
+	notes: text('notes'),
+	sortOrder: integer('sort_order').notNull().default(0),
+	active: boolean('active').notNull().default(true),
+	...timestamps
+});
+
+export const objectNumberSeq = 'object_number_seq';
+export const receiptNumberSeq = 'receipt_number_seq';
+
+/** One collection item or assembly. */
+export const object = pgTable(
+	'object',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		/** Permanent number given at entry, for example OBJ-000123. Never changes. */
+		objectNumber: text('object_number').notNull().unique(),
+		accessionNumber: text('accession_number').unique(),
+		/** Hidden key so 2026.3.10 sorts after 2026.3.9. */
+		accessionSortKey: text('accession_sort_key'),
+		status: objectStatusEnum('status').notNull().default('received'),
+		/** Status to go back to when an Admin restores a Deleted object. */
+		statusBeforeDelete: objectStatusEnum('status_before_delete'),
+
+		title: text('title').notNull(),
+		description: text('description'),
+		objectTypeId: integer('object_type_id').references(() => lookup.id),
+		materialIds: integer('material_ids').array().notNull().default(sql`'{}'::integer[]`),
+		subjectTags: text('subject_tags').array().notNull().default(sql`'{}'::text[]`),
+		maker: text('maker'),
+		/** Free text, for example "about 1920s". */
+		dateMade: text('date_made'),
+		dateMadeFrom: integer('date_made_from'),
+		dateMadeTo: integer('date_made_to'),
+		/** Dimensions are stored in millimetres and grams whatever the display units. */
+		heightMm: numeric('height_mm', { mode: 'number' }),
+		widthMm: numeric('width_mm', { mode: 'number' }),
+		depthMm: numeric('depth_mm', { mode: 'number' }),
+		weightG: numeric('weight_g', { mode: 'number' }),
+		dimensionsNote: text('dimensions_note'),
+		creditLine: text('credit_line'),
+		conditionId: integer('condition_id').references(() => lookup.id),
+		conditionNote: text('condition_note'),
+		conditionDate: date('condition_date'),
+		inscription: text('inscription'),
+		notes: text('notes'),
+
+		parentId: integer('parent_id').references((): AnyPgColumn => object.id),
+		collectionGroupId: integer('collection_group_id').references(() => collectionGroup.id),
+		currentLocationId: integer('current_location_id')
+			.notNull()
+			.references(() => location.id),
+		visibility: visibilityEnum('visibility').notNull().default('private'),
+		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
+		restrictedNote: text('restricted_note'),
+
+		customText1: text('custom_text_1'),
+		customText2: text('custom_text_2'),
+		customText3: text('custom_text_3'),
+		customDate1: date('custom_date_1'),
+		customDate2: date('custom_date_2'),
+
+		// Object entry
+		receiptNumber: text('receipt_number'),
+		entryDate: date('entry_date'),
+		entryReasonId: integer('entry_reason_id').references(() => lookup.id),
+		entryPartyId: integer('entry_party_id').references(() => party.id),
+		entryNote: text('entry_note'),
+		decision: decisionEnum('decision'),
+		decisionAt: timestamp('decision_at', { withTimezone: true }),
+		decisionBy: text('decision_by').references(() => user.id),
+		decisionNote: text('decision_note'),
+
+		// Acquisition and accessioning
+		acquisitionMethodId: integer('acquisition_method_id').references(() => lookup.id),
+		acquisitionPartyId: integer('acquisition_party_id').references(() => party.id),
+		acquisitionDate: date('acquisition_date'),
+		acquisitionNote: text('acquisition_note'),
+		titleTransferred: boolean('title_transferred').notNull().default(false),
+		accessionedAt: timestamp('accessioned_at', { withTimezone: true }),
+		accessionedBy: text('accessioned_by').references(() => user.id),
+
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('object_status_idx').on(t.status),
+		index('object_location_idx').on(t.currentLocationId),
+		index('object_parent_idx').on(t.parentId),
+		index('object_group_idx').on(t.collectionGroupId),
+		index('object_accession_sort_idx').on(t.accessionSortKey),
+		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
+		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),
+		check('object_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
+	]
+);
+
+/** Location history, written automatically on every move. */
+export const movement = pgTable(
+	'movement',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		fromLocationId: integer('from_location_id').references(() => location.id),
+		toLocationId: integer('to_location_id')
+			.notNull()
+			.references(() => location.id),
+		movedAt: timestamp('moved_at', { withTimezone: true }).notNull().defaultNow(),
+		movedBy: text('moved_by').references(() => user.id),
+		reason: text('reason')
+	},
+	(t) => [
+		index('movement_object_idx').on(t.objectId, t.movedAt),
+		index('movement_to_idx').on(t.toLocationId, t.movedAt),
+		index('movement_at_idx').on(t.movedAt)
+	]
+);
+
+export const procedureTypeEnum = pgEnum('procedure_type', [
+	'entry',
+	'review',
+	'approve',
+	'decline',
+	'accession',
+	'accession_number_change',
+	'exit',
+	'delete',
+	'restore'
+]);
+
+/** Spectrum actions taken on an object, in order. */
+export const procedureEvent = pgTable(
+	'procedure_event',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		type: procedureTypeEnum('type').notNull(),
+		at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+		/** The date the action really happened, when different from when it was recorded. */
+		eventDate: date('event_date'),
+		userId: text('user_id').references(() => user.id),
+		notes: text('notes'),
+		/** Extra details, for example the accession number given. */
+		details: jsonb('details')
+	},
+	(t) => [index('procedure_event_object_idx').on(t.objectId, t.at)]
+);
+
+export const mediaKindEnum = pgEnum('media_kind', ['image', 'audio', 'video']);
+export const derivativeStatusEnum = pgEnum('derivative_status', ['pending', 'ready', 'failed', 'none']);
+
+/** Files attached to objects. The files live on the /data/media volume, never in the database. */
+export const media = pgTable(
+	'media',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		kind: mediaKindEnum('kind').notNull(),
+		/** Path relative to the media folder. */
+		originalPath: text('original_path').notNull(),
+		originalFilename: text('original_filename').notNull(),
+		mime: text('mime').notNull(),
+		size: bigint('size', { mode: 'number' }).notNull(),
+		checksum: text('checksum').notNull(),
+		width: integer('width'),
+		height: integer('height'),
+		isPrimary: boolean('is_primary').notNull().default(false),
+		sortOrder: integer('sort_order').notNull().default(0),
+		caption: text('caption'),
+		altText: text('alt_text'),
+		visibility: visibilityEnum('visibility').notNull().default('private'),
+		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
+		rightsId: integer('rights_id').references(() => rights.id),
+		/** { thumb: 'derived/12/thumb.webp', ... } */
+		derivatives: jsonb('derivatives').notNull().default({}),
+		derivativeStatus: derivativeStatusEnum('derivative_status').notNull().default('pending'),
+		derivativeError: text('derivative_error'),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('media_object_idx').on(t.objectId, t.sortOrder),
+		// Hard rule 2: at most one primary media item per object.
+		uniqueIndex('media_one_primary_uq')
+			.on(t.objectId)
+			.where(sql`${t.isPrimary} AND ${t.active}`),
+		check('media_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
+	]
+);
+
+export const valuationTypeEnum = pgEnum('valuation_type', ['insurance', 'market', 'replacement', 'other']);
+
+/** Valuations per object. Staff only: never on the website or API. */
+export const valuation = pgTable(
+	'valuation',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		amount: numeric('amount', { precision: 14, scale: 2, mode: 'number' }).notNull(),
+		currency: text('currency').notNull(),
+		valuedOn: date('valued_on').notNull(),
+		type: valuationTypeEnum('type').notNull().default('insurance'),
+		valuer: text('valuer'),
+		notes: text('notes'),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [index('valuation_object_idx').on(t.objectId, t.valuedOn)]
 );

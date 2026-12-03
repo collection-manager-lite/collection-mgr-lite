@@ -1,0 +1,227 @@
+import { addValuation, CatalogueRuleError, setValuationActive, valuationsFor, VALUATION_TYPES } from '#lib/server/catalogue.ts';
+import {
+	ACCEPT,
+	MediaRuleError,
+	mediaForObject,
+	moveMedia,
+	queueDerivatives,
+	setMediaActive,
+	setPrimary,
+	updateMedia,
+	uploadMedia
+} from '#lib/server/media.ts';
+import {
+	changeAccessionNumber,
+	clearDecision,
+	decide,
+	deleteObject,
+	getObjectByNumber,
+	moveObjects,
+	objectChangeLog,
+	ObjectRuleError,
+	recentMoves,
+	restoreObject,
+	setVisibility,
+	startReview
+} from '#lib/server/objects.ts';
+import { formContext, ids, optDate, optInt, optNum, optStr, str } from '#lib/server/page-data.ts';
+import { db, schema } from '#lib/server/db.ts';
+import { todayIn } from '#lib/format.ts';
+import { error, fail, type RequestEvent } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
+
+const TABS = ['summary', 'media', 'location', 'history', 'valuations', 'parts'] as const;
+
+export async function load({ params, url }) {
+	const rec = await getObjectByNumber(params.number);
+	if (!rec) error(404, `There is no object numbered ${params.number}.`);
+	const t = url.searchParams.get('tab');
+	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
+	const id = rec.object.id;
+	const [ctx, media, moves, valuations, changes] = await Promise.all([
+		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method']),
+		mediaForObject(id, url.searchParams.get('retired') === '1'),
+		recentMoves({ objectId: id, limit: 100 }),
+		valuationsFor(id),
+		tab === 'history' ? objectChangeLog(id) : Promise.resolve([])
+	]);
+	return {
+		...rec,
+		...ctx,
+		tab,
+		media,
+		moves,
+		valuations,
+		changes,
+		accept: ACCEPT,
+		valuationTypes: VALUATION_TYPES,
+		today: todayIn(ctx.display.timeZone),
+		showRetiredMedia: url.searchParams.get('retired') === '1'
+	};
+}
+
+async function objectId(event: RequestEvent<{ number: string }>) {
+	const [row] = await db().select({ id: schema.object.id }).from(schema.object).where(eq(schema.object.objectNumber, event.params.number));
+	if (!row) error(404, 'Object not found.');
+	return row.id;
+}
+
+async function run(fn: () => Promise<string | void>) {
+	try {
+		const ok = await fn();
+		return { ok: ok || 'Saved.' };
+	} catch (err) {
+		if (err instanceof ObjectRuleError || err instanceof MediaRuleError || err instanceof CatalogueRuleError) return fail(400, { error: err.message });
+		throw err;
+	}
+}
+
+function adminOnly(event: RequestEvent) {
+	if (event.locals.user?.role !== 'admin') error(403, 'Only an Admin can do this.');
+}
+
+/** Media actions are checked to belong to this object. */
+async function mediaOf(event: RequestEvent<{ number: string }>, form: FormData) {
+	const oid = await objectId(event);
+	const mid = optInt(form, 'mediaId');
+	const [row] = mid ? await db().select({ objectId: schema.media.objectId }).from(schema.media).where(eq(schema.media.id, mid)) : [];
+	if (!row || row.objectId !== oid) error(404, 'Media not found.');
+	return mid!;
+}
+
+export const actions = {
+	review: async (e) => {
+		const id = await objectId(e);
+		return run(async () => ((await startReview([id], e.locals.user!.id)) ? 'Moved to Under review.' : 'Nothing changed.'));
+	},
+	approve: async (e) => {
+		const id = await objectId(e);
+		const form = await e.request.formData();
+		return run(async () => (await decide([id], 'approved', optStr(form, 'note'), e.locals.user!.id), 'Approved. It now waits in Accessioning.'));
+	},
+	decline: async (e) => {
+		const id = await objectId(e);
+		const form = await e.request.formData();
+		return run(async () => (await decide([id], 'declined', optStr(form, 'note'), e.locals.user!.id), 'Declined. Return it to its owner.'));
+	},
+	undoDecision: async (e) => {
+		const id = await objectId(e);
+		return run(async () => (await clearDecision(id, e.locals.user!.id), 'Decision undone.'));
+	},
+	move: async (e) => {
+		const form = await e.request.formData();
+		const to = optInt(form, 'locationId');
+		if (!to) return fail(400, { error: 'Choose where to move it.' });
+		const id = await objectId(e);
+		return run(async () => {
+			const n = await moveObjects(ids(form).length ? ids(form) : [id], to, optStr(form, 'reason'), form.get('includeParts') === 'on', e.locals.user!.id);
+			return n ? `Moved ${n === 1 ? '' : `${n} objects`}`.trim() + '.' : 'It is already there.';
+		});
+	},
+	visibility: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const v = str(form, 'visibility');
+		const vis = v === 'public' || v === 'restricted' ? v : 'private';
+		return run(async () => (await setVisibility([id], vis, optInt(form, 'restrictedReasonId'), e.locals.user!.id), 'Visibility saved.'));
+	},
+	upload: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const files = form.getAll('files').filter((f): f is File => f instanceof File);
+		return run(async () => {
+			const created = await uploadMedia(id, files, e.locals.user!.id);
+			return `${created.length} file${created.length === 1 ? '' : 's'} added. Image sizes are being made in the background.`;
+		});
+	},
+	mediaUpdate: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		const v = str(form, 'visibility');
+		return run(() =>
+			updateMedia(
+				mid,
+				{
+					caption: optStr(form, 'caption'),
+					altText: optStr(form, 'altText'),
+					visibility: v === 'public' || v === 'restricted' ? v : 'private',
+					restrictedReasonId: optInt(form, 'restrictedReasonId'),
+					rightsId: optInt(form, 'rightsId')
+				},
+				e.locals.user!.id
+			)
+		);
+	},
+	mediaPrimary: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		return run(async () => (await setPrimary(mid, e.locals.user!.id), 'Primary image set.'));
+	},
+	mediaMove: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		return run(async () => (await moveMedia(mid, form.get('direction') === 'up' ? 'up' : 'down', e.locals.user!.id), 'Order changed.'));
+	},
+	mediaRetire: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		return run(async () => (await setMediaActive(mid, false, e.locals.user!.id), 'File retired. Turn on Show retired to see or restore it.'));
+	},
+	mediaRestore: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		return run(async () => (await setMediaActive(mid, true, e.locals.user!.id), 'File restored.'));
+	},
+	mediaRegenerate: async (e) => {
+		const form = await e.request.formData();
+		const mid = await mediaOf(e, form);
+		return run(async () => (await queueDerivatives(mid), 'Making the image sizes again.'));
+	},
+	valuationAdd: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const t = str(form, 'type');
+		const type = (['insurance', 'market', 'replacement', 'other'] as const).find((x) => x === t) ?? 'insurance';
+		return run(async () => {
+			await addValuation(
+				id,
+				{
+					amount: optNum(form, 'amount') ?? NaN,
+					currency: str(form, 'currency').toUpperCase(),
+					valuedOn: optDate(form, 'valuedOn') ?? '',
+					type,
+					valuer: optStr(form, 'valuer'),
+					notes: optStr(form, 'notes')
+				},
+				e.locals.user!.id
+			);
+			return 'Valuation added.';
+		});
+	},
+	valuationRetire: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const vid = optInt(form, 'valuationId');
+		const [row] = vid ? await db().select({ o: schema.valuation.objectId }).from(schema.valuation).where(eq(schema.valuation.id, vid)) : [];
+		if (!row || row.o !== id) error(404, 'Valuation not found.');
+		const active = form.get('active') === '1';
+		return run(async () => (await setValuationActive(vid!, active, e.locals.user!.id), active ? 'Valuation restored.' : 'Valuation retired.'));
+	},
+	delete: async (e) => {
+		adminOnly(e);
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => (await deleteObject(id, str(form, 'reason'), e.locals.user!.id), 'Object deleted. An Admin can restore it.'));
+	},
+	restore: async (e) => {
+		adminOnly(e);
+		const id = await objectId(e);
+		return run(async () => (await restoreObject(id, e.locals.user!.id), 'Object restored.'));
+	},
+	accessionNumber: async (e) => {
+		adminOnly(e);
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => (await changeAccessionNumber(id, str(form, 'accessionNumber'), str(form, 'reason'), e.locals.user!.id), 'Accession number changed.'));
+	}
+};

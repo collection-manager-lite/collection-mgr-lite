@@ -17,4 +17,4 @@ The dashboard shows where every object in the collection sits today. Each card i
 
 The list at the bottom shows the latest changes and who made them. Every change is also kept in the full change history.
 
-In this early version only the Locations card is live. The other cards fill in as recording objects is built.
+The Object entry, Accessioning, Cataloguing, Locations and Media cards are live. The Object exit card fills in when exits are built.

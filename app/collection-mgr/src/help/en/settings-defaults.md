@@ -18,9 +18,12 @@ These settings control how things are shown and numbered. Changing them never ch
 
 Every object gets a permanent **object number** when it first arrives, made from the prefix and a running number, for example OBJ-000123. Changing the prefix only affects new objects.
 
+Each arrival gets a **receipt number**, for example R-000045, shared by all the objects that came in together. Its prefix and length are set here too.
+
 Accessioned objects also get an **accession number** in the form Year.Acquisition.Item, for example 2026.3.1.
 
 ## New records
 
 - **Visibility of new records:** Private is the safest default.
 - **Flag entries waiting longer than:** entries in Object entry older than this show in amber.
+- **Flag valuations older than:** objects whose latest valuation is older than this are counted on the Cataloguing card.

@@ -38,6 +38,9 @@ export interface RegionalSettings {
 export interface NumberingSettings {
 	objectPrefix: string;
 	objectDigits: number;
+	/** Receipt numbers for Object entry, for example R-000042. */
+	receiptPrefix: string;
+	receiptDigits: number;
 	accessionFormat: 'year.acquisition.item';
 }
 
@@ -78,6 +81,30 @@ export interface RecordDefaults {
 	waitingDays: number;
 	/** Location new objects go to. Set by the first migration ("Intake"). */
 	intakeLocationId: number | null;
+	/** Years after which an object's latest valuation is flagged as out of date. */
+	valuationYears: number;
+}
+
+export interface CustomField {
+	/** Empty label means the field is hidden everywhere. */
+	label: string;
+	showOnWebsite: boolean;
+	hint: string;
+}
+
+export interface CustomFieldSettings {
+	text1: CustomField;
+	text2: CustomField;
+	text3: CustomField;
+	date1: CustomField;
+	date2: CustomField;
+}
+
+export interface LicensingSettings {
+	/** Rights statement given to new media. */
+	defaultMediaRightsId: number | null;
+	/** Licence for object descriptions on the website. */
+	objectTextRightsId: number | null;
 }
 
 export interface SystemSettings {
@@ -93,6 +120,8 @@ export interface SettingsMap {
 	email: EmailSettings;
 	mediaSizes: MediaSizeSettings;
 	records: RecordDefaults;
+	customFields: CustomFieldSettings;
+	licensing: LicensingSettings;
 	system: SystemSettings;
 }
 
@@ -120,6 +149,8 @@ export const settingDefaults: SettingsMap = {
 	numbering: {
 		objectPrefix: 'OBJ-',
 		objectDigits: 6,
+		receiptPrefix: 'R-',
+		receiptDigits: 6,
 		accessionFormat: 'year.acquisition.item'
 	},
 	features: {
@@ -152,7 +183,19 @@ export const settingDefaults: SettingsMap = {
 	records: {
 		defaultVisibility: 'private',
 		waitingDays: 30,
-		intakeLocationId: null
+		intakeLocationId: null,
+		valuationYears: 5
+	},
+	customFields: {
+		text1: { label: '', showOnWebsite: false, hint: '' },
+		text2: { label: '', showOnWebsite: false, hint: '' },
+		text3: { label: '', showOnWebsite: false, hint: '' },
+		date1: { label: '', showOnWebsite: false, hint: '' },
+		date2: { label: '', showOnWebsite: false, hint: '' }
+	},
+	licensing: {
+		defaultMediaRightsId: null,
+		objectTextRightsId: null
 	},
 	system: {
 		setupComplete: false,

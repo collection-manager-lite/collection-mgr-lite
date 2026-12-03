@@ -1,0 +1,3 @@
+#!/bin/sh
+# Load sample data for testing, for example: cml-seed hitchhiker. See app/collection-mgr/seed/README.md.
+exec node /opt/cml/collection-mgr/scripts/seed.ts "$@"

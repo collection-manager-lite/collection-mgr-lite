@@ -1,0 +1,18 @@
+---
+title: Editing an object
+summary: Cataloguing an object's core record and the extra detail behind it.
+section: Everyday tasks
+order: 5
+spectrum: Cataloguing
+---
+Choose **Edit** on a record to change it. The **core record** holds the fields most objects need: title, object type, description, maker, date made, materials, size, condition and current visibility. Open **More detail** for subject tags, inscriptions and marks, credit line, staff notes, entry and acquisition details and the custom fields an Admin has turned on.
+
+## Tips
+
+- **Date made** is free text, such as "about 1980". Add **From year** and **To year** so the object can be found by date.
+- **Size** is entered in the units chosen in Settings and stored in millimetres and grams, so changing units later never changes your data.
+- **Condition** comes from a pick list; **Checked on** records when you looked.
+- **Visibility:** Public objects can appear on the website and in the open API. Private objects are staff only. Restricted objects are staff only and need a reason, such as cultural sensitivity or privacy.
+- **Part of** links this object to the whole it belongs to, such as a cup that is part of a tea set.
+
+Choose **Save record**. Every change is kept in the change log on the History tab.

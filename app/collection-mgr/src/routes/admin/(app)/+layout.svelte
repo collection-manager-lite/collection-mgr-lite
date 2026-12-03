@@ -2,7 +2,21 @@
 	import AppHeader from '#lib/components/layout/app-header.svelte';
 	import SideNav from '#lib/components/layout/side-nav.svelte';
 
+	import { afterNavigate, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { toast } from 'svelte-sonner';
+
 	let { data, children } = $props();
+
+	// Pages that redirect after saving pass a short message as ?saved=...
+	afterNavigate(() => {
+		const msg = page.url.searchParams.get('saved');
+		if (!msg) return;
+		toast.success(msg);
+		const u = new URL(page.url.href);
+		u.searchParams.delete('saved');
+		replaceState(u.pathname + u.search, page.state);
+	});
 </script>
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:p-2"

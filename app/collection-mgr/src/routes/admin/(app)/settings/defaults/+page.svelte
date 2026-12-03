@@ -94,6 +94,17 @@
 				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
+				<Label for="receiptPrefix">Receipt number prefix</Label>
+				<Input id="receiptPrefix" name="receiptPrefix" bind:value={n.receiptPrefix} maxlength={12} />
+				<p class="text-xs text-muted-foreground">Each Object entry gets a receipt number, for example <code class="rounded bg-muted px-1">{n.receiptPrefix}{'1'.padStart(Number(n.receiptDigits), '0')}</code>.</p>
+			</div>
+			<div class="grid gap-2">
+				<Label for="receiptDigits">Receipt digits</Label>
+				<NativeSelect class="w-full" id="receiptDigits" name="receiptDigits" bind:value={n.receiptDigits}>
+					{#each [4, 5, 6, 7, 8] as d (d)}<option value={d}>{d} ({'42'.padStart(d, '0')})</option>{/each}
+				</NativeSelect>
+			</div>
+			<div class="grid gap-2">
 				<Label for="accessionFormat">Accession number format</Label>
 				<NativeSelect class="w-full" id="accessionFormat" disabled value="year.acquisition.item"><option value="year.acquisition.item">Year.Acquisition.Item</option></NativeSelect>
 				<p class="text-xs text-muted-foreground">For example <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4</code>; parts of an object add a letter, <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4a</code>.</p>
@@ -112,13 +123,17 @@
 				<NativeSelect class="w-full" id="defaultVisibility" name="defaultVisibility" bind:value={rec.defaultVisibility}>
 					<option value="private">Private (staff only)</option>
 					<option value="public">Public</option>
-					<option value="restricted">Restricted</option>
 				</NativeSelect>
-				<p class="text-xs text-muted-foreground">Private is safest: nothing is published until someone chooses to.</p>
+				<p class="text-xs text-muted-foreground">Private is safest: nothing is published until someone chooses to. Restricted needs a reason, so it is set on each record.</p>
 			</div>
 			<div class="grid gap-2">
 				<Label for="waitingDays">Flag entries waiting longer than</Label>
 				<div class="flex items-center gap-2"><Input id="waitingDays" name="waitingDays" type="number" min={1} max={365} bind:value={rec.waitingDays} class="w-28" /> days</div>
+			</div>
+			<div class="grid gap-2">
+				<Label for="valuationYears">Flag valuations older than</Label>
+				<div class="flex items-center gap-2"><Input id="valuationYears" name="valuationYears" type="number" min={1} max={50} bind:value={rec.valuationYears} class="w-28" /> years</div>
+				<p class="text-xs text-muted-foreground">Shown on the Cataloguing card so insurance values are kept up to date.</p>
 			</div>
 		</div>
 	</section>

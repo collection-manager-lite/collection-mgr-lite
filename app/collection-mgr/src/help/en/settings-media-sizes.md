@@ -1,0 +1,13 @@
+---
+title: Media sizes
+summary: The image sizes made from every upload, and whether originals can be downloaded.
+section: Admin guide
+order: 76
+---
+When you upload an image the original is kept exactly as it was, and smaller copies are made in the background for lists, record pages and the website.
+
+For each size (**thumbnail**, **medium** and **large**) set the longest edge in pixels, the **format** (WebP, JPEG or AVIF). Location details (GPS) are removed from the copies, never from the original.
+
+**Allow the public to download originals** is off by default.
+
+After changing sizes, choose **Make all sizes again** to remake the copies for every image. This runs in the background and may take a while for a large collection. A single object's copies can be remade from its Media tab with **Make sizes again**.

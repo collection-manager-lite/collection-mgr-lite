@@ -2,6 +2,12 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* bits-ui marks state with data-state="...", while the shadcn-svelte classes use data-checked, data-open and so on. These variants accept both. */
+@custom-variant data-checked (&:is([data-state='checked'], [data-checked]));
+@custom-variant data-unchecked (&:is([data-state='unchecked'], [data-unchecked]));
+@custom-variant data-open (&:is([data-state='open'], [data-open]));
+@custom-variant data-closed (&:is([data-state='closed'], [data-closed]));
+@custom-variant data-active (&:is([data-state='active'], [data-active]));
 
 /*
  * Theme tokens follow shadcn-svelte's names so its component patterns work

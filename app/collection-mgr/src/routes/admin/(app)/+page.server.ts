@@ -1,5 +1,8 @@
 import { db, schema } from '#lib/server/db.ts';
 import { getSettings } from '#lib/server/settings.ts';
+import { dashboardCounts } from '#lib/server/objects.ts';
+import { mediaAttentionCounts } from '#lib/server/media.ts';
+import { todayIn } from '#lib/format.ts';
 import { and, count, desc, eq, inArray } from 'drizzle-orm';
 
 export async function load() {
@@ -24,28 +27,48 @@ export async function load() {
 			.leftJoin(schema.user, eq(schema.user.id, schema.auditLog.userId))
 			.orderBy(desc(schema.auditLog.id))
 			.limit(6),
-		getSettings('features', 'regional')
+		getSettings('features', 'regional', 'records')
 	]);
+	const year = Number(todayIn(settings.regional.timeZone).slice(0, 4));
+	const [objects, media] = await Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts()]);
 	// Show names, not ids, in Recent activity.
 	const userIds = recent.filter((r) => r.table === 'user').map((r) => r.recordId);
 	const locIds = recent.filter((r) => r.table === 'location').map((r) => Number(r.recordId));
-	const [users, locations] = await Promise.all([
+	const objIds = recent.filter((r) => r.table === 'object').map((r) => Number(r.recordId));
+	const [users, locations, objs] = await Promise.all([
 		userIds.length
 			? d.select({ id: schema.user.id, name: schema.user.name }).from(schema.user).where(inArray(schema.user.id, userIds))
 			: [],
 		locIds.length
 			? d.select({ id: schema.location.id, name: schema.location.name }).from(schema.location).where(inArray(schema.location.id, locIds))
+			: [],
+		objIds.length
+			? d
+					.select({ id: schema.object.id, name: schema.object.objectNumber, title: schema.object.title })
+					.from(schema.object)
+					.where(inArray(schema.object.id, objIds))
 			: []
 	]);
 	const labels = new Map<string, string>([
 		...users.map((u) => [`user:${u.id}`, u.name] as [string, string]),
-		...locations.map((l) => [`location:${l.id}`, l.name] as [string, string])
+		...locations.map((l) => [`location:${l.id}`, l.name] as [string, string]),
+		...objs.map((o) => [`object:${o.id}`, `${o.name} ${o.title}`] as [string, string])
 	]);
+	const objectNumbers = new Map(objs.map((o) => [String(o.id), o.name]));
 	return {
 		counts: { locations: locs?.n ?? 0, displayLocations: display?.n ?? 0 },
+		objects,
+		media,
+		waitingDays: settings.records.waitingDays,
+		valuationYears: settings.records.valuationYears,
+		year,
 		features: settings.features,
 		timeZone: settings.regional.timeZone,
 		dateFormat: settings.regional.dateFormat,
-		recent: recent.map((r) => ({ ...r, label: labels.get(`${r.table}:${r.recordId}`) ?? r.recordId }))
+		recent: recent.map((r) => ({
+			...r,
+			label: labels.get(`${r.table}:${r.recordId}`) ?? r.recordId,
+			href: r.table === 'object' && objectNumbers.has(r.recordId) ? `/admin/objects/${objectNumbers.get(r.recordId)}` : null
+		}))
 	};
 }

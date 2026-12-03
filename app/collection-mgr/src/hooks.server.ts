@@ -2,7 +2,9 @@ import { building } from '$app/env';
 import { auth, type SessionUser } from '#lib/server/auth.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { error, redirect } from '@sveltejs/kit';
-import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import { startJobs } from '#lib/server/jobs.ts';
+import { sweepPendingDerivatives } from '#lib/server/media.ts';
+import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
 const PUBLIC_ADMIN = ['/admin/signin', '/admin/setup', '/admin/branding/'];
@@ -75,4 +77,10 @@ export const handleError: HandleServerError = ({ error: err, kind }) => {
 	if (kind === 'framework' || kind === 'validation') return { ...(err as App.Error), errorId };
 	console.error(`[error ${errorId}]`, err);
 	return { message: 'Something went wrong on the server.', errorId };
+};
+
+/** Start the background queue (image sizes) with the server. */
+export const init: ServerInit = async () => {
+	if (building) return;
+	void startJobs().then((b) => (b ? sweepPendingDerivatives() : 0)).catch((e) => console.error('[jobs]', e));
 };

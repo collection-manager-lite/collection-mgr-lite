@@ -40,11 +40,13 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages ./packages
 COPY --from=build /app/collection-mgr/package.json ./collection-mgr/package.json
 COPY --from=build /app/collection-mgr/build ./collection-mgr/build
-COPY --from=build /app/collection-mgr/scripts/recover.ts ./collection-mgr/scripts/recover.ts
+COPY --from=build /app/collection-mgr/scripts/recover.ts /app/collection-mgr/scripts/seed.ts ./collection-mgr/scripts/
+COPY --from=build /app/collection-mgr/src/lib/numbering.ts ./collection-mgr/src/lib/numbering.ts
+COPY --from=build /app/collection-mgr/seed ./collection-mgr/seed
 COPY --from=build /app/website ./website
 COPY docker/Caddyfile docker/entrypoint.sh ./docker/
-COPY docker/cml-recover /usr/local/bin/cml-recover
-RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover
+COPY docker/cml-recover docker/cml-seed /usr/local/bin/
+RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed
 
 VOLUME ["/data"]
 EXPOSE 80 443

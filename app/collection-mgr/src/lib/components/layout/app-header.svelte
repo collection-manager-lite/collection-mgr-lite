@@ -5,6 +5,7 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Moon from '@lucide/svelte/icons/moon';
+	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { toggleMode } from 'mode-watcher';
 	import BrandMark from './brand-mark.svelte';
@@ -50,7 +51,20 @@
 		</span>
 	</a>
 
-	<div class="ml-auto flex items-center gap-1 sm:gap-2">
+	<form action="/admin/objects" method="GET" role="search" class="ml-auto hidden max-w-xs flex-1 md:block">
+		<input type="hidden" name="status" value="all" />
+		<label class="relative block">
+			<span class="sr-only">Search all objects</span>
+			<Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 opacity-70" />
+			<input
+				name="q"
+				type="search"
+				placeholder="Search number, title, maker"
+				class="h-9 w-full rounded-md border border-white/25 bg-white/10 pr-3 pl-8 text-sm placeholder:text-current placeholder:opacity-70 focus:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+			/>
+		</label>
+	</form>
+	<div class="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
 		<a href="/admin/help" class="hidden h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-white/10 sm:inline-flex">
 			<CircleHelp class="size-[18px]" /> Help
 		</a>

@@ -2,6 +2,7 @@
 export interface LocationRow {
 	id: number;
 	parentId: number | null;
+	code: string;
 	name: string;
 	kind: string;
 	sortOrder: number;
@@ -14,6 +15,11 @@ export interface LocationNode extends LocationRow {
 	children: LocationNode[];
 	depth: number;
 	path: string;
+}
+
+/** Display label used in pickers: "Main Hall > Case 3 (CASE-3)". */
+export function locationLabel(n: { path: string; code: string }): string {
+	return `${n.path} (${n.code})`;
 }
 
 export function buildTree(rows: LocationRow[]): LocationNode[] {

@@ -9,13 +9,15 @@ import {
 	type LocationInput
 } from '#lib/server/locations.ts';
 import { getSetting } from '#lib/server/settings.ts';
+import { objectCountsByLocation } from '#lib/server/objects.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load({ url }) {
 	const showRetired = url.searchParams.get('retired') === '1';
 	const tree = await locationTree(showRetired);
 	const { intakeLocationId } = await getSetting('records');
-	return { rows: flatten(tree), showRetired, intakeLocationId, kinds: LOCATION_KINDS };
+	const counts = await objectCountsByLocation();
+	return { rows: flatten(tree), showRetired, intakeLocationId, kinds: LOCATION_KINDS, counts };
 }
 
 const KIND_VALUES = new Set<string>(LOCATION_KINDS.map((k) => k.value));
@@ -24,6 +26,7 @@ function readInput(form: FormData): LocationInput {
 	const kind = String(form.get('kind') ?? 'room');
 	const parent = String(form.get('parentId') ?? '');
 	return {
+		code: String(form.get('code') ?? ''),
 		name: String(form.get('name') ?? ''),
 		kind: (KIND_VALUES.has(kind) ? kind : 'room') as LocationInput['kind'],
 		parentId: parent ? Number(parent) : null,

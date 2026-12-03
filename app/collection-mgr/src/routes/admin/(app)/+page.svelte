@@ -9,10 +9,20 @@
 		Number(new Intl.DateTimeFormat('en-AU', { hour: 'numeric', hourCycle: 'h23', timeZone: data.timeZone }).format(new Date()))
 	);
 	const greeting = $derived(hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
-	const soon = 'Arrives in the next build phase';
+	const o = $derived(data.objects);
 
 	const describe = (r: (typeof data.recent)[number]) => {
-		const what: Record<string, string> = { user: 'User', location: 'Location' };
+		const what: Record<string, string> = {
+			user: 'User',
+			location: 'Location',
+			object: 'Object',
+			media: 'Media',
+			lookup: 'Pick list value',
+			rights: 'Rights statement',
+			collection_group: 'Collection',
+			valuation: 'Valuation',
+			party: 'Contact'
+		};
 		const groups: Record<string, string> = {
 			branding: 'Branding',
 			email: 'Email settings',
@@ -21,14 +31,26 @@
 			numbering: 'Numbering',
 			records: 'New record defaults',
 			system: 'Setup',
-			mediaSizes: 'Media sizes'
+			mediaSizes: 'Media sizes',
+			customFields: 'Custom fields',
+			licensing: 'Licence defaults'
 		};
 		const verb: Record<string, string> = {
 			create: 'added',
 			update: 'changed',
 			retire: 'retired',
 			restore: 'restored',
-			reorder: 'reordered'
+			reorder: 'reordered',
+			status: 'moved to review',
+			approve: 'approved',
+			decline: 'declined',
+			'undo-decision': 'decision undone',
+			accession: 'accessioned',
+			'accession-number': 'accession number changed',
+			move: 'moved',
+			delete: 'deleted',
+			primary: 'made primary',
+			regenerate: 'sizes made again'
 		};
 		if (r.table === 'setting') return r.recordId === 'system' ? 'Setup completed' : `${groups[r.recordId] ?? r.recordId} changed`;
 		if (r.action === 'recovery-code') return `Recovery sign in code printed for ${r.label}`;
@@ -51,41 +73,41 @@
 	<StageCard
 		stage={1}
 		title="Object entry"
-		count={0}
-		countLabel="objects in onboarding"
+		count={o.received + o.review}
+		countLabel="objects waiting for a decision"
 		helpTopic="stage-object-entry"
 		rows={[
-			{ label: 'Received, not yet reviewed', value: 0 },
-			{ label: 'Under review', value: 0 },
-			{ label: 'Waiting more than 30 days', value: 0 }
+			{ label: 'Received, not yet reviewed', value: o.received },
+			{ label: 'Under review', value: o.review },
+			{ label: `Waiting more than ${data.waitingDays} days`, value: o.waiting, attention: o.waiting > 0 }
 		]}
-		note={soon}
+		link={{ href: '/admin/entry', label: 'Record or review entries' }}
 	/>
 	<StageCard
 		stage={2}
 		title="Acquisition and accessioning"
-		count={0}
-		countLabel="awaiting a decision"
+		count={o.approved}
+		countLabel="approved, waiting for a number"
 		helpTopic="stage-accessioning"
 		rows={[
-			{ label: 'Approved, needs accession number', value: 0 },
-			{ label: 'Accessioned this year', value: 0 },
-			{ label: 'Last accession number', value: 'None yet' }
+			{ label: 'Approved, needs accession number', value: o.approved, attention: o.approved > 0 },
+			{ label: `Accessioned in ${data.year}`, value: o.accessionedYear },
+			{ label: 'Last accession number', value: o.lastAccession ?? 'None yet' }
 		]}
-		note={soon}
+		link={{ href: '/admin/accessioning', label: 'Accession objects' }}
 	/>
 	<StageCard
 		stage={3}
 		title="Cataloguing"
-		count={0}
+		count={o.accessioned}
 		countLabel="accessioned objects"
 		helpTopic="stage-cataloguing"
 		rows={[
-			{ label: 'Records complete', value: '0%' },
-			{ label: 'Missing description or type', value: 0 },
-			{ label: 'Valuation older than 5 years', value: 0 }
+			{ label: 'Records complete', value: o.accessioned ? `${Math.round(((o.accessioned - Math.max(o.missingCore, o.noImage)) / o.accessioned) * 100)}%` : 'None yet' },
+			{ label: 'Missing description or type', value: o.missingCore, attention: o.missingCore > 0 },
+			{ label: `Valuation older than ${data.valuationYears} years`, value: o.valuationOld, attention: o.valuationOld > 0 }
 		]}
-		note={soon}
+		link={{ href: '/admin/objects', label: 'Find an object' }}
 	/>
 	<StageCard
 		stage={4}
@@ -95,36 +117,36 @@
 		helpTopic="stage-locations"
 		rows={[
 			{ label: 'Public display locations', value: data.counts.displayLocations },
-			{ label: 'Objects in storage', value: 0 },
-			{ label: 'Objects still in Intake', value: 0 }
+			{ label: 'Objects in the collection', value: o.accessioned },
+			{ label: 'Objects still in Intake', value: o.inIntake, attention: o.inIntake > 0 }
 		]}
-		link={data.user.role === 'admin' ? { href: '/admin/locations', label: 'Open locations' } : null}
+		link={{ href: '/admin/movement', label: 'Move objects' }}
 	/>
 	<StageCard
 		stage={5}
 		title="Media and publishing"
-		count={0}
+		count={data.media.total}
 		countLabel="images and files"
 		helpTopic="stage-media"
 		rows={[
-			{ label: 'Objects without a primary image', value: 0 },
-			{ label: 'Objects marked Public', value: 0 },
+			{ label: 'Objects without a primary image', value: o.noImage, attention: o.noImage > 0 },
+			{ label: 'Objects marked Public', value: o.publicCount },
 			{ label: 'Public website', value: data.features.publicWebsite ? 'On' : 'Off' }
 		]}
-		note={soon}
+		link={{ href: '/admin/media', label: 'Open media' }}
 	/>
 	<StageCard
 		stage={6}
 		title="Object exit"
-		count={0}
-		countLabel="exits in progress"
+		count={o.declined}
+		countLabel="declined, waiting to be returned"
 		helpTopic="stage-exit"
 		rows={[
-			{ label: 'Exited this year', value: 0 },
+			{ label: 'Declined in Object entry', value: o.declined },
 			{ label: 'Returned to owner', value: 0 },
 			{ label: 'Transferred or disposed', value: 0 }
 		]}
-		note={soon}
+		note="Recording exits arrives in the next build phase"
 	/>
 </div>
 
@@ -134,7 +156,7 @@
 		<ul class="mt-3 divide-y text-sm">
 			{#each data.recent as r (r.id)}
 				<li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-					<span>{describe(r)}</span>
+					{#if r.href}<a href={r.href} class="hover:underline">{describe(r)}</a>{:else}<span>{describe(r)}</span>{/if}
 					<span class="text-muted-foreground"
 						>{r.firstName ? `${r.firstName} ${r.lastName}` : 'System'}, {formatDateTime(r.at, data.dateFormat, data.timeZone)}</span
 					>

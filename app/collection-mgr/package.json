@@ -14,14 +14,17 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:help": "node scripts/check-help.ts",
     "test": "vitest run",
-    "mail:dev": "node scripts/dev-mail-server.ts"
+    "mail:dev": "node scripts/dev-mail-server.ts",
+    "seed": "node scripts/seed.ts"
   },
   "dependencies": {
     "@cml/db": "*",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "marked": "^18.4.0",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.3",
+    "pg-boss": "^12.40.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.4",

@@ -4,6 +4,7 @@ import { buildTree, flatten, wouldCreateCycle } from '../src/lib/server/location
 const row = (id: number, parentId: number | null, name: string, sortOrder = 10) => ({
 	id,
 	parentId,
+	code: `L${id}`,
 	name,
 	kind: 'room',
 	sortOrder,

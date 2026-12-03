@@ -1,0 +1,6 @@
+code,name,kind,parent_code,public_display,notes
+INTAKE,Intake,storage,,no,New arrivals wait here until they are moved.
+HALL,Display Hall,building,,yes,
+FOYER,Foyer,room,HALL,yes,
+EXHIB,Exhibition Room,room,HALL,yes,
+STORE,Storeroom,storage,,no,

@@ -15,6 +15,7 @@
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Plus from '@lucide/svelte/icons/plus';
 	import type { SubmitFunction } from '$app/forms';
+	import { normaliseLocationCode, suggestLocationCode } from '#lib/numbering.ts';
 	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
@@ -23,18 +24,22 @@
 	let open = $state(false);
 	let editing = $state<{
 		id: number | null;
+		code: string;
+		codeTouched: boolean;
 		name: string;
 		kind: string;
 		parentId: string;
 		description: string;
 		isPublicDisplay: boolean;
-	}>({ id: null, name: '', kind: 'room', parentId: '', description: '', isPublicDisplay: false });
+	}>({ id: null, code: '', codeTouched: false, name: '', kind: 'room', parentId: '', description: '', isPublicDisplay: false });
 
 	const kindLabel = (k: string) => data.kinds.find((x) => x.value === k)?.label.split(' (')[0] ?? k;
 
 	function startAdd(parent: Row | null) {
 		editing = {
 			id: null,
+			code: '',
+			codeTouched: false,
 			name: '',
 			kind: parent ? (parent.kind === 'site' ? 'building' : parent.kind === 'building' ? 'room' : 'unit') : 'building',
 			parentId: parent ? String(parent.id) : '',
@@ -46,6 +51,8 @@
 	function startEdit(row: Row) {
 		editing = {
 			id: row.id,
+			code: row.code,
+			codeTouched: true,
 			name: row.name,
 			kind: row.kind,
 			parentId: row.parentId ? String(row.parentId) : '',
@@ -131,6 +138,10 @@
 					<div class="flex min-w-0 flex-1 items-center gap-2" style="padding-left:{row.depth * 1.5}rem">
 						{#if row.depth > 0}<span class="text-muted-foreground" aria-hidden="true">└</span>{/if}
 						<span class="truncate font-medium">{row.name}</span>
+						<code class="rounded bg-muted px-1.5 py-0.5 text-xs">{row.code}</code>
+						{#if data.counts[row.id]}<span class="text-xs text-muted-foreground tabular-nums"
+								>{data.counts[row.id]} object{data.counts[row.id] === 1 ? '' : 's'}</span
+							>{/if}
 						<Badge variant="secondary">{kindLabel(row.kind)}</Badge>
 						{#if row.id === data.intakeLocationId}<Badge>Intake</Badge>{/if}
 						{#if row.isPublicDisplay}<Badge variant="success">On public display</Badge>{/if}
@@ -171,7 +182,34 @@
 			{#if editing.id}<input type="hidden" name="id" value={editing.id} />{/if}
 			<div class="grid gap-2">
 				<Label for="loc-name">Name</Label>
-				<Input id="loc-name" name="name" bind:value={editing.name} required placeholder="For example Main Hall" />
+				<Input
+					id="loc-name"
+					name="name"
+					bind:value={editing.name}
+					required
+					placeholder="For example Main Hall"
+					oninput={() => {
+						if (!editing.codeTouched) editing.code = suggestLocationCode(editing.name);
+					}}
+				/>
+			</div>
+			<div class="grid gap-2">
+				<Label for="loc-code">Code</Label>
+				<Input
+					id="loc-code"
+					name="code"
+					bind:value={editing.code}
+					required
+					maxlength={30}
+					class="font-mono uppercase"
+					placeholder="For example STORE-A"
+					oninput={() => (editing.codeTouched = true)}
+					onblur={() => (editing.code = normaliseLocationCode(editing.code))}
+					aria-describedby="loc-code-hint"
+				/>
+				<p id="loc-code-hint" class="text-xs text-muted-foreground">
+					A short unique code for labels and CSV files. Letters, numbers and hyphens, for example MAIN-HALL-C3.
+				</p>
 			</div>
 			<div class="grid gap-2">
 				<Label for="loc-kind">Kind</Label>

@@ -39,18 +39,26 @@ export const actions = {
 		const objectPrefix = String(form.get('objectPrefix') ?? '').trim();
 		if (!/^[A-Za-z0-9._/-]{0,12}$/.test(objectPrefix))
 			return fail(400, { error: 'The prefix can have up to 12 letters, numbers, dots, dashes or slashes.' });
+		const receiptPrefix = String(form.get('receiptPrefix') ?? '').trim();
+		if (!/^[A-Za-z0-9._/-]{0,12}$/.test(receiptPrefix))
+			return fail(400, { error: 'The receipt prefix can have up to 12 letters, numbers, dots, dashes or slashes.' });
+		const receiptDigits = Number(form.get('receiptDigits'));
+		if (![4, 5, 6, 7, 8].includes(receiptDigits)) return fail(400, { error: 'Choose how many receipt digits.' });
 		const objectDigits = Number(form.get('objectDigits'));
 		if (![4, 5, 6, 7, 8].includes(objectDigits)) return fail(400, { error: 'Choose how many digits.' });
 		const waitingDays = Number(form.get('waitingDays'));
 		if (!Number.isInteger(waitingDays) || waitingDays < 1 || waitingDays > 365)
 			return fail(400, { error: 'Waiting time must be between 1 and 365 days.' });
+		const valuationYears = Number(form.get('valuationYears'));
+		if (!Number.isInteger(valuationYears) || valuationYears < 1 || valuationYears > 50)
+			return fail(400, { error: 'Valuation age must be between 1 and 50 years.' });
 		const vis = String(form.get('defaultVisibility'));
-		const defaultVisibility = vis === 'public' || vis === 'restricted' ? vis : 'private';
+		const defaultVisibility = vis === 'public' ? vis : 'private';
 
 		const id = locals.user!.id;
 		await saveSetting('regional', { units, dateFormat, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
-		await saveSetting('numbering', { objectPrefix, objectDigits }, id);
-		await saveSetting('records', { waitingDays, defaultVisibility }, id);
+		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits }, id);
+		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility }, id);
 		return { ok: 'Defaults saved.' };
 	}
 };

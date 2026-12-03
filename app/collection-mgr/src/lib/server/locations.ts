@@ -1,4 +1,5 @@
-import { asc, eq } from 'drizzle-orm';
+import { normaliseLocationCode, validLocationCode } from '#lib/numbering.ts';
+import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { buildTree, wouldCreateCycle, type LocationRow } from './location-tree';
@@ -11,6 +12,7 @@ export async function allLocations(): Promise<LocationRow[]> {
 		.select({
 			id: schema.location.id,
 			parentId: schema.location.parentId,
+			code: schema.location.code,
 			name: schema.location.name,
 			kind: schema.location.kind,
 			sortOrder: schema.location.sortOrder,
@@ -30,6 +32,7 @@ export async function locationTree(includeInactive = false) {
 type Kind = (typeof schema.locationKindEnum.enumValues)[number];
 
 export interface LocationInput {
+	code: string;
 	name: string;
 	kind: Kind;
 	parentId: number | null;
@@ -37,9 +40,27 @@ export interface LocationInput {
 	isPublicDisplay?: boolean;
 }
 
+/** Codes are unique whatever their case, across active and retired locations. */
+async function checkCode(raw: string, exceptId: number | null): Promise<string> {
+	const problem = validLocationCode(raw);
+	if (problem) throw new LocationRuleError(problem);
+	const code = normaliseLocationCode(raw);
+	const clash = await db()
+		.select({ id: schema.location.id, name: schema.location.name })
+		.from(schema.location)
+		.where(
+			exceptId === null
+				? sql`upper(${schema.location.code}) = ${code}`
+				: and(sql`upper(${schema.location.code}) = ${code}`, ne(schema.location.id, exceptId))
+		);
+	if (clash.length) throw new LocationRuleError(`The code ${code} is already used by ${clash[0].name}.`);
+	return code;
+}
+
 export async function createLocation(input: LocationInput, userId: string) {
 	const name = input.name.trim();
 	if (!name) throw new LocationRuleError('Enter a name.');
+	const code = await checkCode(input.code, null);
 	const rows = await allLocations();
 	if (input.parentId !== null && !rows.some((r) => r.id === input.parentId && r.active))
 		throw new LocationRuleError('Choose an active parent location.');
@@ -48,6 +69,7 @@ export async function createLocation(input: LocationInput, userId: string) {
 	const [created] = await db()
 		.insert(schema.location)
 		.values({
+			code,
 			name,
 			kind: input.kind,
 			parentId: input.parentId,
@@ -63,7 +85,7 @@ export async function createLocation(input: LocationInput, userId: string) {
 		table: 'location',
 		recordId: created.id,
 		action: 'create',
-		changes: diff(null, { name, kind: input.kind, parentId: input.parentId })
+		changes: diff(null, { code, name, kind: input.kind, parentId: input.parentId })
 	});
 	return created;
 }
@@ -74,11 +96,13 @@ export async function updateLocation(id: number, input: LocationInput, userId: s
 	if (!current) throw new LocationRuleError('Location not found.');
 	const name = input.name.trim();
 	if (!name) throw new LocationRuleError('Enter a name.');
+	const code = await checkCode(input.code, id);
 	if (input.parentId === id || wouldCreateCycle(rows, id, input.parentId))
 		throw new LocationRuleError('A location cannot be placed inside itself.');
 	if (input.parentId !== null && !rows.some((r) => r.id === input.parentId && r.active))
 		throw new LocationRuleError('Choose an active parent location.');
 	const next = {
+		code,
 		name,
 		kind: input.kind,
 		parentId: input.parentId,
@@ -87,6 +111,7 @@ export async function updateLocation(id: number, input: LocationInput, userId: s
 	};
 	const changes = diff(
 		{
+			code: current.code,
 			name: current.name,
 			kind: current.kind,
 			parentId: current.parentId,
@@ -111,7 +136,12 @@ export async function setLocationActive(id: number, active: boolean, userId: str
 			throw new LocationRuleError('This is the Intake location where new objects go, so it cannot be retired. You can rename it.');
 		if (rows.some((r) => r.parentId === id && r.active))
 			throw new LocationRuleError('Retire or move the locations inside it first.');
-		// Phase 1: also refuse while objects are stored here.
+		const [held] = await db()
+			.select({ n: count() })
+			.from(schema.object)
+			.where(and(eq(schema.object.currentLocationId, id), ne(schema.object.status, 'deleted')));
+		if ((held?.n ?? 0) > 0)
+			throw new LocationRuleError(`${held.n} object${held.n === 1 ? ' is' : 's are'} still here. Move them somewhere else first.`);
 	} else if (current.parentId !== null && !rows.some((r) => r.id === current.parentId && r.active)) {
 		throw new LocationRuleError('Restore its parent location first.');
 	}
