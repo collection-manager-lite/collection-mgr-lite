@@ -21,7 +21,17 @@ Every object moves through up to six stages, and the dashboard has one card for 
 ## Where to start
 
 1. An Admin sets up your [locations](help:locations): your building, rooms, cases and shelves.
-2. If you are an Admin, check [branding](help:settings-branding), [email](help:settings-email) and [users](help:settings-users).
-3. Recording objects arrives in the next build phase.
+2. If you are an Admin, check [branding](help:settings-branding), [email](help:settings-email), [defaults and numbering](help:settings-defaults) and [users](help:settings-users).
+3. Record your first arrival in [Object entry](help:object-entry-new), or bring in an existing spreadsheet with [CSV import](help:csv-import).
+4. Accession the objects you keep, catalogue them and add photos.
+5. When you are ready to share, mark objects Public and [publish the website](help:website-publishing). The website and open API stay off until an Admin turns them on in [Features](help:settings-features).
 
-Press **?** on any page or card for help with that part of the app.
+## Finding your way around
+
+- **The menu** on the left (the menu button on a phone) opens the Dashboard, Objects, each stage, Collections, Website and Help. Admins also see Locations, Users and Settings. **About and licence** is at the foot of the menu.
+- **The search box** at the top (on wider screens) finds objects by number, title or maker. Typing or scanning an exact object number, such as OBJ-000123, opens that record straight away, so a barcode scanner works here; see [Barcode labels](help:object-labels).
+- **The moon and sun button** switches between light and dark mode.
+- **Show intro tips again** (on wide screens) brings back the short tips shown the first time you open each page.
+- **Log out** signs you out on this device.
+
+Press **?** on any page or card for help with that part of the app, and see [About](help:about) for the version and licence.

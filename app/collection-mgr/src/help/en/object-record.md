@@ -5,7 +5,7 @@ section: Everyday tasks
 order: 4
 spectrum: Cataloguing
 ---
-Open any object from a list or the search box at the top to see its record. The header shows its object number, accession number, status, visibility and current location.
+Open any object from a list or the search box at the top to see its record. Typing or scanning an exact object number into the search box opens the record straight away. The header shows its object number, accession number, status, visibility and current location.
 
 ## Tabs
 

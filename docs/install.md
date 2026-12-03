@@ -47,6 +47,7 @@ Everything is kept in `./data` next to `docker-compose.yml`:
 | `data/media` | Uploaded files and logos | Yes |
 | `data/secrets` | Keys generated on first start (sign in sessions, encrypted mail password) | Yes |
 | `data/backups` | Nightly database backups, backups made from Settings, Backups, and the automatic backup taken before each upgrade or restore | Copy elsewhere |
+| `data/site-templates` | Optional overrides for the website templates | Yes, if you use them |
 | `data/site` | The generated public website | No, it can be rebuilt |
 | `data/caddy` | HTTPS certificates | No, they are fetched again |
 

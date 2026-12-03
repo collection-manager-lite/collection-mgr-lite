@@ -13,13 +13,21 @@ standalone: true
 
 **Collection group:** objects that arrived together as one collection, such as a donated pottery collection.
 
+**Barcode and QR code:** printed on object labels. The barcode holds the object number, so scanning it into the search box opens the record. The QR code holds the address of the object's page on your public website.
+
 **Deaccession:** formally removing an object from the collection.
+
+**Exited:** the status of an object that has left the collection, through return, disposal, transfer or loan out. The record is kept, read only.
+
+**IIIF:** an international standard for sharing images, used by many museum and library viewers. The open API offers IIIF manifests for Public objects with images.
 
 **Intake:** the location where new arrivals wait until you move them.
 
 **Location code:** a short unique code for a location, such as `STORE-B2`, used in CSV files.
 
 **Receipt number:** the number given to one arrival, shared by all the objects that came in together.
+
+**Open API:** an optional, read only data feed of Public objects for other websites and aggregators, switched off at install.
 
 **Object number:** the permanent number every object gets when it first arrives, for example OBJ-000123. It never changes.
 

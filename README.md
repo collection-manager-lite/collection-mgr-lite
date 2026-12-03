@@ -4,19 +4,24 @@ A free, open source collection manager for small collections: local councils, in
 
 Large commercial collection management systems are powerful but complex and costly. Collection Mgr Lite aims to cover the essentials simply and cleanly, so a small team or a single volunteer can record, manage and share a collection without specialist training.
 
-## What it will do
+## What it does
 
-- Simplified Spectrum primary procedures: acquisition, onboarding and object management
+- Simplified Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing and object exit
 - Permanent object numbers, plus accession numbers in the form Year.Acquisition.Item (for example 2026.3.1, with parts 2026.3.1a)
-- Object hierarchies and assemblies
-- A user defined location hierarchy for display and storage, with every object assigned a location
-- Media per object, with one primary item and automatic thumbnails and derivatives
+- Object hierarchies and assemblies, and collection groups
+- A user defined location hierarchy for display and storage, with every object assigned a location and a full movement history
+- Media per object (images, audio and video), with one primary image, automatic image sizes and video poster frames
+- Stories (rich text saved as Markdown) and document attachments with PDF preview
 - Rights management, including Creative Commons licences
-- Public, private and restricted visibility for each object
-- Valuations recorded against objects
-- A static public collections website, built with Astro from published objects
-- An optional open API
-- CSV import
+- Public, private and restricted visibility for each object, image, story and attachment
+- Valuations recorded against objects, never published
+- Barcode and QR code labels on Avery label sheets
+- Sortable, filterable tables that remember each person's view
+- A static public collections website, built with Astro from published objects, with search, preview and rollback
+- An optional read only open API with IIIF manifests
+- CSV import (with an optional images zip) and CSV export
+- Nightly backups, full backup download and restore
+- Plain language in-app help on every page
 
 ## Technology
 
@@ -29,9 +34,16 @@ Large commercial collection management systems are powerful but complex and cost
 
 ## Status
 
-**Phases 0, 1 and 2 are built, and Phase 3 has started.** Phase 2 (Publish) brought the static public website (Publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import (with an optional images zip) and export, video poster frames, and backups and restore. Phase 3 so far adds the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys) and IIIF manifests. Stocktake, loans, the Admin dashboard and aggregator exports are deferred.
+**Phases 0, 1 and 2 are built, and Phase 3 is built as far as planned for now.**
 
-Phase 0 (Foundations) It includes the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system. Phase 1 added object records, accessioning, moves and media. See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
+- **Phase 0 (Foundations):** the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system.
+- **Phase 1 (Core records):** object entry, accessioning, cataloguing, moves and media.
+- **Phase 2 (Publish):** the static public website (publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and export, video poster frames, and backups and restore.
+- **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys) and IIIF manifests.
+- **Added along the way:** barcode and QR code labels, sortable and filterable tables with date range filters, a calendar date picker that follows the Regional date format, weekly reminder emails about waiting objects, and an About page with the licence.
+- **Deferred:** stocktake (inventory), loans in and out, the Admin statistics dashboard and aggregator exports such as Trove. They are not built and wait until they are asked for.
+
+See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
 
 - [Install with Docker](docs/install.md)
 - [Develop locally](docs/development.md)

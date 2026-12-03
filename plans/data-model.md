@@ -1,6 +1,6 @@
 # Collection Manager Lite: Data Model
 
-Matches the code as built through Phase 2 (migrations 0000 to 0006), 3 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
+Matches the code as built through Phase 3 so far (migrations 0000 to 0007: Phases 0 to 2, the open API and IIIF), 3 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
 
 ## Summary
 
@@ -117,7 +117,7 @@ Never published, whatever the visibility: valuations, party contact details, ent
 
 ## 5. The public views
 
-The website build reads only these views (`site-data.ts`), never the base tables. The open API (Phase 3) will read the same views.
+The website build (`site-data.ts`) and the open API, including its IIIF manifests, read only these views, never the base tables.
 
 | View | Migration | Contents |
 | --- | --- | --- |
@@ -162,4 +162,7 @@ Migrations run automatically when the container starts, after an automatic datab
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
-- Inventory (stocktake) and loans tables, planned for v2.
+- Inventory (stocktake) and loans tables: deferred (Kevin, 3 December 2026), planned for v2.
+- The Admin statistics dashboard and aggregator exports: deferred; they would read existing tables and need no new ones.
+
+Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV exports are written to `audit_log`, and each person's table view is kept in their browser.

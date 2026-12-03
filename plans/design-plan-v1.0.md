@@ -37,8 +37,8 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 | Location and movement control | v1 | Every object has a current location; moving it writes a history row automatically. Bulk move from a list. |
 | Cataloguing | v1 | A short core record (see Data model) plus optional extra fields grouped under "More detail". |
 | Object exit | v1 | One "Exit" action: return to owner, deaccession and disposal, or loan out (record only). Keeps the record, marks it inactive. |
-| Inventory | v2 | A simple stocktake: pick a location, tick what is present, flag what is missing. |
-| Loans in / Loans out | v2 | Loan agreement record with dates and reminders. Until then, Object entry and Exit cover the basics. |
+| Inventory | v2 (deferred) | A simple stocktake: pick a location, tick what is present, flag what is missing. |
+| Loans in / Loans out | v2 (deferred) | Loan agreement record with dates and reminders. Until then, Object entry and Exit cover the basics. |
 | Documentation planning | Out of app | Covered by a short guide in the docs, not software. |
 
 **Object status drives the whole app.** Each object carries one status, changed only through action buttons that record who did it and when:
@@ -188,11 +188,11 @@ A Help Centre page lists every topic with search, and also covers getting starte
 
 **How help stays maintained**
 
-1. Help topics are Markdown files in the repository (`src/help/<topic>.md`), versioned with the code, so help changes travel in the same pull request as the feature.
+1. Help topics are Markdown files in the repository (`app/collection-mgr/src/help/en/<topic>.md`), versioned with the code, so help changes travel in the same commit as the feature.
 2. Every page and card declares its help topic id. An automated test fails the build if a declared topic has no file, or a topic file is orphaned.
-3. The pull request template includes a "Help updated" checkbox, and the project's definition of done for any user facing change includes updating its help topic, empty state and field hints.
-4. All help text uses the same translation files as the UI labels, so it can be translated later.
-5. Each release's notes link to the help topics that changed, so users can see what is new.
+3. The project's definition of done for any user facing change, written in CLAUDE.md, includes updating its help topic, empty state and field hints in the same commit. A pull request template with a "Help updated" checkbox will follow if the project moves to pull requests.
+4. Help topics sit in a language folder (`en`), so they can be translated later. UI labels are not yet in translation files.
+5. Once releases are tagged, each release's notes will link to the help topics that changed, so users can see what is new.
 
 ## 4. Architecture: one container, one data folder
 
@@ -216,7 +216,7 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 3. **Signing in:** the user enters their email, receives a 6 digit code valid for a few minutes, and enters it. Only emails of users an Admin has added can sign in; there is no self registration. Repeated failed attempts are rate limited.
 4. **Recovery:** if email breaks and no one can sign in, a documented command inside the container prints a one time Admin sign in code to the console, so a self hoster is never locked out.
 
-The same SMTP settings send user invitations and, the optional weekly reminder about objects waiting in Object entry for over 30 days (see Feature switches).
+The same SMTP settings send user invitations and the optional weekly reminder about objects waiting in Object entry for over 30 days (see Feature switches).
 
 **Media pipeline.** Media files are never stored in the database: they live as ordinary files in the `/data/media` folder, a mounted Docker volume, so they survive container upgrades and rebuilds, and the database holds only each file's path, checksum and metadata. On upload the original is stored untouched under a content hash path and its checksum recorded. A job then generates the derivatives defined in settings. Default sizes:
 
@@ -317,13 +317,15 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 0. Foundations | Repo, licence, CI; Docker image, volumes; schema and migrations; login and roles; location tree | Installs with one command |
 | 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
-| 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
+| 3. Extend (v1.1, v2) | Built: open API (opt in), static site export, IIIF. Deferred: inventory stocktake, loans in and out, Admin dashboard, aggregators | Order set by user requests |
 
-**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, video poster frames and the images zip in CSV import are built, so Phase 2 is complete apart from the pilot website gate. In Phase 3 the open API, IIIF manifests and the static site export (Built site download) are built; stocktake, loans, the Admin dashboard and aggregator exports are deferred (Kevin, 3 December 2026).
+**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, video poster frames and the images zip in CSV import are built, so Phase 2 is complete apart from the pilot website gate. In Phase 3 the open API, IIIF manifests and the static site export (Built site download) are built; stocktake, loans, the Admin dashboard and aggregator exports are deferred (Kevin, 3 December 2026). Also built along the way: barcode and QR code labels, sortable and filterable tables with date range filters, the calendar date picker in the Regional date format, weekly reminder emails and the About page.
 
 **Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file.
 
-Phase 0 also sets up the help framework and its build check, so every later feature ships with its help. **Admin dashboard (v2, bookmarked).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
+Phase 0 also sets up the help framework and its build check, so every later feature ships with its help.
+
+**Admin dashboard (v2, deferred).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
 
 Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
 

@@ -6,7 +6,7 @@ Folders of CSV files that load test and demonstration data into Collection Manag
 | --- | --- |
 | `hitchhiker` | 5 locations and 24 objects of Hitchhiker's Guide to the Galaxy fan memorabilia: accessioned objects on display and in store, an assembly with three parts, a collection group, a restricted object, objects waiting in Intake and objects under review (one approved, one declined). All descriptions are invented for testing. |
 
-This is a loader for sample data only. The real CSV import, with a preview and error report in the app, arrives in Phase 2.
+This is a loader for sample data only. To bring in your own collection, use **Import CSV** in the app, which checks the file in a dry run first and can be undone.
 
 ## Loading it
 

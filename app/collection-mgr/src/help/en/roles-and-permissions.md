@@ -7,9 +7,14 @@ standalone: true
 ---
 There are two roles.
 
-**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, record valuations and import or export CSV files.
+**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, stories and attachments, record valuations, start and complete exits, import or export CSV files, print barcode labels and publish the website.
 
-**Admin** can do everything a User can, plus change Settings (branding, email, features, defaults and numbering), manage the location tree, manage users, take backups and make corrections such as changing an accession number.
+**Admin** can do everything a User can, plus:
+
+- change every page in Settings, including branding, email, features, defaults and numbering, pick lists, labels, the open API and backups
+- manage the location tree and users
+- go back to the earlier version of the website and download the built site
+- make corrections: change an accession number, delete an object entered in error and restore it, and reverse a completed exit
 
 ## Safeguards against lockout
 

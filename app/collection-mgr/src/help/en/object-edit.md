@@ -9,6 +9,7 @@ Choose **Edit** on a record to change it. The **core record** holds the fields m
 
 ## Tips
 
+- **Dates** such as Checked on open a calendar when you click them; see [Choosing a date](help:settings-defaults).
 - **Date made** is free text, such as "about 1980". Add **From year** and **To year** so the object can be found by date.
 - **Size** is entered in the units chosen in Settings and stored in millimetres and grams, so changing units later never changes your data.
 - **Condition** comes from a pick list; **Checked on** records when you looked.

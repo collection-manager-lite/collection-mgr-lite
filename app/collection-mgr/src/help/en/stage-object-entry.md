@@ -20,7 +20,7 @@ Entries waiting longer than the waiting time set in Defaults show in amber. The 
 
 ## Deciding
 
-Tick entries and choose **Start review** while you decide, then **Approve or decline**. Approved objects move on to accessioning. Declined objects stay on record until Object exit (in a later build phase) records their return.
+Tick entries and choose **Start review** while you decide, then **Approve or decline**. Approved objects move on to accessioning. Declined objects stay on record and wait on the **Declined, to return** tab of the Exits page until you record their return; see [Object exit](help:stage-exit).
 
 See [Recording a new entry](help:object-entry-new).
 

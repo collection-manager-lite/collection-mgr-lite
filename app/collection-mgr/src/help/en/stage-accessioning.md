@@ -16,12 +16,14 @@ When you decide to keep an object, you accession it. This is the moment it forma
 
 The app suggests the next accession number in the form Year.Acquisition.Item, for example 2026.3.1. Every item from the same acquisition shares the middle number.
 
-If you decide not to keep it, choose **Decline**. Recording its return to the owner through Object exit arrives in a later build phase.
+If you decide not to keep it, choose **Decline**. The object then waits on the **Declined, to return** tab of the Exits page until you record its return to the owner; see [Object exit](help:stage-exit).
 
 ## On this page
 
-- **Awaiting a decision:** objects under review.
+- **Awaiting decision:** objects received or under review that have no decision yet.
 - **Approved, needs a number:** objects ready to accession.
+- **Accessioned recently:** the latest objects to join the collection.
+- **Declined:** objects you decided not to keep, until their return is recorded in Object exit.
 
 See [Accessioning objects](help:accessioning-objects).
 

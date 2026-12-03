@@ -25,7 +25,7 @@ Every object gets a permanent **object number** when it first arrives, made from
 
 Each arrival gets a **receipt number**, for example R-000045, shared by all the objects that came in together. Its prefix and length are set here too.
 
-Accessioned objects also get an **accession number** in the form Year.Acquisition.Item, for example 2026.3.1.
+Accessioned objects also get an **accession number** in the form Year.Acquisition.Item, for example 2026.3.1. This is the only accession number format for now, so the setting is shown but cannot be changed. Accession numbers brought in by CSV import are kept exactly as written.
 
 ## New records
 

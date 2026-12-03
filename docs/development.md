@@ -13,6 +13,7 @@ All code lives under `/app`, as npm workspaces:
 - Node 22.12 or newer (scripts run TypeScript directly with Node's type stripping)
 - PostgreSQL 16
 - poppler-utils (`pdftoppm`, `pdfinfo`) for PDF attachment previews; without it attachments still upload but show "No preview"
+- ffmpeg for video poster frames; without it videos still upload but have no picture
 
 ## First run
 

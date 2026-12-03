@@ -17,4 +17,4 @@ The dashboard shows where every object in the collection sits today. Each card i
 
 The list at the bottom shows the latest changes and who made them. Every change is also kept in the full change history.
 
-The Object entry, Accessioning, Cataloguing, Locations and Media cards are live. The Object exit card fills in when exits are built.
+All six cards are live. The Object exit card counts exits in progress, declined objects waiting to go back to their owner, exits past their leaving date and objects that left this year; see [Object exit](help:stage-exit).
