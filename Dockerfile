@@ -50,6 +50,7 @@ COPY --from=build /app/collection-mgr/scripts/recover.ts /app/collection-mgr/scr
 COPY --from=build /app/collection-mgr/src/lib/numbering.ts /app/collection-mgr/src/lib/csv.ts ./collection-mgr/src/lib/
 COPY --from=build /app/collection-mgr/seed ./collection-mgr/seed
 COPY --from=build /app/website ./website
+COPY LICENSE ./LICENSE
 COPY docker/Caddyfile docker/entrypoint.sh ./docker/
 COPY docker/cml-recover docker/cml-seed /usr/local/bin/
 RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed

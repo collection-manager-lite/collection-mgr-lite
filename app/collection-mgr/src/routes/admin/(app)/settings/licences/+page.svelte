@@ -46,6 +46,17 @@
 	<Button type="submit">Save defaults</Button>
 </form>
 
+<form method="POST" action="?/source" use:enhance={withToast()} class="mb-4 grid gap-4 rounded-xl border bg-card p-5 shadow-xs md:grid-cols-[1fr_auto] md:items-end">
+	<div class="grid gap-2">
+		<Label for="sourceCodeUrl">Source code address</Label>
+		<Input id="sourceCodeUrl" name="sourceCodeUrl" type="url" required value={data.licensing.sourceCodeUrl} />
+		<p class="text-xs text-muted-foreground">
+			Shown as the Source code link on the About page. Leave it as it is unless you have changed the app's code: then the AGPL licence asks you to point it at the source of your changed version. See <a class="underline" href="/admin/help/about">About and licence</a>.
+		</p>
+	</div>
+	<Button type="submit">Save</Button>
+</form>
+
 <ul class="divide-y rounded-xl border bg-card shadow-xs">
 	{#each data.rights as r (r.id)}
 		<li class="flex flex-wrap items-center gap-3 px-4 py-3 {r.active ? '' : 'text-muted-foreground'}">

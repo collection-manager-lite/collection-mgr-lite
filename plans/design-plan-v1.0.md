@@ -181,7 +181,7 @@ Touch targets are at least 44 px, and every screen is tested at 360, 768 and 128
 | Empty states | When a list is empty, a sentence on what goes here and the button to start | "No locations yet. Start with your building, then add rooms and shelves." |
 | Field hints | One line under or beside fields that need explaining | Accession number: "Year.Acquisition.Item, suggested for you" |
 
-A Help Centre page lists every topic with search, and also covers getting started, a glossary of Spectrum terms, and an Admin guide (branding, features, users, backups).
+A Help Centre page lists every topic with search, and also covers getting started, a glossary of Spectrum terms, and an Admin guide (branding, features, users, backups). An About page (linked from the Help Centre and the foot of the menu) shows the version, "© 2026 Kevin Read and contributors", a plain English summary of the AGPL-3.0-only licence, a note that each organisation's collection data and images are not covered by it, and a Source code link (AGPL section 13). The Source code address is set in Settings, Licences and rights, so anyone running a changed version can point it at their own copy.
 
 **How help stays maintained**
 

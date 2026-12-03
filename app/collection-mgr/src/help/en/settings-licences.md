@@ -14,3 +14,7 @@ Each image and each object description can carry a rights statement saying how o
 ## Add or edit a statement
 
 Give it a **name**, an optional **short code** (such as CC BY 4.0), a **link to the licence**, the **rights holder** and notes. Statements are never deleted; **Retire** one to stop offering it.
+
+## Source code address
+
+The **Source code address** is the link shown as Source code on the About page. Leave it as it is if you run the app unchanged. If you or a developer change the code and other people use your copy over the internet, the AGPL licence asks you to offer them your changed source: put the address of your copy here. See [About and licence](help:about).

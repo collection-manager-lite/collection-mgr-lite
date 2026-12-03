@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { PageHeader } from '#lib/components/help/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { allHelp } from '#lib/help.ts';
 
@@ -16,7 +17,9 @@
 	const sections = $derived([...new Set(shown.map((t) => t.section))]);
 </script>
 
-<PageHeader title="Help Centre" description="Plain language guides for every part of the app." helpTopic="help-centre" />
+<PageHeader title="Help Centre" description="Plain language guides for every part of the app." helpTopic="help-centre">
+	{#snippet actions()}<Button variant="outline" href="/admin/about">About this app</Button>{/snippet}
+</PageHeader>
 
 <Input bind:value={q} placeholder="Search help" aria-label="Search help" class="mb-6 max-w-md" />
 

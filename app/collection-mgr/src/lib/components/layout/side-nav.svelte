@@ -35,4 +35,8 @@
 			</a>
 		{/each}
 	{/if}
+	<!-- The AGPL asks a network service to offer its source; this keeps the link one click away. -->
+	<p class="mt-6 px-3 text-xs text-muted-foreground">
+		<a href="/admin/about" class="hover:text-foreground hover:underline" onclick={onnavigate}>About and licence</a>
+	</p>
 </nav>

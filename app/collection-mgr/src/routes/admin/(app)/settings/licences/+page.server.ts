@@ -40,5 +40,12 @@ export const actions = {
 		const n = (k: string) => Number(form.get(k)) || null;
 		await saveSetting('licensing', { defaultMediaRightsId: n('defaultMediaRightsId'), objectTextRightsId: n('objectTextRightsId') }, locals.user!.id);
 		return { ok: 'Defaults saved.' };
+	},
+	source: async ({ request, locals }) => {
+		const form = await request.formData();
+		const url = str(form, 'sourceCodeUrl').trim();
+		if (!/^https?:\/\/\S+$/i.test(url)) return fail(400, { error: 'Enter a full web address starting with https://' });
+		await saveSetting('licensing', { sourceCodeUrl: url }, locals.user!.id);
+		return { ok: 'Source code address saved.' };
 	}
 };

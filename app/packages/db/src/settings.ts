@@ -107,6 +107,12 @@ export interface LicensingSettings {
 	defaultMediaRightsId: number | null;
 	/** Licence for object descriptions on the website. */
 	objectTextRightsId: number | null;
+	/**
+	 * Where people can get the source code of the version this site runs. The
+	 * AGPL asks anyone who runs a modified version as a service to offer its
+	 * source, so a changed install should point this at its own copy.
+	 */
+	sourceCodeUrl: string;
 }
 
 /** Public website content and layout, written into the Astro config at each build. */
@@ -226,7 +232,8 @@ export const settingDefaults: SettingsMap = {
 	},
 	licensing: {
 		defaultMediaRightsId: null,
-		objectTextRightsId: null
+		objectTextRightsId: null,
+		sourceCodeUrl: 'https://github.com/kevinJread/collection-mgr-lite'
 	},
 	system: {
 		setupComplete: false,
