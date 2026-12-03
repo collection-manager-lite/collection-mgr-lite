@@ -1,0 +1,177 @@
+/**
+ * CSV import: the fields a file can fill, how column names are matched to
+ * them, and the checks each row must pass. Pure functions, so they are unit
+ * tested; the database side is in server/import.ts.
+ */
+import { validAccessionNumber, normaliseLocationCode } from './numbering.ts';
+
+export type ImportMode = 'received' | 'accessioned';
+
+export type FieldKind = 'text' | 'longtext' | 'number' | 'year' | 'date' | 'multi' | 'lookup' | 'location' | 'visibility' | 'accession' | 'group' | 'party';
+
+export interface ImportField {
+	key: string;
+	/** Column heading used in the template. */
+	header: string;
+	kind: FieldKind;
+	/** Pick list for lookup fields. */
+	list?: 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'acquisition_method' | 'entry_reason';
+	hint: string;
+	aliases?: string[];
+	requiredFor?: ImportMode[];
+}
+
+/** Measurements use the units chosen in Settings, Defaults; `unit` fills in the template heading. */
+export function importFields(units: { length: string; weight: string }, custom: { key: string; label: string; date: boolean }[]): ImportField[] {
+	return [
+		{ key: 'title', header: 'title', kind: 'text', hint: 'Short name of the object. Required.', aliases: ['name', 'object name'], requiredFor: ['received', 'accessioned'] },
+		{ key: 'location_code', header: 'location_code', kind: 'location', hint: 'Code of an existing location, for example STORE-A. Required.', aliases: ['location', 'location code', 'current location'], requiredFor: ['received', 'accessioned'] },
+		{ key: 'accession_number', header: 'accession_number', kind: 'accession', hint: 'Kept exactly as written. Required when importing an existing collection.', aliases: ['accession no', 'accession', 'acc no', 'registration number'], requiredFor: ['accessioned'] },
+		{ key: 'description', header: 'description', kind: 'longtext', hint: 'Plain text.' },
+		{ key: 'object_type', header: 'object_type', kind: 'lookup', list: 'object_type', hint: 'Matched to the Object type pick list; new values are added.', aliases: ['type', 'object type', 'classification'] },
+		{ key: 'materials', header: 'materials', kind: 'multi', list: 'material', hint: 'Separate several with semicolons, for example Wood; Metal.', aliases: ['material', 'medium'] },
+		{ key: 'subject_tags', header: 'subject_tags', kind: 'multi', hint: 'Separate several with semicolons.', aliases: ['tags', 'subjects', 'keywords', 'subject'] },
+		{ key: 'maker', header: 'maker', kind: 'text', hint: 'Person or company who made it.', aliases: ['artist', 'creator', 'manufacturer', 'author'] },
+		{ key: 'date_made', header: 'date_made', kind: 'text', hint: 'As you would write it, for example "about 1920s".', aliases: ['date', 'production date'] },
+		{ key: 'date_made_from', header: 'date_made_from', kind: 'year', hint: 'Earliest year, for searching (for example 1920).', aliases: ['year from', 'earliest year'] },
+		{ key: 'date_made_to', header: 'date_made_to', kind: 'year', hint: 'Latest year (for example 1929).', aliases: ['year to', 'latest year'] },
+		{ key: 'height', header: `height_${units.length}`, kind: 'number', hint: `Height in ${units.length}.`, aliases: ['height'] },
+		{ key: 'width', header: `width_${units.length}`, kind: 'number', hint: `Width in ${units.length}.`, aliases: ['width'] },
+		{ key: 'depth', header: `depth_${units.length}`, kind: 'number', hint: `Depth in ${units.length}.`, aliases: ['depth', 'length'] },
+		{ key: 'weight', header: `weight_${units.weight}`, kind: 'number', hint: `Weight in ${units.weight}.`, aliases: ['weight'] },
+		{ key: 'dimensions_note', header: 'dimensions_note', kind: 'text', hint: 'Anything the numbers do not say.', aliases: ['dimensions', 'measurements'] },
+		{ key: 'credit_line', header: 'credit_line', kind: 'text', hint: 'For example "Gift of the Smith family".', aliases: ['credit'] },
+		{ key: 'inscription', header: 'inscription', kind: 'text', hint: 'Inscriptions and marks.', aliases: ['inscriptions', 'marks'] },
+		{ key: 'condition', header: 'condition', kind: 'lookup', list: 'condition', hint: 'Matched to the Condition pick list.' },
+		{ key: 'condition_note', header: 'condition_note', kind: 'text', hint: 'Staff only.' },
+		{ key: 'condition_date', header: 'condition_date', kind: 'date', hint: 'YYYY-MM-DD.' },
+		{ key: 'collection', header: 'collection', kind: 'group', hint: 'Collection group name; new names are added.', aliases: ['collection group', 'group'] },
+		{ key: 'visibility', header: 'visibility', kind: 'visibility', hint: 'Public, Private or Restricted. Empty means the default from Settings.' },
+		{ key: 'restricted_reason', header: 'restricted_reason', kind: 'lookup', list: 'restricted_reason', hint: 'Needed when visibility is Restricted.' },
+		{ key: 'source', header: 'source', kind: 'party', hint: 'Who it came from (donor, vendor). Staff only.', aliases: ['donor', 'vendor', 'from', 'acquired from'] },
+		{ key: 'acquisition_method', header: 'acquisition_method', kind: 'lookup', list: 'acquisition_method', hint: 'For example Donation or Purchase.', aliases: ['method', 'acquisition method'] },
+		{ key: 'acquisition_date', header: 'acquisition_date', kind: 'date', hint: 'YYYY-MM-DD.', aliases: ['date acquired'] },
+		{ key: 'entry_date', header: 'entry_date', kind: 'date', hint: 'Date it arrived, YYYY-MM-DD. Empty means today.', aliases: ['date received', 'received'] },
+		{ key: 'entry_reason', header: 'entry_reason', kind: 'lookup', list: 'entry_reason', hint: 'For example Potential acquisition.' },
+		{ key: 'notes', header: 'notes', kind: 'longtext', hint: 'Staff only.', aliases: ['note', 'comments'] },
+		...custom.map(
+			(c): ImportField => ({
+				key: c.key,
+				header: c.label,
+				kind: c.date ? 'date' : 'text',
+				hint: c.date ? 'Custom date field, YYYY-MM-DD.' : 'Custom field.',
+				aliases: [c.key]
+			})
+		)
+	];
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** Match column headings to fields by key, heading or a common alternative name. */
+export function autoMap(headers: string[], fields: ImportField[]): Record<string, string> {
+	const out: Record<string, string> = {};
+	const used = new Set<string>();
+	for (const h of headers) {
+		const n = norm(h);
+		if (!n) continue;
+		const f =
+			fields.find((x) => !used.has(x.key) && (norm(x.key) === n || norm(x.header) === n)) ??
+			fields.find((x) => !used.has(x.key) && (x.aliases ?? []).some((a) => norm(a) === n));
+		if (f) {
+			out[h] = f.key;
+			used.add(f.key);
+		}
+	}
+	return out;
+}
+
+export interface RowProblem {
+	row: number;
+	field: string;
+	message: string;
+}
+
+export interface CheckContext {
+	mode: ImportMode;
+	/** Upper case codes of active locations. */
+	locationCodes: Set<string>;
+	/** Retired location codes, for a clearer message. */
+	retiredCodes: Set<string>;
+	/** Accession numbers already in use. */
+	existingAccessions: Set<string>;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function validDate(v: string) {
+	if (!DATE_RE.test(v)) return false;
+	const d = new Date(`${v}T00:00:00Z`);
+	return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+
+/** Turn a CSV row into field values using the mapping (column heading > field key). */
+export function mapRow(row: Record<string, string>, mapping: Record<string, string>): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const [col, key] of Object.entries(mapping)) {
+		if (!key) continue;
+		const v = (row[col] ?? '').trim();
+		if (v) out[key] = v;
+	}
+	return out;
+}
+
+/**
+ * Check every row. Location codes are checked separately so the whole batch
+ * can be rejected with a clear list when any code is unknown.
+ */
+export function checkRows(rows: Record<string, string>[], fields: ImportField[], ctx: CheckContext) {
+	const problems: RowProblem[] = [];
+	const unknownLocations: { row: number; code: string; retired: boolean }[] = [];
+	const seenAccessions = new Map<string, number>();
+	const byKey = new Map(fields.map((f) => [f.key, f]));
+	rows.forEach((r, i) => {
+		const row = i + 2; // spreadsheet row number (row 1 is the heading)
+		const add = (field: string, message: string) => problems.push({ row, field, message });
+		for (const f of fields) {
+			if (f.requiredFor?.includes(ctx.mode) && !r[f.key]) add(f.header, `${f.header} is required.`);
+		}
+		for (const [key, v] of Object.entries(r)) {
+			const f = byKey.get(key);
+			if (!f || !v) continue;
+			switch (f.kind) {
+				case 'number':
+					if (!Number.isFinite(Number(v)) || Number(v) < 0) add(f.header, `"${v}" is not a number.`);
+					break;
+				case 'year':
+					if (!/^-?\d{1,4}$/.test(v)) add(f.header, `"${v}" is not a year, for example 1920.`);
+					break;
+				case 'date':
+					if (!validDate(v)) add(f.header, `"${v}" is not a date in the form YYYY-MM-DD.`);
+					break;
+				case 'visibility':
+					if (!['public', 'private', 'restricted'].includes(v.toLowerCase())) add(f.header, 'Use Public, Private or Restricted.');
+					break;
+				case 'text':
+					if (v.length > 500) add(f.header, 'Too long (500 characters at most).');
+					break;
+				case 'accession': {
+					const bad = validAccessionNumber(v);
+					if (bad) add(f.header, bad);
+					else if (ctx.existingAccessions.has(v)) add(f.header, `${v} is already used by another object.`);
+					else if (seenAccessions.has(v)) add(f.header, `${v} is also on row ${seenAccessions.get(v)}.`);
+					else seenAccessions.set(v, row);
+					break;
+				}
+				case 'location': {
+					const code = normaliseLocationCode(v);
+					if (!ctx.locationCodes.has(code)) unknownLocations.push({ row, code, retired: ctx.retiredCodes.has(code) });
+					break;
+				}
+			}
+		}
+		if (r.visibility?.toLowerCase() === 'restricted' && !r.restricted_reason) add('restricted_reason', 'Restricted objects need a restricted_reason.');
+		if (r.date_made_from && r.date_made_to && Number(r.date_made_from) > Number(r.date_made_to)) add('date_made_to', 'The latest year is before the earliest year.');
+		if (ctx.mode === 'received' && r.accession_number) add('accession_number', 'New arrivals have no accession number yet. Choose "Existing collection" to keep accession numbers.');
+	});
+	return { problems, unknownLocations };
+}

@@ -400,9 +400,11 @@ export async function deleteObject(id: number, reason: string, userId: string) {
 }
 
 export async function restoreObject(id: number, userId: string) {
-	const [r] = await db().select({ status: o.status, before: o.statusBeforeDelete }).from(o).where(eq(o.id, id));
+	const [r] = await db().select({ status: o.status, before: o.statusBeforeDelete, accessionNumber: o.accessionNumber }).from(o).where(eq(o.id, id));
 	if (r?.status !== 'deleted') throw new ObjectRuleError('This object is not deleted.');
 	const back = r.before ?? 'received';
+	if (back === 'accessioned' && !r.accessionNumber)
+		throw new ObjectRuleError('This object came from a CSV import that was undone, so it has no accession number. Import the corrected file again instead.');
 	await db().update(o).set({ status: back, statusBeforeDelete: null, updatedBy: userId }).where(eq(o.id, id));
 	await db().insert(schema.procedureEvent).values({ objectId: id, type: 'restore', userId });
 	await audit({ userId, table: 'object', recordId: id, action: 'restore', changes: { status: { before: 'deleted', after: back } } });
@@ -644,6 +646,7 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 				ilike(o.maker, like),
 				ilike(o.description, like),
 				ilike(o.receiptNumber, like),
+				ilike(o.entryNote, like),
 				sql`EXISTS (SELECT 1 FROM unnest(${o.subjectTags}) t WHERE t ILIKE ${like})`,
 				sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.entryPartyId} AND p.name ILIKE ${like})`
 			)!

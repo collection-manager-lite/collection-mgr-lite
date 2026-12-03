@@ -1,0 +1,145 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
+	import { PageHeader } from '#lib/components/help/index.ts';
+	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
+	import StatusBadge from '#lib/components/records/status-badge.svelte';
+	import { Alert } from '#lib/components/ui/alert/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { withToast } from '#lib/forms.ts';
+	import { formatDateTime } from '#lib/format.ts';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import { onDestroy } from 'svelte';
+
+	let { data } = $props();
+	const b = $derived(data.batch);
+	const c = $derived(data.check);
+	let busy = $state(false);
+	const fmt = (d: Date | string | null) => (d ? formatDateTime(d, data.display.dateFormat, data.display.timeZone) : '');
+	const mapping = $derived(b.mapping as Record<string, string>);
+	const previewKeys = $derived(c ? c.fields.filter((f) => Object.values(mapping).includes(f.key)) : []);
+
+	let timer: ReturnType<typeof setInterval> | null = null;
+	$effect(() => {
+		if (b.status === 'running' && !timer) timer = setInterval(() => invalidateAll(), 1500);
+		if (b.status !== 'running' && timer) (clearInterval(timer), (timer = null));
+	});
+	onDestroy(() => timer && clearInterval(timer));
+</script>
+
+<Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { href: '/admin/import', label: 'Import CSV' }, { label: b.filename }]} />
+<PageHeader title={b.filename} description="{b.mode === 'accessioned' ? 'Existing collection' : 'New arrivals'}, {b.rowCount} rows, uploaded {fmt(b.createdAt)}{b.createdByName ? ` by ${b.createdByName}` : ''}." helpTopic="csv-import">
+	{#snippet actions()}
+		{#if b.status === 'checked'}
+			<form method="POST" action="?/cancel" use:enhance={withToast()}><Button type="submit" variant="outline">Cancel</Button></form>
+			<form method="POST" action="?/import" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
+				<Button type="submit" disabled={!c?.ok || busy}>Import {b.rowCount} objects</Button>
+			</form>
+		{:else if b.status === 'imported'}
+			<form method="POST" action="?/undo" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
+				<Button type="submit" variant="outline" disabled={busy} onclick={(e) => { if (!confirm('Undo this whole import? Every object it added will be marked Deleted.')) e.preventDefault(); }}>Undo this import</Button>
+			</form>
+		{/if}
+	{/snippet}
+</PageHeader>
+
+{#if b.error}<Alert variant="destructive" class="mb-4"><TriangleAlert /><p>{b.error}</p></Alert>{/if}
+
+{#if b.status === 'running'}
+	<Alert class="mb-4"><p>Importing {b.rowCount} objects. This page updates when it is done.</p></Alert>
+{:else if b.status === 'imported'}
+	<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects imported</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import marks them all Deleted so you can fix the file and import it again.</p></Alert>
+{:else if b.status === 'undone'}
+	<Alert class="mb-4"><p>This import was undone on {fmt(b.undoneAt)}. Its objects are marked Deleted and their accession numbers are free to use again.</p></Alert>
+{:else if b.status === 'failed'}
+	<Alert class="mb-4"><p>This import was cancelled. Nothing was imported.</p></Alert>
+{/if}
+
+{#if c}
+	{#if c.unknownLocations.length}
+		<Alert variant="destructive" class="mb-4">
+			<TriangleAlert />
+			<div class="grid gap-2">
+				<p><strong>Nothing can be imported: {c.unknownLocations.length} {c.unknownLocations.length === 1 ? 'row names a location code' : 'rows name location codes'} that {c.unknownLocations.length === 1 ? 'does' : 'do'} not exist.</strong> Imports never create locations. Fix the codes in the file and upload it again, or ask an Admin to add the locations in Locations first.</p>
+				<ul class="list-disc pl-5 text-sm">
+					{#each c.unknownLocations.slice(0, 20) as u (u.row)}<li>Row {u.row}: <span class="font-mono">{u.code}</span>{u.retired ? ' (retired)' : ''}</li>{/each}
+					{#if c.unknownLocations.length > 20}<li>and {c.unknownLocations.length - 20} more</li>{/if}
+				</ul>
+			</div>
+		</Alert>
+	{:else if c.ok}
+		<Alert variant="success" class="mb-4"><p><strong>Dry run passed.</strong> All {b.rowCount} rows are ready. Check the preview below, then press Import.</p></Alert>
+	{/if}
+
+	{#if c.problemCount}
+		<section class="mb-4 rounded-xl border bg-card shadow-xs">
+			<h2 class="border-b px-5 py-3 text-lg font-semibold">{c.problemCount} {c.problemCount === 1 ? 'problem' : 'problems'} to fix in the file</h2>
+			<Table.Root>
+				<Table.Header><Table.Row><Table.Head class="w-20">Row</Table.Head><Table.Head>Column</Table.Head><Table.Head>Problem</Table.Head></Table.Row></Table.Header>
+				<Table.Body>
+					{#each c.problems as p, i (i)}
+						<Table.Row><Table.Cell>{p.row}</Table.Cell><Table.Cell class="font-mono">{p.field}</Table.Cell><Table.Cell>{p.message}</Table.Cell></Table.Row>
+					{/each}
+				</Table.Body>
+			</Table.Root>
+			{#if c.problemCount > c.problems.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {c.problems.length}.</p>{/if}
+		</section>
+	{/if}
+
+	<form method="POST" action="?/mapping" use:enhance={withToast({ setBusy: (v) => (busy = v) })} class="mb-4 rounded-xl border bg-card shadow-xs">
+		<div class="flex flex-wrap items-center gap-3 border-b px-5 py-3">
+			<h2 class="mr-auto text-lg font-semibold">Columns</h2>
+			<NativeSelect name="mode" value={b.mode} aria-label="What is in the file">
+				<option value="accessioned">Existing collection (Accessioned)</option>
+				<option value="received">New arrivals (Received)</option>
+			</NativeSelect>
+			<Button type="submit" variant="outline" disabled={busy}>Check again</Button>
+		</div>
+		<div class="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
+			{#each c.headers.filter(Boolean) as h (h)}
+				<label class="grid gap-1 text-sm">
+					<span class="font-mono">{h}</span>
+					<NativeSelect class="w-full" name="map:{h}" value={mapping[h] ?? ''}>
+						<option value="">Ignore this column</option>
+						{#each c.fields as f (f.key)}<option value={f.key}>{f.header}</option>{/each}
+					</NativeSelect>
+				</label>
+			{/each}
+		</div>
+		{#if c.unmatched.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Ignored: {c.unmatched.join(', ')}. Choose a field above if they should be imported.</p>{/if}
+	</form>
+
+	<section class="rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 text-lg font-semibold">Preview (first {c.preview.length} rows)</h2>
+		<div class="overflow-x-auto">
+			<Table.Root>
+				<Table.Header><Table.Row>{#each previewKeys as f (f.key)}<Table.Head class="whitespace-nowrap">{f.header}</Table.Head>{/each}</Table.Row></Table.Header>
+				<Table.Body>
+					{#each c.preview as r, i (i)}
+						<Table.Row>{#each previewKeys as f (f.key)}<Table.Cell class="max-w-56 truncate">{r[f.key] ?? ''}</Table.Cell>{/each}</Table.Row>
+					{/each}
+				</Table.Body>
+			</Table.Root>
+		</div>
+	</section>
+{/if}
+
+{#if data.objects.length}
+	<section class="rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 text-lg font-semibold">Objects from this import</h2>
+		<ul class="divide-y">
+			{#each data.objects as ob (ob.objectNumber)}
+				<li class="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
+					<a class="font-medium hover:underline" href="/admin/objects/{ob.objectNumber}">{ob.accessionNumber ?? ob.objectNumber}</a>
+					<span class="truncate">{ob.title}</span>
+					<span class="ml-auto"><StatusBadge status={ob.status} decision={null} /></span>
+				</li>
+			{/each}
+		</ul>
+		{#if b.importedCount > data.objects.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {data.objects.length} of {b.importedCount}. <a class="underline" href="/admin/objects?q=import%20{b.id}">Find them all</a></p>{/if}
+	</section>
+{/if}
+
+

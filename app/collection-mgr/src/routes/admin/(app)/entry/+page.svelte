@@ -44,6 +44,7 @@
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 1' }]} />
 <PageHeader title="Object entry" description="New arrivals wait here until you accept them into the collection or return them." helpTopic="stage-object-entry">
 	{#snippet actions()}
+		<Button variant="outline" href="/admin/import">Import CSV</Button>
 		<Button href="/admin/entry/new"><Plus /> Record a new entry</Button>
 	{/snippet}
 </PageHeader>

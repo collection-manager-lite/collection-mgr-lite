@@ -42,7 +42,7 @@ COPY --from=build /app/packages ./packages
 COPY --from=build /app/collection-mgr/package.json ./collection-mgr/package.json
 COPY --from=build /app/collection-mgr/build ./collection-mgr/build
 COPY --from=build /app/collection-mgr/scripts/recover.ts /app/collection-mgr/scripts/seed.ts ./collection-mgr/scripts/
-COPY --from=build /app/collection-mgr/src/lib/numbering.ts ./collection-mgr/src/lib/numbering.ts
+COPY --from=build /app/collection-mgr/src/lib/numbering.ts /app/collection-mgr/src/lib/csv.ts ./collection-mgr/src/lib/
 COPY --from=build /app/collection-mgr/seed ./collection-mgr/seed
 COPY --from=build /app/website ./website
 COPY docker/Caddyfile docker/entrypoint.sh ./docker/

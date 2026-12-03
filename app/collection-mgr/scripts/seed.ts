@@ -1,7 +1,7 @@
 /**
  * cml-seed: load sample data (locations and objects) from a folder of CSV
- * files, for testing and demonstrations. Not the CSV import feature (that
- * arrives in Phase 2), but it follows the same location rule: objects refer
+ * files, for testing and demonstrations. Not the CSV import feature (Objects,
+ * Import CSV in the app), but it follows the same location rule: objects refer
  * to locations by code, and if any code is unknown nothing is loaded.
  *
  *   docker exec -it collection-mgr cml-seed hitchhiker
@@ -20,6 +20,7 @@ import { createClient } from '@cml/db';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCsv } from '../src/lib/csv.ts';
 import { accessionSortKey, formatSequenceNumber, normaliseLocationCode, validLocationCode } from '../src/lib/numbering.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -34,34 +35,7 @@ if (!existsSync(join(folder, 'objects.csv'))) {
 	process.exit(1);
 }
 
-/** Small CSV reader (quotes, doubled quotes, commas and new lines inside quotes). */
-function parseCsv(text: string): Record<string, string>[] {
-	const rows: string[][] = [];
-	let row: string[] = [];
-	let cell = '';
-	let quoted = false;
-	for (let i = 0; i < text.length; i++) {
-		const c = text[i];
-		if (quoted) {
-			if (c === '"' && text[i + 1] === '"') (cell += '"'), i++;
-			else if (c === '"') quoted = false;
-			else cell += c;
-		} else if (c === '"') quoted = true;
-		else if (c === ',') row.push(cell), (cell = '');
-		else if (c === '\n' || c === '\r') {
-			if (c === '\r' && text[i + 1] === '\n') i++;
-			row.push(cell);
-			if (row.some((x) => x !== '')) rows.push(row);
-			row = [];
-			cell = '';
-		} else cell += c;
-	}
-	if (cell || row.length) row.push(cell), rows.push(row);
-	const [head, ...body] = rows;
-	return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
-}
-
-const read = (f: string) => (existsSync(join(folder, f)) ? parseCsv(readFileSync(join(folder, f), 'utf8').replace(/^﻿/, '')) : []);
+const read = (f: string) => (existsSync(join(folder, f)) ? parseCsv(readFileSync(join(folder, f), 'utf8')) : []);
 const locRows = read('locations.csv');
 const objRows = read('objects.csv');
 

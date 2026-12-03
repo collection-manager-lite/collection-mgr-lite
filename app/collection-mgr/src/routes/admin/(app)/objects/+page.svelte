@@ -51,6 +51,7 @@
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 3' }]} />
 <PageHeader title="Objects" description={titles[data.status]} helpTopic="stage-cataloguing">
 	{#snippet actions()}
+		<Button variant="outline" href="/admin/import">Import CSV</Button>
 		<Button variant="outline" href="/admin/entry/new"><Plus /> Record a new entry</Button>
 	{/snippet}
 </PageHeader>

@@ -23,3 +23,5 @@ Entries waiting longer than the waiting time set in Defaults show in amber.
 Tick entries and choose **Start review** while you decide, then **Approve or decline**. Approved objects move on to accessioning. Declined objects stay on record until Object exit (in a later build phase) records their return.
 
 See [Recording a new entry](help:object-entry-new).
+
+To add many objects at once from a spreadsheet, use **Import CSV**; see [Importing objects from CSV](help:csv-import).

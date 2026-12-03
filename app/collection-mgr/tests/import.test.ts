@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { parseCsv, parseCsvRows, toCsv } from '../src/lib/csv.ts';
+import { autoMap, checkRows, importFields, mapRow } from '../src/lib/import-fields.ts';
+
+const fields = importFields({ length: 'mm', weight: 'g' }, [{ key: 'custom_text_1', label: 'Era', date: false }]);
+const ctx = (mode: 'received' | 'accessioned' = 'accessioned') => ({
+	mode,
+	locationCodes: new Set(['STORE-A', 'HALL']),
+	retiredCodes: new Set(['OLD']),
+	existingAccessions: new Set(['2020.1.1'])
+});
+
+describe('csv', () => {
+	it('reads quotes, commas, new lines and a byte order mark', () => {
+		const rows = parseCsvRows('﻿a,b\r\n"x, y","say ""hi""\nthere"\n\n');
+		expect(rows).toEqual([['a', 'b'], ['x, y', 'say "hi"\nthere']]);
+		expect(parseCsv('title,location\nCup,HALL')).toEqual([{ title: 'Cup', location: 'HALL' }]);
+	});
+	it('writes CSV that reads back, and defuses formulas', () => {
+		const text = toCsv(['a', 'b'], [['=SUM(1)', 'x,y'], [-3, null]]);
+		expect(parseCsvRows(text)).toEqual([['a', 'b'], ["'=SUM(1)", 'x,y'], ['-3', '']]);
+	});
+});
+
+describe('import matching and checks', () => {
+	it('matches headings by key, template heading or alternative name', () => {
+		const m = autoMap(['Title', 'Location Code', 'Accession No', 'Height_mm', 'Artist', 'Era', 'Whatever'], fields);
+		expect(m).toEqual({ Title: 'title', 'Location Code': 'location_code', 'Accession No': 'accession_number', Height_mm: 'height', Artist: 'maker', Era: 'custom_text_1' });
+	});
+
+	it('passes a good row', () => {
+		const row = mapRow({ t: 'Cup', l: 'store-a', a: '2026.1.1' }, { t: 'title', l: 'location_code', a: 'accession_number' });
+		const r = checkRows([row], fields, ctx());
+		expect(r.problems).toEqual([]);
+		expect(r.unknownLocations).toEqual([]);
+	});
+
+	it('lists unknown and retired location codes so the batch can be rejected', () => {
+		const r = checkRows(
+			[
+				{ title: 'A', location_code: 'NOPE', accession_number: '1.1.1' },
+				{ title: 'B', location_code: 'old', accession_number: '1.1.2' }
+			],
+			fields,
+			ctx()
+		);
+		expect(r.unknownLocations).toEqual([
+			{ row: 2, code: 'NOPE', retired: false },
+			{ row: 3, code: 'OLD', retired: true }
+		]);
+	});
+
+	it('catches duplicate and existing accession numbers, bad dates and missing fields', () => {
+		const r = checkRows(
+			[
+				{ title: 'A', location_code: 'HALL', accession_number: '2020.1.1' },
+				{ title: 'B', location_code: 'HALL', accession_number: '2026.2.1', acquisition_date: '2026-02-30' },
+				{ title: 'C', location_code: 'HALL', accession_number: '2026.2.1' },
+				{ location_code: 'HALL', accession_number: '2026.2.2', visibility: 'restricted' }
+			],
+			fields,
+			ctx()
+		);
+		const msgs = r.problems.map((p) => `${p.row}:${p.field}`);
+		expect(msgs).toEqual(['2:accession_number', '3:acquisition_date', '4:accession_number', '5:title', '5:restricted_reason']);
+	});
+
+	it('new arrivals need no accession number and must not have one', () => {
+		expect(checkRows([{ title: 'A', location_code: 'HALL' }], fields, ctx('received')).problems).toEqual([]);
+		expect(checkRows([{ title: 'A', location_code: 'HALL', accession_number: '9.9.9' }], fields, ctx('received')).problems).toHaveLength(1);
+	});
+});
