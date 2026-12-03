@@ -300,9 +300,11 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 0. Foundations | Repo, licence, CI; Docker image, volumes; schema and migrations; login and roles; location tree | Installs with one command |
 | 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
 | 2. Publish (v1.0) | Public website; visibility rules; CSV import and export; object exit; backups and restore | **Pilot website goes live** |
-| 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; IIIF, aggregators | Order set by user requests |
+| 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
 
-Phase 0 also sets up the help framework and its build check, so every later feature ships with its help. Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
+Phase 0 also sets up the help framework and its build check, so every later feature ships with its help. **Admin dashboard (v2, bookmarked).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
+
+Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
 
 ## Decision log, assumptions and connectors
 
@@ -336,6 +338,7 @@ Every design question raised has been answered; the table records each decision,
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
 | Shared code | Code shared by the two apps (database schema, public view, UI pieces) lives in /app/packages. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
+| Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
