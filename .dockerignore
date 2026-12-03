@@ -1,0 +1,12 @@
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+**/.astro
+**/.data
+**/.env
+**/.env.*
+.git
+data
+design
+plans

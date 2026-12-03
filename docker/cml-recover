@@ -1,0 +1,3 @@
+#!/bin/sh
+# Print a one time sign in code when nobody can sign in. See docs/install.md.
+exec node /opt/cml/collection-mgr/scripts/recover.ts "$@"

@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  app:
+    name: Check, test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: collection
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Help topics (fails on missing or orphaned topics)
+        run: npm run check:help -w collection-mgr
+      - name: Type check
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Migrations apply to a fresh database, with the no-delete grants
+        env:
+          MIGRATION_DATABASE_URL: postgres://postgres:postgres@localhost:5432/collection
+          APP_DB_ROLE: cml_app
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d collection -c "CREATE ROLE cml_app LOGIN PASSWORD 'cml_app'"
+          npm run migrate -w @cml/db
+          if PGPASSWORD=cml_app psql -h localhost -U cml_app -d collection -c "DELETE FROM location" 2>/dev/null; then
+            echo "The app role must not be able to delete collection data"; exit 1
+          fi
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t collection-mgr-lite:ci .
+      - name: Start and check health
+        run: |
+          docker run -d --name cml -p 8080:80 collection-mgr-lite:ci
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8080/healthz; then break; fi
+            sleep 2
+          done
+          curl -fs http://localhost:8080/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin)" = "303"
+          docker logs cml 2>&1 | grep -q "setup code"
+          docker stop cml

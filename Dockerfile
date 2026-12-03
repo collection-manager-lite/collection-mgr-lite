@@ -1,0 +1,54 @@
+# Collection Manager Lite: one image with the staff app (Node), PostgreSQL
+# and Caddy (automatic HTTPS). All state lives under /data.
+#
+#   docker compose up -d        (see docker-compose.yml and docs/install.md)
+
+ARG NODE_IMAGE=node:22-bookworm-slim
+
+# ---- Build -----------------------------------------------------------------
+FROM ${NODE_IMAGE} AS build
+WORKDIR /app
+COPY app/package.json app/package-lock.json ./
+COPY app/collection-mgr/package.json collection-mgr/
+COPY app/website/package.json website/
+COPY app/packages/db/package.json packages/db/
+RUN --mount=type=secret,id=ca,required=false \
+    NODE_EXTRA_CA_CERTS=/run/secrets/ca npm ci --no-audit --no-fund
+COPY app/ ./
+RUN npm run build -w collection-mgr && npm run build -w website
+RUN npm prune --omit=dev --no-audit --no-fund
+
+FROM caddy:2 AS caddy
+FROM ${NODE_IMAGE} AS node
+
+# ---- Runtime ---------------------------------------------------------------
+FROM postgres:16-bookworm
+ARG APP_VERSION=0.1.0
+ENV APP_VERSION=${APP_VERSION} \
+    NODE_ENV=production \
+    DATA_DIR=/data \
+    MEDIA_DIR=/data/media \
+    PORT=3000
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
+RUN useradd --system --home-dir /opt/cml --shell /usr/sbin/nologin cml
+
+WORKDIR /opt/cml
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/packages ./packages
+COPY --from=build /app/collection-mgr/package.json ./collection-mgr/package.json
+COPY --from=build /app/collection-mgr/build ./collection-mgr/build
+COPY --from=build /app/collection-mgr/scripts/recover.ts ./collection-mgr/scripts/recover.ts
+COPY --from=build /app/website ./website
+COPY docker/Caddyfile docker/entrypoint.sh ./docker/
+COPY docker/cml-recover /usr/local/bin/cml-recover
+RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover
+
+VOLUME ["/data"]
+EXPOSE 80 443
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+ENTRYPOINT ["/opt/cml/docker/entrypoint.sh"]

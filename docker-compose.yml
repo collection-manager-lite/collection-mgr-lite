@@ -1,0 +1,24 @@
+# Collection Manager Lite: one container, one data folder.
+#
+#   1. Set SITE_ADDRESS below to your domain (or leave :80 for local use).
+#   2. docker compose up -d
+#   3. docker compose logs   (shows the setup code)
+#   4. Open the address in a browser and follow the setup steps.
+services:
+  collection-mgr:
+    image: collection-mgr-lite:latest
+    build: .
+    container_name: collection-mgr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Your domain, for example collection.example.org, for automatic HTTPS.
+      # Leave as :80 when testing locally or when another proxy handles HTTPS.
+      SITE_ADDRESS: ":80"
+      # Behind another proxy, set the public address, for example:
+      # ORIGIN: "https://collection.example.org"
+    volumes:
+      - ./data:/data

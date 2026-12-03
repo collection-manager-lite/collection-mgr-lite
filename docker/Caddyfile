@@ -1,0 +1,26 @@
+# Caddy: automatic HTTPS and the front door for the container.
+#
+# SITE_ADDRESS
+#   collection.example.org  Caddy gets and renews a free Let's Encrypt
+#                           certificate (ports 80 and 443 must reach it).
+#   :80 (default)           plain HTTP, for use behind an existing proxy or
+#                           on a local network.
+{
+	admin off
+	storage file_system /data/caddy
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Recovery and other internal routes are only reachable inside the container.
+	@internal path /internal /internal/*
+	respond @internal 404
+
+	# Phase 2: the published static website will be served from /data/site
+	# here, with /admin and /api passed to the app.
+	reverse_proxy 127.0.0.1:3000
+}

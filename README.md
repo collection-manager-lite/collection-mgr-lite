@@ -14,7 +14,7 @@ Large commercial collection management systems are powerful but complex and cost
 - Rights management, including Creative Commons licences
 - Public, private and restricted visibility for each object
 - Valuations recorded against objects
-- A public collections website generated live from published objects
+- A static public collections website, built with Astro from published objects
 - An optional open API
 - CSV import
 
@@ -23,11 +23,16 @@ Large commercial collection management systems are powerful but complex and cost
 - [SvelteKit](https://svelte.dev/docs/kit) application
 - [PostgreSQL](https://www.postgresql.org/) database
 - [shadcn-svelte](https://www.shadcn-svelte.com/) user interface
-- Delivered as a single Docker container (app and PostgreSQL together), for self hosting or a shared server
+- [Better Auth](https://www.better-auth.com/) email one time codes (no passwords)
+- [Astro](https://astro.build/) static public website
+- Delivered as a single Docker container (app, PostgreSQL and Caddy for automatic HTTPS), for self hosting or a shared server
 
 ## Status
 
-Early planning. No application code yet. See the [design plan](plans/design-plan-v1.0.md).
+**Phase 0 (Foundations) is built.** It includes the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system. Recording objects arrives in Phase 1. See the [design plan](plans/design-plan-v1.0.md) for the roadmap.
+
+- [Install with Docker](docs/install.md)
+- [Develop locally](docs/development.md)
 
 ## Licence
 
