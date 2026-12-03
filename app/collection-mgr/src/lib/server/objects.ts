@@ -819,6 +819,15 @@ export async function countObjects(f: ObjectFilters): Promise<number> {
 	return n;
 }
 
+/**
+ * Ids of every object matching a filter, in catalogue order (accession number,
+ * then object number), with no limit. Used by CSV export.
+ */
+export async function orderedIds(f: ObjectFilters): Promise<number[]> {
+	const rows = await db().select({ id: o.id }).from(o).where(filterWhere(f)).orderBy(asc(o.accessionSortKey), asc(o.objectNumber), asc(o.id));
+	return rows.map((r) => r.id);
+}
+
 /** Ids of every object matching a filter (for "select all matching"). */
 export async function matchingIds(f: ObjectFilters, limit = 5000): Promise<number[]> {
 	const rows = await db().select({ id: o.id }).from(o).where(filterWhere(f)).limit(limit);
