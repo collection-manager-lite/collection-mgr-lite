@@ -16,6 +16,7 @@
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
 		{ href: '/admin/settings/custom-fields', label: 'Custom fields' },
 		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
+		{ href: '/admin/settings/labels', label: 'Labels' },
 		{ href: '/admin/settings/licences', label: 'Licences and rights' },
 		{ href: '/admin/settings/backups', label: 'Backups' }
 	];

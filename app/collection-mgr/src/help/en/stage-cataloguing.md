@@ -14,3 +14,5 @@ The card shows how many accessioned records are complete and how many are missin
 See [The object record](help:object-record) and [Editing an object](help:object-edit).
 
 To download the Objects list as a spreadsheet, press **Export CSV**; see [Importing and exporting CSV](help:csv-import).
+
+To print barcode labels, tick objects and choose **Print labels**, or press **Print labels** at the top for every object matching the filters; see [Barcode labels](help:object-labels).

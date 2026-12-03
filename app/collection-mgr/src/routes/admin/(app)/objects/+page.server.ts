@@ -9,9 +9,22 @@ import {
 } from '#lib/server/objects.ts';
 import { filtersFromUrl, STATUS_SETS } from '#lib/server/object-filters.ts';
 import { formContext, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
-import { fail } from '@sveltejs/kit';
+import { db, schema } from '#lib/server/db.ts';
+import { fail, redirect } from '@sveltejs/kit';
+import { inArray } from 'drizzle-orm';
 
 export async function load({ url, locals }) {
+	// A scanned barcode (or a typed object number) opens that object straight away.
+	const q = url.searchParams.get('q')?.trim();
+	if (q && [...url.searchParams.keys()].every((k) => k === 'q') && q.length <= 40) {
+		const o = schema.object;
+		const [hit] = await db()
+			.select({ objectNumber: o.objectNumber, status: o.status })
+			.from(o)
+			.where(inArray(o.objectNumber, [...new Set([q, q.toUpperCase()])]))
+			.limit(1);
+		if (hit && (hit.status !== 'deleted' || locals.user?.role === 'admin')) redirect(303, `/admin/objects/${encodeURIComponent(hit.objectNumber)}`);
+	}
 	const ctx = await formContext(['object_type', 'restricted_reason']);
 	const { status, loc, base, attention } = filtersFromUrl(url.searchParams, ctx.locations, locals.user?.role === 'admin');
 	const sp = url.searchParams;

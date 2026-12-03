@@ -160,6 +160,37 @@ export interface BackupSettings {
 	keepDays: number;
 }
 
+/** A label sheet's layout, in millimetres from the top left corner of the page. */
+export interface LabelSheetSpec {
+	name: string;
+	page: 'A4' | 'Letter';
+	across: number;
+	down: number;
+	width: number;
+	height: number;
+	top: number;
+	left: number;
+	/** Distance from the left edge of one label to the left edge of the next. */
+	hPitch: number;
+	/** Distance from the top of one label to the top of the next. */
+	vPitch: number;
+}
+
+/** Barcode labels printed for objects. */
+export interface LabelSettings {
+	/** Sheet chosen when the label page opens (an id from the label sheet list, or "custom"). */
+	defaultSheet: string;
+	/** Sheets staff can pick from. */
+	enabledSheets: string[];
+	/** One sheet an Admin can describe, for brands or sizes not in the list. Blank name means not used. */
+	custom: LabelSheetSpec;
+	showTitle: boolean;
+	showAccessionNumber: boolean;
+	/** Moves everything on the page right (x) and down (y), in mm, for printers that print slightly off. */
+	nudgeX: number;
+	nudgeY: number;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -180,6 +211,7 @@ export interface SettingsMap {
 	site: SiteState;
 	backups: BackupSettings;
 	api: ApiSettings;
+	labels: LabelSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -285,6 +317,15 @@ export const settingDefaults: SettingsMap = {
 		requireKey: false,
 		perMinute: 60,
 		keyPerMinute: 600
+	},
+	labels: {
+		defaultSheet: 'L7160',
+		enabledSheets: ['L7160', 'L7159', 'L7161', 'L7163', 'L7651', 'L7656', '5160', '5163'],
+		custom: { name: '', page: 'A4', across: 3, down: 7, width: 63.5, height: 38.1, top: 15.15, left: 7.25, hPitch: 66, vPitch: 38.1 },
+		showTitle: true,
+		showAccessionNumber: true,
+		nudgeX: 0,
+		nudgeY: 0
 	}
 };
 
