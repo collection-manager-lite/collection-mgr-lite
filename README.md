@@ -38,4 +38,6 @@ Phase 0 (Foundations) It includes the Docker image, database and migrations, pas
 
 ## Licence
 
-To be decided. Until a licence is added, all rights are reserved.
+© 2026 Kevin Read and contributors.
+
+Collection Manager Lite is free software, licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). You can use, study, change and share it. If you run a modified version for other people over a network, such as a hosted collections website, you must offer them the source code of your version under the same licence. See [LICENSE](LICENSE) for the full terms.

@@ -8,6 +8,10 @@ Collection Manager Lite: a free, open source collection manager for small museum
 
 The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md). Mockups are in [design/](design/).
 
+## Licence
+
+AGPL-3.0-only, © 2026 Kevin Read and contributors. The full text is in [LICENSE](LICENSE). Every `package.json` declares `"license": "AGPL-3.0-only"`; keep new packages and dependencies compatible with it (avoid licences that conflict with AGPL-3.0, such as proprietary or GPL-2.0-only code).
+
 ## Stack
 
 - **Staff app:** SvelteKit (Node adapter), shadcn-svelte, Tailwind. Very clean and simple UI.

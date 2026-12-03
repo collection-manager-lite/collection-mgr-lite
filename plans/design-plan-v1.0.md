@@ -347,7 +347,7 @@ Every design question raised has been answered; the table records each decision,
 | Email | SMTP settings in Settings, captured in the first run wizard. |
 | User roles | User (all object management) and Admin (adds settings, configuration and user management). |
 | User management | Admins create users (first name, last name, email, role) and can deactivate others, never themselves. |
-| Code licence | Deferred; decide before the first public release. |
+| Code licence | AGPL-3.0-only, with the notice "© 2026 Kevin Read and contributors"; full text in LICENSE at the repo root (Kevin, 3 December 2026). |
 | Delivery | Built together as a project; no time estimates. |
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
