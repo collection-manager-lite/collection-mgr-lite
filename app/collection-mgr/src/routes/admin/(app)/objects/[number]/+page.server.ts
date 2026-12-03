@@ -24,6 +24,7 @@ import {
 	setVisibility,
 	startReview
 } from '#lib/server/objects.ts';
+import { cancelExit, completeExit, reverseExit, startExit } from '#lib/server/exits.ts';
 import { formContext, ids, optDate, optInt, optNum, optStr, str } from '#lib/server/page-data.ts';
 import { db, schema } from '#lib/server/db.ts';
 import { todayIn } from '#lib/format.ts';
@@ -39,7 +40,7 @@ export async function load({ params, url }) {
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
 	const [ctx, media, moves, valuations, changes] = await Promise.all([
-		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method']),
+		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
 		mediaForObject(id, url.searchParams.get('retired') === '1'),
 		recentMoves({ objectId: id, limit: 100 }),
 		valuationsFor(id),
@@ -90,6 +91,39 @@ async function mediaOf(event: RequestEvent<{ number: string }>, form: FormData) 
 }
 
 export const actions = {
+	startExit: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => {
+			await startExit(
+				[id],
+				{
+					reasonId: optInt(form, 'reasonId'),
+					partyName: optStr(form, 'partyName'),
+					exitDate: optDate(form, 'exitDate'),
+					authorisedBy: optStr(form, 'authorisedBy'),
+					note: optStr(form, 'note')
+				},
+				e.locals.user!.id
+			);
+			return 'Exit started. Press Complete exit once the object has left.';
+		});
+	},
+	completeExit: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => (await completeExit([id], optDate(form, 'exitDate'), e.locals.user!.id), 'Exit completed. The record is kept, read only.'));
+	},
+	cancelExit: async (e) => {
+		const id = await objectId(e);
+		return run(async () => (await cancelExit(id, e.locals.user!.id), 'Exit cancelled.'));
+	},
+	reverseExit: async (e) => {
+		adminOnly(e);
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => (await reverseExit(id, str(form, 'reason'), e.locals.user!.id), 'Exit reversed. The object is back in the collection.'));
+	},
 	review: async (e) => {
 		const id = await objectId(e);
 		return run(async () => ((await startReview([id], e.locals.user!.id)) ? 'Moved to Under review.' : 'Nothing changed.'));

@@ -20,7 +20,7 @@
 		decision: 'Nothing is waiting for a decision. Objects you mark Under review in Object entry show here.',
 		approved: 'No approved objects are waiting for a number. Approve objects in Object entry, then accession them here.',
 		recent: 'Nothing has been accessioned yet.',
-		declined: 'No declined objects. Declined objects wait here until they are returned to their owner through Object exit.'
+		declined: 'No declined objects. Declined objects wait here, and on the Exits page, until they are returned to their owner.'
 	};
 	function accessionSelected(together: boolean) {
 		goto(`/admin/accessioning/accession?ids=${sel.ids.join(',')}${together ? '&together=1' : ''}`);

@@ -1,0 +1,54 @@
+import { todayIn } from '#lib/format.ts';
+import { completeExit, exitCounts, listExits, returnReasonId, startExit, type ExitTab } from '#lib/server/exits.ts';
+import { getLookups } from '#lib/server/lookups.ts';
+import { ObjectRuleError } from '#lib/server/objects.ts';
+import { displaySettings, ids, optDate, optInt, optStr } from '#lib/server/page-data.ts';
+import { fail } from '@sveltejs/kit';
+
+const TABS: ExitTab[] = ['progress', 'declined', 'done'];
+
+export async function load({ url }) {
+	const display = await displaySettings();
+	const year = Number(todayIn(display.timeZone).slice(0, 4));
+	const p = url.searchParams.get('tab') as ExitTab;
+	const [counts, lookups, returnId] = await Promise.all([exitCounts(year), getLookups(['exit_reason']), returnReasonId()]);
+	const tab: ExitTab = TABS.includes(p) ? p : counts.progress === 0 && counts.declined > 0 ? 'declined' : 'progress';
+	const list = await listExits(tab, Number(url.searchParams.get('page') ?? 1) || 1);
+	return { tab, list, counts, year, display, reasons: lookups.exit_reason, returnId };
+}
+
+async function run(fn: () => Promise<string>) {
+	try {
+		return { ok: await fn() };
+	} catch (e) {
+		if (e instanceof ObjectRuleError) return fail(400, { error: e.message });
+		throw e;
+	}
+}
+
+export const actions = {
+	startExit: async ({ request, locals }) => {
+		const form = await request.formData();
+		return run(async () => {
+			const n = await startExit(
+				ids(form),
+				{
+					reasonId: optInt(form, 'reasonId'),
+					partyName: optStr(form, 'partyName'),
+					exitDate: optDate(form, 'exitDate'),
+					authorisedBy: optStr(form, 'authorisedBy'),
+					note: optStr(form, 'note')
+				},
+				locals.user!.id
+			);
+			return `Exit started for ${n} object${n === 1 ? '' : 's'}. Complete it once ${n === 1 ? 'it has' : 'they have'} left.`;
+		});
+	},
+	completeExit: async ({ request, locals }) => {
+		const form = await request.formData();
+		return run(async () => {
+			const n = await completeExit(ids(form), optDate(form, 'exitDate'), locals.user!.id);
+			return `${n} object${n === 1 ? '' : 's'} marked as exited.`;
+		});
+	}
+};

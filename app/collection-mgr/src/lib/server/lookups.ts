@@ -18,7 +18,7 @@ export const LOOKUP_LISTS: { list: LookupList; label: string; hint: string }[] =
 	{ list: 'entry_reason', label: 'Entry reasons', hint: 'Why an object has come in, chosen in Object entry.' },
 	{ list: 'acquisition_method', label: 'Acquisition methods', hint: 'How an object was acquired, chosen when accessioning.' },
 	{ list: 'restricted_reason', label: 'Restricted reasons', hint: 'Why a record is Restricted. Shown as a warning to staff.' },
-	{ list: 'exit_reason', label: 'Exit reasons', hint: 'Why an object leaves the collection (used from the next phase).' }
+	{ list: 'exit_reason', label: 'Exit reasons', hint: 'Why an object leaves the collection, chosen when an exit is started.' }
 ];
 
 /** All values of the given lists, including retired ones (old records still show them). */

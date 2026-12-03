@@ -55,7 +55,13 @@
 			primary: 'made primary',
 			regenerate: 'sizes made again',
 			publish: 'publish started',
-			rollback: 'restored (rollback)'
+			rollback: 'restored (rollback)',
+			'exit-start': 'exit started',
+			'exit-cancel': 'exit cancelled',
+			exit: 'exited',
+			'exit-reverse': 'exit reversed',
+			import: 'imported',
+			'import-undo': 'import undone'
 		};
 		if (r.table === 'setting') return r.recordId === 'system' ? 'Setup completed' : `${groups[r.recordId] ?? r.recordId} changed`;
 		if (r.action === 'recovery-code') return `Recovery sign in code printed for ${r.label}`;
@@ -143,15 +149,15 @@
 	<StageCard
 		stage={6}
 		title="Object exit"
-		count={o.declined}
-		countLabel="declined, waiting to be returned"
+		count={data.exits.progress}
+		countLabel={data.exits.progress === 1 ? 'exit in progress' : 'exits in progress'}
 		helpTopic="stage-exit"
 		rows={[
-			{ label: 'Declined in Object entry', value: o.declined },
-			{ label: 'Returned to owner', value: 0 },
-			{ label: 'Transferred or disposed', value: 0 }
+			{ label: 'Declined, waiting to be returned', value: data.exits.declined, attention: data.exits.declined > 0 },
+			{ label: 'Exits past their leaving date', value: data.exits.overdue, attention: data.exits.overdue > 0 },
+			{ label: `Exited in ${data.year}`, value: data.exits.exitedYear }
 		]}
-		note="Recording exits arrives in the next build phase"
+		link={{ href: '/admin/exits', label: 'Manage exits' }}
 	/>
 </div>
 

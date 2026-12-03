@@ -10,7 +10,12 @@
 		decline: 'Declined',
 		accession: 'Accessioned',
 		accession_number_change: 'Accession number changed',
-		exit: 'Exited',
+		exit: 'Exited (Object exit completed)',
+		exit_start: 'Exit started',
+		exit_cancel: 'Exit cancelled',
+		exit_reverse: 'Exit reversed (Admin)',
+		import: 'Imported from CSV',
+		import_undo: 'CSV import undone',
 		delete: 'Deleted (entered in error)',
 		restore: 'Restored'
 	};
@@ -25,7 +30,13 @@
 		'accession-number': 'Accession number changed',
 		move: 'Moved',
 		delete: 'Deleted',
-		restore: 'Restored'
+		restore: 'Restored',
+		'exit-start': 'Exit started',
+		'exit-cancel': 'Exit cancelled',
+		exit: 'Exited',
+		'exit-reverse': 'Exit reversed',
+		import: 'Imported from CSV',
+		'import-undo': 'Import undone'
 	};
 	const FIELD: Record<string, string> = {
 		objectTypeId: 'Object type',

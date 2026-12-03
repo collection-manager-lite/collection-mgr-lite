@@ -720,8 +720,8 @@ export async function matchingIds(f: ObjectFilters, limit = 5000): Promise<numbe
 export async function getObjectByNumber(objectNumber: string) {
 	const [row] = await db().select().from(o).where(eq(o.objectNumber, objectNumber));
 	if (!row) return null;
-	const ids = [row.entryPartyId, row.acquisitionPartyId].filter((x): x is number => !!x);
-	const userIds = [row.createdBy, row.updatedBy, row.decisionBy, row.accessionedBy].filter((x): x is string => !!x);
+	const ids = [row.entryPartyId, row.acquisitionPartyId, row.exitPartyId].filter((x): x is number => !!x);
+	const userIds = [row.createdBy, row.updatedBy, row.decisionBy, row.accessionedBy, row.exitStartedBy, row.exitedBy].filter((x): x is string => !!x);
 	const [parties, users, parent, parts, group, events] = await Promise.all([
 		ids.length ? db().select().from(schema.party).where(inArray(schema.party.id, ids)) : [],
 		userIds.length
@@ -759,6 +759,7 @@ export async function getObjectByNumber(objectNumber: string) {
 		object: row,
 		entryParty: parties.find((p) => p.id === row.entryPartyId) ?? null,
 		acquisitionParty: parties.find((p) => p.id === row.acquisitionPartyId) ?? null,
+		exitParty: parties.find((p) => p.id === row.exitPartyId) ?? null,
 		parent: parent[0] ?? null,
 		parts,
 		group: group[0] ?? null,
@@ -767,7 +768,9 @@ export async function getObjectByNumber(objectNumber: string) {
 			createdBy: userName(row.createdBy),
 			updatedBy: userName(row.updatedBy),
 			decisionBy: userName(row.decisionBy),
-			accessionedBy: userName(row.accessionedBy)
+			accessionedBy: userName(row.accessionedBy),
+			exitStartedBy: userName(row.exitStartedBy),
+			exitedBy: userName(row.exitedBy)
 		}
 	};
 }

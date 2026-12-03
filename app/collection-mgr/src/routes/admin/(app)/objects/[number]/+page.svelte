@@ -10,6 +10,8 @@
 	import ValuationsTab from '#lib/components/record/valuations-tab.svelte';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import DecisionDialog from '#lib/components/records/decision-dialog.svelte';
+	import ExitDialog from '#lib/components/records/exit-dialog.svelte';
+	import { formatDate, formatDay } from '#lib/format.ts';
 	import LinkTabs from '#lib/components/records/link-tabs.svelte';
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
@@ -35,10 +37,18 @@
 	let visOpen = $state(false);
 	let deleteOpen = $state(false);
 	let numberOpen = $state(false);
+	let exitOpen = $state(false);
+	let reverseOpen = $state(false);
+	const exitInProgress = $derived(!!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted');
+	const canStartExit = $derived(!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted');
+	const exitReason = $derived(data.lookups.exit_reason?.find((r) => r.id === o.exitReasonId)?.label);
+	const returnReasonId = $derived(data.lookups.exit_reason?.find((r) => r.active && /return/i.test(r.label))?.id ?? null);
 	const reason = $derived(data.lookups.restricted_reason.find((r) => r.id === o.restrictedReasonId)?.label);
 
 	const stageCrumb = $derived(
-		o.status === 'accessioned'
+		o.status === 'exited' || (o.exitStartedAt && o.status !== 'deleted')
+			? { href: '/admin/exits', label: 'Exits' }
+			: o.status === 'accessioned'
 			? { href: '/admin/objects', label: 'Objects' }
 			: o.decision === 'approved' || o.decision === 'declined'
 				? { href: '/admin/accessioning', label: 'Accessioning' }
@@ -67,6 +77,11 @@
 		{:else if inEntry && o.decision === 'approved'}
 			<Button href="/admin/accessioning/accession?ids={o.id}">Accession</Button>
 		{/if}
+		{#if exitInProgress}
+			<form method="POST" action="?/completeExit" use:enhance={withToast()}><Button type="submit">Complete exit</Button></form>
+		{:else if inEntry && o.decision === 'declined' && canStartExit}
+			<Button onclick={() => (exitOpen = true)}>Return to owner</Button>
+		{/if}
 		{#if !readOnly}<Button variant="outline" href="/admin/objects/{o.objectNumber}/edit"><Pencil /> Edit</Button>{/if}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
@@ -75,8 +90,14 @@
 			<DropdownMenu.Content align="end" class="min-w-56">
 				{#if !readOnly}<DropdownMenu.Item onclick={() => (visOpen = true)}>Change visibility</DropdownMenu.Item>{/if}
 				<DropdownMenu.Item onclick={() => window.print()}><Printer /> Print record</DropdownMenu.Item>
-				{#if inEntry && o.decision}
+				{#if inEntry && o.decision && !o.exitStartedAt}
 					<DropdownMenu.Item onclick={() => document.getElementById('undo-decision')?.click()}>Undo decision</DropdownMenu.Item>
+				{/if}
+				{#if canStartExit && o.status === 'accessioned'}
+					<DropdownMenu.Item onclick={() => (exitOpen = true)}>Start exit</DropdownMenu.Item>
+				{/if}
+				{#if exitInProgress}
+					<DropdownMenu.Item onclick={() => document.getElementById('cancel-exit')?.click()}>Cancel exit</DropdownMenu.Item>
 				{/if}
 				{#if isAdmin}
 					<DropdownMenu.Separator />
@@ -84,6 +105,7 @@
 					{#if o.accessionNumber && !readOnly}<DropdownMenu.Item onclick={() => (numberOpen = true)}>Change accession number</DropdownMenu.Item>{/if}
 					{#if inEntry}<DropdownMenu.Item class="text-destructive" onclick={() => (deleteOpen = true)}>Delete (entered in error)</DropdownMenu.Item>{/if}
 					{#if o.status === 'deleted'}<DropdownMenu.Item onclick={() => document.getElementById('restore-object')?.click()}>Restore</DropdownMenu.Item>{/if}
+					{#if o.status === 'exited'}<DropdownMenu.Item onclick={() => (reverseOpen = true)}>Reverse exit</DropdownMenu.Item>{/if}
 				{/if}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
@@ -92,6 +114,7 @@
 
 <form method="POST" action="?/undoDecision" use:enhance={withToast()} class="hidden"><button id="undo-decision">Undo decision</button></form>
 <form method="POST" action="?/restore" use:enhance={withToast()} class="hidden"><button id="restore-object">Restore</button></form>
+<form method="POST" action="?/cancelExit" use:enhance={withToast()} class="hidden"><button id="cancel-exit">Cancel exit</button></form>
 
 <div class="-mt-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 	{#if o.accessionNumber}<span>Accession <span class="font-mono font-semibold">{o.accessionNumber}</span></span>{/if}
@@ -108,8 +131,26 @@
 {/if}
 {#if o.status === 'deleted'}
 	<Alert variant="destructive" class="mb-4"><TriangleAlert /><p>This object was deleted because it was entered in error. It is hidden from lists and counts. An Admin can restore it.</p></Alert>
+{:else if o.status === 'exited'}
+	<Alert class="mb-4">
+		<p>
+			<strong>Exited{exitReason ? `: ${exitReason}` : ''}.</strong>
+			Left {o.exitDate ? formatDay(o.exitDate, data.display.dateFormat) : o.exitedAt ? formatDate(o.exitedAt, data.display.dateFormat, data.display.timeZone) : ''}{data.exitParty ? `, to ${data.exitParty.name}` : ''}{data.names.exitedBy ? `. Recorded by ${data.names.exitedBy}` : ''}.
+			{#if o.exitAuthorisedBy}Authorised by {o.exitAuthorisedBy}.{/if}
+			{o.exitNote ?? ''} The record is kept, read only.
+		</p>
+	</Alert>
+{:else if exitInProgress}
+	<Alert variant="warning" class="mb-4">
+		<TriangleAlert />
+		<p>
+			<strong>Exit in progress{exitReason ? `: ${exitReason}` : ''}.</strong>
+			{data.exitParty ? `Going to ${data.exitParty.name}. ` : ''}{o.exitDate ? `Leaving ${formatDay(o.exitDate, data.display.dateFormat)}. ` : ''}{#if o.exitAuthorisedBy}Authorised by {o.exitAuthorisedBy}. {/if}{o.exitNote ?? ''}
+			Press <strong>Complete exit</strong> once it has left, or Cancel exit in the menu.
+		</p>
+	</Alert>
 {:else if inEntry && o.decision === 'declined'}
-	<Alert class="mb-4"><p>Declined. Return it to its owner; recording the return (Object exit) arrives in the next build phase. Changed your mind? Use Undo decision in the menu.</p></Alert>
+	<Alert class="mb-4"><p>Declined. Press <strong>Return to owner</strong> to record giving it back (Object exit). Changed your mind? Use Undo decision in the menu.</p></Alert>
 {:else if inEntry && o.decision === 'approved'}
 	<Alert variant="success" class="mb-4"><p>Approved for the collection. Press <strong>Accession</strong> to give it an accession number.</p></Alert>
 {/if}
@@ -131,6 +172,29 @@
 {/if}
 
 <DecisionDialog bind:open={decideOpen} ids={[o.id]} />
+<ExitDialog
+	bind:open={exitOpen}
+	ids={[o.id]}
+	reasons={data.lookups.exit_reason ?? []}
+	defaultReasonId={inEntry && o.decision === 'declined' ? returnReasonId : null}
+	defaultParty={inEntry && o.decision === 'declined' ? (data.entryParty?.name ?? '') : ''}
+/>
+
+<Dialog.Root bind:open={reverseOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Reverse the exit of {o.objectNumber}?</Dialog.Title>
+			<Dialog.Description>Admin correction, or an object lent out coming back. It returns to the status it had before, with its parts. The exit stays in the history.</Dialog.Description>
+		</Dialog.Header>
+		<form method="POST" action="?/reverseExit" use:enhance={withToast({ onSuccess: () => (reverseOpen = false) })} class="grid gap-4">
+			<div class="grid gap-2">
+				<Label for="rev-reason">Why?</Label>
+				<Input id="rev-reason" name="reason" required placeholder="For example: loan returned on 2027-03-01" />
+			</div>
+			<Dialog.Footer><Button type="submit">Reverse exit</Button></Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>
 <VisibilityDialog bind:open={visOpen} ids={[o.id]} reasons={data.lookups.restricted_reason} />
 
 <Dialog.Root bind:open={deleteOpen}>

@@ -10,6 +10,7 @@ import Settings from '@lucide/svelte/icons/settings';
 import Stamp from '@lucide/svelte/icons/stamp';
 import Users from '@lucide/svelte/icons/users';
 import Globe from '@lucide/svelte/icons/globe';
+import DoorOpen from '@lucide/svelte/icons/door-open';
 
 /**
  * Side menu. Items are added as each phase builds them.
@@ -21,6 +22,7 @@ export const mainNav = [
 	{ href: '/admin/accessioning', label: 'Accessioning', icon: Stamp },
 	{ href: '/admin/collections', label: 'Collections', icon: Layers },
 	{ href: '/admin/movement', label: 'Movement', icon: ArrowLeftRight },
+	{ href: '/admin/exits', label: 'Exits', icon: DoorOpen },
 	{ href: '/admin/media', label: 'Media', icon: Image },
 	{ href: '/admin/website', label: 'Website', icon: Globe },
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }

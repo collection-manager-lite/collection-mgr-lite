@@ -4,6 +4,7 @@ import { dashboardCounts } from '#lib/server/objects.ts';
 import { mediaAttentionCounts } from '#lib/server/media.ts';
 import { todayIn } from '#lib/format.ts';
 import { changesSincePublish } from '#lib/server/site.ts';
+import { exitCounts } from '#lib/server/exits.ts';
 import { and, count, desc, eq, inArray } from 'drizzle-orm';
 
 export async function load() {
@@ -31,7 +32,12 @@ export async function load() {
 		getSettings('features', 'regional', 'records')
 	]);
 	const year = Number(todayIn(settings.regional.timeZone).slice(0, 4));
-	const [objects, media, siteChanges] = await Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish()]);
+	const [objects, media, siteChanges, exits] = await Promise.all([
+		dashboardCounts(settings.records.waitingDays, year),
+		mediaAttentionCounts(),
+		changesSincePublish(),
+		exitCounts(year)
+	]);
 	// Show names, not ids, in Recent activity.
 	const userIds = recent.filter((r) => r.table === 'user').map((r) => r.recordId);
 	const locIds = recent.filter((r) => r.table === 'location').map((r) => Number(r.recordId));
@@ -61,6 +67,7 @@ export async function load() {
 		objects,
 		media,
 		siteChanges,
+		exits,
 		waitingDays: settings.records.waitingDays,
 		valuationYears: settings.records.valuationYears,
 		year,
