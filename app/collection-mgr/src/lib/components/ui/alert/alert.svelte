@@ -1,34 +1,45 @@
 <script lang="ts" module>
-	import { type VariantProps, tv } from 'tailwind-variants';
+	import { type VariantProps, tv } from "tailwind-variants";
 
 	export const alertVariants = tv({
-		base: 'relative flex w-full items-start gap-2.5 rounded-lg px-4 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0',
+		base: "grid gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4 group/alert relative w-full",
 		variants: {
 			variant: {
-				default: 'bg-muted text-foreground',
-				success: 'bg-success-bg text-success',
-				warning: 'bg-warning-bg text-warning',
-				destructive: 'border border-destructive/40 bg-destructive/10 text-destructive'
-			}
+				default: "bg-card text-card-foreground",
+				success: "border-success/30 bg-success-bg text-success",
+				warning: "border-warning/30 bg-warning-bg text-warning",
+				destructive: "text-destructive bg-card *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+			},
 		},
-		defaultVariants: { variant: 'default' }
+		defaultVariants: {
+			variant: "default",
+		},
 	});
-	export type AlertVariant = VariantProps<typeof alertVariants>['variant'];
+
+	export type AlertVariant = VariantProps<typeof alertVariants>["variant"];
 </script>
 
 <script lang="ts">
-	import { cn, type WithElementRef } from '#lib/utils.ts';
-	import type { HTMLAttributes } from 'svelte/elements';
+	import { cn, type WithElementRef } from "#lib/utils.js";
+	import type { HTMLAttributes } from "svelte/elements";
 
 	let {
 		ref = $bindable(null),
 		class: className,
-		variant = 'default',
+		variant = "default",
 		children,
 		...restProps
-	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & { variant?: AlertVariant } = $props();
+	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
+		variant?: AlertVariant;
+	} = $props();
 </script>
 
-<div bind:this={ref} data-slot="alert" class={cn(alertVariants({ variant }), className)} {...restProps}>
+<div
+	bind:this={ref}
+	data-slot="alert"
+	role="alert"
+	class={cn(alertVariants({ variant }), className)}
+	{...restProps}
+>
 	{@render children?.()}
 </div>

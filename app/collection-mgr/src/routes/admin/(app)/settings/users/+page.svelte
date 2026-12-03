@@ -5,7 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { formatDateTime } from '#lib/format.ts';
@@ -53,11 +53,11 @@
 <div class="rounded-xl border bg-card p-5 shadow-xs">
 	<div class="flex flex-col gap-2 sm:flex-row">
 		<Input bind:value={q} placeholder="Search by name or email" aria-label="Search users" />
-		<Select bind:value={filter} class="sm:w-44" aria-label="Show">
+		<NativeSelect bind:value={filter} class="w-full sm:w-44" aria-label="Show">
 			<option value="active">Active users</option>
 			<option value="inactive">Inactive users</option>
 			<option value="all">All users</option>
-		</Select>
+		</NativeSelect>
 	</div>
 
 	<div class="mt-4 overflow-x-auto rounded-lg border">
@@ -123,7 +123,7 @@
 		<div class="grid gap-2"><Label for="email">Email</Label><Input id="email" name="email" type="email" required placeholder="name@example.org" /></div>
 		<div class="grid gap-2">
 			<Label for="role">Role</Label>
-			<Select id="role" name="role"><option value="user">User</option><option value="admin">Admin</option></Select>
+			<NativeSelect class="w-full" id="role" name="role"><option value="user">User</option><option value="admin">Admin</option></NativeSelect>
 		</div>
 	</div>
 	<div class="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm">
@@ -152,9 +152,9 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="e-role">Role</Label>
-					<Select id="e-role" name="role" value={editing.role} disabled={isMe(editing) && editing.role === 'admin'}>
+					<NativeSelect class="w-full" id="e-role" name="role" value={editing.role} disabled={isMe(editing) && editing.role === 'admin'}>
 						<option value="user">User</option><option value="admin">Admin</option>
-					</Select>
+					</NativeSelect>
 					{#if isMe(editing) && editing.role === 'admin'}
 						<input type="hidden" name="role" value="admin" />
 						<p class="text-xs text-muted-foreground">You cannot remove your own Admin role.</p>

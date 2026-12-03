@@ -6,7 +6,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
@@ -175,16 +175,16 @@
 			</div>
 			<div class="grid gap-2">
 				<Label for="loc-kind">Kind</Label>
-				<Select id="loc-kind" name="kind" bind:value={editing.kind}>
+				<NativeSelect class="w-full" id="loc-kind" name="kind" bind:value={editing.kind}>
 					{#each data.kinds as k (k.value)}<option value={k.value}>{k.label}</option>{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="loc-parent">Inside</Label>
-				<Select id="loc-parent" name="parentId" bind:value={editing.parentId}>
+				<NativeSelect class="w-full" id="loc-parent" name="parentId" bind:value={editing.parentId}>
 					<option value="">Nothing (top level)</option>
 					{#each parentChoices as p (p.id)}<option value={String(p.id)}>{p.path}</option>{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="loc-desc">Notes</Label>

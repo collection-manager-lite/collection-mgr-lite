@@ -5,7 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 
 	let { data, form } = $props();
@@ -150,11 +150,11 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="security">Security</Label>
-					<Select id="security" name="security" bind:value={v.security}>
+					<NativeSelect class="w-full" id="security" name="security" bind:value={v.security}>
 						<option value="starttls">STARTTLS (usually port 587)</option>
 						<option value="ssl">SSL/TLS (usually port 465)</option>
 						<option value="none">None (not recommended)</option>
-					</Select>
+					</NativeSelect>
 				</div>
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="grid gap-2">

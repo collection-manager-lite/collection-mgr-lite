@@ -5,7 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { withToast } from '#lib/forms.ts';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
@@ -45,11 +45,11 @@
 		<div class="grid gap-2"><Label for="port">Port</Label><Input id="port" name="port" type="number" value={e.port} /></div>
 		<div class="grid gap-2">
 			<Label for="security">Security</Label>
-			<Select id="security" name="security" value={e.security}>
+			<NativeSelect class="w-full" id="security" name="security" value={e.security}>
 				<option value="starttls">STARTTLS</option>
 				<option value="ssl">SSL/TLS</option>
 				<option value="none">None (not recommended)</option>
-			</Select>
+			</NativeSelect>
 		</div>
 		<div class="grid gap-2"><Label for="username">Username</Label><Input id="username" name="username" value={e.username} autocomplete="off" /></div>
 		<div class="grid gap-2">

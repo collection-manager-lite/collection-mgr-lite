@@ -4,7 +4,7 @@ All code lives under `/app`, as npm workspaces:
 
 | Folder | What it is |
 | --- | --- |
-| `app/collection-mgr` | SvelteKit 3 staff app and API (Node adapter, Tailwind, shadcn-svelte style components built on bits-ui) |
+| `app/collection-mgr` | SvelteKit 3 staff app and API (Node adapter, Tailwind, shadcn-svelte components) |
 | `app/website` | Astro static public website (skeleton until Phase 2) |
 | `app/packages/db` | Drizzle schema, migrations, settings registry and defaults |
 
@@ -54,6 +54,16 @@ Every default an Admin might want to change lives in `app/packages/db/src/settin
 ## In-app help
 
 Every page declares a help topic with `helpTopic="topic-id"` (usually on its `PageHeader`), and dashboard cards do the same. Topics are Markdown files in `app/collection-mgr/src/help/en/<topic-id>.md` with a `title:` in their front matter. The build fails when a page has no topic, a topic file is missing, or a topic is not used anywhere (mark general topics `standalone: true`). Link between topics with `[text](help:topic-id)`.
+
+## UI components
+
+Components in `app/collection-mgr/src/lib/components/ui/` come from the [shadcn-svelte CLI](https://www.shadcn-svelte.com/docs/cli). `components.json` points the CLI at the `#lib` aliases, so add a component from `app/collection-mgr` with:
+
+```sh
+npx shadcn-svelte@latest add dialog
+```
+
+The files are ours once added, so small edits are fine. Local edits so far: `alert` and `badge` have extra `success` and `warning` variants that use the `--success` and `--warning` tokens in `src/app.css`. Re-running `add --overwrite` on those two would drop the variants. Use `native-select` for plain dropdowns. Theme colours follow the shadcn token names and take the brand colours from Settings, Branding.
 
 ## SvelteKit 3 notes
 

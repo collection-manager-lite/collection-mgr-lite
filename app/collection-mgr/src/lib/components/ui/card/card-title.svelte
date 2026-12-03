@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { cn, type WithElementRef } from '#lib/utils.ts';
-	import type { HTMLAttributes } from 'svelte/elements';
+	import { cn, type WithElementRef } from "#lib/utils.js";
+	import type { HTMLAttributes } from "svelte/elements";
 
-	let { ref = $bindable(null), class: className, children, ...restProps }: WithElementRef<HTMLAttributes<HTMLElement>> = $props();
+	let {
+		ref = $bindable(null),
+		class: className,
+		children,
+		...restProps
+	}: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
 </script>
 
-<h2 bind:this={ref} data-slot="card-title" class={cn('text-lg leading-tight font-semibold', className)} {...restProps}>
+<div
+	bind:this={ref}
+	data-slot="card-title"
+	class={cn("text-base leading-snug font-medium group-data-[size=sm]/card:text-sm", className)}
+	{...restProps}
+>
 	{@render children?.()}
-</h2>
+</div>

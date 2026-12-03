@@ -5,7 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { withToast } from '#lib/forms.ts';
 
@@ -39,11 +39,11 @@
 				<div class="mt-3 grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
 					<div class="grid gap-2">
 						<Label for="autoPublish">Auto publish</Label>
-						<Select id="autoPublish" name="autoPublish" bind:value={f.autoPublish}>
+						<NativeSelect class="w-full" id="autoPublish" name="autoPublish" bind:value={f.autoPublish}>
 							<option value="off">Off, publish by hand</option>
 							<option value="nightly">Every night</option>
 							<option value="after-changes">A set time after the last change</option>
-						</Select>
+						</NativeSelect>
 					</div>
 					{#if f.autoPublish === 'after-changes'}
 						<div class="grid gap-2">

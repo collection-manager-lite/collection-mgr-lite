@@ -5,7 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Select } from '#lib/components/ui/select/index.ts';
+	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { formatDate } from '#lib/format.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -44,30 +44,30 @@
 		<div class="grid gap-4 md:grid-cols-3">
 			<div class="grid gap-2">
 				<Label for="units">Units</Label>
-				<Select id="units" name="units" bind:value={r.units}>
+				<NativeSelect class="w-full" id="units" name="units" bind:value={r.units}>
 					<option value="metric">Metric (mm, cm, kg)</option>
 					<option value="imperial">Imperial (in, lb)</option>
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="dateFormat">Date format</Label>
-				<Select id="dateFormat" name="dateFormat" bind:value={r.dateFormat}>
+				<NativeSelect class="w-full" id="dateFormat" name="dateFormat" bind:value={r.dateFormat}>
 					{#each ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'D MMM YYYY'] as const as f (f)}
 						<option value={f}>{f} ({formatDate(today, f, r.timeZone)})</option>
 					{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="timeZone">Time zone</Label>
-				<Select id="timeZone" name="timeZone" bind:value={r.timeZone}>
+				<NativeSelect class="w-full" id="timeZone" name="timeZone" bind:value={r.timeZone}>
 					{#each data.timeZones as tz (tz)}<option value={tz}>{tz}</option>{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="currency">Currency for valuations</Label>
-				<Select id="currency" name="currency" bind:value={r.currency}>
+				<NativeSelect class="w-full" id="currency" name="currency" bind:value={r.currency}>
 					{#each data.currencies as [code, name] (code)}<option value={code}>{code}, {name}</option>{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="uploadLimitMb">Upload limit per file</Label>
@@ -89,13 +89,13 @@
 			</div>
 			<div class="grid gap-2">
 				<Label for="objectDigits">Digits</Label>
-				<Select id="objectDigits" name="objectDigits" bind:value={n.objectDigits}>
+				<NativeSelect class="w-full" id="objectDigits" name="objectDigits" bind:value={n.objectDigits}>
 					{#each [4, 5, 6, 7, 8] as d (d)}<option value={d}>{d} ({'123'.padStart(d, '0')})</option>{/each}
-				</Select>
+				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
 				<Label for="accessionFormat">Accession number format</Label>
-				<Select id="accessionFormat" disabled value="year.acquisition.item"><option value="year.acquisition.item">Year.Acquisition.Item</option></Select>
+				<NativeSelect class="w-full" id="accessionFormat" disabled value="year.acquisition.item"><option value="year.acquisition.item">Year.Acquisition.Item</option></NativeSelect>
 				<p class="text-xs text-muted-foreground">For example <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4</code>; parts of an object add a letter, <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4a</code>.</p>
 			</div>
 		</div>
@@ -109,11 +109,11 @@
 		<div class="grid gap-4 md:grid-cols-2">
 			<div class="grid gap-2">
 				<Label for="defaultVisibility">Visibility of new records</Label>
-				<Select id="defaultVisibility" name="defaultVisibility" bind:value={rec.defaultVisibility}>
+				<NativeSelect class="w-full" id="defaultVisibility" name="defaultVisibility" bind:value={rec.defaultVisibility}>
 					<option value="private">Private (staff only)</option>
 					<option value="public">Public</option>
 					<option value="restricted">Restricted</option>
-				</Select>
+				</NativeSelect>
 				<p class="text-xs text-muted-foreground">Private is safest: nothing is published until someone chooses to.</p>
 			</div>
 			<div class="grid gap-2">

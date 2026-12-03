@@ -1,15 +1,20 @@
 <script lang="ts">
-	import { cn, type WithElementRef } from '#lib/utils.ts';
-	import type { HTMLLabelAttributes } from 'svelte/elements';
+	import { Label as LabelPrimitive } from "bits-ui";
+	import { cn } from "#lib/utils.js";
 
-	let { ref = $bindable(null), class: className, children, ...restProps }: WithElementRef<HTMLLabelAttributes> = $props();
+	let {
+		ref = $bindable(null),
+		class: className,
+		...restProps
+	}: LabelPrimitive.RootProps = $props();
 </script>
 
-<label
-	bind:this={ref}
+<LabelPrimitive.Root
+	bind:ref
 	data-slot="label"
-	class={cn('flex items-center gap-2 text-sm leading-none font-medium select-none', className)}
+	class={cn(
+		"gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50 flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed",
+		className
+	)}
 	{...restProps}
->
-	{@render children?.()}
-</label>
+/>
