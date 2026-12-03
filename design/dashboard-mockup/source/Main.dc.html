@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+svg{flex-shrink:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: {{t.page}}; color: {{t.text}}; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="background: {{headerColor}}; color: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 24px; min-height: 60px; box-sizing: border-box">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; flex: 1 1 auto; min-width: 0">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: #ffffff; color: {{headerColor}}; display: grid; place-items: center; font-weight: 700; font-size: 15px">RS</span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-weight: 600; font-size: 16px; white-space: nowrap">Riverbend Shire Museum</span>
+<span style="font-size: 12px; opacity: 0.85">Collection Manager Lite</span>
+</span>
+</a>
+<nav aria-label="Account" style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap">
+<a href="#" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 6px; min-height: 44px; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>Help</a>
+<button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #ffffff; width: 44px; height: 44px; border-radius: 6px; display: grid; place-items: center">
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</sc-if>
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+</sc-if>
+</button>
+<span style="display: flex; align-items: center; gap: 8px; padding: 0 12px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.2); display: grid; place-items: center; font-size: 12px; font-weight: 600">ST</span>
+<span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-weight: 500">Sam Taylor</span><span style="font-size: 12px; opacity: 0.85">{{role}}</span></span>
+</span>
+<a href="#" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 6px; min-height: 44px; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>Log out</a>
+</nav>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex: 1 1 auto; align-items: stretch">
+
+<aside style="flex: 1 1 220px; max-width: 100%; background: {{t.card}}; border-right: 1px solid {{t.border}}; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{nav}}" as="item" hint-placeholder-count="9">
+<a href="#" style="{{item.style}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.icon}}"></path></svg>{{item.label}}</a>
+</sc-for>
+</nav>
+<sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 12px; font-weight: 600; color: {{t.muted}}; padding: 20px 12px 6px; text-transform: uppercase; letter-spacing: 0.04em">Administration</div>
+<nav aria-label="Administration" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{adminNav}}" as="item" hint-placeholder-count="2">
+<a href="#" style="{{item.style}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.icon}}"></path></svg>{{item.label}}</a>
+</sc-for>
+</nav>
+</sc-if>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Good afternoon, Sam</h1>
+<p style="margin: 4px 0 0; color: {{t.muted}}">Here is where every object in the collection sits today.</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid {{t.border}}; background: {{t.card}}; border-radius: 6px; padding: 0 12px; height: 44px; min-width: 240px; box-sizing: border-box; color: {{t.muted}}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search objects</span>
+<input type="search" placeholder="Search by number, name or tag" style="border: 0; outline: 0; background: transparent; color: {{t.text}}; font: inherit; flex: 1 1 auto; min-width: 0">
+</label>
+<button type="button" style="background: {{accent}}; color: #ffffff; border: 0; border-radius: 6px; height: 44px; padding: 0 16px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New object entry</button>
+</div>
+</div>
+
+<section aria-label="Object management stages" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+<article style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: {{t.muted}}; font-weight: 500">{{c.step}}</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">{{c.title}}</h2>
+</div>
+<button type="button" aria-label="{{c.helpLabel}}" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid {{t.border}}; background: transparent; color: {{t.muted}}; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">{{c.big}}</span>
+<span style="color: {{t.muted}}">{{c.bigLabel}}</span>
+</div>
+<sc-if value="{{c.hasBar}}" hint-placeholder-val="{{ false }}">
+<div style="height: 8px; border-radius: 999px; background: {{t.track}}; overflow: hidden"><div style="{{c.barStyle}}"></div></div>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid {{t.border}}">
+<sc-for list="{{c.rows}}" as="r" hint-placeholder-count="3">
+<li style="border-bottom: 1px solid {{t.border}}"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>{{r.label}}</span><span style="{{r.style}}">{{r.value}}</span></a></li>
+</sc-for>
+</ul>
+<a href="#" style="margin-top: auto; color: {{accentText}}; font-weight: 500; display: flex; align-items: center; gap: 4px">{{c.cta}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+</sc-for>
+</section>
+
+<section aria-labelledby="recent" style="background: {{t.card}}; border: 1px solid {{t.border}}; border-radius: 10px; padding: 20px">
+<h2 id="recent" style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Recent activity</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid {{t.border}}"><span><a href="#" style="font-weight: 500">OBJ-003412</a> Copper kettle, about 1910, accessioned as 2026.18.4</span><span style="color: {{t.muted}}">Jo Nguyen, 2:14 pm</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid {{t.border}}"><span><a href="#" style="font-weight: 500">OBJ-001187</a> Brass school bell moved to Gallery 2, Case 4</span><span style="color: {{t.muted}}">Sam Taylor, 11:40 am</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid {{t.border}}"><span><a href="#" style="font-weight: 500">OBJ-003425</a> 6 photographs added, primary image set</span><span style="color: {{t.muted}}">Pat Morris, yesterday</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0"><span><a href="#" style="font-weight: 500">OBJ-003430</a> New entry received: Dairy co-op ledgers (box of 12)</span><span style="color: {{t.muted}}">Jo Nguyen, yesterday</span></li>
+</ul>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"headerColor":{"editor":"color","default":"#1e4d5c","options":["#1e4d5c","#3f3a8c","#7a2e2e","#18181b"],"section":"Branding"},"accent":{"editor":"color","default":"#1d6a85","options":["#1d6a85","#4f46e5","#b45309","#18181b"],"section":"Branding"},"dark":{"editor":"boolean","default":false,"section":"View"},"role":{"editor":"enum","options":["Admin","User"],"default":"Admin","section":"View"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? this.props.dark ?? false;
+    const role = this.props.role ?? 'Admin';
+    const accent = this.props.accent ?? '#1d6a85';
+    const t = dark
+      ? { page: '#0b0b0e', card: '#16161a', border: '#2a2a30', text: '#fafafa', muted: '#a1a1aa', track: '#2a2a30', active: '#26262c', warn: '#fbbf24' }
+      : { page: '#f6f6f7', card: '#ffffff', border: '#e4e4e7', text: '#09090b', muted: '#52525b', track: '#ececef', active: '#f1f1f3', warn: '#a16207' };
+    const accentText = dark ? '#7cc4dc' : accent;
+    const link = (on) => 'display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:' + (on ? '600' : '500') + ';background:' + (on ? t.active : 'transparent') + ';color:' + (on ? t.text : t.muted);
+    const I = {
+      home: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+      box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+      inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z',
+      stamp: 'M9 12V7a3 3 0 0 1 6 0v5M4 15h16v4H4zM6 22h12',
+      layers: 'M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+      pin: 'M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+      image: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+      exit: 'M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5',
+      upload: 'M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+      users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1'
+    };
+    const mk = (arr) => arr.map(([label, icon, on]) => ({ label, icon: I[icon], style: link(on) }));
+    const nav = mk([['Dashboard','home',true],['Objects','box'],['Object entry','inbox'],['Accessioning','stamp'],['Collections','layers'],['Locations','pin'],['Media','image'],['Exits','exit'],['Import CSV','upload']]);
+    const adminNav = mk([['Users','users'],['Settings','cog']]);
+    const num = 'font-weight:600;font-variant-numeric:tabular-nums;color:' + t.text;
+    const warn = 'font-weight:600;font-variant-numeric:tabular-nums;color:' + t.warn;
+    const R = (label, value, w) => ({ label, value, style: w ? warn : num });
+    const cards = [
+      { step: 'Stage 1', title: 'Object entry', big: '23', bigLabel: 'objects in onboarding', cta: 'Record a new entry', rows: [R('Received, not yet reviewed','14'), R('Under review','9'), R('Waiting more than 30 days','3',true)] },
+      { step: 'Stage 2', title: 'Acquisition and accessioning', big: '9', bigLabel: 'awaiting a decision', cta: 'Open accessioning', rows: [R('Approved, needs accession number','4',true), R('Accessioned this year','61'), R('Last accession number','2026.18.4')] },
+      { step: 'Stage 3', title: 'Cataloguing', big: '3,248', bigLabel: 'accessioned objects', cta: 'Find incomplete records', hasBar: true, pct: 87, rows: [R('Records complete','87%'), R('Missing description or type','412',true), R('Valuation older than 5 years','58')] },
+      { step: 'Stage 4', title: 'Locations and movement', big: '41', bigLabel: 'locations', cta: 'Open locations', rows: [R('On display','318'), R('In storage','2,930'), R('No location recorded','12',true)] },
+      { step: 'Stage 5', title: 'Media and publishing', big: '5,906', bigLabel: 'images and files', cta: 'Open media', rows: [R('Objects without a primary image','1,204',true), R('Objects marked Public','640'), R('Public website','Off')] },
+      { step: 'Stage 6', title: 'Object exit', big: '2', bigLabel: 'exits in progress', cta: 'Open exits', rows: [R('Exited this year','17'), R('Returned to owner','11'), R('Transferred or disposed','6')] }
+    ].map((c) => ({ ...c, hasBar: !!c.hasBar, helpLabel: 'Help: ' + c.title, barStyle: 'height:100%;width:' + (c.pct || 0) + '%;background:' + accent }));
+    return {
+      t, dark, light: !dark, role, isAdmin: role === 'Admin',
+      headerColor: this.props.headerColor ?? '#1e4d5c', accent, accentText,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      nav, adminNav, cards
+    };
+  }
+}
+</script>
+</body>
+</html>

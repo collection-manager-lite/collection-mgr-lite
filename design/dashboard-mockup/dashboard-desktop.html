@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+svg{flex-shrink:0}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #f6f6f7; color: #09090b; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="background: #1e4d5c; color: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 24px; min-height: 60px; box-sizing: border-box">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none; flex: 1 1 auto; min-width: 0">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 8px; background: #ffffff; color: #1e4d5c; display: grid; place-items: center; font-weight: 700; font-size: 15px">RS</span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-weight: 600; font-size: 16px; white-space: nowrap">Riverbend Shire Museum</span>
+<span style="font-size: 12px; opacity: 0.85">Collection Manager Lite</span>
+</span>
+</a>
+<nav aria-label="Account" style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap">
+<a href="#" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 6px; min-height: 44px; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>Help</a>
+<button type="button" aria-label="Switch to dark mode" style="background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #ffffff; width: 44px; height: 44px; border-radius: 6px; display: grid; place-items: center">
+
+
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+
+</button>
+<span style="display: flex; align-items: center; gap: 8px; padding: 0 12px">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: rgba(255,255,255,0.2); display: grid; place-items: center; font-size: 12px; font-weight: 600">ST</span>
+<span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-weight: 500">Sam Taylor</span><span style="font-size: 12px; opacity: 0.85">Admin</span></span>
+</span>
+<a href="#" style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 6px; min-height: 44px; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>Log out</a>
+</nav>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex: 1 1 auto; align-items: stretch">
+
+<aside style="flex: 1 1 220px; max-width: 100%; background: #ffffff; border-right: 1px solid #e4e4e7; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:600;background:#f1f1f3;color:#09090b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>Dashboard</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"></path></svg>Objects</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"></path></svg>Object entry</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V7a3 3 0 0 1 6 0v5M4 15h16v4H4zM6 22h12"></path></svg>Accessioning</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"></path></svg>Collections</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg>Locations</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"></path></svg>Media</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path></svg>Exits</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>Import CSV</a>
+
+</nav>
+
+<div style="font-size: 12px; font-weight: 600; color: #52525b; padding: 20px 12px 6px; text-transform: uppercase; letter-spacing: 0.04em">Administration</div>
+<nav aria-label="Administration" style="display: flex; flex-direction: column; gap: 2px">
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Users</a>
+
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:500;background:transparent;color:#52525b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg>Settings</a>
+
+</nav>
+
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Good afternoon, Sam</h1>
+<p style="margin: 4px 0 0; color: #52525b">Here is where every object in the collection sits today.</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #e4e4e7; background: #ffffff; border-radius: 6px; padding: 0 12px; height: 44px; min-width: 240px; box-sizing: border-box; color: #52525b">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search objects</span>
+<input type="search" placeholder="Search by number, name or tag" style="border: 0; outline: 0; background: transparent; color: #09090b; font: inherit; flex: 1 1 auto; min-width: 0">
+</label>
+<button type="button" style="background: #1d6a85; color: #ffffff; border: 0; border-radius: 6px; height: 44px; padding: 0 16px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New object entry</button>
+</div>
+</div>
+
+<section aria-label="Object management stages" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 1</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Object entry</h2>
+</div>
+<button type="button" aria-label="Help: Object entry" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">23</span>
+<span style="color: #52525b">objects in onboarding</span>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Received, not yet reviewed</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">14</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Under review</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">9</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Waiting more than 30 days</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#a16207">3</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Record a new entry<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 2</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Acquisition and accessioning</h2>
+</div>
+<button type="button" aria-label="Help: Acquisition and accessioning" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">9</span>
+<span style="color: #52525b">awaiting a decision</span>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Approved, needs accession number</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#a16207">4</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Accessioned this year</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">61</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Last accession number</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">2026.18.4</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Open accessioning<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 3</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Cataloguing</h2>
+</div>
+<button type="button" aria-label="Help: Cataloguing" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">3,248</span>
+<span style="color: #52525b">accessioned objects</span>
+</div>
+
+<div style="height: 8px; border-radius: 999px; background: #ececef; overflow: hidden"><div style="height:100%;width:87%;background:#1d6a85"></div></div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Records complete</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">87%</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Missing description or type</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#a16207">412</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Valuation older than 5 years</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">58</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Find incomplete records<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 4</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Locations and movement</h2>
+</div>
+<button type="button" aria-label="Help: Locations and movement" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">41</span>
+<span style="color: #52525b">locations</span>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>On display</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">318</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>In storage</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">2,930</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>No location recorded</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#a16207">12</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Open locations<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 5</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Media and publishing</h2>
+</div>
+<button type="button" aria-label="Help: Media and publishing" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">5,906</span>
+<span style="color: #52525b">images and files</span>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Objects without a primary image</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#a16207">1,204</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Objects marked Public</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">640</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Public website</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">Off</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Open media<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+<article style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<div style="font-size: 12px; color: #52525b; font-weight: 500">Stage 6</div>
+<h2 style="margin: 2px 0 0; font-size: 16px; font-weight: 600">Object exit</h2>
+</div>
+<button type="button" aria-label="Help: Object exit" style="width: 32px; height: 32px; border-radius: 999px; border: 1px solid #e4e4e7; background: transparent; color: #52525b; font-weight: 600">?</button>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em">2</span>
+<span style="color: #52525b">exits in progress</span>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #e4e4e7">
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Exited this year</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">17</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Returned to owner</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">11</span></a></li>
+
+<li style="border-bottom: 1px solid #e4e4e7"><a href="#" style="display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 40px; box-sizing: border-box; align-items: center"><span>Transferred or disposed</span><span style="font-weight:600;font-variant-numeric:tabular-nums;color:#09090b">6</span></a></li>
+
+</ul>
+<a href="#" style="margin-top: auto; color: #1d6a85; font-weight: 500; display: flex; align-items: center; gap: 4px">Open exits<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</article>
+
+</section>
+
+<section aria-labelledby="recent" style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 20px">
+<h2 id="recent" style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Recent activity</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #e4e4e7"><span><a href="#" style="font-weight: 500">OBJ-003412</a> Copper kettle, about 1910, accessioned as 2026.18.4</span><span style="color: #52525b">Jo Nguyen, 2:14 pm</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #e4e4e7"><span><a href="#" style="font-weight: 500">OBJ-001187</a> Brass school bell moved to Gallery 2, Case 4</span><span style="color: #52525b">Sam Taylor, 11:40 am</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #e4e4e7"><span><a href="#" style="font-weight: 500">OBJ-003425</a> 6 photographs added, primary image set</span><span style="color: #52525b">Pat Morris, yesterday</span></li>
+<li style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 0"><span><a href="#" style="font-weight: 500">OBJ-003430</a> New entry received: Dairy co-op ledgers (box of 12)</span><span style="color: #52525b">Jo Nguyen, yesterday</span></li>
+</ul>
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>
