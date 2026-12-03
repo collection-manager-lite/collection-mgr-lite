@@ -8,6 +8,10 @@
 {
 	admin off
 	storage file_system /data/caddy
+	# Browsers send no server name when opened by IP address (for example
+	# https://192.168.68.100 on a local network), so tell Caddy which
+	# certificate to use for those connections.
+	default_sni {$SITE_ADDRESS::80}
 	servers {
 		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
 	}
