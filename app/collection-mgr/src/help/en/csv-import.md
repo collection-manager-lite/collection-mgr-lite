@@ -20,6 +20,17 @@ Use CSV import to bring in a spreadsheet of objects, for example an old catalogu
 
 Every imported object gets a new object number.
 
+## Adding images with a zip
+
+You can add photos in the same step. Put the images in a zip file and choose it in **Images zip** when you upload the CSV (up to 500 MB; split bigger collections into several files). JPEG, PNG, WebP, TIFF, AVIF, GIF and HEIC images are used; other files in the zip are ignored.
+
+Each row finds its images in one of two ways:
+
+- **An `images` column** listing file names, separated by semicolons, for example `1987.12.3.jpg; 1987.12.3-base.jpg`. Folders inside the zip and capital letters do not matter. A listed file missing from the zip is shown as a problem in the dry run.
+- **The accession number**, when the `images` column is empty or missing. A file named exactly after it (`1987.12.3.jpg`) comes first, then files that start with it followed by `-`, `_`, a space or a bracket (`1987.12.3-2.jpg`, `1987.12.3_back.jpg`).
+
+The first image for each object becomes its primary image. New images take the object's visibility and the default rights statement, and their sizes are made in the background. The dry run shows how many images match and lists any that match no row. The objects are saved first; if an image cannot be added, the import still finishes and tells you which files to add by hand on the Media tab.
+
 ## Locations must already exist
 
 Each row needs a `location_code`, such as `STORE-A`, from the codes in Locations. **Imports never create locations**, for Admins or Users, so the location tree stays tidy. If any row names a code that does not exist, or a retired location, the whole file is held back and the rows are listed. Fix the codes, or ask an Admin to add the locations first, then upload again.
@@ -44,7 +55,7 @@ Each row needs a `location_code`, such as `STORE-A`, from the codes in Locations
 
 If an import went wrong, open it from **Recent imports** and press **Undo this import**. Every object it added is marked **Deleted** (nothing is erased) and its accession numbers are freed, so you can fix the file and import it again.
 
-Images are not part of the CSV import yet; add them on each object's Media tab.
+Undo does not remove images added by the import; they stay with the Deleted objects.
 
 ## Export to CSV
 

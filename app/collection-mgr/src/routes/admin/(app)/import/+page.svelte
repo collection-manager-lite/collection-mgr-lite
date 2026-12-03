@@ -57,7 +57,14 @@
 		<Input id="file" name="file" type="file" accept=".csv,text/csv" required />
 		<p class="text-xs text-muted-foreground">Up to {data.maxRows} rows and 10 MB. In Excel use File, Save As, "CSV UTF-8". Every object gets a new object number.</p>
 	</div>
-	<div><Button type="submit" disabled={busy}>{busy ? 'Reading...' : 'Upload and check'}</Button></div>
+	<div class="grid max-w-xl gap-2">
+		<Label for="images">Images zip <span class="font-normal text-muted-foreground">(optional)</span></Label>
+		<Input id="images" name="images" type="file" accept=".zip,application/zip" />
+		<p class="text-xs text-muted-foreground">
+			A zip of photos to add to the new objects, up to {data.maxZipMb} MB. List the file names in an <span class="font-mono">images</span> column (separated by semicolons), or name each file after the accession number, for example <span class="font-mono">1987.12.3.jpg</span> and <span class="font-mono">1987.12.3-2.jpg</span>. The first image for each object becomes its primary image.
+		</p>
+	</div>
+	<div><Button type="submit" disabled={busy}>{busy ? 'Uploading...' : 'Upload and check'}</Button></div>
 </form>
 
 <details class="mt-4 rounded-xl border bg-card p-5 shadow-xs">

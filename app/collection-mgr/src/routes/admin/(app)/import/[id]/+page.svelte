@@ -73,6 +73,23 @@
 		<Alert variant="success" class="mb-4"><p><strong>Dry run passed.</strong> All {b.rowCount} rows are ready. Check the preview below, then press Import.</p></Alert>
 	{/if}
 
+	{#if c.images}
+		<section class="mb-4 rounded-xl border bg-card p-5 shadow-xs">
+			<h2 class="text-lg font-semibold">Images zip</h2>
+			<p class="mt-1 text-sm">
+				{c.images.imageCount} {c.images.imageCount === 1 ? 'image' : 'images'} in the zip. {c.images.matchedImages} will be added to {c.images.matchedRows} {c.images.matchedRows === 1 ? 'object' : 'objects'}{c.images.usesColumn ? ', matched by the images column and, where it is empty, by accession number' : ', matched by accession number'}. The first image for each object becomes its primary image.
+			</p>
+			{#if c.images.unused.length}
+				<details class="mt-2 text-sm">
+					<summary class="cursor-pointer text-muted-foreground">{c.images.imageCount - c.images.matchedImages} {c.images.imageCount - c.images.matchedImages === 1 ? 'image matches' : 'images match'} no row and will be left out</summary>
+					<ul class="mt-2 grid gap-0.5 font-mono text-xs sm:grid-cols-2">{#each c.images.unused as u (u)}<li class="truncate">{u}</li>{/each}</ul>
+				</details>
+			{/if}
+		</section>
+	{:else if c.listsImagesWithoutZip}
+		<Alert class="mb-4"><p>The file has an <span class="font-mono">images</span> column, but no images zip was uploaded, so no images will be added. To add them, cancel and upload the CSV again with its images zip.</p></Alert>
+	{/if}
+
 	{#if c.problemCount}
 		<section class="mb-4 rounded-xl border bg-card shadow-xs">
 			<h2 class="border-b px-5 py-3 text-lg font-semibold">{c.problemCount} {c.problemCount === 1 ? 'problem' : 'problems'} to fix in the file</h2>

@@ -1,10 +1,10 @@
-import { createBatch, currentFields, ImportRuleError, MAX_ROWS, recentBatches } from '#lib/server/import.ts';
+import { createBatch, currentFields, ImportRuleError, MAX_ROWS, MAX_ZIP_MB, recentBatches } from '#lib/server/import.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { fail, redirect } from '@sveltejs/kit';
 
 export async function load() {
 	const [batches, fields, display] = await Promise.all([recentBatches(), currentFields(), displaySettings()]);
-	return { batches, fields: fields.map((f) => ({ header: f.header, hint: f.hint, required: f.requiredFor ?? [] })), display, maxRows: MAX_ROWS };
+	return { batches, fields: fields.map((f) => ({ header: f.header, hint: f.hint, required: f.requiredFor ?? [] })), display, maxRows: MAX_ROWS, maxZipMb: MAX_ZIP_MB };
 }
 
 export const actions = {
@@ -14,7 +14,7 @@ export const actions = {
 		const mode = form.get('mode') === 'accessioned' ? 'accessioned' : 'received';
 		let id: number;
 		try {
-			id = await createBatch(file as File, mode, locals.user!.id);
+			id = await createBatch(file as File, mode, locals.user!.id, form.get('images') as File | null);
 		} catch (e) {
 			if (e instanceof ImportRuleError) return fail(400, { error: e.message });
 			throw e;

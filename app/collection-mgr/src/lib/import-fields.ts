@@ -54,6 +54,7 @@ export function importFields(units: { length: string; weight: string }, custom: 
 		{ key: 'entry_date', header: 'entry_date', kind: 'date', hint: 'Date it arrived, YYYY-MM-DD. Empty means today.', aliases: ['date received', 'received'] },
 		{ key: 'entry_reason', header: 'entry_reason', kind: 'lookup', list: 'entry_reason', hint: 'For example Potential acquisition.' },
 		{ key: 'notes', header: 'notes', kind: 'longtext', hint: 'Staff only.', aliases: ['note', 'comments'] },
+		{ key: 'images', header: 'images', kind: 'text', hint: 'Image file names in the images zip, separated by semicolons. The first becomes the primary image. Empty: files named after the accession number are used.', aliases: ['image', 'files', 'filenames', 'image files', 'photos'] },
 		...custom.map(
 			(c): ImportField => ({
 				key: c.key,
@@ -174,4 +175,77 @@ export function checkRows(rows: Record<string, string>[], fields: ImportField[],
 		if (ctx.mode === 'received' && r.accession_number) add('accession_number', 'New arrivals have no accession number yet. Choose "Existing collection" to keep accession numbers.');
 	});
 	return { problems, unknownLocations };
+}
+
+/** Image types the images zip may hold, by file extension. */
+export const ZIP_IMAGE_TYPES: Record<string, string> = {
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	png: 'image/png',
+	webp: 'image/webp',
+	tif: 'image/tiff',
+	tiff: 'image/tiff',
+	avif: 'image/avif',
+	gif: 'image/gif',
+	heic: 'image/heic',
+	heif: 'image/heif'
+};
+
+export function zipImageType(path: string): string | null {
+	const ext = /\.([^./]+)$/.exec(path)?.[1]?.toLowerCase() ?? '';
+	return ZIP_IMAGE_TYPES[ext] ?? null;
+}
+
+const baseName = (path: string) => path.split('/').pop() ?? path;
+const SEPARATORS = new Set(['_', '-', ' ', '(']);
+
+/**
+ * Match the files in an images zip to rows.
+ *
+ * - A row with an `images` value lists file names (separated by semicolons),
+ *   matched to the zip by name, ignoring folders and letter case. A listed
+ *   file missing from the zip is a problem for that row.
+ * - Otherwise, when the row has an accession number, files named after it are
+ *   used: "2026.1.3.jpg", then "2026.1.3-2.jpg", "2026.1.3_back.jpg" and so on.
+ *
+ * The first file for a row becomes its primary image.
+ */
+export function matchImages(rows: Record<string, string>[], zipPaths: string[]) {
+	const images = zipPaths.filter((p) => !p.endsWith('/') && zipImageType(p) && !baseName(p).startsWith('.') && !p.startsWith('__MACOSX/'));
+	const byName = new Map<string, string>();
+	for (const p of images) {
+		const k = baseName(p).toLowerCase();
+		if (!byName.has(k)) byName.set(k, p);
+	}
+	const problems: RowProblem[] = [];
+	const byRow = new Map<number, string[]>();
+	const used = new Set<string>();
+	const sorted = [...byName.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+	rows.forEach((r, i) => {
+		const row = i + 2;
+		let files: string[] = [];
+		if (r.images) {
+			for (const name of r.images.split(';').map((x) => x.trim()).filter(Boolean)) {
+				const hit = byName.get(baseName(name).toLowerCase());
+				if (!hit) problems.push({ row, field: 'images', message: `${name} is not in the images zip.` });
+				else if (!files.includes(hit)) files.push(hit);
+			}
+		} else if (r.accession_number) {
+			const acc = r.accession_number.toLowerCase();
+			files = sorted
+				.filter(([k]) => {
+					const stem = k.replace(/\.[^.]+$/, '');
+					return stem === acc || (stem.startsWith(acc) && SEPARATORS.has(stem.charAt(acc.length)));
+				})
+				// The exact name comes first, so "2026.1.3.jpg" is primary before "2026.1.3-2.jpg".
+				.sort((a, b) => Number(b[0].replace(/\.[^.]+$/, '') === acc) - Number(a[0].replace(/\.[^.]+$/, '') === acc))
+				.map(([, p]) => p);
+		}
+		if (files.length) {
+			byRow.set(i, files);
+			files.forEach((f) => used.add(f));
+		}
+	});
+	const unused = [...byName.values()].filter((p) => !used.has(p));
+	return { byRow, problems, unused, imageCount: byName.size };
 }

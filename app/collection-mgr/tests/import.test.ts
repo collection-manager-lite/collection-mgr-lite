@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv, parseCsvRows, toCsv } from '../src/lib/csv.ts';
-import { autoMap, checkRows, importFields, mapRow } from '../src/lib/import-fields.ts';
+import { autoMap, checkRows, importFields, mapRow, matchImages } from '../src/lib/import-fields.ts';
 
 const fields = importFields({ length: 'mm', weight: 'g' }, [{ key: 'custom_text_1', label: 'Era', date: false }]);
 const ctx = (mode: 'received' | 'accessioned' = 'accessioned') => ({
@@ -68,5 +68,24 @@ describe('import matching and checks', () => {
 	it('new arrivals need no accession number and must not have one', () => {
 		expect(checkRows([{ title: 'A', location_code: 'HALL' }], fields, ctx('received')).problems).toEqual([]);
 		expect(checkRows([{ title: 'A', location_code: 'HALL', accession_number: '9.9.9' }], fields, ctx('received')).problems).toHaveLength(1);
+	});
+});
+
+describe('matchImages', () => {
+	const zip = ['photos/2026.1.3.jpg', 'photos/2026.1.3-2.JPG', '2026.1.30.jpg', 'teapot.png', 'notes.txt', '__MACOSX/photos/._2026.1.3.jpg', 'extra.jpg'];
+	it('uses listed file names first, ignoring folders and case', () => {
+		const { byRow, problems } = matchImages([{ images: 'Teapot.PNG; missing.jpg' }], zip);
+		expect(byRow.get(0)).toEqual(['teapot.png']);
+		expect(problems).toEqual([{ row: 2, field: 'images', message: 'missing.jpg is not in the images zip.' }]);
+	});
+	it('falls back to files named after the accession number, exact name first', () => {
+		const { byRow } = matchImages([{ accession_number: '2026.1.3' }, { accession_number: '2026.1.30' }], zip);
+		expect(byRow.get(0)).toEqual(['photos/2026.1.3.jpg', 'photos/2026.1.3-2.JPG']);
+		expect(byRow.get(1)).toEqual(['2026.1.30.jpg']);
+	});
+	it('reports images nobody used and skips non images', () => {
+		const { unused, imageCount } = matchImages([{ accession_number: '2026.1.3' }], zip);
+		expect(imageCount).toBe(5);
+		expect(unused.sort()).toEqual(['2026.1.30.jpg', 'extra.jpg', 'teapot.png']);
 	});
 });

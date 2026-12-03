@@ -15,7 +15,8 @@ const o = schema.object;
 
 export async function exportObjects(filters: ObjectFilters): Promise<{ header: string[]; rows: unknown[][] }> {
 	const units = (await getSetting('regional')).units as Units;
-	const fields = await currentFields();
+	// Image file names belong to an import zip, not to the record, so they are not exported.
+	const fields = (await currentFields()).filter((f) => f.key !== 'images');
 	const ids = await matchingIds(filters, 100_000);
 	const [lookups, locations, groups, parties] = await Promise.all([
 		db().select({ id: schema.lookup.id, label: schema.lookup.label }).from(schema.lookup),

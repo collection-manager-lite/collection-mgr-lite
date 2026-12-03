@@ -137,6 +137,7 @@ All state is under `/data`: `db` (PostgreSQL), `media`, `site`, `site-templates`
 | `derived/<media id>/<size>.<ext>` | Image sizes (thumb, medium, large) from Settings, Media sizes, with metadata stripped; for a video, made from its poster frame |
 | `attachments/ab/cd/<sha256>.<ext>` | Attachment files, untouched |
 | `attachment-previews/<attachment id>/page1.webp` | First page preview of a PDF attachment |
+| `import-zips/<batch id>.zip` | An images zip waiting for its CSV import; removed when the import finishes or is cancelled |
 
 `/data/backups` holds database dumps (`nightly-`, `manual-`, `before-<version>-` and `before-restore-` `.sql.gz` files), uploaded backups, and `restore-request.json` / `restore-result.json` while a restore is asked for and after it runs. A full backup zip holds `manifest.json`, `database.sql.gz`, `media/...` and `site-templates/...`; it is streamed to the Admin and not kept on the server.
 
@@ -159,5 +160,4 @@ Migrations run automatically when the container starts, after an automatic datab
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
-- The images zip in CSV import.
 - Inventory (stocktake) and loans tables, planned for v2.

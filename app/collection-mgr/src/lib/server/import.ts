@@ -9,18 +9,27 @@
  *   3. Import: a background job adds every row in one transaction, so either
  *      all rows go in or none do. Pick list values and collection groups are
  *      matched by name and added if missing.
+ *   Optional images zip: uploaded with the CSV and kept in the media folder
+ *   until the import ends. Files are matched to rows by the images column or
+ *   by accession number (see matchImages), checked in the dry run, and added
+ *   as media after the rows are saved. The first match becomes primary.
  *   4. Undo: the whole batch is marked Deleted (logical delete) and its
  *      accession numbers are freed so a corrected file can be imported again.
  */
 import { parseCsvRows } from '#lib/csv.ts';
-import { autoMap, checkRows, importFields, mapRow, type ImportField, type ImportMode } from '#lib/import-fields.ts';
+import { autoMap, checkRows, importFields, mapRow, matchImages, zipImageType, type ImportField, type ImportMode } from '#lib/import-fields.ts';
 import { accessionSortKey, formatSequenceNumber, normaliseLocationCode } from '#lib/numbering.ts';
 import { todayIn } from '#lib/format.ts';
 import { displayToG, displayToMm, lengthUnit, weightUnit, type Units } from '#lib/units.ts';
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { existsSync } from 'node:fs';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { audit } from './audit';
 import { db, schema } from './db';
+import { config } from './env';
 import { enqueue, QUEUE_IMPORT, registerHandler } from './jobs';
+import { MediaRuleError, uploadMedia } from './media';
 import { getSettings } from './settings';
 
 const ib = schema.importBatch;
@@ -29,6 +38,73 @@ export class ImportRuleError extends Error {}
 
 export const MAX_ROWS = 5000;
 export const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_ZIP_MB = 500;
+
+/** Where a batch's images zip waits until the import ends. */
+function zipPath(batchId: number) {
+	return join(config.mediaDir, 'import-zips', `${batchId}.zip`);
+}
+
+export function hasImagesZip(batchId: number) {
+	return existsSync(zipPath(batchId));
+}
+
+async function removeZip(batchId: number) {
+	await rm(zipPath(batchId), { force: true }).catch(() => {});
+}
+
+async function openZip(path: string) {
+	const yauzl = await import('yauzl');
+	return new Promise<import('yauzl').ZipFile>((res, rej) => yauzl.open(path, { lazyEntries: true, autoClose: false }, (e, z) => (e || !z ? rej(e ?? new Error('zip')) : res(z))));
+}
+
+/** Names of every file in a zip (central directory only, so it is quick). */
+export async function zipEntries(path: string): Promise<string[]> {
+	const zip = await openZip(path);
+	try {
+		const names: string[] = [];
+		await new Promise<void>((resolve, reject) => {
+			zip.on('entry', (e: import('yauzl').Entry) => {
+				names.push(e.fileName);
+				zip.readEntry();
+			});
+			zip.on('end', () => resolve());
+			zip.on('error', reject);
+			zip.readEntry();
+		});
+		return names;
+	} finally {
+		zip.close();
+	}
+}
+
+/** Read the named entries of a zip into memory, one callback per entry. */
+async function readZipEntries(path: string, wanted: Set<string>, each: (name: string, data: Buffer) => Promise<void>) {
+	const zip = await openZip(path);
+	try {
+		await new Promise<void>((resolve, reject) => {
+			zip.on('entry', (e: import('yauzl').Entry) => {
+				if (!wanted.has(e.fileName)) return zip.readEntry();
+				zip.openReadStream(e, (err, s) => {
+					if (err || !s) return reject(err);
+					const chunks: Buffer[] = [];
+					s.on('data', (c: Buffer) => chunks.push(c));
+					s.on('error', reject);
+					s.on('end', () => {
+						each(e.fileName, Buffer.concat(chunks))
+							.then(() => zip.readEntry())
+							.catch(reject);
+					});
+				});
+			});
+			zip.on('end', () => resolve());
+			zip.on('error', reject);
+			zip.readEntry();
+		});
+	} finally {
+		zip.close();
+	}
+}
 
 interface StoredRows {
 	headers: string[];
@@ -51,7 +127,12 @@ export async function currentFields(): Promise<ImportField[]> {
 	return importFields({ length: lengthUnit(u), weight: weightUnit(u) }, custom);
 }
 
-export async function createBatch(file: File, mode: ImportMode, userId: string): Promise<number> {
+export async function createBatch(file: File, mode: ImportMode, userId: string, images?: File | null): Promise<number> {
+	const zip = images && images.size > 0 ? images : null;
+	if (zip) {
+		if (!/\.zip$/i.test(zip.name)) throw new ImportRuleError('The images file must be a .zip file.');
+		if (zip.size > MAX_ZIP_MB * 1024 * 1024) throw new ImportRuleError(`The images zip is larger than ${MAX_ZIP_MB} MB. Split the file and its images into smaller batches.`);
+	}
 	if (!file || file.size === 0) throw new ImportRuleError('Choose a CSV file.');
 	if (file.size > MAX_BYTES) throw new ImportRuleError('The file is larger than 10 MB. Split it into smaller files.');
 	if (!/\.csv$/i.test(file.name) && !/csv|text\/plain|excel/.test(file.type)) throw new ImportRuleError('Choose a .csv file. In Excel use File, Save As, CSV UTF-8.');
@@ -68,7 +149,19 @@ export async function createBatch(file: File, mode: ImportMode, userId: string):
 		.insert(ib)
 		.values({ filename: file.name.slice(0, 200), mode, rowCount: rows.length, mapping, rows: { headers, rows } satisfies StoredRows, createdBy: userId })
 		.returning({ id: ib.id });
-	await audit({ userId, table: 'import_batch', recordId: row.id, action: 'create', note: `${file.name}, ${rows.length} rows` });
+	if (zip) {
+		const path = zipPath(row.id);
+		await mkdir(join(config.mediaDir, 'import-zips'), { recursive: true });
+		await writeFile(path, new Uint8Array(await zip.arrayBuffer()));
+		try {
+			await zipEntries(path);
+		} catch {
+			await removeZip(row.id);
+			await db().update(ib).set({ status: 'failed', error: 'Cancelled: the images zip could not be read', rows: null }).where(eq(ib.id, row.id));
+			throw new ImportRuleError('The images zip could not be opened. It may be damaged or not a zip file.');
+		}
+	}
+	await audit({ userId, table: 'import_batch', recordId: row.id, action: 'create', note: `${file.name}, ${rows.length} rows${zip ? `, images ${zip.name}` : ''}` });
 	return row.id;
 }
 
@@ -98,7 +191,21 @@ export async function dryRun(batch: NonNullable<Awaited<ReturnType<typeof getBat
 		existingAccessions: new Set(existing.map((e) => e.a!))
 	});
 	const unmatched = stored.headers.filter((h) => h && !mapping[h]);
+	let images: { imageCount: number; matchedImages: number; matchedRows: number; unused: string[]; usesColumn: boolean } | null = null;
+	if (hasImagesZip(batch.id)) {
+		const m = matchImages(mapped, await zipEntries(zipPath(batch.id)));
+		problems.push(...m.problems);
+		problems.sort((a, b) => a.row - b.row);
+		images = {
+			imageCount: m.imageCount,
+			matchedImages: [...m.byRow.values()].reduce((n, f) => n + f.length, 0),
+			matchedRows: m.byRow.size,
+			unused: m.unused.slice(0, 50),
+			usesColumn: mapped.some((r) => r.images)
+		};
+	}
 	return {
+		images,
 		fields,
 		headers: stored.headers,
 		preview: mapped.slice(0, 10),
@@ -106,6 +213,7 @@ export async function dryRun(batch: NonNullable<Awaited<ReturnType<typeof getBat
 		problemCount: problems.length,
 		unknownLocations,
 		unmatched,
+		listsImagesWithoutZip: !images && mapped.some((r) => r.images),
 		ok: problems.length === 0 && unknownLocations.length === 0 && stored.rows.length > 0
 	};
 }
@@ -144,8 +252,19 @@ export async function runImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'running') return;
 	try {
-		const n = await importRows(batch, userId);
-		await db().update(ib).set({ status: 'imported', importedCount: n, importedAt: new Date(), rows: null }).where(eq(ib.id, id));
+		const ids = await importRows(batch, userId);
+		await db().update(ib).set({ status: 'imported', importedCount: ids.length, importedAt: new Date(), rows: null }).where(eq(ib.id, id));
+		if (hasImagesZip(id)) {
+			// The records are saved; images are added one object at a time and a failure is reported, not rolled back.
+			const failed = await addImages(batch, ids, userId).catch((e: Error) => [`the images zip could not be read (${e.message})`]);
+			await removeZip(id);
+			if (failed.length) {
+				await db()
+					.update(ib)
+					.set({ error: `The objects were imported, but ${failed.length} image${failed.length === 1 ? '' : 's'} could not be added: ${failed.slice(0, 5).join('; ')}${failed.length > 5 ? '; and more' : ''}. Add them on each object's Media tab.`.slice(0, 1000) })
+					.where(eq(ib.id, id));
+			}
+		}
 	} catch (err) {
 		console.error('[import] batch', id, 'failed:', err);
 		await db()
@@ -155,7 +274,43 @@ export async function runImport(id: number, userId: string) {
 	}
 }
 
-async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>>>, userId: string): Promise<number> {
+/** Add the matched images to the new objects. Returns a message for each file that could not be added. */
+async function addImages(batch: NonNullable<Awaited<ReturnType<typeof getBatch>>>, ids: number[], userId: string): Promise<string[]> {
+	const stored = batch.rows as StoredRows;
+	const rows = stored.rows.map((r) => mapRow(r, batch.mapping as Record<string, string>));
+	const path = zipPath(batch.id);
+	const { byRow } = matchImages(rows, await zipEntries(path));
+	const wanted = new Set([...byRow.values()].flat());
+	const data = new Map<string, Buffer>();
+	const failed: string[] = [];
+	let added = 0;
+	// Read each object's files, then add them together so the first listed becomes primary.
+	const pending = new Map<number, string[]>([...byRow.entries()].map(([i, f]) => [i, [...f]]));
+	const flush = async (i: number) => {
+		const files = pending.get(i)!;
+		if (!files.every((f) => data.has(f))) return;
+		pending.delete(i);
+		const list = files.map((f) => new File([new Uint8Array(data.get(f)!)], f.split('/').pop()!, { type: zipImageType(f)! }));
+		try {
+			await uploadMedia(ids[i], list, userId);
+			added += list.length;
+		} catch (e) {
+			if (e instanceof MediaRuleError) failed.push(e.message);
+			else failed.push(`${files.join(', ')} (${(e as Error).message})`);
+		}
+		// Free memory for files no other row still needs.
+		for (const f of files) if (![...pending.values()].some((p) => p.includes(f))) data.delete(f);
+	};
+	await readZipEntries(path, wanted, async (name, buf) => {
+		data.set(name, buf);
+		for (const [i, files] of [...pending.entries()]) if (files.includes(name)) await flush(i);
+	});
+	for (const [, files] of pending) failed.push(...files.map((f) => `${f} could not be read from the zip`));
+	await audit({ userId, table: 'import_batch', recordId: batch.id, action: 'images', note: `${added} images added${failed.length ? `, ${failed.length} failed` : ''}` });
+	return failed;
+}
+
+async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>>>, userId: string): Promise<number[]> {
 	const { regional, numbering, records } = await getSettings('regional', 'numbering', 'records');
 	const units = regional.units as Units;
 	const stored = batch.rows as StoredRows;
@@ -225,7 +380,7 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 			receipt = formatSequenceNumber(numbering.receiptPrefix, numbering.receiptDigits, n);
 		}
 		const num = (v: string | undefined) => (v ? Number(v) : null);
-		let count = 0;
+		const ids: number[] = [];
 		for (const r of rows) {
 			const locationId = locId.get(normaliseLocationCode(r.location_code ?? ''));
 			if (!locationId) throw new Error(`Unknown location code ${r.location_code}`);
@@ -291,9 +446,9 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 			await tx.insert(schema.movement).values({ objectId: created.id, toLocationId: locationId, movedBy: userId, reason: 'CSV import' });
 			await tx.insert(schema.procedureEvent).values({ objectId: created.id, type: 'import', userId, details: { batchId: batch.id, mode } });
 			await tx.insert(schema.auditLog).values({ userId, tableName: 'object', recordId: String(created.id), action: 'import', note: `CSV import ${batch.id}` });
-			count++;
+			ids.push(created.id);
 		}
-		return count;
+		return ids;
 	});
 }
 
@@ -325,6 +480,7 @@ export async function cancelBatch(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import cannot be cancelled.');
 	await db().update(ib).set({ status: 'failed', error: 'Cancelled', rows: null }).where(eq(ib.id, id));
+	await removeZip(id);
 	await audit({ userId, table: 'import_batch', recordId: id, action: 'cancel' });
 }
 
@@ -382,6 +538,7 @@ export async function templateCsv(): Promise<{ header: string[]; example: string
 		condition: 'Good',
 		collection: 'Smith family collection',
 		visibility: 'Private',
+		images: '1987.12.3.jpg; 1987.12.3-base.jpg',
 		source: 'Smith family',
 		acquisition_method: 'Donation',
 		acquisition_date: '1987-06-01'
