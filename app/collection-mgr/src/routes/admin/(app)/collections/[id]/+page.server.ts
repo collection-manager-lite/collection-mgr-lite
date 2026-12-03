@@ -1,4 +1,6 @@
-import { addToGroup, CatalogueRuleError, getGroup, groupMembers, removeFromGroup, saveGroup, setGroupActive } from '#lib/server/catalogue.ts';
+import { addToGroup, CatalogueRuleError, getGroup, groupMembers, MEMBER_SORTS, removeFromGroup, saveGroup, setGroupActive } from '#lib/server/catalogue.ts';
+import { getSetting } from '#lib/server/settings.ts';
+import { tableQuery } from '#lib/table.ts';
 import { ids, optStr, str } from '#lib/server/page-data.ts';
 import { error, fail } from '@sveltejs/kit';
 
@@ -10,11 +12,20 @@ function groupId(params: { id: string }) {
 	return id;
 }
 
-export async function load({ params }) {
+export async function load({ params, url }) {
 	const id = groupId(params);
 	const group = await getGroup(id);
 	if (!group) error(404, 'Collection not found');
-	return { group, members: await groupMembers(id) };
+	const sp = url.searchParams;
+	const t = tableQuery(sp, MEMBER_SORTS, (await getSetting('records')).pageSize);
+	const members = await groupMembers(id, {
+		...t,
+		number: sp.get('number') ?? '',
+		title: sp.get('title') ?? '',
+		status: sp.get('status') ?? '',
+		visibility: sp.get('visibility') ?? ''
+	});
+	return { group, members };
 }
 
 async function run(fn: () => Promise<string>) {

@@ -21,9 +21,9 @@
 
 	let { data } = $props();
 	const g = $derived(data.group);
-	type Row = (typeof data.members)[number];
+	type Row = (typeof data.members.rows)[number];
 	const sel = new Selection();
-	const rowIds = $derived(data.members.map((r) => r.id));
+	const rowIds = $derived(data.members.rows.map((r) => r.id));
 	let addOpen = $state(false);
 	let busy = $state(false);
 	let removing = $state(false);
@@ -55,7 +55,7 @@
 			]
 		}
 	];
-	// Drop selections for objects that have just left the list.
+	// Drop selections for objects that have left this page (removed, filtered out or another page).
 	$effect(() => {
 		const keep = new Set(rowIds);
 		if (sel.ids.some((id) => !keep.has(id))) sel.ids = sel.ids.filter((id) => keep.has(id));
@@ -159,7 +159,7 @@
 			</form>
 		{/if}
 
-		<DataTable id="collection-members" {columns} rows={data.members} rowKey={(r) => r.id} {cell} {head} {mobile} noun="objects">
+		<DataTable id="collection-members" {columns} rows={data.members.rows} rowKey={(r) => r.id} {cell} {head} {mobile} server={data.members} noun="objects">
 			{#snippet empty()}
 				<EmptyState title="No objects in this collection yet">
 					{#snippet children()}Add the objects that belong together, such as everything in one donation. You can search by number or title

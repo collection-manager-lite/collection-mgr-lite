@@ -32,4 +32,4 @@ Tick objects in the group's table and choose **Remove from collection**. This on
 
 Groups are never deleted. **Retire** a group you no longer use from its page; its objects keep their link, and **Show retired** brings it back into view. Restore a retired group before adding objects to it.
 
-Click a column heading to sort the table, or use the funnel beside it to filter. See [Sorting and filtering tables](help:working-with-tables).
+Click a column heading to sort the table, or use the funnel beside it to filter. Large groups are shown a page at a time; choose **Rows per page** under the table to see more at once. Ticking the box in the heading selects every object on the current page. See [Sorting and filtering tables](help:working-with-tables).

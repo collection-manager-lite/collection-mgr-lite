@@ -154,14 +154,57 @@ const memberFields = {
 	primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = ${schema.object.id} AND m.is_primary AND m.active LIMIT 1)`
 };
 
-/** Every object in a collection group, except deleted ones. */
-export async function groupMembers(groupId: number) {
+export const MEMBER_SORTS = ['number', 'title', 'status', 'visibility'] as const;
+export type MemberSortKey = (typeof MEMBER_SORTS)[number];
+
+export interface MemberQuery {
+	sort: MemberSortKey | null;
+	dir: 'asc' | 'desc';
+	page: number;
+	pageSize: number;
+	number?: string;
+	title?: string;
+	status?: string;
+	visibility?: string;
+}
+
+const MEMBER_STATUSES = ['received', 'under_review', 'accessioned', 'exited'] as const;
+const VISIBILITIES = ['public', 'private', 'restricted'] as const;
+
+/**
+ * One page of the objects in a collection group, except deleted ones. Paged and sorted in the
+ * database so a collection of many thousands of objects still opens quickly.
+ */
+export async function groupMembers(groupId: number, q: MemberQuery) {
 	const o = schema.object;
-	return db()
+	const pageSize = Math.min(Math.max(q.pageSize, 1), 200);
+	const where = and(
+		eq(o.collectionGroupId, groupId),
+		ne(o.status, 'deleted'),
+		q.number?.trim() ? or(ilike(o.objectNumber, likePattern(q.number)), ilike(o.accessionNumber, likePattern(q.number))) : undefined,
+		q.title?.trim() ? ilike(o.title, likePattern(q.title)) : undefined,
+		(MEMBER_STATUSES as readonly string[]).includes(q.status ?? '') ? eq(o.status, q.status as (typeof MEMBER_STATUSES)[number]) : undefined,
+		(VISIBILITIES as readonly string[]).includes(q.visibility ?? '') ? eq(o.visibility, q.visibility as (typeof VISIBILITIES)[number]) : undefined
+	);
+	const dirOf = q.dir === 'desc' ? desc : asc;
+	const sortCols = {
+		number: [o.accessionSortKey, o.objectNumber],
+		title: [sql`lower(${o.title})`],
+		status: [o.status],
+		visibility: [o.visibility]
+	}[q.sort ?? 'number'];
+	const order = [...sortCols.map((c) => (q.sort ? dirOf(c) : asc(c))), asc(o.id)];
+	const [{ total }] = await db().select({ total: count() }).from(o).where(where);
+	const pages = Math.max(1, Math.ceil(total / pageSize));
+	const page = Math.min(Math.max(q.page, 1), pages);
+	const rows = await db()
 		.select(memberFields)
 		.from(o)
-		.where(and(eq(o.collectionGroupId, groupId), ne(o.status, 'deleted')))
-		.orderBy(asc(o.accessionSortKey), asc(o.objectNumber));
+		.where(where)
+		.orderBy(...order)
+		.limit(pageSize)
+		.offset((page - 1) * pageSize);
+	return { rows, total, page, pageSize, pages };
 }
 
 /** Statuses whose records can still change, so they can join or leave a collection. */
