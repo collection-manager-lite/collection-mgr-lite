@@ -16,6 +16,7 @@ export const GET = (event) =>
 			['/api/v1/locations', 'Galleries and displays where public objects are on show.'],
 			['/api/v1/media/{id}/{size}', 'Image files: thumb, medium or large' + ' (original when the collection shares originals).'],
 			['/api/v1/attachments/{id}', 'Public documents, such as PDFs, and /preview for the first page.'],
+			['/api/v1/iiif/{number}/manifest', 'A IIIF Presentation 3.0 manifest for an object with images, for IIIF viewers such as Mirador or Universal Viewer. /api/v1/iiif/collection lists them all.'],
 			['/api/v1/openapi.json', 'The full description in OpenAPI 3.1, for tools and code generators.']
 		];
 		const html = `<!doctype html>

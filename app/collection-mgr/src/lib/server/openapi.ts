@@ -56,6 +56,16 @@ export function openApiDocument(origin: string, orgName: string) {
 			'/locations': {
 				get: { summary: 'Public display locations', responses: { '200': { description: 'Display locations (never stores).', content: json({ type: 'object', properties: { items: { type: 'array', items: { $ref: '#/components/schemas/Location' } } } }) }, ...errors } }
 			},
+			'/iiif/collection': {
+				get: { summary: 'IIIF Presentation 3.0 collection of every public object with images', responses: { '200': { description: 'IIIF Collection.', content: { 'application/ld+json': {} } }, ...errors } }
+			},
+			'/iiif/{number}/manifest': {
+				get: {
+					summary: 'IIIF Presentation 3.0 manifest for one public object',
+					parameters: [{ name: 'number', in: 'path', required: true, schema: str }],
+					responses: { '200': { description: 'IIIF Manifest, one canvas per public image.', content: { 'application/ld+json': {} } }, ...errors }
+				}
+			},
 			'/media/{id}/{size}': {
 				get: {
 					summary: 'A public image file',
@@ -78,7 +88,7 @@ export function openApiDocument(origin: string, orgName: string) {
 			schemas: {
 				Error: { type: 'object', properties: { error: { type: 'object', properties: { status: { type: 'integer' }, message: str } } } },
 				Rights: { type: ['object', 'null'], properties: { label: str, code: strN, url: strN, holder: strN } },
-				Links: { type: 'object', properties: { self: str, website: { ...strN, description: 'The object page on the public website, when it is published.' } } },
+				Links: { type: 'object', properties: { self: str, iiifManifest: { ...strN, description: 'IIIF Presentation 3.0 manifest, when the object has public images.' }, website: { ...strN, description: 'The object page on the public website, when it is published.' } } },
 				ObjectSummary: {
 					type: 'object',
 					properties: {
@@ -116,7 +126,7 @@ export function openApiDocument(origin: string, orgName: string) {
 						width: intN,
 						height: intN,
 						urls: { type: 'object', properties: { thumb: str, medium: str, large: str, original: str } },
-						sizes: { type: 'object', additionalProperties: { type: 'object', properties: { width: intN, height: intN } } },
+						sizes: { type: 'object', additionalProperties: { type: 'object', properties: { width: intN, height: intN, mime: str } } },
 						rights: { $ref: '#/components/schemas/Rights' }
 					}
 				},

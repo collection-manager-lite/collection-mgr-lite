@@ -14,6 +14,7 @@ export const GET = (event) =>
 				objects: `${o}/api/v1/objects`,
 				collections: `${o}/api/v1/collections`,
 				locations: `${o}/api/v1/locations`,
+				iiifCollection: `${o}/api/v1/iiif/collection`,
 				openapi: `${o}/api/v1/openapi.json`,
 				docs: `${o}/api/v1/docs`
 			}

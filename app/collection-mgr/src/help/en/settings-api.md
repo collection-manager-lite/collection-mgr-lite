@@ -39,6 +39,15 @@ Keys are optional. Make one for each website or organisation that uses your data
 
 Turn on **Require a key** to allow only people you have given a key to. Revoking a key stops it straight away; it is kept in the list as revoked, never deleted.
 
+## IIIF for image viewers and aggregators
+
+When the API is on, every Public object with Public images also has a **IIIF manifest**, the international standard that image viewers (such as Mirador and Universal Viewer) and many aggregators read. It lists the object's details and one page per image, with each image's rights statement. Paste the manifest address into a IIIF viewer to see the object there.
+
+- One object: `/api/v1/iiif/{object number}/manifest`
+- Every object with images: `/api/v1/iiif/collection`
+
+The images are the Large size from Media sizes; there is no zooming image server. Creative Commons and RightsStatements.org licences are passed on in the form IIIF expects; other rights statements show as text.
+
 ## For developers
 
-The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser.
+The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser. Each object also links to its IIIF manifest.

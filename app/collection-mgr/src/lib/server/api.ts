@@ -31,6 +31,8 @@ const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : St
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 const iso = (v: unknown) => (v ? new Date(String(v)).toISOString() : null);
 
+const IMAGE_MIME: Record<string, string> = { webp: 'image/webp', jpeg: 'image/jpeg', jpg: 'image/jpeg', avif: 'image/avif', png: 'image/png' };
+
 export const API_VERSION = '1.0.0';
 export const MAX_PAGE_SIZE = 100;
 
@@ -190,7 +192,7 @@ async function context(origin: string): Promise<Ctx> {
 
 function image(m: Row, c: Ctx) {
 	const id = Number(m.id);
-	const der = (m.derivatives ?? {}) as Record<string, { width?: number; height?: number }>;
+	const der = (m.derivatives ?? {}) as Record<string, { width?: number; height?: number; format?: string }>;
 	const url = (size: string) => `${c.origin}/api/v1/media/${id}/${size}`;
 	return {
 		id,
@@ -205,7 +207,7 @@ function image(m: Row, c: Ctx) {
 			large: url('large'),
 			...(c.allowOriginal ? { original: url('original') } : {})
 		},
-		sizes: Object.fromEntries(Object.entries(der).map(([k, v]) => [k, { width: v.width ?? null, height: v.height ?? null }])),
+		sizes: Object.fromEntries(Object.entries(der).map(([k, v]) => [k, { width: v.width ?? null, height: v.height ?? null, mime: IMAGE_MIME[v.format ?? ''] ?? 'image/webp' }])) as Record<string, { width: number | null; height: number | null; mime: string }>,
 		rights: m.rights_label ? { label: String(m.rights_label), code: s(m.rights_code), url: s(m.rights_url), holder: s(m.rights_holder) } : null
 	};
 }
@@ -223,7 +225,11 @@ function summary(r: Row, primary: Row | undefined, c: Ctx) {
 		yearTo: n(r.date_made_to),
 		thumbnail: primary ? `${c.origin}/api/v1/media/${Number(primary.id)}/thumb` : null,
 		updatedAt: iso(r.updated_at),
-		links: { self: `${c.origin}/api/v1/objects/${encodeURIComponent(number)}`, website: c.websiteBase ? `${c.websiteBase}/objects/${encodeURIComponent(number)}/` : null }
+		links: {
+			self: `${c.origin}/api/v1/objects/${encodeURIComponent(number)}`,
+			iiifManifest: primary ? `${c.origin}/api/v1/iiif/${encodeURIComponent(number)}/manifest` : null,
+			website: c.websiteBase ? `${c.websiteBase}/objects/${encodeURIComponent(number)}/` : null
+		}
 	};
 }
 
@@ -402,7 +408,6 @@ export async function listLocations() {
 // Files
 // ---------------------------------------------------------------------------
 
-const IMAGE_MIME: Record<string, string> = { webp: 'image/webp', jpeg: 'image/jpeg', jpg: 'image/jpeg', avif: 'image/avif', png: 'image/png' };
 
 async function sendFile(path: string, type: string, headers: Record<string, string>) {
 	const info = await stat(path).catch(() => null);
@@ -454,4 +459,94 @@ export async function apiRoute(event: RequestEvent, fn: (headers: Record<string,
 		console.error('[api]', e);
 		return apiError(500, 'Something went wrong on the server.');
 	}
+}
+
+// ---------------------------------------------------------------------------
+// IIIF Presentation API 3.0 (static images, no image server)
+// ---------------------------------------------------------------------------
+
+const IIIF_CONTEXT = 'http://iiif.io/api/presentation/3/context.json';
+/** IIIF only accepts Creative Commons and RightsStatements.org addresses in "rights". */
+const IIIF_RIGHTS = /^https?:\/\/(creativecommons\.org\/(licenses|publicdomain)\/|rightsstatements\.org\/vocab\/)/;
+const lang = (v: string) => ({ en: [v] });
+
+/** A IIIF manifest for one public object, with one canvas per public image. */
+export async function iiifManifest(number: string, origin: string) {
+	const obj = await getObject(number, origin);
+	if (!obj) return null;
+	const { branding } = await getSettings('branding');
+	const base = `${origin}/api/v1/iiif/${encodeURIComponent(number)}`;
+	const meta: [string, string | null][] = [
+		['Object number', obj.number],
+		['Accession number', obj.accessionNumber],
+		['Object type', obj.objectType],
+		['Maker', obj.maker],
+		['Date made', obj.dateMade],
+		['Materials', obj.materials.join(', ') || null],
+		['Dimensions', obj.dimensions.display],
+		['Credit line', obj.creditLine],
+		...obj.customFields.map((f): [string, string] => [f.label, f.value])
+	];
+	// The manifest carries the licence for the object text; each canvas carries its own image licence.
+	const rights = obj.textRights?.url && IIIF_RIGHTS.test(obj.textRights.url) ? obj.textRights.url : null;
+	const primary = obj.images[0];
+	return {
+		'@context': IIIF_CONTEXT,
+		id: `${base}/manifest`,
+		type: 'Manifest',
+		label: lang(obj.title),
+		...(obj.description ? { summary: lang(obj.description) } : {}),
+		metadata: meta.filter(([, v]) => v).map(([k, v]) => ({ label: lang(k), value: lang(v!) })),
+		requiredStatement: { label: lang('Attribution'), value: lang(obj.creditLine ? `${branding.orgName}. ${obj.creditLine}` : branding.orgName) },
+		...(rights ? { rights } : {}),
+		...(primary ? { thumbnail: [{ id: primary.urls.thumb, type: 'Image', format: primary.sizes.thumb?.mime ?? 'image/webp', width: primary.sizes.thumb?.width ?? undefined, height: primary.sizes.thumb?.height ?? undefined }] } : {}),
+		...(obj.links.website ? { homepage: [{ id: obj.links.website, type: 'Text', label: lang(obj.title), format: 'text/html' }] } : {}),
+		seeAlso: [{ id: obj.links.self, type: 'Dataset', format: 'application/json', label: lang('Object data (JSON)') }],
+		provider: [{ id: origin, type: 'Agent', label: lang(branding.orgName) }],
+		items: obj.images.map((img, i) => {
+			const canvas = `${base}/canvas/${img.id}`;
+			const w = img.sizes.large?.width ?? img.width ?? 1000;
+			const h = img.sizes.large?.height ?? img.height ?? 1000;
+			return {
+				id: canvas,
+				type: 'Canvas',
+				label: lang(img.caption || `Image ${i + 1}`),
+				width: w,
+				height: h,
+				...(img.rights?.url && IIIF_RIGHTS.test(img.rights.url) ? { rights: img.rights.url } : {}),
+				...(img.rights ? { requiredStatement: { label: lang('Image rights'), value: lang([img.rights.label, img.rights.holder].filter(Boolean).join(', ')) } } : {}),
+				thumbnail: [{ id: img.urls.thumb, type: 'Image', format: img.sizes.thumb?.mime ?? 'image/webp' }],
+				items: [
+					{
+						id: `${canvas}/page`,
+						type: 'AnnotationPage',
+						items: [
+							{
+								id: `${canvas}/page/image`,
+								type: 'Annotation',
+								motivation: 'painting',
+								body: { id: img.urls.large, type: 'Image', format: img.sizes.large?.mime ?? 'image/webp', width: w, height: h },
+								target: canvas
+							}
+						]
+					}
+				]
+			};
+		})
+	};
+}
+
+/** A IIIF collection listing a manifest for every public object that has images. */
+export async function iiifCollection(origin: string) {
+	const { branding } = await getSettings('branding');
+	const rows = (await db().execute(
+		sql`SELECT o.object_number, o.title FROM public_object o WHERE EXISTS (SELECT 1 FROM public_media pm WHERE pm.object_id = o.id) ORDER BY o.accession_sort_key NULLS LAST, o.object_number`
+	)) as unknown as Row[];
+	return {
+		'@context': IIIF_CONTEXT,
+		id: `${origin}/api/v1/iiif/collection`,
+		type: 'Collection',
+		label: lang(branding.orgName),
+		items: rows.map((r) => ({ id: `${origin}/api/v1/iiif/${encodeURIComponent(String(r.object_number))}/manifest`, type: 'Manifest', label: lang(String(r.title)) }))
+	};
 }
