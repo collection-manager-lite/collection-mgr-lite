@@ -24,3 +24,5 @@ If you decide not to keep it, choose **Decline**. Recording its return to the ow
 - **Approved, needs a number:** objects ready to accession.
 
 See [Accessioning objects](help:accessioning-objects).
+
+Click a column heading to sort the table, or use the funnel beside it to filter. Each tab remembers its own sort and filters. See [Sorting and filtering tables](help:working-with-tables).

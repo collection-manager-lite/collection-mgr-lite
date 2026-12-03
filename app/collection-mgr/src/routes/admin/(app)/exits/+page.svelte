@@ -1,15 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
 	import ExitDialog from '#lib/components/records/exit-dialog.svelte';
 	import LinkTabs from '#lib/components/records/link-tabs.svelte';
-	import Pager from '#lib/components/records/pager.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { formatDate, formatDay, todayIn } from '#lib/format.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
@@ -21,16 +20,55 @@
 	let busy = $state(false);
 	const today = $derived(todayIn(data.display.timeZone));
 	const selectable = $derived(data.tab !== 'done');
-	const empty: Record<string, string> = {
+	const emptyText: Record<string, string> = {
 		progress: 'No exits in progress. Start an exit from an object\'s record (More actions, Start exit), or return declined objects from the Declined tab.',
 		declined: 'No declined objects are waiting to be returned.',
 		done: 'No objects have left the collection yet.'
 	};
+	type Row = (typeof data.list.rows)[number];
+	const columns = $derived<DataColumn<Row>[]>([
+		...(selectable ? [{ id: 'select', header: 'Select', srOnly: true, customHead: true, sortable: false, cellClass: 'w-10' }] : []),
+		{ id: 'number', header: 'Number', filter: 'text', hideable: false, cellClass: 'font-medium' },
+		{ id: 'title', header: 'Title', filter: 'text', hideable: false, cellClass: 'max-w-72 truncate' },
+		...(data.tab === 'declined'
+			? [
+					{ id: 'owner', header: 'Owner', filter: 'text' as const, class: 'hidden md:table-cell' },
+					{ id: 'decided', header: 'Declined', class: 'hidden md:table-cell' }
+				]
+			: [
+					{ id: 'reason', header: 'Reason', filter: 'select' as const, options: data.reasons.map((x) => ({ value: String(x.id), label: x.label })) },
+					{ id: 'to', header: 'Going to', filter: 'text' as const, class: 'hidden md:table-cell', cellClass: 'max-w-48 truncate' },
+					{ id: 'date', header: data.tab === 'done' ? 'Left' : 'Leaving', class: 'hidden md:table-cell' }
+				]),
+		{ id: 'open', header: 'Open', srOnly: true, cellClass: 'text-right' }
+	]);
 	$effect(() => {
 		void data.tab;
 		sel.clear();
 	});
 </script>
+
+{#snippet head({ id }: { id: string })}
+	{#if id === 'select'}
+		<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all" />
+	{/if}
+{/snippet}
+
+{#snippet cell({ row: r, id }: { row: Row; id: string })}
+	{#if id === 'select'}<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
+	{:else if id === 'number'}
+		{#if r.accessionNumber}<span class="font-mono">{r.accessionNumber}</span><br /><span class="text-xs text-muted-foreground">{r.objectNumber}</span>{:else}{r.objectNumber}{/if}
+	{:else if id === 'title'}{r.title}{#if r.parentId}<span class="text-xs text-muted-foreground"> (part)</span>{/if}
+	{:else if id === 'owner'}{r.entryPartyName ?? 'Not recorded'}
+	{:else if id === 'decided'}{r.decisionAt ? formatDate(r.decisionAt, data.display.dateFormat, data.display.timeZone) : ''}
+	{:else if id === 'reason'}{r.reason ?? ''}
+	{:else if id === 'to'}{r.partyName ?? 'Not recorded'}
+	{:else if id === 'date'}
+		{#if r.exitDate}{formatDay(r.exitDate, data.display.dateFormat)}{:else if r.exitedAt}{formatDate(r.exitedAt, data.display.dateFormat, data.display.timeZone)}{:else}Not set{/if}
+		{#if data.tab === 'progress' && r.exitDate && r.exitDate < today}<Badge variant="warning">Overdue</Badge>{/if}
+	{:else if id === 'open'}<Button variant="outline" size="sm" href="/admin/objects/{r.objectNumber}">Open</Button>
+	{/if}
+{/snippet}
 
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 6' }]} />
 <PageHeader title="Object exit" description="Objects leaving the collection: returned, transferred, disposed of or lent out. Records are kept, read only." helpTopic="stage-exit">
@@ -80,58 +118,9 @@
 			]}
 		/>
 	</div>
-	{#if data.list.rows.length === 0}
-		<EmptyState title="Nothing here">{#snippet children()}{empty[data.tab]}{/snippet}</EmptyState>
-	{:else}
-		<Table.Root>
-			<Table.Header>
-				<Table.Row>
-					{#if selectable}
-						<Table.Head class="w-10">
-							<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all" />
-						</Table.Head>
-					{/if}
-					<Table.Head>Number</Table.Head>
-					<Table.Head>Title</Table.Head>
-					{#if data.tab === 'declined'}
-						<Table.Head class="hidden md:table-cell">Owner</Table.Head>
-						<Table.Head class="hidden md:table-cell">Declined</Table.Head>
-					{:else}
-						<Table.Head>Reason</Table.Head>
-						<Table.Head class="hidden md:table-cell">Going to</Table.Head>
-						<Table.Head class="hidden md:table-cell">{data.tab === 'done' ? 'Left' : 'Leaving'}</Table.Head>
-					{/if}
-					<Table.Head><span class="sr-only">Open</span></Table.Head>
-				</Table.Row>
-			</Table.Header>
-			<Table.Body>
-				{#each data.list.rows as r (r.id)}
-					<Table.Row>
-						{#if selectable}
-							<Table.Cell><Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" /></Table.Cell>
-						{/if}
-						<Table.Cell class="font-medium">
-							{#if r.accessionNumber}<span class="font-mono">{r.accessionNumber}</span><br /><span class="text-xs text-muted-foreground">{r.objectNumber}</span>{:else}{r.objectNumber}{/if}
-						</Table.Cell>
-						<Table.Cell class="max-w-72 truncate">{r.title}{#if r.parentId}<span class="text-xs text-muted-foreground"> (part)</span>{/if}</Table.Cell>
-						{#if data.tab === 'declined'}
-							<Table.Cell class="hidden md:table-cell">{r.entryPartyName ?? 'Not recorded'}</Table.Cell>
-							<Table.Cell class="hidden md:table-cell">{r.decisionAt ? formatDate(r.decisionAt, data.display.dateFormat, data.display.timeZone) : ''}</Table.Cell>
-						{:else}
-							<Table.Cell>{r.reason ?? ''}</Table.Cell>
-							<Table.Cell class="hidden max-w-48 truncate md:table-cell">{r.partyName ?? 'Not recorded'}</Table.Cell>
-							<Table.Cell class="hidden md:table-cell">
-								{#if r.exitDate}{formatDay(r.exitDate, data.display.dateFormat)}{:else if r.exitedAt}{formatDate(r.exitedAt, data.display.dateFormat, data.display.timeZone)}{:else}Not set{/if}
-								{#if data.tab === 'progress' && r.exitDate && r.exitDate < today}<Badge variant="warning">Overdue</Badge>{/if}
-							</Table.Cell>
-						{/if}
-						<Table.Cell class="text-right"><Button variant="outline" size="sm" href="/admin/objects/{r.objectNumber}">Open</Button></Table.Cell>
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
-		<Pager page={data.list.page} pages={data.list.pages} total={data.list.total} pageSize={data.list.pageSize} />
-	{/if}
+	<DataTable id="exits-{data.tab}" {columns} rows={data.list.rows} rowKey={(r) => r.id} {cell} {head} server={data.list} noun="objects">
+		{#snippet empty()}<EmptyState title="Nothing here">{#snippet children()}{emptyText[data.tab]}{/snippet}</EmptyState>{/snippet}
+	</DataTable>
 </div>
 
 <ExitDialog bind:open={startOpen} ids={sel.ids} reasons={data.reasons} defaultReasonId={data.returnId} ondone={() => sel.clear()} />

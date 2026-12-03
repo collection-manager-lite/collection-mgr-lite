@@ -1,5 +1,5 @@
 import type { LocationOption } from './page-data';
-import type { ObjectFilters, ObjectStatus } from './objects';
+import { isObjectStatus, type ObjectFilters, type ObjectStatus } from './objects';
 
 export const STATUS_SETS: Record<string, ObjectStatus[]> = {
 	collection: ['accessioned'],
@@ -8,7 +8,7 @@ export const STATUS_SETS: Record<string, ObjectStatus[]> = {
 	deleted: ['deleted']
 };
 
-/** Read the Objects list filters from the address, shared by the list and its CSV export. */
+/** Read the Objects list filters from the address, shared by the list, its CSV export and label printing. */
 export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[], isAdmin: boolean) {
 	let status = sp.get('status') ?? 'collection';
 	if (!STATUS_SETS[status] || (status === 'deleted' && !isAdmin)) status = 'collection';
@@ -29,7 +29,12 @@ export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[],
 		objectTypeId: Number(sp.get('type')) || null,
 		locationIds,
 		visibility: vis === 'public' || vis === 'private' || vis === 'restricted' ? vis : null,
-		groupId: Number(sp.get('group')) || null
+		groupId: Number(sp.get('group')) || null,
+		// Column filters from the table headers.
+		numberLike: sp.get('number') ?? '',
+		titleLike: sp.get('title') ?? '',
+		state: isObjectStatus(sp.get('state')) && STATUS_SETS[status].includes(sp.get('state') as ObjectStatus) ? (sp.get('state') as ObjectStatus) : null,
+		record: sp.get('record') === 'complete' || sp.get('record') === 'incomplete' ? (sp.get('record') as 'complete' | 'incomplete') : null
 	};
 	const att: ObjectFilters['attention'] = attention === 'missing-core' || attention === 'no-image' ? attention : null;
 	return { status, loc, base, attention: att };

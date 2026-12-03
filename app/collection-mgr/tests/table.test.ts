@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { likePattern, tableQuery } from '../src/lib/table.ts';
+
+describe('tableQuery', () => {
+	const sorts = ['number', 'title'] as const;
+	it('reads sort, direction, page and page size', () => {
+		const t = tableQuery(new URLSearchParams('sort=title&dir=desc&page=3&size=50'), sorts);
+		expect(t).toEqual({ sort: 'title', dir: 'desc', page: 3, pageSize: 50 });
+	});
+	it('ignores sort keys that are not listed, so nothing unchecked reaches SQL', () => {
+		expect(tableQuery(new URLSearchParams('sort=password;drop'), sorts).sort).toBeNull();
+	});
+	it('falls back to the default page size for sizes not offered', () => {
+		expect(tableQuery(new URLSearchParams('size=5000'), sorts, 10).pageSize).toBe(10);
+		expect(tableQuery(new URLSearchParams(''), sorts).pageSize).toBe(25);
+	});
+	it('defaults to ascending and page 1', () => {
+		const t = tableQuery(new URLSearchParams('dir=sideways&page=-4'), sorts);
+		expect(t.dir).toBe('asc');
+		expect(t.page).toBe(1);
+	});
+});
+
+describe('likePattern', () => {
+	it('escapes wildcards typed into a filter', () => {
+		expect(likePattern(' 50%_off ')).toBe('%50\\%\\_off%');
+	});
+});

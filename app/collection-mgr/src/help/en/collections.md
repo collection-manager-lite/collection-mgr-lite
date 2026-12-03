@@ -15,3 +15,5 @@ Open **Collections** and fill in the name, a description, where it **came from**
 Tick objects in **Objects** and choose **Add to collection group**, or choose the group when you edit a record or accession objects.
 
 Groups are never deleted. **Retire** a group you no longer use; its objects keep their link, and **Show retired collections** brings it back into view.
+
+Click a column heading to sort the table, or use the funnel beside it to filter. See [Sorting and filtering tables](help:working-with-tables).

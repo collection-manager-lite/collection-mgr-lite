@@ -1,4 +1,5 @@
-import { listObjects, moveObjects, objectCountsByLocation, ObjectRuleError, recentMoves } from '#lib/server/objects.ts';
+import { listObjects, moveObjects, OBJECT_SORTS, objectCountsByLocation, ObjectRuleError, recentMoves } from '#lib/server/objects.ts';
+import { tableQuery } from '#lib/table.ts';
 import { displaySettings, ids, locationOptions, optInt, optStr } from '#lib/server/page-data.ts';
 import { fail } from '@sveltejs/kit';
 
@@ -10,10 +11,20 @@ export async function load({ url }) {
 		totals[l.id] = locations.filter((x) => x.id === l.id || x.path.startsWith(l.path + ' > ')).reduce((n, x) => n + (counts[x.id] ?? 0), 0);
 	}
 	const selectedId = Number(url.searchParams.get('location')) || null;
+	const t = tableQuery(url.searchParams, OBJECT_SORTS, display.pageSize);
 	const selected = locations.find((l) => l.id === selectedId) ?? null;
 	const [contents, moves] = await Promise.all([
 		selected
-			? listObjects({ statuses: ['received', 'under_review', 'accessioned'], locationIds: [selected.id], sort: 'accession', page: Number(url.searchParams.get('page') ?? 1) || 1, pageSize: 50 })
+			? listObjects({
+					statuses: ['received', 'under_review', 'accessioned'],
+					locationIds: [selected.id],
+					sort: 'accession',
+					orderBy: t.sort ? { key: t.sort, dir: t.dir } : null,
+					numberLike: url.searchParams.get('number') ?? '',
+					titleLike: url.searchParams.get('title') ?? '',
+					page: t.page,
+					pageSize: t.pageSize
+				})
 			: null,
 		recentMoves({ locationId: selected?.id, limit: 10 })
 	]);

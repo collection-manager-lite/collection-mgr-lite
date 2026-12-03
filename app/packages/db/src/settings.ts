@@ -91,6 +91,8 @@ export interface RecordDefaults {
 	intakeLocationId: number | null;
 	/** Years after which an object's latest valuation is flagged as out of date. */
 	valuationYears: number;
+	/** Rows per page in tables until a person picks their own. One of 10, 25, 50 or 100. */
+	pageSize: number;
 }
 
 export interface CustomField {
@@ -283,7 +285,8 @@ export const settingDefaults: SettingsMap = {
 		defaultVisibility: 'private',
 		waitingDays: 30,
 		intakeLocationId: null,
-		valuationYears: 5
+		valuationYears: 5,
+		pageSize: 25
 	},
 	customFields: {
 		text1: { label: '', showOnWebsite: false, hint: '' },

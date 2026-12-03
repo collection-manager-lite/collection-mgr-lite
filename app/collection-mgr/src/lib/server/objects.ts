@@ -11,7 +11,8 @@ import {
 	partLetter,
 	validAccessionNumber
 } from '#lib/numbering.ts';
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { likePattern, type SortDir } from '../table';
 import { alias } from 'drizzle-orm/pg-core';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
@@ -615,9 +616,28 @@ export interface ObjectFilters {
 	attention?: 'missing-core' | 'no-image' | 'waiting' | null;
 	waitingDays?: number;
 	sort?: 'oldest' | 'newest' | 'number' | 'accession' | 'title' | 'updated';
+	/** A column the person sorted by in a table; wins over `sort`. */
+	orderBy?: { key: ObjectSortKey; dir: SortDir } | null;
+	/** Column filters from table headers. */
+	numberLike?: string;
+	titleLike?: string;
+	partyLike?: string;
+	state?: ObjectStatus | null;
+	record?: 'complete' | 'incomplete' | null;
 	page?: number;
 	pageSize?: number;
 }
+
+/** Columns an object table can sort by. */
+export const OBJECT_SORTS = ['number', 'title', 'type', 'location', 'visibility', 'status', 'record', 'party', 'received', 'decided', 'accessioned', 'parts'] as const;
+export type ObjectSortKey = (typeof OBJECT_SORTS)[number];
+const OBJECT_STATUSES: ObjectStatus[] = ['received', 'under_review', 'accessioned', 'exited', 'deleted'];
+export const isObjectStatus = (v: string | null): v is ObjectStatus => !!v && (OBJECT_STATUSES as string[]).includes(v);
+
+const hasPrimaryImage = sql`EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`;
+/** Matches the "Incomplete" badge on the Objects list: no description, no type or no primary image. */
+const incompleteSql = sql`(${o.description} IS NULL OR ${o.description} = '' OR ${o.objectTypeId} IS NULL OR NOT ${hasPrimaryImage})`;
+const ordered = (expr: SQL | AnyColumn, dir: SortDir) => (dir === 'desc' ? sql`${expr} DESC NULLS LAST` : sql`${expr} ASC NULLS LAST`);
 
 const primaryMedia = alias(schema.media, 'primary_media');
 
@@ -632,12 +652,18 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	if (f.visibility) where.push(eq(o.visibility, f.visibility));
 	if (f.groupId) where.push(eq(o.collectionGroupId, f.groupId));
 	if (f.attention === 'missing-core') where.push(or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, ''))!);
-	if (f.attention === 'no-image')
-		where.push(sql`NOT EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`);
+	if (f.attention === 'no-image') where.push(sql`NOT ${hasPrimaryImage}`);
+	if (f.numberLike?.trim()) where.push(or(ilike(o.objectNumber, likePattern(f.numberLike)), ilike(o.accessionNumber, likePattern(f.numberLike)))!);
+	if (f.titleLike?.trim()) where.push(ilike(o.title, likePattern(f.titleLike)));
+	if (f.partyLike?.trim())
+		where.push(sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.entryPartyId} AND p.name ILIKE ${likePattern(f.partyLike)})`);
+	if (f.state) where.push(eq(o.status, f.state));
+	if (f.record === 'incomplete') where.push(incompleteSql);
+	if (f.record === 'complete') where.push(sql`NOT ${incompleteSql}`);
 	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);
 	const q = f.q?.trim();
 	if (q) {
-		const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+		const like = likePattern(q);
 		where.push(
 			or(
 				ilike(o.objectNumber, like),
@@ -659,7 +685,23 @@ export async function listObjects(f: ObjectFilters) {
 	const pageSize = Math.min(Math.max(f.pageSize ?? 25, 1), 200);
 	const page = Math.max(f.page ?? 1, 1);
 	const where = filterWhere(f);
-	const order = {
+	const typeL = alias(schema.lookup, 'type_l');
+	const sortExpr: Record<ObjectSortKey, (SQL | AnyColumn)[]> = {
+		number: [o.accessionSortKey, o.objectNumber],
+		title: [sql`lower(${o.title})`],
+		type: [sql`lower(${typeL.label})`],
+		location: [sql`(SELECT lower(l.name) FROM ${schema.location} l WHERE l.id = ${o.currentLocationId})`],
+		visibility: [o.visibility],
+		status: [o.status],
+		record: [incompleteSql],
+		party: [sql`lower(${schema.party.name})`],
+		received: [o.entryDate],
+		decided: [o.decisionAt],
+		accessioned: [o.accessionedAt],
+		parts: [sql`(SELECT count(*) FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`]
+	};
+	const custom = f.orderBy ? [...sortExpr[f.orderBy.key].map((e) => ordered(e, f.orderBy!.dir)), asc(o.id)] : null;
+	const order = custom ?? {
 		oldest: [asc(o.entryDate), asc(o.id)],
 		newest: [desc(o.createdAt), desc(o.id)],
 		number: [asc(o.objectNumber)],
@@ -667,7 +709,6 @@ export async function listObjects(f: ObjectFilters) {
 		title: [asc(o.title), asc(o.id)],
 		updated: [desc(o.updatedAt), desc(o.id)]
 	}[f.sort ?? 'newest'];
-	const typeL = alias(schema.lookup, 'type_l');
 	const [rows, [{ total }]] = await Promise.all([
 		db()
 			.select({

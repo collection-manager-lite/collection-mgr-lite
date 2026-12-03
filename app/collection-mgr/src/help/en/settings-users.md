@@ -19,3 +19,5 @@ Their status shows **Invited** until they first sign in. Use **Resend invite** i
 Choose **Edit** to change a name or role, or to make someone inactive. Inactive users cannot sign in, but their name stays on everything they recorded. Users are never deleted.
 
 To protect against lockout, you cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be deactivated.
+
+Click a column heading to sort the table, or use the funnel beside it to filter. See [Sorting and filtering tables](help:working-with-tables).

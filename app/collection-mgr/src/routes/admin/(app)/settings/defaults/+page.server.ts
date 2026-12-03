@@ -1,3 +1,4 @@
+import { PAGE_SIZES } from '#lib/table.ts';
 import { getSettings, saveSetting } from '#lib/server/settings.ts';
 import { fail } from '@sveltejs/kit';
 
@@ -54,13 +55,15 @@ export const actions = {
 		const valuationYears = Number(form.get('valuationYears'));
 		if (!Number.isInteger(valuationYears) || valuationYears < 1 || valuationYears > 50)
 			return fail(400, { error: 'Valuation age must be between 1 and 50 years.' });
+		const pageSize = Number(form.get('pageSize'));
+		if (!(PAGE_SIZES as readonly number[]).includes(pageSize)) return fail(400, { error: 'Choose how many rows to show per page.' });
 		const vis = String(form.get('defaultVisibility'));
 		const defaultVisibility = vis === 'public' ? vis : 'private';
 
 		const id = locals.user!.id;
 		await saveSetting('regional', { units, dateFormat, weekStart, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
 		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits }, id);
-		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility }, id);
+		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility, pageSize }, id);
 		return { ok: 'Defaults saved.' };
 	}
 };

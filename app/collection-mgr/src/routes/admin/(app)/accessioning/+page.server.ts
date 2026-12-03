@@ -1,4 +1,5 @@
-import { allAccessionNumbers, countObjects, dashboardCounts, listObjects, proposeAccessionNumbers, type ObjectFilters } from '#lib/server/objects.ts';
+import { allAccessionNumbers, countObjects, dashboardCounts, listObjects, OBJECT_SORTS, proposeAccessionNumbers, type ObjectFilters } from '#lib/server/objects.ts';
+import { tableQuery } from '#lib/table.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { nextAcquisitionNumber, formatAccession } from '#lib/numbering.ts';
 import { todayIn } from '#lib/format.ts';
@@ -18,9 +19,18 @@ export async function load({ url }) {
 	const year = Number(todayIn(display.timeZone).slice(0, 4));
 	const p = url.searchParams.get('tab');
 	const tab: Tab = (TABS as readonly string[]).includes(p ?? '') ? (p as Tab) : 'approved';
-	const page = Number(url.searchParams.get('page') ?? 1) || 1;
+	const sp = url.searchParams;
+	const t = tableQuery(sp, OBJECT_SORTS, display.pageSize);
 	const [list, counts, decisionCount, used] = await Promise.all([
-		listObjects({ ...FILTERS[tab], page }),
+		listObjects({
+			...FILTERS[tab],
+			numberLike: sp.get('number') ?? '',
+			titleLike: sp.get('title') ?? '',
+			partyLike: sp.get('party') ?? '',
+			orderBy: t.sort ? { key: t.sort, dir: t.dir } : null,
+			page: t.page,
+			pageSize: t.pageSize
+		}),
 		dashboardCounts(display.waitingDays, year),
 		countObjects(FILTERS.decision),
 		allAccessionNumbers()

@@ -2,12 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
 	import GroupDialog from '#lib/components/records/group-dialog.svelte';
-	import LocationSelect from '#lib/components/records/location-select.svelte';
 	import MoveDialog from '#lib/components/records/move-dialog.svelte';
-	import Pager from '#lib/components/records/pager.svelte';
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
 	import Thumb from '#lib/components/records/thumb.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
@@ -17,7 +16,6 @@
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
 	import { cn } from '#lib/utils.ts';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -27,6 +25,10 @@
 	const sel = new Selection();
 	const rowIds = $derived(data.list.rows.map((r) => r.id));
 	let q = $state(page.url.searchParams.get('q') ?? '');
+	// Keep the search box in step when the address changes (a remembered view, Reset view, Clear filters).
+	$effect(() => {
+		q = page.url.searchParams.get('q') ?? '';
+	});
 	let moveOpen = $state(false);
 	let visOpen = $state(false);
 	let groupOpen = $state(false);
@@ -38,9 +40,48 @@
 		if (value) u.searchParams.set(key, value);
 		else u.searchParams.delete(key);
 		u.searchParams.delete('page');
+		// The Record and Status columns swap when the status changes, so their filters go too.
+		if (key === 'status') for (const k of ['state', 'record']) u.searchParams.delete(k);
 		goto(u.pathname + u.search, { reset: false });
 	}
 	const incomplete = (r: (typeof data.list.rows)[number]) => !r.description || !r.objectTypeId || !r.primaryMediaId;
+	type Row = (typeof data.list.rows)[number];
+	const statusLabels: Record<string, string> = { received: 'Received', under_review: 'Under review', accessioned: 'Accessioned', exited: 'Exited', deleted: 'Deleted' };
+	const statusChoices: Record<string, string[]> = {
+		entry: ['received', 'under_review'],
+		all: ['received', 'under_review', 'accessioned', 'exited']
+	};
+	const columns = $derived<DataColumn<Row>[]>([
+		{ id: 'select', header: 'Select', srOnly: true, customHead: true, sortable: false, cellClass: 'w-10' },
+		{ id: 'image', header: 'Image', srOnly: true, sortable: false, hideable: true, cellClass: 'w-14' },
+		{ id: 'number', header: 'Number', filter: 'text', hideable: false },
+		{ id: 'title', header: 'Title', filter: 'text', hideable: false, cellClass: 'max-w-80' },
+		{ id: 'type', header: 'Type', filter: 'select', options: data.lookups.object_type.map((t) => ({ value: String(t.id), label: t.label })), class: 'hidden lg:table-cell' },
+		{ id: 'location', header: 'Location', filter: 'select', options: data.locations.map((l) => ({ value: String(l.id), label: l.path })), class: 'hidden lg:table-cell', cellClass: 'max-w-56 truncate' },
+		{
+			id: 'visibility',
+			header: 'Visibility',
+			filter: 'select',
+			options: [
+				{ value: 'public', label: 'Public' },
+				{ value: 'private', label: 'Private' },
+				{ value: 'restricted', label: 'Restricted' }
+			]
+		},
+		data.status === 'collection'
+			? {
+					id: 'record',
+					header: 'Record',
+					filter: 'select',
+					options: [
+						{ value: 'complete', label: 'Complete' },
+						{ value: 'incomplete', label: 'Incomplete' }
+					]
+				}
+			: statusChoices[data.status]
+				? { id: 'status', header: 'Status', filter: 'select', param: 'state', options: statusChoices[data.status].map((v) => ({ value: v, label: statusLabels[v] })) }
+				: { id: 'status', header: 'Status' }
+	]);
 	const titles: Record<string, string> = {
 		collection: 'Every accessioned object. Open one to catalogue it: description, condition, media, location and history.',
 		entry: 'Objects still in Object entry, not yet accessioned.',
@@ -48,6 +89,61 @@
 		deleted: 'Objects deleted because they were entered in error. Open one to restore it.'
 	};
 </script>
+
+{#snippet head({ id }: { id: string })}
+	{#if id === 'select'}
+		<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all on this page" />
+	{/if}
+{/snippet}
+
+{#snippet cell({ row: r, id }: { row: Row; id: string })}
+	{#if id === 'select'}<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
+	{:else if id === 'image'}<Thumb mediaId={r.primaryMediaId} class="size-10" />
+	{:else if id === 'number'}
+		<a href="/admin/objects/{r.objectNumber}" class="hover:underline">
+			{#if r.accessionNumber}<span class="block font-mono">{r.accessionNumber}</span>{/if}
+			<span class="block text-xs {r.accessionNumber ? 'text-muted-foreground' : 'font-medium'}">{r.objectNumber}</span>
+		</a>
+	{:else if id === 'title'}
+		<a href="/admin/objects/{r.objectNumber}" class="font-medium hover:underline">{r.title}</a>
+		{#if r.parts}<span class="text-xs text-muted-foreground"> Assembly, {r.parts} parts</span>{/if}
+		{#if r.parentId}<span class="text-xs text-muted-foreground"> Part</span>{/if}
+	{:else if id === 'type'}<span class={r.objectType ? '' : 'text-muted-foreground'}>{r.objectType ?? 'Not set'}</span>
+	{:else if id === 'location'}{locPath(r.locationId)}
+	{:else if id === 'visibility'}<VisibilityBadge value={r.visibility} />
+	{:else if id === 'record'}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{:else}<Badge variant="outline">Complete</Badge>{/if}
+	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} />
+	{/if}
+{/snippet}
+
+{#snippet mobile(rows: Row[])}
+	<ul class="divide-y">
+		{#each rows as r (r.id)}
+			<li class="flex items-center gap-3 px-4 py-3">
+				<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
+				<Thumb mediaId={r.primaryMediaId} class="size-12" />
+				<a href="/admin/objects/{r.objectNumber}" class="min-w-0 flex-1">
+					<span class="block truncate font-medium">{r.title}</span>
+					<span class="block text-sm text-muted-foreground">{r.accessionNumber ?? r.objectNumber}</span>
+					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} />{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+{#snippet empty()}
+	<EmptyState title={data.counts.everything === 0 && data.status === 'collection' ? 'No objects in the collection yet' : 'Nothing matches'}>
+		{#snippet children()}
+			{#if data.counts.everything === 0 && data.status === 'collection'}Objects appear here once they are accessioned. Start by recording
+				an entry, approve it, then accession it.{:else}Try another search, or clear the filters.{/if}
+		{/snippet}
+		{#snippet actions()}
+			{#if data.counts.everything === 0}<Button href="/admin/entry/new"><Plus /> Record a new entry</Button>{:else}<Button variant="outline" href="?">Clear filters</Button
+				>{/if}
+		{/snippet}
+	</EmptyState>
+{/snippet}
 
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 3' }]} />
 <PageHeader title="Objects" description={titles[data.status]} helpTopic="stage-cataloguing">
@@ -74,25 +170,6 @@
 			<option value="entry">In Object entry</option>
 			<option value="all">All objects</option>
 			{#if isAdmin}<option value="deleted">Deleted</option>{/if}
-		</NativeSelect>
-		<NativeSelect class="flex-1" value={data.filters.objectTypeId ? String(data.filters.objectTypeId) : ''} onchange={(e) => setParam('type', e.currentTarget.value)} aria-label="Object type">
-			<option value="">All object types</option>
-			{#each data.lookups.object_type as t (t.id)}<option value={String(t.id)}>{t.label}</option>{/each}
-		</NativeSelect>
-		<LocationSelect
-			class="flex-1"
-			id="filter-location"
-			name="location"
-			locations={data.locations}
-			value={data.filters.location ? String(data.filters.location) : ''}
-			placeholder="All locations"
-			onchange={(e) => setParam('location', e.currentTarget.value)}
-		/>
-		<NativeSelect class="flex-1" value={data.filters.visibility ?? ''} onchange={(e) => setParam('visibility', e.currentTarget.value)} aria-label="Visibility">
-			<option value="">Any visibility</option>
-			<option value="public">Public</option>
-			<option value="private">Private</option>
-			<option value="restricted">Restricted</option>
 		</NativeSelect>
 		{#if data.groups.length}
 			<NativeSelect class="flex-1" value={data.filters.groupId ? String(data.filters.groupId) : ''} onchange={(e) => setParam('group', e.currentTarget.value)} aria-label="Collection group">
@@ -126,78 +203,19 @@
 		</div>
 	{/if}
 
-	{#if data.list.rows.length === 0}
-		<EmptyState title={data.counts.everything === 0 && data.status === 'collection' ? 'No objects in the collection yet' : 'Nothing matches'}>
-			{#snippet children()}
-				{#if data.counts.everything === 0 && data.status === 'collection'}Objects appear here once they are accessioned. Start by recording
-					an entry, approve it, then accession it.{:else}Try another search, or clear the filters.{/if}
-			{/snippet}
-			{#snippet actions()}
-				{#if data.counts.everything === 0}<Button href="/admin/entry/new"><Plus /> Record a new entry</Button>{:else}<Button variant="outline" href="?">Clear filters</Button
-					>{/if}
-			{/snippet}
-		</EmptyState>
-	{:else}
-		<div class="hidden md:block">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head class="w-10">
-							<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all on this page" />
-						</Table.Head>
-						<Table.Head class="w-14"><span class="sr-only">Image</span></Table.Head>
-						<Table.Head>Number</Table.Head>
-						<Table.Head>Title</Table.Head>
-						<Table.Head class="hidden lg:table-cell">Type</Table.Head>
-						<Table.Head class="hidden lg:table-cell">Location</Table.Head>
-						<Table.Head>Visibility</Table.Head>
-						<Table.Head>{data.status === 'collection' ? 'Record' : 'Status'}</Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each data.list.rows as r (r.id)}
-						<Table.Row>
-							<Table.Cell><Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" /></Table.Cell>
-							<Table.Cell><Thumb mediaId={r.primaryMediaId} class="size-10" /></Table.Cell>
-							<Table.Cell>
-								<a href="/admin/objects/{r.objectNumber}" class="hover:underline">
-									{#if r.accessionNumber}<span class="block font-mono">{r.accessionNumber}</span>{/if}
-									<span class="block text-xs {r.accessionNumber ? 'text-muted-foreground' : 'font-medium'}">{r.objectNumber}</span>
-								</a>
-							</Table.Cell>
-							<Table.Cell class="max-w-80">
-								<a href="/admin/objects/{r.objectNumber}" class="font-medium hover:underline">{r.title}</a>
-								{#if r.parts}<span class="text-xs text-muted-foreground"> Assembly, {r.parts} parts</span>{/if}
-								{#if r.parentId}<span class="text-xs text-muted-foreground"> Part</span>{/if}
-							</Table.Cell>
-							<Table.Cell class="hidden lg:table-cell {r.objectType ? '' : 'text-muted-foreground'}">{r.objectType ?? 'Not set'}</Table.Cell>
-							<Table.Cell class="hidden max-w-56 truncate lg:table-cell">{locPath(r.locationId)}</Table.Cell>
-							<Table.Cell><VisibilityBadge value={r.visibility} /></Table.Cell>
-							<Table.Cell>
-								{#if data.status === 'collection'}
-									{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{:else}<Badge variant="outline">Complete</Badge>{/if}
-								{:else}<StatusBadge status={r.status} decision={r.decision} />{/if}
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
-		<ul class="divide-y md:hidden">
-			{#each data.list.rows as r (r.id)}
-				<li class="flex items-center gap-3 px-4 py-3">
-					<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
-					<Thumb mediaId={r.primaryMediaId} class="size-12" />
-					<a href="/admin/objects/{r.objectNumber}" class="min-w-0 flex-1">
-						<span class="block truncate font-medium">{r.title}</span>
-						<span class="block text-sm text-muted-foreground">{r.accessionNumber ?? r.objectNumber}</span>
-						<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} />{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-		<Pager page={data.list.page} pages={data.list.pages} total={data.list.total} pageSize={data.list.pageSize} />
-	{/if}
+	<DataTable
+		id="objects"
+		{columns}
+		rows={data.list.rows}
+		rowKey={(r) => r.id}
+		{cell}
+		{head}
+		server={data.list}
+		remember={['q', 'status', 'group', 'attention']}
+		noun="objects"
+		{mobile}
+		{empty}
+	/>
 </div>
 
 <VisibilityDialog bind:open={visOpen} ids={sel.ids} reasons={data.lookups.restricted_reason} ondone={() => sel.clear()} />

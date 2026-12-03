@@ -7,7 +7,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { formatDay, formatMoney } from '#lib/format.ts';
 	import Lock from '@lucide/svelte/icons/lock';
@@ -16,7 +16,33 @@
 	let { data, readOnly }: { data: RecordData; readOnly: boolean } = $props();
 	let form = $state<HTMLFormElement | null>(null);
 	const typeLabel = (t: string) => data.valuationTypes.find((x) => x.value === t)?.label ?? t;
+	type Valuation = RecordData['valuations'][number];
+	// The list arrives newest first, so the first active one is the latest, whatever order it is shown in.
+	const latestId = $derived(data.valuations.find((v) => v.active)?.id);
+	const columns = $derived<DataColumn<Valuation>[]>([
+		{ id: 'date', header: 'Date', value: (v) => v.valuedOn, hideable: false },
+		{ id: 'amount', header: 'Amount', value: (v) => Number(v.amount), cellClass: 'tabular-nums' },
+		{ id: 'type', header: 'Type', value: (v) => v.type, filter: 'select', options: data.valuationTypes.map((t) => ({ value: t.value, label: t.label })) },
+		{ id: 'valuer', header: 'Valuer', value: (v) => v.valuer ?? '', filter: 'text', class: 'hidden md:table-cell' },
+		{ id: 'notes', header: 'Notes', value: (v) => v.notes ?? '', filter: 'text', class: 'hidden md:table-cell' },
+		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right' }
+	]);
 </script>
+
+{#snippet cell({ row: v, id, value }: { row: Valuation; id: string; value: unknown })}
+	{#if id === 'date'}{formatDay(v.valuedOn, data.display.dateFormat)} {#if v.id === latestId}<Badge variant="secondary">Latest</Badge>{/if}
+	{:else if id === 'amount'}{formatMoney(v.amount, v.currency)}
+	{:else if id === 'type'}{typeLabel(v.type)}
+	{:else if id === 'actions'}
+		{#if !readOnly}
+			<form method="POST" action="?/valuationRetire" use:enhance={withToast()}>
+				<input type="hidden" name="valuationId" value={v.id} />
+				<input type="hidden" name="active" value={v.active ? '0' : '1'} />
+				<Button type="submit" variant="ghost" size="sm">{v.active ? 'Retire' : 'Restore'}</Button>
+			</form>
+		{/if}
+	{:else}{value}{/if}
+{/snippet}
 
 <div class="grid gap-4">
 	<p class="flex items-center gap-2 text-sm text-muted-foreground">
@@ -61,38 +87,7 @@
 		{#if data.valuations.length === 0}
 			<p class="px-5 py-6 text-sm text-muted-foreground">No valuations recorded. Add one when the object is valued for insurance or sale.</p>
 		{:else}
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>Date</Table.Head>
-						<Table.Head>Amount</Table.Head>
-						<Table.Head>Type</Table.Head>
-						<Table.Head class="hidden md:table-cell">Valuer</Table.Head>
-						<Table.Head class="hidden md:table-cell">Notes</Table.Head>
-						<Table.Head><span class="sr-only">Actions</span></Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each data.valuations as v, i (v.id)}
-						<Table.Row class={v.active ? '' : 'text-muted-foreground line-through'}>
-							<Table.Cell>{formatDay(v.valuedOn, data.display.dateFormat)} {#if i === 0 && v.active}<Badge variant="secondary">Latest</Badge>{/if}</Table.Cell>
-							<Table.Cell class="tabular-nums">{formatMoney(v.amount, v.currency)}</Table.Cell>
-							<Table.Cell>{typeLabel(v.type)}</Table.Cell>
-							<Table.Cell class="hidden md:table-cell">{v.valuer ?? ''}</Table.Cell>
-							<Table.Cell class="hidden md:table-cell">{v.notes ?? ''}</Table.Cell>
-							<Table.Cell class="text-right">
-								{#if !readOnly}
-									<form method="POST" action="?/valuationRetire" use:enhance={withToast()}>
-										<input type="hidden" name="valuationId" value={v.id} />
-										<input type="hidden" name="active" value={v.active ? '0' : '1'} />
-										<Button type="submit" variant="ghost" size="sm">{v.active ? 'Retire' : 'Restore'}</Button>
-									</form>
-								{/if}
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
+			<DataTable id="record-valuations" {columns} rows={data.valuations} rowKey={(v) => v.id} {cell} rowClass={(v) => (v.active ? '' : 'text-muted-foreground line-through')} noun="valuations" />
 		{/if}
 	</section>
 </div>

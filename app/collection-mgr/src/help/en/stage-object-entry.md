@@ -16,7 +16,7 @@ Use Object entry whenever something comes through the door: a possible donation,
 
 The app gives it a permanent object number and a receipt number. It then waits here, with the status **Received**, until you decide what happens next. You can mark it **Under review** while you decide.
 
-Entries waiting longer than the waiting time set in Defaults show in amber.
+Entries waiting longer than the waiting time set in Defaults show in amber. The list starts with the entry that has waited longest. Click a column heading to sort another way, or use the funnel beside it to filter; see [Sorting and filtering tables](help:working-with-tables).
 
 ## Deciding
 

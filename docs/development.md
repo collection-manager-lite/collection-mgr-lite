@@ -64,7 +64,9 @@ Components in `app/collection-mgr/src/lib/components/ui/` come from the [shadcn-
 npx shadcn-svelte@latest add dialog
 ```
 
-The files are ours once added, so small edits are fine. Local edits so far: `alert` and `badge` have extra `success` and `warning` variants that use the `--success` and `--warning` tokens in `src/app.css`. Re-running `add --overwrite` on those two would drop the variants. Use `native-select` for plain dropdowns. Theme colours follow the shadcn token names and take the brand colours from Settings, Branding.
+The files are ours once added, so small edits are fine. Local edits so far: `alert` and `badge` have extra `success` and `warning` variants that use the `--success` and `--warning` tokens in `src/app.css`. Re-running `add --overwrite` on those two would drop the variants. Use `native-select` for plain dropdowns.
+
+Tables use `DataTable` from `#lib/components/data-table/` (built on the shadcn-svelte `data-table` helpers and `@tanstack/table-core`). Give each table a unique `id`, a list of columns (`value` for browser sorting and filtering, `filter: 'text' | 'select'`), and a `cell` snippet for rich cells. Pass `server={list}` for server paged lists: sorting and filters then live in the address (`sort`, `dir`, `size` and one parameter per filtered column), and the load function reads them with `tableQuery()` from `#lib/table.ts`, accepting only listed sort keys. Views are remembered per user in `localStorage`. The current shadcn-svelte CLI defaults to a registry style without `data-table`; it was added with `npx shadcn-svelte@latest add https://shadcn-svelte.com/registry/data-table.json`. Theme colours follow the shadcn token names and take the brand colours from Settings, Branding.
 
 ## SvelteKit 3 notes
 

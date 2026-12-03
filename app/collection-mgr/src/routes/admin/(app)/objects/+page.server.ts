@@ -2,6 +2,7 @@ import {
 	countObjects,
 	listObjects,
 	moveObjects,
+	OBJECT_SORTS,
 	ObjectRuleError,
 	setCollectionGroup,
 	setVisibility,
@@ -10,6 +11,8 @@ import {
 import { filtersFromUrl, STATUS_SETS } from '#lib/server/object-filters.ts';
 import { formContext, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { db, schema } from '#lib/server/db.ts';
+import { getSetting } from '#lib/server/settings.ts';
+import { tableQuery } from '#lib/table.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { inArray } from 'drizzle-orm';
 
@@ -28,11 +31,14 @@ export async function load({ url, locals }) {
 	const ctx = await formContext(['object_type', 'restricted_reason']);
 	const { status, loc, base, attention } = filtersFromUrl(url.searchParams, ctx.locations, locals.user?.role === 'admin');
 	const sp = url.searchParams;
+	const t = tableQuery(sp, OBJECT_SORTS, (await getSetting('records')).pageSize);
 	const filters: ObjectFilters = {
 		...base,
 		attention,
 		sort: status === 'collection' ? 'accession' : 'newest',
-		page: Number(sp.get('page') ?? 1) || 1
+		orderBy: t.sort ? { key: t.sort, dir: t.dir } : null,
+		page: t.page,
+		pageSize: t.pageSize
 	};
 	const [list, missingCore, noImage, everything] = await Promise.all([
 		listObjects(filters),

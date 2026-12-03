@@ -12,7 +12,8 @@
  * an Admin (correction, or an object lent out coming back). Parts of an
  * assembly leave with their whole. Nothing is ever deleted.
  */
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { likePattern, type SortDir } from '../table';
 import { alias } from 'drizzle-orm/pg-core';
 import { audit } from './audit';
 import { db, schema } from './db';
@@ -153,15 +154,55 @@ export async function reverseExit(id: number, reason: string, userId: string) {
 
 export type ExitTab = 'declined' | 'progress' | 'done';
 
-export async function listExits(tab: ExitTab, page = 1, pageSize = 50) {
+/** Columns the Exits tables can sort by. */
+export const EXIT_SORTS = ['number', 'title', 'owner', 'decided', 'reason', 'to', 'date'] as const;
+export type ExitSortKey = (typeof EXIT_SORTS)[number];
+
+export interface ExitListOptions {
+	orderBy?: { key: ExitSortKey; dir: SortDir } | null;
+	numberLike?: string;
+	titleLike?: string;
+	/** The owner who brought a declined object in. */
+	ownerLike?: string;
+	/** Where an exiting object is going. */
+	toLike?: string;
+	reasonId?: number | null;
+}
+
+export async function listExits(tab: ExitTab, page = 1, pageSize = 50, opts: ExitListOptions = {}) {
 	const reasonL = alias(schema.lookup, 'reason_l');
-	const where =
+	const ownerName = sql<string | null>`(SELECT p.name FROM ${schema.party} p WHERE p.id = ${o.entryPartyId})`;
+	const conds: (SQL | undefined)[] = [
 		tab === 'declined'
 			? and(inArray(o.status, ['received', 'under_review']), eq(o.decision, 'declined'), isNull(o.exitStartedAt))
 			: tab === 'progress'
 				? and(isNotNull(o.exitStartedAt), ne(o.status, 'exited'), ne(o.status, 'deleted'))
-				: eq(o.status, 'exited');
-	const order = tab === 'done' ? [desc(o.exitedAt), desc(o.id)] : tab === 'progress' ? [asc(o.exitDate), asc(o.exitStartedAt)] : [asc(o.decisionAt)];
+				: eq(o.status, 'exited')
+	];
+	if (opts.numberLike?.trim()) conds.push(or(ilike(o.objectNumber, likePattern(opts.numberLike)), ilike(o.accessionNumber, likePattern(opts.numberLike))));
+	if (opts.titleLike?.trim()) conds.push(ilike(o.title, likePattern(opts.titleLike)));
+	if (opts.ownerLike?.trim()) conds.push(sql`${ownerName} ILIKE ${likePattern(opts.ownerLike)}`);
+	if (opts.toLike?.trim())
+		conds.push(sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.exitPartyId} AND p.name ILIKE ${likePattern(opts.toLike)})`);
+	if (opts.reasonId) conds.push(eq(o.exitReasonId, opts.reasonId));
+	const where = and(...conds);
+	const sortExpr: Record<ExitSortKey, SQL | AnyColumn> = {
+		number: sql`coalesce(${o.accessionSortKey}, ${o.objectNumber})`,
+		title: sql`lower(${o.title})`,
+		owner: sql`lower(${ownerName})`,
+		decided: o.decisionAt,
+		reason: sql`lower(${reasonL.label})`,
+		to: sql`lower(${schema.party.name})`,
+		date: sql`coalesce(${o.exitDate}::timestamptz, ${o.exitedAt})`
+	};
+	const by = opts.orderBy;
+	const order = by
+		? [by.dir === 'desc' ? sql`${sortExpr[by.key]} DESC NULLS LAST` : sql`${sortExpr[by.key]} ASC NULLS LAST`, asc(o.id)]
+		: tab === 'done'
+			? [desc(o.exitedAt), desc(o.id)]
+			: tab === 'progress'
+				? [asc(o.exitDate), asc(o.exitStartedAt)]
+				: [asc(o.decisionAt)];
 	const [rows, [{ total }]] = await Promise.all([
 		db()
 			.select({
@@ -180,7 +221,7 @@ export async function listExits(tab: ExitTab, page = 1, pageSize = 50) {
 				exitAuthorisedBy: o.exitAuthorisedBy,
 				reason: reasonL.label,
 				partyName: schema.party.name,
-				entryPartyName: sql<string | null>`(SELECT p.name FROM ${schema.party} p WHERE p.id = ${o.entryPartyId})`
+				entryPartyName: ownerName
 			})
 			.from(o)
 			.leftJoin(reasonL, eq(reasonL.id, o.exitReasonId))

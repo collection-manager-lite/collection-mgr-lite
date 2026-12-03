@@ -8,6 +8,7 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { formatDate } from '#lib/format.ts';
+	import { PAGE_SIZES } from '#lib/table.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
 	let { data } = $props();
@@ -143,6 +144,13 @@
 				<Label for="valuationYears">Flag valuations older than</Label>
 				<div class="flex items-center gap-2"><Input id="valuationYears" name="valuationYears" type="number" min={1} max={50} bind:value={rec.valuationYears} class="w-28" /> years</div>
 				<p class="text-xs text-muted-foreground">Shown on the Cataloguing card so insurance values are kept up to date.</p>
+			</div>
+			<div class="grid gap-2">
+				<Label for="pageSize">Rows per page in tables</Label>
+				<NativeSelect class="w-28" id="pageSize" name="pageSize" bind:value={rec.pageSize}>
+					{#each PAGE_SIZES as size (size)}<option value={size}>{size}</option>{/each}
+				</NativeSelect>
+				<p class="text-xs text-muted-foreground">Where a table starts. Each person can pick their own number under any table, and it is remembered for them.</p>
 			</div>
 		</div>
 	</section>

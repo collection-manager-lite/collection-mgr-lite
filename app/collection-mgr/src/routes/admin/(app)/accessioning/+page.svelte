@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
 	import LinkTabs from '#lib/components/records/link-tabs.svelte';
-	import Pager from '#lib/components/records/pager.svelte';
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
 	import { formatDate, formatDay } from '#lib/format.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
 	import Info from '@lucide/svelte/icons/info';
@@ -16,16 +15,56 @@
 	let { data } = $props();
 	const sel = new Selection();
 	const rowIds = $derived(data.list.rows.map((r) => r.id));
-	const empty: Record<string, string> = {
+	const emptyText: Record<string, string> = {
 		decision: 'Nothing is waiting for a decision. Objects you mark Under review in Object entry show here.',
 		approved: 'No approved objects are waiting for a number. Approve objects in Object entry, then accession them here.',
 		recent: 'Nothing has been accessioned yet.',
 		declined: 'No declined objects. Declined objects wait here, and on the Exits page, until they are returned to their owner.'
 	};
+	type Row = (typeof data.list.rows)[number];
+	const dateCol = $derived(
+		data.tab === 'recent' ? { id: 'accessioned', header: 'Accessioned' } : data.tab === 'decision' ? { id: 'received', header: 'Received' } : { id: 'decided', header: 'Decided' }
+	);
+	const columns = $derived<DataColumn<Row>[]>([
+		...(data.tab === 'approved' ? [{ id: 'select', header: 'Select', srOnly: true, customHead: true, sortable: false, cellClass: 'w-10' }] : []),
+		{ id: 'number', header: data.tab === 'recent' ? 'Accession number' : 'Object number', filter: 'text', hideable: false, cellClass: 'font-medium' },
+		{ id: 'title', header: 'Title', filter: 'text', hideable: false, cellClass: 'max-w-72 truncate' },
+		{ id: 'party', header: 'From', filter: 'text', class: 'hidden md:table-cell', cellClass: 'max-w-48 truncate' },
+		{ ...dateCol, class: 'hidden md:table-cell' },
+		...(data.tab === 'approved'
+			? [
+					{ id: 'proposed', header: 'Proposed number', sortable: false, cellClass: 'font-mono' },
+					{ id: 'parts', header: 'Parts', class: 'hidden md:table-cell' }
+				]
+			: [{ id: 'status', header: 'Status' }]),
+		{ id: 'open', header: 'Open', srOnly: true, cellClass: 'text-right' }
+	]);
 	function accessionSelected(together: boolean) {
 		goto(`/admin/accessioning/accession?ids=${sel.ids.join(',')}${together ? '&together=1' : ''}`);
 	}
 </script>
+
+{#snippet head({ id }: { id: string })}
+	{#if id === 'select'}
+		<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all" />
+	{/if}
+{/snippet}
+
+{#snippet cell({ row: r, id }: { row: Row; id: string })}
+	{#if id === 'select'}<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
+	{:else if id === 'number'}
+		{#if data.tab === 'recent'}<span class="font-mono">{r.accessionNumber}</span><br /><span class="text-xs text-muted-foreground">{r.objectNumber}</span>{:else}{r.objectNumber}{/if}
+	{:else if id === 'title'}{r.title}
+	{:else if id === 'party'}{r.partyName ?? 'Not recorded'}
+	{:else if id === 'accessioned'}{r.accessionedAt ? formatDate(r.accessionedAt, data.display.dateFormat, data.display.timeZone) : ''}
+	{:else if id === 'received'}{formatDay(r.entryDate, data.display.dateFormat)}
+	{:else if id === 'decided'}{r.decisionAt ? formatDate(r.decisionAt, data.display.dateFormat, data.display.timeZone) : ''}
+	{:else if id === 'proposed'}{data.proposals[r.id]?.number ?? 'Part of another object'}
+	{:else if id === 'parts'}{r.parts || 'None'}
+	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} />
+	{:else if id === 'open'}<Button variant="outline" size="sm" href="/admin/objects/{r.objectNumber}">Open</Button>
+	{/if}
+{/snippet}
 
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 2' }]} />
 <PageHeader
@@ -85,69 +124,13 @@
 		</div>
 	{/if}
 
-	{#if data.list.rows.length === 0}
-		<EmptyState title="Nothing here">{#snippet children()}{empty[data.tab]}{/snippet}</EmptyState>
-	{:else}
-		<Table.Root>
-			<Table.Header>
-				<Table.Row>
-					{#if data.tab === 'approved'}
-						<Table.Head class="w-10">
-							<Checkbox
-								checked={sel.allOn(rowIds)}
-								indeterminate={sel.someOn(rowIds)}
-								onCheckedChange={(v) => sel.setAll(rowIds, !!v)}
-								aria-label="Select all"
-							/>
-						</Table.Head>
-					{/if}
-					<Table.Head>{data.tab === 'recent' ? 'Accession number' : 'Object number'}</Table.Head>
-					<Table.Head>Title</Table.Head>
-					<Table.Head class="hidden md:table-cell">From</Table.Head>
-					<Table.Head class="hidden md:table-cell">{data.tab === 'recent' ? 'Accessioned' : data.tab === 'decision' ? 'Received' : 'Decided'}</Table.Head>
-					{#if data.tab === 'approved'}
-						<Table.Head>Proposed number</Table.Head>
-						<Table.Head class="hidden md:table-cell">Parts</Table.Head>
-					{:else}
-						<Table.Head>Status</Table.Head>
-					{/if}
-					<Table.Head><span class="sr-only">Open</span></Table.Head>
-				</Table.Row>
-			</Table.Header>
-			<Table.Body>
-				{#each data.list.rows as r (r.id)}
-					<Table.Row>
-						{#if data.tab === 'approved'}
-							<Table.Cell><Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" /></Table.Cell>
-						{/if}
-						<Table.Cell class="font-medium">
-							{#if data.tab === 'recent'}<span class="font-mono">{r.accessionNumber}</span><br /><span class="text-xs text-muted-foreground">{r.objectNumber}</span
-								>{:else}{r.objectNumber}{/if}
-						</Table.Cell>
-						<Table.Cell class="max-w-72 truncate">{r.title}</Table.Cell>
-						<Table.Cell class="hidden max-w-48 truncate md:table-cell">{r.partyName ?? 'Not recorded'}</Table.Cell>
-						<Table.Cell class="hidden md:table-cell">
-							{#if data.tab === 'recent' && r.accessionedAt}{formatDate(r.accessionedAt, data.display.dateFormat, data.display.timeZone)}
-							{:else if data.tab === 'decision'}{formatDay(r.entryDate, data.display.dateFormat)}
-							{:else if r.decisionAt}{formatDate(r.decisionAt, data.display.dateFormat, data.display.timeZone)}{/if}
-						</Table.Cell>
-						{#if data.tab === 'approved'}
-							<Table.Cell class="font-mono">{data.proposals[r.id]?.number ?? 'Part of another object'}</Table.Cell>
-							<Table.Cell class="hidden md:table-cell">{r.parts || 'None'}</Table.Cell>
-						{:else}
-							<Table.Cell><StatusBadge status={r.status} decision={r.decision} /></Table.Cell>
-						{/if}
-						<Table.Cell class="text-right"><Button variant="outline" size="sm" href="/admin/objects/{r.objectNumber}">Open</Button></Table.Cell>
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
-		{#if data.tab === 'approved'}
+	<DataTable id="accessioning-{data.tab}" {columns} rows={data.list.rows} rowKey={(r) => r.id} {cell} {head} server={data.list} noun="objects">
+		{#snippet empty()}<EmptyState title="Nothing here">{#snippet children()}{emptyText[data.tab]}{/snippet}</EmptyState>{/snippet}
+	</DataTable>
+	{#if data.list.rows.length && data.tab === 'approved'}
 			<p class="flex items-center gap-2 border-t px-4 py-3 text-sm text-muted-foreground">
 				<Info class="size-4 shrink-0" /> Numbers are proposed in order and only become permanent when you press Accession. Only an Admin
 				can change an accession number afterwards.
 			</p>
-		{/if}
-		<Pager page={data.list.page} pages={data.list.pages} total={data.list.total} pageSize={data.list.pageSize} />
 	{/if}
 </div>

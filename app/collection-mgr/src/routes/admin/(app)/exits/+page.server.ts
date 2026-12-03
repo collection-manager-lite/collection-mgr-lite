@@ -1,5 +1,6 @@
 import { todayIn } from '#lib/format.ts';
-import { completeExit, exitCounts, listExits, returnReasonId, startExit, type ExitTab } from '#lib/server/exits.ts';
+import { completeExit, EXIT_SORTS, exitCounts, listExits, returnReasonId, startExit, type ExitTab } from '#lib/server/exits.ts';
+import { tableQuery } from '#lib/table.ts';
 import { getLookups } from '#lib/server/lookups.ts';
 import { ObjectRuleError } from '#lib/server/objects.ts';
 import { displaySettings, ids, optDate, optInt, optStr } from '#lib/server/page-data.ts';
@@ -13,7 +14,16 @@ export async function load({ url }) {
 	const p = url.searchParams.get('tab') as ExitTab;
 	const [counts, lookups, returnId] = await Promise.all([exitCounts(year), getLookups(['exit_reason']), returnReasonId()]);
 	const tab: ExitTab = TABS.includes(p) ? p : counts.progress === 0 && counts.declined > 0 ? 'declined' : 'progress';
-	const list = await listExits(tab, Number(url.searchParams.get('page') ?? 1) || 1);
+	const sp = url.searchParams;
+	const t = tableQuery(sp, EXIT_SORTS, display.pageSize);
+	const list = await listExits(tab, t.page, t.pageSize, {
+		orderBy: t.sort ? { key: t.sort, dir: t.dir } : null,
+		numberLike: sp.get('number') ?? '',
+		titleLike: sp.get('title') ?? '',
+		ownerLike: sp.get('owner') ?? '',
+		toLike: sp.get('to') ?? '',
+		reasonId: Number(sp.get('reason')) || null
+	});
 	return { tab, list, counts, year, display, reasons: lookups.exit_reason, returnId };
 }
 

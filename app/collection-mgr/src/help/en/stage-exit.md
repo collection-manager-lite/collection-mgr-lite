@@ -29,6 +29,8 @@ Objects declined in Object entry wait on the **Declined, to return** tab. Press 
 
 - **In progress:** exits started but not completed, with an Overdue flag when the leaving date has passed.
 - **Declined, to return:** declined objects still waiting to go back.
-- **Exited:** everything that has left, newest first.
+- **Exited:** everything that has left, newest first unless you sort by another column.
 
 Exit reasons come from Settings, Pick lists (Exit reasons), which an Admin can change. Loans with due dates and reminders arrive in a later version; until then, record a loan out with the Loan out reason and reverse the exit when it comes back.
+
+Click a column heading to sort the table, or use the funnel beside it to filter. Each tab remembers its own sort and filters. See [Sorting and filtering tables](help:working-with-tables).

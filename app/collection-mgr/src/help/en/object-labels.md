@@ -11,7 +11,7 @@ Every object has a barcode made from its **object number**, such as `OBJ-000016`
 
 - **One object:** open it and choose **Print label** under the barcode on the Summary tab, or in the **More actions** menu.
 - **Several objects:** on the **Objects** page tick the objects you want, then choose **Print labels**.
-- **Everything in a list:** set the filters on the **Objects** page (for example one location or collection group), then choose **Print labels** at the top. Up to 2000 objects can go on one print.
+- **Everything in a list:** set the filters on the **Objects** page (for example a location in the Location column, or a collection group), then choose **Print labels** at the top. Up to 2000 objects can go on one print.
 
 Each label shows the title, the barcode and the object number, with the accession number beside it once the object has one. Long titles are cut short to fit.
 

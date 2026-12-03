@@ -32,3 +32,7 @@ Accessioned objects also get an **accession number** in the form Year.Acquisitio
 - **Visibility of new records:** Private is the safest default.
 - **Flag entries waiting longer than:** entries in Object entry older than this show in amber.
 - **Flag valuations older than:** objects whose latest valuation is older than this are counted on the Cataloguing card.
+
+## Tables
+
+- **Rows per page in tables:** how many rows every table shows at first (10, 25, 50 or 100). Each person can choose their own number under any table, and the app remembers it for them. See [Sorting and filtering tables](help:working-with-tables).

@@ -59,6 +59,6 @@ Undo does not remove images added by the import; they stay with the Deleted obje
 
 ## Export to CSV
 
-On **Objects**, press **Export CSV** to download every object that matches the filters you have chosen (all pages, not only the one on screen). With no filters it downloads the whole collection; choose **All** to include objects still in Object entry and objects that have left.
+On **Objects**, press **Export CSV** to download every object that matches the filters you have chosen, including filters set in the column headings (all pages, not only the one on screen). With no filters it downloads the whole collection; choose **All** to include objects still in Object entry and objects that have left.
 
 The file has the same columns as the import template, plus object number, status and location name, so you can open it in a spreadsheet or bring it back in. Valuations are not included. Every export is recorded in the audit log.

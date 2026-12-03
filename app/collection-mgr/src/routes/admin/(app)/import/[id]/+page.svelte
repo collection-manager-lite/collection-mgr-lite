@@ -7,7 +7,7 @@
 	import { Alert } from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -20,6 +20,18 @@
 	const fmt = (d: Date | string | null) => (d ? formatDateTime(d, data.display.dateFormat, data.display.timeZone) : '');
 	const mapping = $derived(b.mapping as Record<string, string>);
 	const previewKeys = $derived(c ? c.fields.filter((f) => Object.values(mapping).includes(f.key)) : []);
+	type Problem = { i: number; row: number; field: string; message: string };
+	const problemRows = $derived<Problem[]>((c?.problems ?? []).map((p, i) => ({ i, row: p.row, field: p.field, message: p.message })));
+	const problemColumns: DataColumn<Problem>[] = [
+		{ id: 'row', header: 'Row', value: (p) => p.row, class: 'w-20' },
+		{ id: 'field', header: 'Column', value: (p) => p.field, filter: 'text', cellClass: 'font-mono' },
+		{ id: 'message', header: 'Problem', value: (p) => p.message, filter: 'text' }
+	];
+	type PreviewRow = Record<string, string> & { __row: string };
+	const previewRows = $derived<PreviewRow[]>((c?.preview ?? []).map((r, i) => ({ ...(r as Record<string, string>), __row: String(i) })));
+	const previewColumns = $derived<DataColumn<PreviewRow>[]>(
+		previewKeys.map((f) => ({ id: f.key, header: f.header, value: (r: PreviewRow) => r[f.key] ?? '', filter: 'text' as const, class: 'whitespace-nowrap', cellClass: 'max-w-56 truncate' }))
+	);
 
 	let timer: ReturnType<typeof setInterval> | null = null;
 	$effect(() => {
@@ -93,14 +105,7 @@
 	{#if c.problemCount}
 		<section class="mb-4 rounded-xl border bg-card shadow-xs">
 			<h2 class="border-b px-5 py-3 text-lg font-semibold">{c.problemCount} {c.problemCount === 1 ? 'problem' : 'problems'} to fix in the file</h2>
-			<Table.Root>
-				<Table.Header><Table.Row><Table.Head class="w-20">Row</Table.Head><Table.Head>Column</Table.Head><Table.Head>Problem</Table.Head></Table.Row></Table.Header>
-				<Table.Body>
-					{#each c.problems as p, i (i)}
-						<Table.Row><Table.Cell>{p.row}</Table.Cell><Table.Cell class="font-mono">{p.field}</Table.Cell><Table.Cell>{p.message}</Table.Cell></Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
+			<DataTable id="import-problems" columns={problemColumns} rows={problemRows} rowKey={(p) => p.i} noun="problems" />
 			{#if c.problemCount > c.problems.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {c.problems.length}.</p>{/if}
 		</section>
 	{/if}
@@ -131,14 +136,7 @@
 	<section class="rounded-xl border bg-card shadow-xs">
 		<h2 class="border-b px-5 py-3 text-lg font-semibold">Preview (first {c.preview.length} rows)</h2>
 		<div class="overflow-x-auto">
-			<Table.Root>
-				<Table.Header><Table.Row>{#each previewKeys as f (f.key)}<Table.Head class="whitespace-nowrap">{f.header}</Table.Head>{/each}</Table.Row></Table.Header>
-				<Table.Body>
-					{#each c.preview as r, i (i)}
-						<Table.Row>{#each previewKeys as f (f.key)}<Table.Cell class="max-w-56 truncate">{r[f.key] ?? ''}</Table.Cell>{/each}</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
+			<DataTable id="import-preview" columns={previewColumns} rows={previewRows} rowKey={(r) => r.__row} noun="rows" />
 		</div>
 	</section>
 {/if}

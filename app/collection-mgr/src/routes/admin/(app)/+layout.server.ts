@@ -4,7 +4,7 @@ import type { DatePickerSettings } from '#lib/components/date-picker.svelte';
 
 export async function load({ locals }) {
 	if (!locals.user) redirect(303, '/admin/signin');
-	const { regional } = await getSettings('regional');
+	const { regional, records } = await getSettings('regional', 'records');
 	// Every date picker takes these from the Regional defaults.
 	const dates: DatePickerSettings = {
 		format: regional.dateFormat,
@@ -12,5 +12,6 @@ export async function load({ locals }) {
 		timeZone: regional.timeZone,
 		locale: 'en-AU'
 	};
-	return { user: locals.user, dates };
+	// Tables start with this many rows until a person picks their own.
+	return { user: locals.user, dates, tablePageSize: records.pageSize };
 }

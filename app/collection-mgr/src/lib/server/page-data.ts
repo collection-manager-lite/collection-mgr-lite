@@ -34,6 +34,7 @@ export async function displaySettings() {
 		currency: s.regional.currency,
 		waitingDays: s.records.waitingDays,
 		intakeLocationId: s.records.intakeLocationId,
+		pageSize: s.records.pageSize,
 		customFields: s.customFields
 	};
 }

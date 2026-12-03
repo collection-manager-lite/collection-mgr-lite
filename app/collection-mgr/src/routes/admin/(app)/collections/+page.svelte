@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -11,13 +12,28 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import Plus from '@lucide/svelte/icons/plus';
 
 	let { data } = $props();
 	type G = (typeof data.groups)[number];
+	const columns: DataColumn<G>[] = [
+		{ id: 'name', header: 'Name', value: (g) => g.name, filter: 'text', hideable: false },
+		{ id: 'from', header: 'From', value: (g) => g.sourceName ?? '', filter: 'text', class: 'hidden md:table-cell' },
+		{ id: 'objects', header: 'Objects', value: (g) => g.objects },
+		{
+			id: 'visibility',
+			header: 'Visibility',
+			value: (g) => g.visibility,
+			filter: 'select',
+			options: [
+				{ value: 'public', label: 'Public' },
+				{ value: 'private', label: 'Private' }
+			]
+		},
+		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right' }
+	];
 	let open = $state(false);
 	let editing = $state({ id: 0, name: '', description: '', acquisitionReference: '', sourceName: '', visibility: 'private', active: true });
 	function start(g: G | null) {
@@ -27,6 +43,22 @@
 		open = true;
 	}
 </script>
+
+{#snippet retiredSwitch()}
+	<label class="flex items-center gap-2 text-sm">
+		<Switch checked={data.showRetired} onCheckedChange={(v) => goto(v ? '?retired=1' : '?', { replace: true, reset: false })} aria-label="Show retired collections" />
+		Show retired
+	</label>
+{/snippet}
+
+{#snippet cell({ row: g, id }: { row: G; id: string })}
+	{#if id === 'name'}<span class="font-medium">{g.name}</span> {#if !g.active}<Badge variant="outline">Retired</Badge>{/if}
+	{:else if id === 'from'}{g.sourceName ?? ''}
+	{:else if id === 'objects'}<a class="hover:underline" href="/admin/objects?status=all&group={g.id}">{g.objects}</a>
+	{:else if id === 'visibility'}<VisibilityBadge value={g.visibility} />
+	{:else if id === 'actions'}<Button variant="outline" size="sm" onclick={() => start(g)}>Edit</Button>
+	{/if}
+{/snippet}
 
 <PageHeader title="Collections" description="Groups of objects that arrived together, such as a donated pottery collection." helpTopic="collections">
 	{#snippet actions()}<Button onclick={() => start(null)}><Plus /> Add collection</Button>{/snippet}
@@ -38,41 +70,15 @@
 </IntroBanner>
 
 <div class="rounded-xl border bg-card shadow-xs">
-	<div class="flex justify-end border-b px-4 py-3">
-		<label class="flex items-center gap-2 text-sm">
-			<Switch checked={data.showRetired} onCheckedChange={(v) => goto(v ? '?retired=1' : '?', { replace: true, reset: false })} aria-label="Show retired collections" />
-			Show retired
-		</label>
-	</div>
-	{#if data.groups.length === 0}
-		<EmptyState title="No collection groups yet">
-			{#snippet children()}When a whole collection arrives at once, group its objects here so they stay linked.{/snippet}
-			{#snippet actions()}<Button onclick={() => start(null)}><Plus /> Add collection</Button>{/snippet}
-		</EmptyState>
-	{:else}
-		<Table.Root>
-			<Table.Header>
-				<Table.Row>
-					<Table.Head>Name</Table.Head>
-					<Table.Head class="hidden md:table-cell">From</Table.Head>
-					<Table.Head>Objects</Table.Head>
-					<Table.Head>Visibility</Table.Head>
-					<Table.Head><span class="sr-only">Actions</span></Table.Head>
-				</Table.Row>
-			</Table.Header>
-			<Table.Body>
-				{#each data.groups as g (g.id)}
-					<Table.Row class={g.active ? '' : 'text-muted-foreground'}>
-						<Table.Cell class="font-medium">{g.name} {#if !g.active}<Badge variant="outline">Retired</Badge>{/if}</Table.Cell>
-						<Table.Cell class="hidden md:table-cell">{g.sourceName ?? ''}</Table.Cell>
-						<Table.Cell><a class="hover:underline" href="/admin/objects?status=all&group={g.id}">{g.objects}</a></Table.Cell>
-						<Table.Cell><VisibilityBadge value={g.visibility} /></Table.Cell>
-						<Table.Cell class="text-right"><Button variant="outline" size="sm" onclick={() => start(g)}>Edit</Button></Table.Cell>
-					</Table.Row>
-				{/each}
-			</Table.Body>
-		</Table.Root>
-	{/if}
+	<DataTable id="collections" {columns} rows={data.groups} rowKey={(g) => g.id} {cell} rowClass={(g) => (g.active ? '' : 'text-muted-foreground')} noun="collections">
+		{#snippet toolbar()}{@render retiredSwitch()}{/snippet}
+		{#snippet empty()}
+			<EmptyState title="No collection groups yet">
+				{#snippet children()}When a whole collection arrives at once, group its objects here so they stay linked.{/snippet}
+				{#snippet actions()}<Button onclick={() => start(null)}><Plus /> Add collection</Button>{/snippet}
+			</EmptyState>
+		{/snippet}
+	</DataTable>
 </div>
 
 <Sheet.Root bind:open>

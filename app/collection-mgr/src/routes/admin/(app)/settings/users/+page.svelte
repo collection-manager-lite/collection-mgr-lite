@@ -8,6 +8,7 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { withToast } from '#lib/forms.ts';
 	import Info from '@lucide/svelte/icons/info';
@@ -31,6 +32,20 @@
 	);
 	const hiddenInactive = $derived(filter === 'active' ? data.users.filter((u) => !u.active).length : 0);
 	const isMe = (u: U) => u.id === data.user.id;
+	const columns: DataColumn<U>[] = [
+		{ id: 'name', header: 'Name', value: (u) => `${u.firstName} ${u.lastName}`, filter: 'text', hideable: false },
+		{ id: 'email', header: 'Email', value: (u) => u.email, filter: 'text', class: 'hidden md:table-cell' },
+		{ id: 'role', header: 'Role', value: (u) => u.role, filter: 'select', options: [{ value: 'admin', label: 'Admin' }, { value: 'user', label: 'User' }] },
+		{
+			id: 'status',
+			header: 'Status',
+			value: (u) => status(u).label,
+			filter: 'select',
+			options: ['Active', 'Invited', 'Inactive'].map((v) => ({ value: v, label: v }))
+		},
+		{ id: 'lastSignIn', header: 'Last signed in', value: (u) => (u.lastSignInAt ? new Date(u.lastSignInAt) : null), class: 'hidden lg:table-cell' },
+		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right whitespace-nowrap' }
+	];
 
 	function edit(u: U) {
 		editing = { ...u };
@@ -43,6 +58,26 @@
 		return { label: 'Active', variant: 'success' as const };
 	}
 </script>
+
+{#snippet cell({ row: u, id }: { row: U; id: string })}
+	{#if id === 'name'}
+		{u.firstName} {u.lastName}
+		{#if isMe(u)}<span class="text-muted-foreground">(you)</span>{/if}
+		<span class="block text-xs text-muted-foreground md:hidden">{u.email}</span>
+	{:else if id === 'email'}{u.email}
+	{:else if id === 'role'}<Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{u.role === 'admin' ? 'Admin' : 'User'}</Badge>
+	{:else if id === 'status'}{@const s = status(u)}<Badge variant={s.variant}>{s.label}</Badge>
+	{:else if id === 'lastSignIn'}{u.lastSignInAt ? formatDateTime(u.lastSignInAt, data.dateFormat, data.timeZone) : 'Not yet'}
+	{:else if id === 'actions'}
+		{#if u.active && !u.lastSignInAt}
+			<form method="POST" action="?/resend" use:enhance={withToast()} class="inline">
+				<input type="hidden" name="id" value={u.id} />
+				<Button type="submit" variant="outline" size="sm">Resend invite</Button>
+			</form>
+		{/if}
+		<Button variant="outline" size="sm" onclick={() => edit(u)}>Edit</Button>
+	{/if}
+{/snippet}
 
 <PageHeader
 	title="Users"
@@ -61,47 +96,7 @@
 	</div>
 
 	<div class="mt-4 overflow-x-auto rounded-lg border">
-		<table class="w-full text-sm">
-			<thead class="bg-muted/60 text-left text-muted-foreground">
-				<tr>
-					<th class="px-3 py-2.5 font-medium">Name</th>
-					<th class="hidden px-3 py-2.5 font-medium md:table-cell">Email</th>
-					<th class="px-3 py-2.5 font-medium">Role</th>
-					<th class="px-3 py-2.5 font-medium">Status</th>
-					<th class="hidden px-3 py-2.5 font-medium lg:table-cell">Last signed in</th>
-					<th class="px-3 py-2.5"><span class="sr-only">Actions</span></th>
-				</tr>
-			</thead>
-			<tbody class="divide-y">
-				{#each shown as u (u.id)}
-					{@const s = status(u)}
-					<tr>
-						<td class="px-3 py-3">
-							{u.firstName} {u.lastName}
-							{#if isMe(u)}<span class="text-muted-foreground">(you)</span>{/if}
-							<span class="block text-xs text-muted-foreground md:hidden">{u.email}</span>
-						</td>
-						<td class="hidden px-3 py-3 md:table-cell">{u.email}</td>
-						<td class="px-3 py-3"><Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{u.role === 'admin' ? 'Admin' : 'User'}</Badge></td>
-						<td class="px-3 py-3"><Badge variant={s.variant}>{s.label}</Badge></td>
-						<td class="hidden px-3 py-3 lg:table-cell">
-							{u.lastSignInAt ? formatDateTime(u.lastSignInAt, data.dateFormat, data.timeZone) : 'Not yet'}
-						</td>
-						<td class="px-3 py-3 text-right whitespace-nowrap">
-							{#if u.active && !u.lastSignInAt}
-								<form method="POST" action="?/resend" use:enhance={withToast()} class="inline">
-									<input type="hidden" name="id" value={u.id} />
-									<Button type="submit" variant="outline" size="sm">Resend invite</Button>
-								</form>
-							{/if}
-							<Button variant="outline" size="sm" onclick={() => edit(u)}>Edit</Button>
-						</td>
-					</tr>
-				{:else}
-					<tr><td colspan="6" class="px-3 py-6 text-center text-muted-foreground">No users match.</td></tr>
-				{/each}
-			</tbody>
-		</table>
+		<DataTable id="users" {columns} rows={shown} rowKey={(u) => u.id} {cell} noun="users" />
 	</div>
 	<p class="mt-3 text-sm text-muted-foreground">
 		Showing {shown.length} {shown.length === 1 ? 'user' : 'users'}.

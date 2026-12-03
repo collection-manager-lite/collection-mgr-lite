@@ -9,9 +9,11 @@ Cataloguing is describing an object properly: what it is, what it is made of, wh
 
 The record shows a short set of core fields. Everything else sits behind **More detail**, so you only fill in what you need.
 
-The card shows how many accessioned records are complete and how many are missing key details, such as a description, object type or primary image. Choose **Incomplete** in Objects to see them. It also counts objects whose latest valuation is older than the age set in [Defaults and numbering](help:settings-defaults).
+The card shows how many accessioned records are complete and how many are missing key details, such as a description, object type or primary image. To see them in Objects, filter the **Record** column to Incomplete, or use the Needs attention chips. It also counts objects whose latest valuation is older than the age set in [Defaults and numbering](help:settings-defaults).
 
 See [The object record](help:object-record) and [Editing an object](help:object-edit).
+
+Sort the Objects list by any column and filter it from the column headings; see [Sorting and filtering tables](help:working-with-tables).
 
 To download the Objects list as a spreadsheet, press **Export CSV**; see [Importing and exporting CSV](help:csv-import).
 

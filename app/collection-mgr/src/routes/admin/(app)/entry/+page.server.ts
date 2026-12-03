@@ -1,4 +1,5 @@
-import { countObjects, decide, listObjects, ObjectRuleError, startReview, type ObjectFilters } from '#lib/server/objects.ts';
+import { countObjects, decide, listObjects, OBJECT_SORTS, ObjectRuleError, startReview, type ObjectFilters } from '#lib/server/objects.ts';
+import { tableQuery } from '#lib/table.ts';
 import { displaySettings, ids, optStr } from '#lib/server/page-data.ts';
 import { fail } from '@sveltejs/kit';
 
@@ -10,13 +11,22 @@ export async function load({ url }) {
 	const tab = (TABS as readonly string[]).includes(tabParam ?? '') ? (tabParam as (typeof TABS)[number]) : 'all';
 	const waitingOnly = url.searchParams.get('waiting') === '1';
 	const base: ObjectFilters = { statuses: ['received', 'under_review'], decision: 'none', waitingDays: display.waitingDays };
+	const sp = url.searchParams;
+	const t = tableQuery(sp, [...OBJECT_SORTS, 'waiting'] as const, display.pageSize);
+	// Waiting longest is the same as received earliest.
+	const orderBy = t.sort === 'waiting' ? { key: 'received' as const, dir: t.dir === 'asc' ? ('desc' as const) : ('asc' as const) } : t.sort ? { key: t.sort, dir: t.dir } : null;
 	const filters: ObjectFilters = {
 		...base,
 		statuses: tab === 'received' ? ['received'] : tab === 'review' ? ['under_review'] : base.statuses,
-		q: url.searchParams.get('q') ?? '',
+		q: sp.get('q') ?? '',
+		numberLike: sp.get('number') ?? '',
+		titleLike: sp.get('title') ?? '',
+		partyLike: sp.get('party') ?? '',
 		attention: waitingOnly ? 'waiting' : null,
-		sort: url.searchParams.get('sort') === 'newest' ? 'newest' : 'oldest',
-		page: Number(url.searchParams.get('page') ?? 1) || 1
+		sort: 'oldest',
+		orderBy,
+		page: t.page,
+		pageSize: t.pageSize
 	};
 	const [list, all, received, review, waiting] = await Promise.all([
 		listObjects(filters),
@@ -25,7 +35,7 @@ export async function load({ url }) {
 		countObjects({ ...base, statuses: ['under_review'] }),
 		countObjects({ ...base, attention: 'waiting' })
 	]);
-	return { list, tab, waitingOnly, counts: { all, received, review, waiting }, q: filters.q, sort: filters.sort, display };
+	return { list, tab, waitingOnly, counts: { all, received, review, waiting }, q: filters.q, display };
 }
 
 async function run(fn: () => Promise<string>) {
