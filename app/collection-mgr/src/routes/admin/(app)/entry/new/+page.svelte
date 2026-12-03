@@ -73,7 +73,7 @@
 			</div>
 			<div class="grid gap-2">
 				<Label for="locationId">Where it is now</Label>
-				<LocationSelect locations={data.locations} bind:value={locationId} />
+				<LocationSelect locations={data.locations.filter((l) => !l.onLoan)} bind:value={locationId} />
 				<p class="text-xs text-muted-foreground">Usually Intake. You can move it later.</p>
 			</div>
 		</div>

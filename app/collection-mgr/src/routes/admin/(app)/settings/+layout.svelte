@@ -14,6 +14,7 @@
 		{ href: '/admin/settings/features', label: 'Features' },
 		{ href: '/admin/settings/labels', label: 'Labels' },
 		{ href: '/admin/settings/licences', label: 'Licences and rights' },
+		{ href: '/admin/settings/loans', label: 'Loans' },
 		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
 		{ href: '/admin/settings/api', label: 'Open API' },
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },

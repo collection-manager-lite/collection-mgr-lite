@@ -18,6 +18,7 @@
 	import LinkTabs from '#lib/components/records/link-tabs.svelte';
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
+	import LoanBadge from '#lib/components/records/loan-badge.svelte';
 	import VisibilityDialog from '#lib/components/records/visibility-dialog.svelte';
 	import { Alert } from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -36,7 +37,8 @@
 	const o = $derived(data.object);
 	const isAdmin = $derived(page.data.user?.role === 'admin');
 	const readOnly = $derived(o.status === 'deleted' || o.status === 'exited');
-	const inEntry = $derived(o.status === 'received' || o.status === 'under_review');
+	const borrowed = $derived(data.loan?.direction === 'in' || data.loans.some((x) => x.direction === 'in'));
+	const inEntry = $derived((o.status === 'received' || o.status === 'under_review') && !borrowed);
 	let decideOpen = $state(false);
 	let visOpen = $state(false);
 	let deleteOpen = $state(false);
@@ -44,13 +46,15 @@
 	let exitOpen = $state(false);
 	let reverseOpen = $state(false);
 	const exitInProgress = $derived(!!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted');
-	const canStartExit = $derived(!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted');
+	const canStartExit = $derived(!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted' && !data.loan);
 	const exitReason = $derived(data.lookups.exit_reason?.find((r) => r.id === o.exitReasonId)?.label);
 	const returnReasonId = $derived(data.lookups.exit_reason?.find((r) => r.active && /return/i.test(r.label))?.id ?? null);
 	const reason = $derived(data.lookups.restricted_reason.find((r) => r.id === o.restrictedReasonId)?.label);
 
 	const stageCrumb = $derived(
-		o.status === 'exited' || (o.exitStartedAt && o.status !== 'deleted')
+		borrowed && o.status !== 'exited'
+			? { href: '/admin/loans?tab=in', label: 'Loans' }
+			: o.status === 'exited' || (o.exitStartedAt && o.status !== 'deleted')
 			? { href: '/admin/exits', label: 'Exits' }
 			: o.status === 'accessioned'
 			? { href: '/admin/objects', label: 'Objects' }
@@ -75,10 +79,10 @@
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, stageCrumb, { label: o.accessionNumber ?? o.objectNumber }]} />
 <PageHeader title={o.title} helpTopic="object-record">
 	{#snippet actions()}
-		{#if o.status === 'received'}
+		{#if o.status === 'received' && !borrowed}
 			<form method="POST" action="?/review" use:enhance={withToast()}><Button type="submit" variant="outline">Start review</Button></form>
 			<Button onclick={() => (decideOpen = true)}>Approve or decline</Button>
-		{:else if o.status === 'under_review' && !o.decision}
+		{:else if o.status === 'under_review' && !o.decision && !borrowed}
 			<Button onclick={() => (decideOpen = true)}>Decide</Button>
 		{:else if inEntry && o.decision === 'approved'}
 			<Button href="/admin/accessioning/accession?ids={o.id}">Accession</Button>
@@ -130,7 +134,29 @@
 	<span>Object <span class="font-semibold">{o.objectNumber}</span></span>
 	<StatusBadge status={o.status} decision={o.decision} />
 	<VisibilityBadge value={o.visibility} {reason} />
+	{#if data.loan}<LoanBadge direction={data.loan.direction} number={data.loan.loanNumber} href="/admin/loans/{data.loan.id}" />{/if}
 </div>
+
+{#if data.loan?.direction === 'out'}
+	<Alert variant="warning" class="mb-4">
+		<TriangleAlert />
+		<p>
+			<strong>On loan to {data.loan.partyName}</strong> (<a href="/admin/loans/{data.loan.id}" class="underline">{data.loan.loanNumber}</a>){data.loan.dueDate
+				? `, due back ${formatDay(data.loan.dueDate, data.display.dateFormat)}`
+				: ''}. It comes back to where it was when the loan is marked as returned.
+		</p>
+	</Alert>
+{:else if data.loan?.direction === 'in'}
+	<Alert class="mb-4">
+		<p>
+			<strong>Borrowed from {data.loan.partyName}</strong> (<a href="/admin/loans/{data.loan.id}" class="underline">{data.loan.loanNumber}</a>){data.loan.status === 'active'
+				? data.loan.dueDate
+					? `, due back ${formatDay(data.loan.dueDate, data.display.dateFormat)}`
+					: ''
+				: ', not arrived yet'}. It belongs to the lender, so it is not accessioned.{data.loan.creditLine ? ` Credit line: ${data.loan.creditLine}.` : ''}
+		</p>
+	</Alert>
+{/if}
 
 {#if o.visibility === 'restricted'}
 	<Alert variant="warning" class="mb-4">

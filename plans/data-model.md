@@ -1,13 +1,13 @@
 # Collection Manager Lite: Data Model
 
-Matches the code as built through Phase 3 so far (migrations 0000 to 0007: Phases 0 to 2, the open API and IIIF), 3 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
+Matches the code as built through Phase 3 and loans (migrations 0000 to 0008: Phases 0 to 2, the open API and IIIF, and loans in and out), 4 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
 
 ## Summary
 
-The data model is eighteen application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
+The data model is twenty application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
 
 1. **One object table carries the whole life of an item.** Object entry, the acquisition decision, accessioning, cataloguing, location and exit are all columns on `object`, and `status` says where it is in its life. History lives in `movement`, `procedure_event` and `audit_log`.
-2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Locations, collection groups, parties, pick lists and rights statements are shared reference tables.
+2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Loans group many objects through `loan_object`. Locations, collection groups, parties (contacts), pick lists and rights statements are shared reference tables.
 3. **The database enforces the hard rules.** One current location, at most one primary image, permanent object numbers, an accession number for every accessioned object, a reason for every Restricted record, and no physical deletes.
 4. **Visibility is one setting per record, and publishing reads only the public views.** `public_object`, `public_media`, `public_story`, `public_attachment`, `public_collection_group` and `public_location` hold the one rule for the website and the open API.
 5. **Files never go in the database.** Originals, image sizes, attachment files and PDF previews are files under `/data/media`; rows keep only paths, checksums and details.
@@ -25,6 +25,8 @@ The sections below give the detail.
 | Restricted records give a reason | Checks `*_restricted_has_reason` on `object`, `media`, `story` and `attachment`: Restricted requires `restricted_reason_id`. |
 | No record is its own parent | Checks `object_not_own_parent` and `location_not_own_parent`. |
 | Location codes are unique | Unique index `location_code_uq` on `upper(code)`, so `store-a` and `STORE-A` clash. |
+| A loan's object is on it once | Partial unique index `loan_object_uq` on `loan_object(loan_id, object_id)` where `active`. |
+| An attachment has exactly one owner | Check `attachment_one_owner`: either `object_id` or `loan_id` is set, never both. |
 | Nothing is physically deleted | The app's database role has SELECT, INSERT and UPDATE only (`sql/grants.sql`, applied after every migration). Only Better Auth's `session` and `verification` rows may be deleted. `audit_log` is insert only. Records retire through `status` or `active`. |
 
 ## 2. Tables
@@ -42,9 +44,18 @@ Column lists show the important fields; every table also has `id` (identity) and
 | | Delete and import | `status_before_delete`, `import_batch_id` | `import_batch` |
 | `media` | Images, audio and video for an object | `kind` (image, audio, video), `original_path`, `original_filename`, `mime`, `size`, `checksum`, `width`, `height`, `is_primary`, `sort_order`, `caption`, `alt_text`, `visibility`, `restricted_reason_id`, `rights_id`, `derivatives` (JSON of sizes), `derivative_status`, `derivative_error`, `active` | `object`, `rights`, `lookup` |
 | `story` | Narratives about an object | `title`, `body` (Markdown), `storyteller` ("As told by"), `source_note` (staff only), `featured_media_id`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object`, `media` (featured image, must be an image of the same object), `lookup` |
-| `attachment` | Documents linked to an object | `title`, `description`, `original_filename`, `path`, `mime`, `size`, `checksum`, `preview_path`, `preview_status`, `page_count`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object`, `lookup` |
+| `attachment` | Documents linked to an object or, staff only, to a loan | `title`, `description`, `original_filename`, `path`, `mime`, `size`, `checksum`, `preview_path`, `preview_status`, `page_count`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object` or `loan` (one of the two), `lookup` |
 | `valuation` | Valuations, staff only | `amount`, `currency`, `valued_on`, `type` (insurance, market, replacement, other), `valuer`, `notes`, `active` | `object` |
 | `collection_group` | A collection received as a whole | `name`, `description`, `source_party_id`, `acquisition_reference`, `visibility`, `active` | `party` |
+
+### Loans
+
+| Table | Purpose | Key fields | Relationships |
+| --- | --- | --- | --- |
+| `loan` | One loan out (objects you lend) or loan in (objects you borrow), staff only | `loan_number` (unique, from `loan_out_number_seq` or `loan_in_number_seq`, for example `LO-000001` and `LI-000001`), `direction` (out, in), `status` (requested, agreed, active, returned, closed, cancelled), `contact_name`, `purpose`, `venue`, `start_date`, `due_date`, `agreed_on`, `active_on`, `returned_on`, `closed_on`, `cancelled_on`, `insurance_value`, `insurance_currency`, `insurance_note`, `credit_line` (loans in), `conditions`, `notes` | `party_id` to `party` (borrower or lender) |
+| `loan_object` | The objects on a loan | `loan_id`, `object_id`, `previous_location_id` (where a lent object was before it went out, restored on return), `note`, `sort_order`, `active` | `loan`, `object`, `location` |
+
+A loan has no Admin approval step. `active` shows as Out for a loan out and In for a loan in. Parts go with their whole when objects are added to a loan out. Marking a loan out as Out moves its objects to the system "On loan" location (`setting.loans.onLoanLocationId`, created by migration 0008 and protected from retiring) and records where each was; Mark as returned moves them back, or to one chosen location. Borrowed objects are ordinary `object` rows in Received status, recorded through Object entry with the lender as the entry party and kept out of the Object entry queue, its counts and its reminder. When a loan in is returned each borrowed object leaves through a completed exit to the lender; when one is cancelled they are marked deleted. The list of objects is fixed once a loan is Out or In. Loan documents are `attachment` rows with `loan_id` and are always Private.
 
 ### History
 
@@ -54,7 +65,7 @@ Column lists show the important fields; every table also has `id` (identity) and
 | `procedure_event` | Spectrum actions on an object | `object_id`, `type`, `at`, `event_date`, `user_id`, `notes`, `details` (JSON) |
 | `audit_log` | Every create, edit and status change, insert only | `at`, `user_id`, `table_name`, `record_id`, `action`, `changes` (field by field before and after), `note` |
 
-`procedure_event.type` is one of: entry, review, approve, decline, accession, accession_number_change, exit_start, exit_cancel, exit, exit_reverse, delete, restore, import, import_undo.
+`procedure_event.type` is one of: entry, review, approve, decline, accession, accession_number_change, exit_start, exit_cancel, exit, exit_reverse, delete, restore, import, import_undo, loan_out, loan_in, loan_return.
 
 The History tab on an object shows its procedure events plus audit rows for the object and for its stories and attachments. Audit rows on site related tables also count as "changes since the last publish".
 
@@ -63,7 +74,7 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | Table | Purpose | Key fields |
 | --- | --- | --- |
 | `location` | User defined tree of places | `parent_id`, `code` (short, unique ignoring case, used in CSV files and on labels), `name`, `kind` (site, building, room, display, storage, unit), `description`, `sort_order`, `is_public_display`, `active` |
-| `party` | People and organisations (donors, vendors, owners) | `name`, `kind` (person, organisation, unknown), `email`, `phone`, `address`, `notes` (all staff only), `active` |
+| `party` | Contacts: people and organisations (donors, vendors, owners, borrowers, lenders), managed on the Contacts page | `name`, `kind` (person, organisation, unknown), `email`, `phone`, `address`, `notes` (all staff only), `active` |
 | `lookup` | Every Admin managed pick list | `list`, `label` (unique within a list), `sort_order`, `active` |
 | `rights` | Reusable rights statements | `label`, `licence_code`, `url`, `holder`, `notes`, `sort_order`, `active` |
 
@@ -80,7 +91,7 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | `api_key` | Optional keys for the open API (Phase 3). Only a SHA-256 hash is stored; revoking sets `active` false, never deletes | `name`, `prefix`, `key_hash` (unique), `note`, `active`, `request_count`, `last_used_at`, `created_by`, `revoked_at`, `revoked_by` |
 | `import_batch` | One uploaded CSV file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned), `row_count`, `imported_count`, `mapping`, `rows`, `error`, `imported_at`, `undone_at`, `undone_by` |
 
-Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object, receipt, loan out and loan in prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), loans (On loan location, days before due that count as due soon, include loans in the weekly reminder, credit line template, agreement title and standard terms), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
 
 Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
 
@@ -98,6 +109,7 @@ An exit in progress keeps the current status and sets `exit_started_at`. The acq
 
 - **Object number:** permanent, from `object_number_seq`, for example `OBJ-000123`.
 - **Receipt number:** one per arrival, shared by the objects in it, from `receipt_number_seq`, for example `R-000045`.
+- **Loan number:** from `loan_out_number_seq` or `loan_in_number_seq`, prefix and digits from Settings, for example `LO-000001` and `LI-000001`.
 - **Accession number:** Year.Acquisition.Item (for example `2026.3.1`, parts `2026.3.1a`), unique, changed only by a logged Admin correction. `accession_sort_key` makes `2026.3.10` sort after `2026.3.9`. CSV import keeps legacy numbers as written; undoing an import frees them.
 
 ## 4. Visibility
@@ -106,14 +118,14 @@ Objects, media, stories, attachments and collection groups each have one `visibi
 
 | Record | Starts as | Published when |
 | --- | --- | --- |
-| Object | The default in Settings (Private at install) | Accessioned and Public, and every parent up the assembly is Public |
+| Object | The default in Settings (Private at install) | Accessioned and Public, and every parent up the assembly is Public; or borrowed on a loan in that is In, Public, and not deleted or exited (shown with the loan's credit line) |
 | Media | **The object's visibility at upload** (a Restricted object's reason is copied); can then be changed per item | Public, active, an image whose sizes are ready, on a published object |
 | Story | Private | Public and active, on a published object; its featured image shows only if that image is published |
 | Attachment | Private | Public and active, on a published object |
 | Collection group | Private | Public and active |
 | Location | Not a visibility setting | `is_public_display` and active, shown as "Currently on display at" when the website setting allows it |
 
-Never published, whatever the visibility: valuations, party contact details, entry, acquisition, condition and exit notes, story source notes, storage locations, and custom fields an Admin has not labelled and marked "Show on website".
+Never published, whatever the visibility: loans and loan documents, insurance values, valuations, party contact details, entry, acquisition, condition and exit notes, story source notes, storage locations, and custom fields an Admin has not labelled and marked "Show on website".
 
 ## 5. The public views
 
@@ -121,7 +133,7 @@ The website build (`site-data.ts`) and the open API, including its IIIF manifest
 
 | View | Migration | Contents |
 | --- | --- | --- |
-| `public_object` | 0004 | Published objects with public fields only, lookup labels, public collection group, public display location, and custom fields that are labelled and marked for the website |
+| `public_object` | 0004, 0008 | Published objects with public fields only, lookup labels, public collection group, public display location, and custom fields that are labelled and marked for the website. Since 0008 it also holds Public borrowed objects while their loan in is In, with `credit_line` taken from the loan |
 | `public_media` | 0004 | Published images: sizes, caption, alt text, rights statement |
 | `public_collection_group` | 0004 | Public, active groups |
 | `public_location` | 0004 | Active public display locations |
@@ -158,11 +170,13 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0005_stories_attachments | `story`, `attachment` |
 | 0006_public_stories_attachments | `public_story`, `public_attachment` |
 | 0007_api_keys | `api_key` |
+| 0008_loans | `loan`, `loan_object`, `attachment.loan_id` (and `attachment.object_id` now nullable), loan number sequences, new procedure types, the On loan location and its setting, `public_object` with borrowed objects |
 
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
-- Inventory (stocktake) and loans tables: deferred (Kevin, 3 December 2026), planned for v2.
-- The Admin statistics dashboard and aggregator exports: deferred; they would read existing tables and need no new ones.
+- Inventory (stocktake) tables: deferred (Kevin, 3 December 2026), planned for v2.
+- The Admin statistics dashboard: on the backlog; it would read existing tables and need no new ones.
+- Aggregator exports (Trove and similar): out of scope (Kevin, 4 December 2026).
 
 Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV exports are written to `audit_log`, and each person's table view is kept in their browser.

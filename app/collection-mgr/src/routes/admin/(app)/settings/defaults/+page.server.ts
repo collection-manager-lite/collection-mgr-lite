@@ -47,6 +47,13 @@ export const actions = {
 			return fail(400, { error: 'The receipt prefix can have up to 12 letters, numbers, dots, dashes or slashes.' });
 		const receiptDigits = Number(form.get('receiptDigits'));
 		if (![4, 5, 6, 7, 8].includes(receiptDigits)) return fail(400, { error: 'Choose how many receipt digits.' });
+		const loanOutPrefix = String(form.get('loanOutPrefix') ?? '').trim();
+		const loanInPrefix = String(form.get('loanInPrefix') ?? '').trim();
+		if (![loanOutPrefix, loanInPrefix].every((x) => /^[A-Za-z0-9._/-]{1,12}$/.test(x)))
+			return fail(400, { error: 'Loan prefixes need 1 to 12 letters, numbers, dots, dashes or slashes.' });
+		if (loanOutPrefix.toUpperCase() === loanInPrefix.toUpperCase()) return fail(400, { error: 'Use different prefixes for loans out and loans in.' });
+		const loanDigits = Number(form.get('loanDigits'));
+		if (![4, 5, 6, 7, 8].includes(loanDigits)) return fail(400, { error: 'Choose how many loan number digits.' });
 		const objectDigits = Number(form.get('objectDigits'));
 		if (![4, 5, 6, 7, 8].includes(objectDigits)) return fail(400, { error: 'Choose how many digits.' });
 		const waitingDays = Number(form.get('waitingDays'));
@@ -62,7 +69,7 @@ export const actions = {
 
 		const id = locals.user!.id;
 		await saveSetting('regional', { units, dateFormat, weekStart, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
-		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits }, id);
+		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits, loanOutPrefix, loanInPrefix, loanDigits }, id);
 		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility, pageSize }, id);
 		return { ok: 'Defaults saved.' };
 	}

@@ -5,7 +5,7 @@ section: Stages
 order: 1
 spectrum: Object entry
 ---
-Use Object entry whenever something comes through the door: a possible donation, an enquiry or an item on loan.
+Use Object entry whenever something comes through the door: a possible donation or an enquiry. Objects you borrow are recorded on their [loan in](help:loans) instead, and stay out of this queue.
 
 ## What you will record
 

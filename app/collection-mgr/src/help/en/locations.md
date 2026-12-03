@@ -26,3 +26,7 @@ Locations are never deleted. **Retire** hides a location you no longer use; turn
 ## Intake
 
 **Intake** is where new arrivals go until you move them. You can rename it, but not retire it.
+
+## On loan
+
+**On loan** holds objects lent to other organisations. [Loans](help:loans) move objects in when a loan out is marked as out, and back to where they were when it is returned. It cannot be chosen in Move. You can rename it, but not retire it.

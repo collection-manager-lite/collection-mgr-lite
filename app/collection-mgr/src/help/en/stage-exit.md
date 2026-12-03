@@ -31,6 +31,6 @@ Objects declined in Object entry wait on the **Declined, to return** tab. Press 
 - **Declined, to return:** declined objects still waiting to go back.
 - **Exited:** everything that has left, newest first unless you sort by another column.
 
-Exit reasons come from Settings, Pick lists (Exit reasons), which an Admin can change. Loans with due dates and reminders arrive in a later version; until then, record a loan out with the Loan out reason and reverse the exit when it comes back.
+Exit reasons come from Settings, Pick lists (Exit reasons), which an Admin can change. Lending an object is not an exit: use [Loans](help:loans), which move the object to On loan and back. Objects on a loan cannot start an exit. Borrowed objects leave through their loan, which records the exit for you. The old Loan out exit reason stays for existing records and an Admin can retire it.
 
 Click a column heading to sort the table, or use the funnel beside it to filter. Each tab remembers its own sort and filters. See [Sorting and filtering tables](help:working-with-tables).

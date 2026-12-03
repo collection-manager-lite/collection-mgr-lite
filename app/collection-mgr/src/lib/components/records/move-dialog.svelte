@@ -42,7 +42,7 @@
 			{#each ids as id (id)}<input type="hidden" name="ids" value={id} />{/each}
 			<div class="grid gap-2">
 				<Label for="move-to">Move to</Label>
-				<LocationSelect id="move-to" {locations} bind:value={to} placeholder="Choose a location" required />
+				<LocationSelect id="move-to" locations={locations.filter((l) => !(l as { onLoan?: boolean }).onLoan)} bind:value={to} placeholder="Choose a location" required />
 				<p class="text-xs text-muted-foreground">Missing a location? Ask an Admin to add it in Locations.</p>
 			</div>
 			<div class="grid gap-2">

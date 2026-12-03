@@ -115,6 +115,23 @@
 				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
+				<Label for="loanOutPrefix">Loan out prefix</Label>
+				<Input id="loanOutPrefix" name="loanOutPrefix" bind:value={n.loanOutPrefix} maxlength={12} required />
+				<p class="text-xs text-muted-foreground">Loans out are numbered <code class="rounded bg-muted px-1">{n.loanOutPrefix}{'1'.padStart(Number(n.loanDigits), '0')}</code>, loans in <code class="rounded bg-muted px-1">{n.loanInPrefix}{'1'.padStart(Number(n.loanDigits), '0')}</code>.</p>
+			</div>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="grid gap-2">
+					<Label for="loanInPrefix">Loan in prefix</Label>
+					<Input id="loanInPrefix" name="loanInPrefix" bind:value={n.loanInPrefix} maxlength={12} required />
+				</div>
+				<div class="grid gap-2">
+					<Label for="loanDigits">Loan digits</Label>
+					<NativeSelect class="w-full" id="loanDigits" name="loanDigits" bind:value={n.loanDigits}>
+						{#each [4, 5, 6, 7, 8] as d (d)}<option value={d}>{d}</option>{/each}
+					</NativeSelect>
+				</div>
+			</div>
+			<div class="grid gap-2">
 				<Label for="accessionFormat">Accession number format</Label>
 				<NativeSelect class="w-full" id="accessionFormat" disabled value="year.acquisition.item"><option value="year.acquisition.item">Year.Acquisition.Item</option></NativeSelect>
 				<p class="text-xs text-muted-foreground">For example <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4</code>; parts of an object add a letter, <code class="rounded bg-muted px-1">{today.getFullYear()}.18.4a</code>.</p>

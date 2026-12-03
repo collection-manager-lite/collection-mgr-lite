@@ -9,7 +9,7 @@
  * icon and download. Attachments are Private by default; a Public attachment
  * on a Public object is offered on the website.
  */
-import { and, asc, desc, eq, max } from 'drizzle-orm';
+import { and, asc, desc, eq, max, type SQL } from 'drizzle-orm';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -68,14 +68,34 @@ function titleFrom(filename: string) {
 	);
 }
 
-async function writable(objectId: number) {
-	const [obj] = await db().select({ status: schema.object.status }).from(schema.object).where(eq(schema.object.id, objectId));
+/** A document belongs to one object or one loan. */
+type Owner = { objectId: number | null; loanId?: number | null };
+
+async function writable(owner: Owner) {
+	if (owner.loanId) {
+		const [loan] = await db().select({ status: schema.loan.status }).from(schema.loan).where(eq(schema.loan.id, owner.loanId));
+		if (!loan) throw new AttachmentRuleError('Loan not found.');
+		if (loan.status === 'cancelled') throw new AttachmentRuleError('This loan was cancelled, so it is read only.');
+		return;
+	}
+	const [obj] = owner.objectId
+		? await db().select({ status: schema.object.status }).from(schema.object).where(eq(schema.object.id, owner.objectId))
+		: [];
 	if (!obj) throw new AttachmentRuleError('Object not found.');
 	if (obj.status === 'deleted' || obj.status === 'exited') throw new AttachmentRuleError('This record is read only.');
 }
 
 export async function uploadAttachments(objectId: number, files: File[], userId: string) {
-	await writable(objectId);
+	return storeAttachments({ objectId }, files, userId);
+}
+
+/** Loan documents: agreements, condition reports, facility reports, insurance certificates. Always staff only. */
+export async function uploadLoanDocuments(loanId: number, files: File[], userId: string) {
+	return storeAttachments({ objectId: null, loanId }, files, userId);
+}
+
+async function storeAttachments(owner: Owner, files: File[], userId: string) {
+	await writable(owner);
 	const { uploadLimitMb } = await getSetting('regional');
 	const real = files.filter((f) => f && f.size > 0);
 	if (!real.length) throw new AttachmentRuleError('Choose at least one file.');
@@ -85,7 +105,10 @@ export async function uploadAttachments(objectId: number, files: File[], userId:
 			throw new AttachmentRuleError(`${f.name} is not a file type that can be attached. Use PDF, Word, spreadsheet, text or scanned images (JPEG, PNG, TIFF).`);
 		if (f.size > uploadLimitMb * 1024 * 1024) throw new AttachmentRuleError(`${f.name} is larger than the ${uploadLimitMb} MB limit set in Settings.`);
 	}
-	const [{ top }] = await db().select({ top: max(a.sortOrder) }).from(a).where(eq(a.objectId, objectId));
+	const [{ top }] = await db()
+		.select({ top: max(a.sortOrder) })
+		.from(a)
+		.where(owner.loanId ? eq(a.loanId, owner.loanId) : eq(a.objectId, owner.objectId!));
 	let sort = (top ?? 0) + 10;
 	const created: number[] = [];
 	for (const f of real) {
@@ -106,7 +129,8 @@ export async function uploadAttachments(objectId: number, files: File[], userId:
 		const [row] = await db()
 			.insert(a)
 			.values({
-				objectId,
+				objectId: owner.objectId,
+				loanId: owner.loanId ?? null,
 				title: titleFrom(f.name),
 				originalFilename: f.name.slice(0, 255),
 				path: rel,
@@ -121,7 +145,7 @@ export async function uploadAttachments(objectId: number, files: File[], userId:
 			.returning({ id: a.id });
 		sort += 10;
 		created.push(row.id);
-		await audit({ userId, table: 'attachment', recordId: row.id, action: 'create', changes: diff(null, { objectId, filename: f.name }) });
+		await audit({ userId, table: 'attachment', recordId: row.id, action: 'create', changes: diff(null, { objectId: owner.objectId, loanId: owner.loanId ?? null, filename: f.name }) });
 		if (isPdf) await queuePreview(row.id);
 	}
 	return created;
@@ -187,9 +211,10 @@ export async function updateAttachment(
 	userId: string
 ) {
 	const row = await getRow(id);
-	await writable(row.objectId);
+	await writable(row);
 	const title = patch.title.trim();
 	if (!title) throw new AttachmentRuleError('Give the document a title.');
+	if (row.loanId) patch = { ...patch, visibility: 'private', restrictedReasonId: null };
 	if (patch.visibility === 'restricted' && !patch.restrictedReasonId) throw new AttachmentRuleError('Choose a reason for Restricted.');
 	const next = {
 		title: title.slice(0, 200),
@@ -206,12 +231,20 @@ export async function updateAttachment(
 
 export async function setAttachmentActive(id: number, active: boolean, userId: string) {
 	const row = await getRow(id);
-	await writable(row.objectId);
+	await writable(row);
 	await db().update(a).set({ active, updatedBy: userId, updatedAt: new Date() }).where(eq(a.id, id));
 	await audit({ userId, table: 'attachment', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
 }
 
 export async function attachmentsForObject(objectId: number, includeRetired = false) {
+	return listFor(eq(a.objectId, objectId), includeRetired);
+}
+
+export async function attachmentsForLoan(loanId: number, includeRetired = false) {
+	return listFor(eq(a.loanId, loanId), includeRetired);
+}
+
+async function listFor(owner: SQL, includeRetired: boolean) {
 	return db()
 		.select({
 			id: a.id,
@@ -231,7 +264,7 @@ export async function attachmentsForObject(objectId: number, includeRetired = fa
 		})
 		.from(a)
 		.leftJoin(schema.user, eq(schema.user.id, a.createdBy))
-		.where(includeRetired ? eq(a.objectId, objectId) : and(eq(a.objectId, objectId), eq(a.active, true)))
+		.where(includeRetired ? owner : and(owner, eq(a.active, true)))
 		.orderBy(desc(a.active), asc(a.sortOrder), asc(a.id));
 }
 

@@ -3,7 +3,8 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
-	import { formatDateTime } from '#lib/format.ts';
+	import { formatDateTime, formatDay } from '#lib/format.ts';
+	import LoanStatusBadge from '#lib/components/records/loan-status-badge.svelte';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import type { RecordData } from './types.ts';
 
@@ -33,7 +34,8 @@
 			{#if here}<p class="text-xs text-muted-foreground">Code {here.code}{#if here.isPublicDisplay}, on public display{/if}</p>{/if}
 		</div>
 		{#if here?.id === data.display.intakeLocationId}<Badge variant="warning">Still in Intake</Badge>{/if}
-		{#if !readOnly}<Button onclick={() => (moveOpen = true)}>Move</Button>{/if}
+		{#if data.loan?.direction === 'out'}<Button variant="outline" href="/admin/loans/{data.loan.id}">Out on loan {data.loan.loanNumber}</Button>
+		{:else if !readOnly}<Button onclick={() => (moveOpen = true)}>Move</Button>{/if}
 	</section>
 
 	<section class="rounded-xl border bg-card shadow-xs">
@@ -45,5 +47,24 @@
 		{/if}
 	</section>
 </div>
+
+{#if data.loans.length}
+	<section class="mt-4 rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 font-semibold">Loans</h2>
+		<ul class="divide-y text-sm">
+			{#each data.loans as ln (ln.id)}
+				<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5">
+					<a href="/admin/loans/{ln.id}" class="font-mono font-medium hover:underline">{ln.loanNumber}</a>
+					<span>{ln.direction === 'out' ? 'Lent to' : 'Borrowed from'} {ln.partyName}</span>
+					{#if ln.purpose}<span class="text-muted-foreground">{ln.purpose}</span>{/if}
+					<span class="ml-auto text-muted-foreground"
+						>{[ln.activeOn ?? ln.startDate, ln.returnedOn ?? ln.dueDate].filter(Boolean).map((d) => formatDay(d, data.display.dateFormat)).join(' to ')}</span
+					>
+					<LoanStatusBadge direction={ln.direction} status={ln.status} />
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <MoveDialog bind:open={moveOpen} ids={[data.object.id]} locations={data.locations} />

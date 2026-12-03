@@ -20,7 +20,7 @@ Open any object from a list or the search box at the top to see its record. Typi
 
 ## Actions
 
-The buttons at the top change with the object's stage: **Start review**, **Approve or decline** (or **Decide**), **Accession** and **Edit**. To move an object, open the **Location** tab and choose **Move**. The collection group is set when you edit the record.
+The buttons at the top change with the object's stage: **Start review**, **Approve or decline** (or **Decide**), **Accession** and **Edit**. To move an object, open the **Location** tab and choose **Move**. An object out on loan shows an **On loan** badge and comes back through its loan instead; a borrowed object shows a **Borrowed** badge. The Location tab lists every [loan](help:loans) the object has been on. The collection group is set when you edit the record.
 
 Under **More actions** (the three dots) you will find **Change visibility**, **Print record**, **Print label** and, before accessioning, **Undo decision**. Admins also see **Change accession number** and **Delete (entered in error)**.
 

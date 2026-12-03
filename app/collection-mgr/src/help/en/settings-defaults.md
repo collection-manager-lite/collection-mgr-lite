@@ -25,6 +25,8 @@ Every object gets a permanent **object number** when it first arrives, made from
 
 Each arrival gets a **receipt number**, for example R-000045, shared by all the objects that came in together. Its prefix and length are set here too.
 
+**Loan numbers** use their own prefixes, `LO-` for loans out and `LI-` for loans in to start, with the number of digits you choose, for example LO-000001. Changing a prefix only affects new loans. See [Loans in and out](help:loans).
+
 Accessioned objects also get an **accession number** in the form Year.Acquisition.Item, for example 2026.3.1. This is the only accession number format for now, so the setting is shown but cannot be changed. Accession numbers brought in by CSV import are kept exactly as written.
 
 ## New records

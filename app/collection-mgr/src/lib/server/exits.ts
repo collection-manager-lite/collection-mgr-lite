@@ -18,6 +18,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { audit } from './audit';
 import { db, schema } from './db';
 import { dateRangeSql, findOrCreateParty, ObjectRuleError } from './objects';
+import { currentLoanNumberSql } from './loan-sql';
 
 const o = schema.object;
 
@@ -50,10 +51,13 @@ export async function startExit(ids: number[], input: ExitInput, userId: string)
 	if (!reason) throw new ObjectRuleError('Choose a reason from the list.');
 	const all = await withParts(ids);
 	const rows = await db()
-		.select({ id: o.id, status: o.status, started: o.exitStartedAt, decision: o.decision, entryPartyId: o.entryPartyId })
+		.select({ id: o.id, status: o.status, started: o.exitStartedAt, decision: o.decision, entryPartyId: o.entryPartyId, loan: currentLoanNumberSql(o.id) })
 		.from(o)
 		.where(inArray(o.id, all));
-	const ok = rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && !r.started);
+	const onLoan = rows.filter((r) => r.loan && r.status !== 'deleted' && r.status !== 'exited');
+	if (onLoan.length && onLoan.length === rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && !r.started).length)
+		throw new ObjectRuleError(`On loan ${onLoan[0].loan}. Objects on a loan leave and come back through the loan, not Object exit.`);
+	const ok = rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && !r.started && !r.loan);
 	if (!ok.length) throw new ObjectRuleError('These objects have already left, are already on their way out, or were deleted.');
 	const partyId = input.partyName?.trim() ? await findOrCreateParty({ name: input.partyName.trim() }, userId) : null;
 	const now = new Date();

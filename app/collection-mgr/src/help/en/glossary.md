@@ -17,7 +17,11 @@ standalone: true
 
 **Deaccession:** formally removing an object from the collection.
 
-**Exited:** the status of an object that has left the collection, through return, disposal, transfer or loan out. The record is kept, read only.
+**Exited:** the status of an object that has left the collection, through return, disposal or transfer, or a borrowed object going back to its lender. The record is kept, read only.
+
+**Loan in, loan out:** borrowing objects from a lender, or lending your objects to a borrower, for a set time. See [Loans in and out](help:loans).
+
+**On loan:** the location that holds your objects while they are lent out.
 
 **IIIF:** an international standard for sharing images, used by many museum and library viewers. The open API offers IIIF manifests for Public objects with images.
 

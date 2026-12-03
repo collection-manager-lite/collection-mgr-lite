@@ -25,6 +25,7 @@ import {
 	startReview
 } from '#lib/server/objects.ts';
 import { cancelExit, completeExit, reverseExit, startExit } from '#lib/server/exits.ts';
+import { currentLoanFor, loansForObject } from '#lib/server/loans.ts';
 import { addStory, moveStory, setStoryActive, storiesForObject, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
 import {
 	ATTACHMENT_ACCEPT,
@@ -52,7 +53,7 @@ export async function load({ params, url }) {
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
 	const retired = url.searchParams.get('retired') === '1';
-	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite] = await Promise.all([
+	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans] = await Promise.all([
 		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
 		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
@@ -61,7 +62,9 @@ export async function load({ params, url }) {
 		storiesForObject(id, retired && tab === 'stories'),
 		attachmentsForObject(id, retired && tab === 'attachments'),
 		websiteLinkContext(url.origin),
-		publicNumbers([rec.object.objectNumber])
+		publicNumbers([rec.object.objectNumber]),
+		currentLoanFor(id),
+		loansForObject(id)
 	]);
 	return {
 		...rec,
@@ -69,6 +72,8 @@ export async function load({ params, url }) {
 		tab,
 		web: { url: objectWebUrl(links.base, rec.object.objectNumber), websiteOn: links.websiteOn, passesRule: onSite.has(rec.object.objectNumber) },
 		media,
+		loan,
+		loans,
 		moves,
 		valuations,
 		changes,

@@ -8,6 +8,7 @@
  * Phase 2: website builds (publish history) and the public view (see
  * migrations/0004_public_view.sql), object exit and CSV import batches.
  * Phase 2 also adds stories and attachments (public views in 0006).
+ * Phase 3: open API keys, then loans in and out (loan, loan_object).
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -424,7 +425,10 @@ export const procedureTypeEnum = pgEnum('procedure_type', [
 	'exit_cancel',
 	'exit_reverse',
 	'import',
-	'import_undo'
+	'import_undo',
+	'loan_out',
+	'loan_in',
+	'loan_return'
 ]);
 
 /** Spectrum actions taken on an object, in order. */
@@ -622,9 +626,10 @@ export const attachment = pgTable(
 	'attachment',
 	{
 		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
-		objectId: integer('object_id')
-			.notNull()
-			.references(() => object.id),
+		/** The object the document belongs to, or null when it belongs to a loan. */
+		objectId: integer('object_id').references(() => object.id),
+		/** The loan the document belongs to (agreements, condition reports). Loan documents are always staff only. */
+		loanId: integer('loan_id').references((): AnyPgColumn => loan.id),
 		title: text('title').notNull(),
 		description: text('description'),
 		originalFilename: text('original_filename').notNull(),
@@ -647,6 +652,8 @@ export const attachment = pgTable(
 	},
 	(t) => [
 		index('attachment_object_idx').on(t.objectId, t.sortOrder),
+		index('attachment_loan_idx').on(t.loanId, t.sortOrder),
+		check('attachment_one_owner', sql`(${t.objectId} IS NULL) <> (${t.loanId} IS NULL)`),
 		check('attachment_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
 	]
 );
@@ -676,3 +683,91 @@ export const apiKey = pgTable('api_key', {
 	revokedBy: text('revoked_by').references(() => user.id),
 	...timestamps
 });
+
+// ---------------------------------------------------------------------------
+// Phase 3: loans in and out
+// ---------------------------------------------------------------------------
+
+export const loanOutNumberSeq = 'loan_out_number_seq';
+export const loanInNumberSeq = 'loan_in_number_seq';
+
+/** out: we lend objects to a borrower. in: we borrow objects from a lender. */
+export const loanDirectionEnum = pgEnum('loan_direction', ['out', 'in']);
+
+/**
+ * requested > agreed > active (shown as Out or In) > returned > closed.
+ * cancelled is for a loan that never went ahead (only before it is active).
+ */
+export const loanStatusEnum = pgEnum('loan_status', ['requested', 'agreed', 'active', 'returned', 'closed', 'cancelled']);
+
+/** One loan out or loan in, covering any number of objects. Never deleted: cancelled or closed instead. */
+export const loan = pgTable(
+	'loan',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		/** LO-000001 or LI-000001 (prefixes in Settings, Defaults and numbering). Never changes. */
+		loanNumber: text('loan_number').notNull().unique(),
+		direction: loanDirectionEnum('direction').notNull(),
+		status: loanStatusEnum('status').notNull().default('requested'),
+		/** Borrower (loan out) or lender (loan in), from Contacts. */
+		partyId: integer('party_id')
+			.notNull()
+			.references(() => party.id),
+		/** Contact person at the borrower or lender, when different from the contact itself. */
+		contactName: text('contact_name'),
+		purpose: text('purpose'),
+		venue: text('venue'),
+		startDate: date('start_date'),
+		dueDate: date('due_date'),
+		agreedOn: date('agreed_on'),
+		/** The day it went out (loan out) or came in (loan in). */
+		activeOn: date('active_on'),
+		returnedOn: date('returned_on'),
+		closedOn: date('closed_on'),
+		cancelledOn: date('cancelled_on'),
+		/** Optional; staff only, like valuations. */
+		insuranceValue: numeric('insurance_value', { precision: 14, scale: 2, mode: 'number' }),
+		insuranceCurrency: text('insurance_currency'),
+		insuranceNote: text('insurance_note'),
+		/** Loans in: shown with borrowed objects on the website, for example "Lent by the State Library". */
+		creditLine: text('credit_line'),
+		/** Loan conditions printed on the agreement (display, handling, environment). */
+		conditions: text('conditions'),
+		/** Staff only. */
+		notes: text('notes'),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('loan_status_idx').on(t.direction, t.status),
+		index('loan_party_idx').on(t.partyId),
+		index('loan_due_idx').on(t.dueDate)
+	]
+);
+
+/** The objects on a loan. Removing an object retires its row (active false). */
+export const loanObject = pgTable(
+	'loan_object',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		loanId: integer('loan_id')
+			.notNull()
+			.references(() => loan.id),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		/** Loans out: where the object was before it went to the On loan location, so it can go back. */
+		previousLocationId: integer('previous_location_id').references(() => location.id),
+		note: text('note'),
+		sortOrder: integer('sort_order').notNull().default(0),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		uniqueIndex('loan_object_uq').on(t.loanId, t.objectId).where(sql`${t.active}`),
+		index('loan_object_object_idx').on(t.objectId)
+	]
+);

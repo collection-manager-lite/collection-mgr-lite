@@ -8,6 +8,7 @@
 	import GroupDialog from '#lib/components/records/group-dialog.svelte';
 	import MoveDialog from '#lib/components/records/move-dialog.svelte';
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
+	import LoanBadge from '#lib/components/records/loan-badge.svelte';
 	import Thumb from '#lib/components/records/thumb.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
 	import VisibilityDialog from '#lib/components/records/visibility-dialog.svelte';
@@ -112,7 +113,7 @@
 	{:else if id === 'location'}{locPath(r.locationId)}
 	{:else if id === 'visibility'}<VisibilityBadge value={r.visibility} />
 	{:else if id === 'record'}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{:else}<Badge variant="outline">Complete</Badge>{/if}
-	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} />
+	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} /> <LoanBadge direction={r.loanDirection} number={r.loanNumber} />
 	{/if}
 {/snippet}
 
@@ -125,7 +126,7 @@
 				<a href="/admin/objects/{r.objectNumber}" class="min-w-0 flex-1">
 					<span class="block truncate font-medium">{r.title}</span>
 					<span class="block text-sm text-muted-foreground">{r.accessionNumber ?? r.objectNumber}</span>
-					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} />{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
+					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} /><LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
 				</a>
 			</li>
 		{/each}

@@ -17,6 +17,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { getSetting } from './settings';
+import { currentLoanDirectionSql, currentLoanNumberSql, notBorrowedSql } from './loan-sql';
 
 const o = schema.object;
 
@@ -199,10 +200,21 @@ async function loadStatuses(ids: number[]) {
 		.where(inArray(o.id, ids));
 }
 
+/** Ids among these that are borrowed (on a loan in). */
+async function borrowedIds(ids: number[]): Promise<Set<number>> {
+	if (!ids.length) return new Set();
+	const rows = await db()
+		.select({ id: o.id })
+		.from(o)
+		.where(and(inArray(o.id, ids), sql`NOT ${notBorrowedSql(o.id)}`));
+	return new Set(rows.map((r) => r.id));
+}
+
 /** Received > Under review. */
 export async function startReview(ids: number[], userId: string) {
 	const rows = await loadStatuses(ids);
-	const ok = rows.filter((r) => r.status === 'received');
+	const borrowed = await borrowedIds(rows.map((r) => r.id));
+	const ok = rows.filter((r) => r.status === 'received' && !borrowed.has(r.id));
 	for (const r of ok) {
 		await db().update(o).set({ status: 'under_review', updatedBy: userId }).where(eq(o.id, r.id));
 		await db().insert(schema.procedureEvent).values({ objectId: r.id, type: 'review', userId });
@@ -214,7 +226,9 @@ export async function startReview(ids: number[], userId: string) {
 /** Approve (goes to Accessioning) or decline (waits to be returned through Object exit). */
 export async function decide(ids: number[], decision: 'approved' | 'declined', note: string | null, userId: string) {
 	const rows = await loadStatuses(ids);
-	const ok = rows.filter((r) => r.status === 'received' || r.status === 'under_review');
+	const borrowed = await borrowedIds(rows.map((r) => r.id));
+	const ok = rows.filter((r) => (r.status === 'received' || r.status === 'under_review') && !borrowed.has(r.id));
+	if (!ok.length && borrowed.size) throw new ObjectRuleError('Borrowed objects belong to the lender, so they cannot be approved or declined.');
 	if (!ok.length) throw new ObjectRuleError('Only objects in Object entry can be approved or declined.');
 	for (const r of ok) {
 		await db()
@@ -548,6 +562,9 @@ export async function setCollectionGroup(ids: number[], groupId: number | null, 
 export async function moveObjects(ids: number[], toLocationId: number, reason: string | null, includeParts: boolean, userId: string) {
 	if (!ids.length) throw new ObjectRuleError('Select at least one object.');
 	await assertActiveLocation(toLocationId);
+	const { onLoanLocationId } = await getSetting('loans');
+	if (onLoanLocationId && toLocationId === onLoanLocationId)
+		throw new ObjectRuleError('Only loans move objects to the On loan location. Open the loan and press Mark as out.');
 	let all = [...new Set(ids)];
 	if (includeParts) {
 		let frontier = all;
@@ -564,7 +581,11 @@ export async function moveObjects(ids: number[], toLocationId: number, reason: s
 		.select({ id: o.id, from: o.currentLocationId, status: o.status })
 		.from(o)
 		.where(inArray(o.id, all));
-	const movable = rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && r.from !== toLocationId);
+	// Objects out on loan are not here, so they come back only when their loan is returned.
+	const away = rows.filter((r) => onLoanLocationId && r.from === onLoanLocationId && r.status !== 'deleted' && r.status !== 'exited');
+	const movable = rows.filter((r) => r.status !== 'deleted' && r.status !== 'exited' && r.from !== toLocationId && !away.includes(r));
+	if (!movable.length && away.length)
+		throw new ObjectRuleError(`${away.length === 1 ? 'This object is' : 'These objects are'} out on loan. Mark the loan as returned to bring ${away.length === 1 ? 'it' : 'them'} back.`);
 	if (!movable.length) return 0;
 	await db().transaction(async (tx) => {
 		for (const r of movable) {
@@ -678,6 +699,8 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	const where: SQL[] = [];
 	if (f.statuses?.length) where.push(inArray(o.status, f.statuses));
 	else where.push(ne(o.status, 'deleted'));
+	// Lists of objects in Object entry leave out borrowed objects: they are not offered to the collection.
+	if (f.statuses?.length && f.statuses.every((s) => s === 'received' || s === 'under_review')) where.push(notBorrowedSql(o.id));
 	if (f.decision === 'none') where.push(isNull(o.decision));
 	else if (f.decision) where.push(eq(o.decision, f.decision));
 	if (f.objectTypeId) where.push(eq(o.objectTypeId, f.objectTypeId));
@@ -770,7 +793,9 @@ export async function listObjects(f: ObjectFilters) {
 				partyName: schema.party.name,
 				primaryMediaId: primaryMedia.id,
 				primaryReady: sql<boolean>`${primaryMedia.derivativeStatus} = 'ready'`,
-				parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`
+				parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`,
+				loanNumber: currentLoanNumberSql(o.id),
+				loanDirection: currentLoanDirectionSql(o.id)
 			})
 			.from(o)
 			.leftJoin(typeL, eq(typeL.id, o.objectTypeId))
@@ -906,13 +931,13 @@ export async function dashboardCounts(waitingDays: number, year: number) {
 			.from(o)
 			.where(where)
 			.then((r) => r[0]?.n ?? 0);
-	const inEntry = inArray(o.status, ['received', 'under_review']);
+	const inEntry = and(inArray(o.status, ['received', 'under_review']), notBorrowedSql(o.id));
 	const records = getSetting('records');
 	const valuationYears = (await records).valuationYears ?? 5;
 	const [received, review, waiting, approved, declined, accessioned, accessionedYear, missingCore, noImage, publicCount, inIntake, valuationOld, last] =
 		await Promise.all([
-			n(eq(o.status, 'received')),
-			n(and(eq(o.status, 'under_review'), isNull(o.decision))),
+			n(and(eq(o.status, 'received'), notBorrowedSql(o.id))),
+			n(and(eq(o.status, 'under_review'), isNull(o.decision), notBorrowedSql(o.id))),
 			n(and(inEntry, isNull(o.decision), sql`${o.entryDate} < (current_date - ${waitingDays}::int)`)),
 			n(and(inEntry, eq(o.decision, 'approved'))),
 			n(and(inEntry, eq(o.decision, 'declined'))),

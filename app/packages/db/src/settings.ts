@@ -46,6 +46,10 @@ export interface NumberingSettings {
 	receiptPrefix: string;
 	receiptDigits: number;
 	accessionFormat: 'year.acquisition.item';
+	/** Loan numbers, for example LO-000001 (loans out) and LI-000001 (loans in). */
+	loanOutPrefix: string;
+	loanInPrefix: string;
+	loanDigits: number;
 }
 
 export interface FeatureSettings {
@@ -203,6 +207,22 @@ export interface LabelSettings {
 	nudgeY: number;
 }
 
+/** Loans in and out (Settings, Loans). */
+export interface LoanSettings {
+	/** The system On loan location loaned out objects move to. Set by migration 0008. */
+	onLoanLocationId: number | null;
+	/** A loan is flagged Due soon this many days before its due back date. */
+	dueSoonDays: number;
+	/** List loans due soon or overdue in the weekly reminder email. */
+	includeInReminder: boolean;
+	/** Starting credit line for a new loan in. {lender} becomes the lender's name. */
+	creditLineTemplate: string;
+	/** Heading of the printed loan agreement. */
+	agreementTitle: string;
+	/** Standard terms printed on every loan agreement (Markdown). */
+	agreementTerms: string;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -224,6 +244,7 @@ export interface SettingsMap {
 	backups: BackupSettings;
 	api: ApiSettings;
 	labels: LabelSettings;
+	loans: LoanSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -254,7 +275,10 @@ export const settingDefaults: SettingsMap = {
 		objectDigits: 6,
 		receiptPrefix: 'R-',
 		receiptDigits: 6,
-		accessionFormat: 'year.acquisition.item'
+		accessionFormat: 'year.acquisition.item',
+		loanOutPrefix: 'LO-',
+		loanInPrefix: 'LI-',
+		loanDigits: 6
 	},
 	features: {
 		publicWebsite: false,
@@ -344,6 +368,21 @@ export const settingDefaults: SettingsMap = {
 		showQrCode: true,
 		nudgeX: 0,
 		nudgeY: 0
+	},
+	loans: {
+		onLoanLocationId: null,
+		dueSoonDays: 30,
+		includeInReminder: true,
+		creditLineTemplate: 'Lent by {lender}',
+		agreementTitle: 'Loan agreement',
+		agreementTerms: [
+			'1. The borrower will care for the objects with at least the same care it gives its own collection, and will not clean, repair, alter or reframe them without written permission from the lender.',
+			'2. The objects stay at the venue named above for the whole loan and are not lent on to anyone else.',
+			'3. The borrower will tell the lender straight away about any damage or loss, and keep the objects insured for the value shown, from the day they leave the lender until the day they are back.',
+			'4. Objects may be photographed for condition, record and publicity purposes only, unless the lender agrees otherwise in writing.',
+			'5. The borrower will credit the lender in labels and publications using the credit line given.',
+			'6. Either party may end the loan early by writing to the other. The objects are returned on or before the due back date.'
+		].join('\n')
 	}
 };
 

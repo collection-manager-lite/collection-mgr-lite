@@ -134,6 +134,9 @@ export async function setLocationActive(id: number, active: boolean, userId: str
 		const { intakeLocationId } = await getSetting('records');
 		if (id === intakeLocationId)
 			throw new LocationRuleError('This is the Intake location where new objects go, so it cannot be retired. You can rename it.');
+		const { onLoanLocationId } = await getSetting('loans');
+		if (id === onLoanLocationId)
+			throw new LocationRuleError('This is the On loan location that loans use for objects lent out, so it cannot be retired. You can rename it.');
 		if (rows.some((r) => r.parentId === id && r.active))
 			throw new LocationRuleError('Retire or move the locations inside it first.');
 		const [held] = await db()

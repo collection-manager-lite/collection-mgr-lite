@@ -3,7 +3,7 @@ import { allGroups, allRights } from './catalogue';
 import { flatten } from './location-tree';
 import { locationTree } from './locations';
 import { getLookups, type LookupList } from './lookups';
-import { getSettings } from './settings';
+import { getSetting, getSettings } from './settings';
 
 export interface LocationOption {
 	id: number;
@@ -12,16 +12,20 @@ export interface LocationOption {
 	path: string;
 	depth: number;
 	isPublicDisplay: boolean;
+	/** The system On loan location: only loans move objects there, so Move leaves it out. */
+	onLoan: boolean;
 }
 
 export async function locationOptions(): Promise<LocationOption[]> {
+	const { onLoanLocationId } = await getSetting('loans');
 	return flatten(await locationTree(false)).map((n) => ({
 		id: n.id,
 		code: n.code,
 		name: n.name,
 		path: n.path,
 		depth: n.depth,
-		isPublicDisplay: n.isPublicDisplay
+		isPublicDisplay: n.isPublicDisplay,
+		onLoan: n.id === onLoanLocationId
 	}));
 }
 
