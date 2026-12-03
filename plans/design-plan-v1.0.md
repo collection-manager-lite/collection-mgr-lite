@@ -109,7 +109,7 @@ A media item is only published when both it and its object are Public. A child o
 
 **Rights.** Rights statements are picked from a short list seeded with the six Creative Commons licences, CC0, Public Domain Mark, "All rights reserved" and "Copyright undetermined". Rights attach to media; object descriptions take a site wide default licence. The website prints the licence and attribution under every image.
 
-**Privacy and Australian context (assumption).** Party contact details and valuations are staff only and never reach the website, API or public exports, consistent with the Australian Privacy Principles and the state privacy laws that apply to councils. Defaults use metric units, DD/MM/YYYY dates, the Australia/Sydney time zone and AUD, and the Restricted reasons include "Aboriginal and Torres Strait Islander cultural material" with an optional community consultation note, reflecting Indigenous Cultural and Intellectual Property (ICIP) practice. All of these are settings, not hard coded.
+**Privacy and Australian context (assumption).** Party contact details and valuations are staff only and never reach the website, API or public exports, consistent with the Australian Privacy Principles and the state privacy laws that apply to councils. Defaults use metric units, YYYY-MM-DD dates, the Australia/Sydney time zone and AUD, and the Restricted reasons include "Aboriginal and Torres Strait Islander cultural material" with an optional community consultation note, reflecting Indigenous Cultural and Intellectual Property (ICIP) practice. Every one of these defaults can be changed by an Admin in Settings; none is hard coded.
 
 ## 3. UX: four cards, three levels deep
 
@@ -215,7 +215,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 
 - Health check endpoint, structured logs to stdout.
 - Nightly `pg_dump` into the data volume, keeping 14 days, plus a one click "Download backup" (database dump and media as a zip) for admins.
-- Environment variables only for secrets and URLs; everything else lives in the Settings screen.
+- Environment variables only for secrets and URLs. Every other default in this plan (units, date format, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
 - Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
 
 **HTTPS, search, uploads and upgrades**
@@ -310,10 +310,11 @@ Every design question raised has been answered; the table records each decision,
 | Code licence | Deferred; decide before the first public release. |
 | Delivery | Built together as a project; no time estimates. |
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
+| Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
 
 **Assumptions**
 
-- Australian defaults (metric, DD/MM/YYYY, Sydney time zone, AUD, ICIP restricted reason, Acknowledgement of Country footer) are settings, not hard coded.
+- Australian defaults (metric, YYYY-MM-DD dates, Sydney time zone, AUD, ICIP restricted reason, Acknowledgement of Country footer) are starting values only; every default is configurable in the Admin interface.
 - Australian privacy law applies to donor and contact details, which therefore stay staff only.
 - One organisation per installation; shared hosting means one container per organisation.
 - English only in v1, with all labels and help in translation files so other languages can follow.
