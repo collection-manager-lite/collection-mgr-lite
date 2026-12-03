@@ -1,0 +1,21 @@
+---
+title: Users
+summary: Adding staff and volunteers, changing roles and deactivating accounts.
+section: Admin guide
+order: 40
+---
+Only people listed here can sign in.
+
+## Add a user
+
+1. Enter their first name, last name and email address.
+2. Choose **User** or **Admin**. See [Roles and permissions](help:roles-and-permissions).
+3. Choose **Send invitation**. They get an email explaining how to sign in.
+
+Their status shows **Invited** until they first sign in. Use **Resend invite** if the email went astray.
+
+## Change or deactivate a user
+
+Choose **Edit** to change a name or role, or to make someone inactive. Inactive users cannot sign in, but their name stays on everything they recorded. Users are never deleted.
+
+To protect against lockout, you cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be deactivated.

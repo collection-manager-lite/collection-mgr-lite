@@ -1,0 +1,56 @@
+import { getSettings, saveSetting } from '#lib/server/settings.ts';
+import { fail } from '@sveltejs/kit';
+
+const CURRENCIES = [
+	['AUD', 'Australian dollar'],
+	['NZD', 'New Zealand dollar'],
+	['GBP', 'British pound'],
+	['EUR', 'Euro'],
+	['USD', 'US dollar'],
+	['CAD', 'Canadian dollar'],
+	['FJD', 'Fijian dollar'],
+	['PGK', 'Papua New Guinean kina'],
+	['SGD', 'Singapore dollar'],
+	['ZAR', 'South African rand']
+] as const;
+
+export async function load() {
+	const s = await getSettings('regional', 'numbering', 'records');
+	return {
+		...s,
+		currencies: CURRENCIES,
+		timeZones: Intl.supportedValuesOf('timeZone')
+	};
+}
+
+export const actions = {
+	save: async ({ request, locals }) => {
+		const form = await request.formData();
+		const units = form.get('units') === 'imperial' ? 'imperial' : 'metric';
+		const df = String(form.get('dateFormat'));
+		const dateFormat = (['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'D MMM YYYY'] as const).find((x) => x === df) ?? 'YYYY-MM-DD';
+		const timeZone = String(form.get('timeZone') ?? '');
+		if (!Intl.supportedValuesOf('timeZone').includes(timeZone)) return fail(400, { error: 'Choose a time zone from the list.' });
+		const currency = String(form.get('currency') ?? '').toUpperCase();
+		if (!/^[A-Z]{3}$/.test(currency)) return fail(400, { error: 'Choose a currency.' });
+		const uploadLimitMb = Number(form.get('uploadLimitMb'));
+		if (!Number.isFinite(uploadLimitMb) || uploadLimitMb < 1 || uploadLimitMb > 10240)
+			return fail(400, { error: 'Upload limit must be between 1 and 10240 MB.' });
+		const objectPrefix = String(form.get('objectPrefix') ?? '').trim();
+		if (!/^[A-Za-z0-9._/-]{0,12}$/.test(objectPrefix))
+			return fail(400, { error: 'The prefix can have up to 12 letters, numbers, dots, dashes or slashes.' });
+		const objectDigits = Number(form.get('objectDigits'));
+		if (![4, 5, 6, 7, 8].includes(objectDigits)) return fail(400, { error: 'Choose how many digits.' });
+		const waitingDays = Number(form.get('waitingDays'));
+		if (!Number.isInteger(waitingDays) || waitingDays < 1 || waitingDays > 365)
+			return fail(400, { error: 'Waiting time must be between 1 and 365 days.' });
+		const vis = String(form.get('defaultVisibility'));
+		const defaultVisibility = vis === 'public' || vis === 'restricted' ? vis : 'private';
+
+		const id = locals.user!.id;
+		await saveSetting('regional', { units, dateFormat, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
+		await saveSetting('numbering', { objectPrefix, objectDigits }, id);
+		await saveSetting('records', { waitingDays, defaultVisibility }, id);
+		return { ok: 'Defaults saved.' };
+	}
+};

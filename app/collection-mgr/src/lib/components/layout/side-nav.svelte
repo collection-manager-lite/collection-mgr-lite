@@ -1,0 +1,38 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { cn } from '#lib/utils.ts';
+	import { adminNav, mainNav } from './nav';
+
+	let { isAdmin, onnavigate }: { isAdmin: boolean; onnavigate?: () => void } = $props();
+
+	type Item = { href: string; exact?: boolean; notPrefix?: string };
+	function active(item: Item) {
+		const p = page.url.pathname;
+		if (item.exact) return p === item.href;
+		if (item.notPrefix && p.startsWith(item.notPrefix)) return false;
+		return p === item.href || p.startsWith(item.href + '/');
+	}
+	const linkClass = (on: boolean) =>
+		cn(
+			'flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+			on ? 'bg-accent text-accent-foreground' : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+		);
+</script>
+
+<nav aria-label="Main" class="flex flex-col gap-1 p-3">
+	{#each mainNav as item (item.href)}
+		<a href={item.href} class={linkClass(active(item))} aria-current={active(item) ? 'page' : undefined} onclick={onnavigate}>
+			<item.icon class="size-[18px]" />
+			{item.label}
+		</a>
+	{/each}
+	{#if isAdmin}
+		<p class="mt-5 mb-1 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Administration</p>
+		{#each adminNav as item (item.href)}
+			<a href={item.href} class={linkClass(active(item))} aria-current={active(item) ? 'page' : undefined} onclick={onnavigate}>
+				<item.icon class="size-[18px]" />
+				{item.label}
+			</a>
+		{/each}
+	{/if}
+</nav>

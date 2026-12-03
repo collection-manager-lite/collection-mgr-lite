@@ -1,0 +1,180 @@
+/**
+ * Settings registry: every Admin configurable default lives here.
+ *
+ * Rule (from the design plan): nothing a user might want to change is hard
+ * coded. Code reads settings through getSettings(); the values below are only
+ * starting values used until an Admin saves the group in Settings.
+ *
+ * Each group is stored as one JSON row in the `setting` table. Saved values
+ * are merged over these defaults, so adding a new field later needs no
+ * migration.
+ */
+
+export type Visibility = 'public' | 'private' | 'restricted';
+
+export interface BrandingSettings {
+	orgName: string;
+	/** Short text shown in the logo square when no logo is uploaded. */
+	initials: string;
+	headerColour: string;
+	accentColour: string;
+	/** Use the same header colour on the public website. */
+	websiteUsesHeaderColour: boolean;
+	websiteHeaderColour: string;
+	footerText: string;
+	/** Paths under /data/media/branding, set when a logo is uploaded. */
+	logoLight: string | null;
+	logoDark: string | null;
+}
+
+export interface RegionalSettings {
+	units: 'metric' | 'imperial';
+	dateFormat: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'D MMM YYYY';
+	timeZone: string;
+	currency: string;
+	uploadLimitMb: number;
+}
+
+export interface NumberingSettings {
+	objectPrefix: string;
+	objectDigits: number;
+	accessionFormat: 'year.acquisition.item';
+}
+
+export interface FeatureSettings {
+	publicWebsite: boolean;
+	autoPublish: 'off' | 'nightly' | 'after-changes';
+	autoPublishDelayMinutes: number;
+	openApi: boolean;
+	builtSiteDownload: boolean;
+	emailReminders: boolean;
+}
+
+export interface EmailSettings {
+	host: string;
+	port: number;
+	security: 'starttls' | 'ssl' | 'none';
+	username: string;
+	/** AES-GCM encrypted; never sent to the browser. */
+	passwordEncrypted: string | null;
+	fromName: string;
+	fromAddress: string;
+	lastTestAt: string | null;
+	lastTestOk: boolean | null;
+	lastTestError: string | null;
+}
+
+export interface MediaSizeSettings {
+	thumb: { longEdge: number; format: 'webp' | 'jpeg' | 'avif' };
+	medium: { longEdge: number; format: 'webp' | 'jpeg' | 'avif' };
+	large: { longEdge: number; format: 'webp' | 'jpeg' | 'avif' };
+	stripGps: boolean;
+	allowPublicOriginal: boolean;
+}
+
+export interface RecordDefaults {
+	defaultVisibility: Visibility;
+	/** Days before an entry in Object entry is flagged as waiting too long. */
+	waitingDays: number;
+	/** Location new objects go to. Set by the first migration ("Intake"). */
+	intakeLocationId: number | null;
+}
+
+export interface SystemSettings {
+	setupComplete: boolean;
+	setupCompletedAt: string | null;
+}
+
+export interface SettingsMap {
+	branding: BrandingSettings;
+	regional: RegionalSettings;
+	numbering: NumberingSettings;
+	features: FeatureSettings;
+	email: EmailSettings;
+	mediaSizes: MediaSizeSettings;
+	records: RecordDefaults;
+	system: SystemSettings;
+}
+
+export type SettingsKey = keyof SettingsMap;
+
+export const settingDefaults: SettingsMap = {
+	branding: {
+		orgName: 'My Collection',
+		initials: 'MC',
+		headerColour: '#1E4D5C',
+		accentColour: '#1D6A85',
+		websiteUsesHeaderColour: true,
+		websiteHeaderColour: '#1E4D5C',
+		footerText: '',
+		logoLight: null,
+		logoDark: null
+	},
+	regional: {
+		units: 'metric',
+		dateFormat: 'YYYY-MM-DD',
+		timeZone: 'Australia/Sydney',
+		currency: 'AUD',
+		uploadLimitMb: 100
+	},
+	numbering: {
+		objectPrefix: 'OBJ-',
+		objectDigits: 6,
+		accessionFormat: 'year.acquisition.item'
+	},
+	features: {
+		publicWebsite: false,
+		autoPublish: 'off',
+		autoPublishDelayMinutes: 30,
+		openApi: false,
+		builtSiteDownload: false,
+		emailReminders: false
+	},
+	email: {
+		host: '',
+		port: 587,
+		security: 'starttls',
+		username: '',
+		passwordEncrypted: null,
+		fromName: '',
+		fromAddress: '',
+		lastTestAt: null,
+		lastTestOk: null,
+		lastTestError: null
+	},
+	mediaSizes: {
+		thumb: { longEdge: 200, format: 'webp' },
+		medium: { longEdge: 800, format: 'webp' },
+		large: { longEdge: 2000, format: 'webp' },
+		stripGps: true,
+		allowPublicOriginal: false
+	},
+	records: {
+		defaultVisibility: 'private',
+		waitingDays: 30,
+		intakeLocationId: null
+	},
+	system: {
+		setupComplete: false,
+		setupCompletedAt: null
+	}
+};
+
+export const settingKeys = Object.keys(settingDefaults) as SettingsKey[];
+
+/** Merge a stored value over the defaults for its group (one level deep, plus nested objects). */
+export function mergeSetting<K extends SettingsKey>(key: K, stored: unknown): SettingsMap[K] {
+	const base = settingDefaults[key];
+	if (!stored || typeof stored !== 'object') return structuredClone(base);
+	const out = structuredClone(base) as unknown as Record<string, unknown>;
+	for (const [k, v] of Object.entries(stored as Record<string, unknown>)) {
+		if (!(k in out)) continue; // drop unknown keys from old versions
+		const def = out[k];
+		if (def && typeof def === 'object' && !Array.isArray(def) && v && typeof v === 'object') {
+			out[k] = { ...(def as object), ...(v as object) };
+		} else {
+			out[k] = v;
+		}
+	}
+	return out as unknown as SettingsMap[K];
+}

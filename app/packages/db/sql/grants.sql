@@ -1,0 +1,18 @@
+-- Permission rules for the app's database role (bundled database only).
+-- Applied after every migration run, so new tables are covered automatically.
+-- Rule: nothing is physically deleted. The app may read, insert and update,
+-- but has no DELETE on collection data. Only expiring auth data can be deleted.
+
+GRANT USAGE ON SCHEMA public TO :app_role;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM :app_role;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO :app_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :app_role;
+
+-- Sessions and one time codes expire and are removed by Better Auth.
+GRANT DELETE ON TABLE "session", "verification" TO :app_role;
+
+-- The audit log is append only.
+REVOKE UPDATE ON TABLE "audit_log" FROM :app_role;
+
+-- Migration bookkeeping is not the app's business.
+REVOKE ALL ON ALL TABLES IN SCHEMA drizzle FROM :app_role;

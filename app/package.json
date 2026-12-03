@@ -1,0 +1,21 @@
+{
+  "name": "collection-mgr-lite",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "collection-mgr",
+    "website"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run dev -w collection-mgr",
+    "build": "npm run build -w collection-mgr && npm run build -w website",
+    "check": "npm run check -w collection-mgr",
+    "test": "npm run test -w collection-mgr",
+    "db:generate": "npm run generate -w @cml/db",
+    "db:migrate": "npm run migrate -w @cml/db"
+  }
+}

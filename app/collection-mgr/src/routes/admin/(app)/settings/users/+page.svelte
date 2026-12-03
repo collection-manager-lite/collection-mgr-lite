@@ -1,0 +1,177 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { PageHeader } from '#lib/components/help/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Select } from '#lib/components/ui/select/index.ts';
+	import * as Sheet from '#lib/components/ui/sheet/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import { formatDateTime } from '#lib/format.ts';
+	import { withToast } from '#lib/forms.ts';
+	import Info from '@lucide/svelte/icons/info';
+
+	let { data } = $props();
+	type U = (typeof data.users)[number];
+
+	let q = $state('');
+	let filter = $state<'active' | 'inactive' | 'all'>('active');
+	let addForm = $state<HTMLFormElement | null>(null);
+	let editOpen = $state(false);
+	let editing = $state<U | null>(null);
+	let editActive = $state(true);
+
+	const shown = $derived(
+		data.users.filter(
+			(u) =>
+				(filter === 'all' || (filter === 'active' ? u.active : !u.active)) &&
+				`${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(q.trim().toLowerCase())
+		)
+	);
+	const hiddenInactive = $derived(filter === 'active' ? data.users.filter((u) => !u.active).length : 0);
+	const isMe = (u: U) => u.id === data.user.id;
+
+	function edit(u: U) {
+		editing = { ...u };
+		editActive = u.active;
+		editOpen = true;
+	}
+	function status(u: U) {
+		if (!u.active) return { label: 'Inactive', variant: 'secondary' as const };
+		if (!u.lastSignInAt) return { label: 'Invited', variant: 'warning' as const };
+		return { label: 'Active', variant: 'success' as const };
+	}
+</script>
+
+<PageHeader
+	title="Users"
+	description="People who can sign in. New users get an email invitation and sign in with a one time code; there are no passwords."
+	helpTopic="settings-users"
+/>
+
+<div class="rounded-xl border bg-card p-5 shadow-xs">
+	<div class="flex flex-col gap-2 sm:flex-row">
+		<Input bind:value={q} placeholder="Search by name or email" aria-label="Search users" />
+		<Select bind:value={filter} class="sm:w-44" aria-label="Show">
+			<option value="active">Active users</option>
+			<option value="inactive">Inactive users</option>
+			<option value="all">All users</option>
+		</Select>
+	</div>
+
+	<div class="mt-4 overflow-x-auto rounded-lg border">
+		<table class="w-full text-sm">
+			<thead class="bg-muted/60 text-left text-muted-foreground">
+				<tr>
+					<th class="px-3 py-2.5 font-medium">Name</th>
+					<th class="hidden px-3 py-2.5 font-medium md:table-cell">Email</th>
+					<th class="px-3 py-2.5 font-medium">Role</th>
+					<th class="px-3 py-2.5 font-medium">Status</th>
+					<th class="hidden px-3 py-2.5 font-medium lg:table-cell">Last signed in</th>
+					<th class="px-3 py-2.5"><span class="sr-only">Actions</span></th>
+				</tr>
+			</thead>
+			<tbody class="divide-y">
+				{#each shown as u (u.id)}
+					{@const s = status(u)}
+					<tr>
+						<td class="px-3 py-3">
+							{u.firstName} {u.lastName}
+							{#if isMe(u)}<span class="text-muted-foreground">(you)</span>{/if}
+							<span class="block text-xs text-muted-foreground md:hidden">{u.email}</span>
+						</td>
+						<td class="hidden px-3 py-3 md:table-cell">{u.email}</td>
+						<td class="px-3 py-3"><Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{u.role === 'admin' ? 'Admin' : 'User'}</Badge></td>
+						<td class="px-3 py-3"><Badge variant={s.variant}>{s.label}</Badge></td>
+						<td class="hidden px-3 py-3 lg:table-cell">
+							{u.lastSignInAt ? formatDateTime(u.lastSignInAt, data.dateFormat, data.timeZone) : 'Not yet'}
+						</td>
+						<td class="px-3 py-3 text-right whitespace-nowrap">
+							{#if u.active && !u.lastSignInAt}
+								<form method="POST" action="?/resend" use:enhance={withToast()} class="inline">
+									<input type="hidden" name="id" value={u.id} />
+									<Button type="submit" variant="outline" size="sm">Resend invite</Button>
+								</form>
+							{/if}
+							<Button variant="outline" size="sm" onclick={() => edit(u)}>Edit</Button>
+						</td>
+					</tr>
+				{:else}
+					<tr><td colspan="6" class="px-3 py-6 text-center text-muted-foreground">No users match.</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+	<p class="mt-3 text-sm text-muted-foreground">
+		Showing {shown.length} {shown.length === 1 ? 'user' : 'users'}.
+		{#if hiddenInactive}{hiddenInactive} inactive {hiddenInactive === 1 ? 'user is' : 'users are'} hidden; their names stay on everything they recorded.{/if}
+	</p>
+</div>
+
+<form
+	bind:this={addForm}
+	method="POST"
+	action="?/add"
+	use:enhance={withToast({ onSuccess: () => addForm?.reset() })}
+	class="mt-6 grid gap-4 rounded-xl border bg-card p-5 shadow-xs"
+>
+	<h2 class="text-lg font-semibold">Add a user</h2>
+	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="grid gap-2"><Label for="firstName">First name</Label><Input id="firstName" name="firstName" required placeholder="For example Robin" /></div>
+		<div class="grid gap-2"><Label for="lastName">Last name</Label><Input id="lastName" name="lastName" required placeholder="For example Lee" /></div>
+		<div class="grid gap-2"><Label for="email">Email</Label><Input id="email" name="email" type="email" required placeholder="name@example.org" /></div>
+		<div class="grid gap-2">
+			<Label for="role">Role</Label>
+			<Select id="role" name="role"><option value="user">User</option><option value="admin">Admin</option></Select>
+		</div>
+	</div>
+	<div class="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm">
+		<Info class="mt-0.5 size-4 shrink-0" />
+		<p>
+			<strong>Users</strong> manage all objects, media, locations, valuations and CSV import. <strong>Admins</strong> can also change
+			settings and manage users. You cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be
+			deactivated.
+		</p>
+	</div>
+	<div class="flex justify-end"><Button type="submit">Send invitation</Button></div>
+</form>
+
+<Sheet.Root bind:open={editOpen}>
+	<Sheet.Content class="overflow-y-auto p-6">
+		{#if editing}
+			<Sheet.Title class="text-lg font-semibold">Edit {editing.firstName} {editing.lastName}</Sheet.Title>
+			<form method="POST" action="?/update" use:enhance={withToast({ onSuccess: () => (editOpen = false) })} class="grid gap-4">
+				<input type="hidden" name="id" value={editing.id} />
+				<div class="grid gap-2"><Label for="e-first">First name</Label><Input id="e-first" name="firstName" value={editing.firstName} required /></div>
+				<div class="grid gap-2"><Label for="e-last">Last name</Label><Input id="e-last" name="lastName" value={editing.lastName} required /></div>
+				<div class="grid gap-2">
+					<Label>Email</Label>
+					<p class="text-sm">{editing.email}</p>
+					<p class="text-xs text-muted-foreground">To change an email address, add the new address as a user and deactivate this one.</p>
+				</div>
+				<div class="grid gap-2">
+					<Label for="e-role">Role</Label>
+					<Select id="e-role" name="role" value={editing.role} disabled={isMe(editing) && editing.role === 'admin'}>
+						<option value="user">User</option><option value="admin">Admin</option>
+					</Select>
+					{#if isMe(editing) && editing.role === 'admin'}
+						<input type="hidden" name="role" value="admin" />
+						<p class="text-xs text-muted-foreground">You cannot remove your own Admin role.</p>
+					{/if}
+				</div>
+				<label class="flex items-start gap-3 text-sm">
+					<Switch name="active" bind:checked={editActive} disabled={isMe(editing)} class="mt-0.5" />
+					<span><span class="font-medium">Active</span><br /><span class="text-muted-foreground"
+							>{isMe(editing) ? 'You cannot deactivate your own account.' : 'Inactive users cannot sign in. Their name stays on their records.'}</span
+						></span>
+				</label>
+				{#if isMe(editing)}<input type="hidden" name="active" value="on" />{/if}
+				<div class="flex justify-end gap-2 border-t pt-4">
+					<Button variant="outline" onclick={() => (editOpen = false)}>Cancel</Button>
+					<Button type="submit">Save user</Button>
+				</div>
+			</form>
+		{/if}
+	</Sheet.Content>
+</Sheet.Root>

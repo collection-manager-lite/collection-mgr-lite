@@ -1,0 +1,26 @@
+---
+title: Locations
+summary: Building your tree of buildings, rooms, cases and shelves.
+section: Everyday tasks
+order: 10
+spectrum: Location and movement control
+---
+Locations are the places an object can be. They form a tree: a site or building, rooms inside it, then cases, shelves, drawers or boxes.
+
+## Add a location
+
+1. Choose **Add location** for a top level place, or **Inside** on an existing row to add a place within it.
+2. Give it a name and choose its kind.
+3. Turn on **Public display** if visitors can see objects there.
+
+## Change the order or move a location
+
+Use the up and down arrows to reorder places at the same level. To move a location somewhere else, choose **Edit** and change **Inside**. Everything inside it moves too.
+
+## Retire a location
+
+Locations are never deleted. **Retire** hides a location you no longer use; turn on **Show retired** to see and restore it. You must retire or move the places inside it first.
+
+## Intake
+
+**Intake** is where new arrivals go until you move them. You can rename it, but not retire it.
