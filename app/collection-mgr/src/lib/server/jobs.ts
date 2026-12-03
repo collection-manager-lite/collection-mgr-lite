@@ -8,6 +8,7 @@
  */
 import { PgBoss } from 'pg-boss';
 import { config } from './env';
+import { getSetting } from './settings';
 
 export const QUEUE_DERIVATIVES = 'media-derivatives';
 export const QUEUE_PUBLISH = 'site-publish';
@@ -52,10 +53,12 @@ export async function startJobs(): Promise<PgBoss | null> {
 				// Publishing and imports are not retried automatically: a failure is shown to the person, who can run it again.
 				const retry = q === QUEUE_DERIVATIVES || q === QUEUE_ATTACHMENT_PREVIEW ? { retryLimit: 3, retryDelay: 30, retryBackoff: true } : { retryLimit: 0 };
 				await b.createQueue(q, retry).catch(() => {});
+				if (q === QUEUE_DERIVATIVES) continue;
 				await b.work(q, { batchSize: 1 }, async (jobs) => {
 					for (const job of jobs) await handlers[q]?.(job.data);
 				});
 			}
+			await workDerivatives(b, (await getSetting('mediaSizes')).workers ?? 1);
 			boss = b;
 			console.log('[jobs] background queue started');
 			return b;
@@ -67,6 +70,21 @@ export async function startJobs(): Promise<PgBoss | null> {
 		}
 	})();
 	return starting;
+}
+
+/** Image sizes run on as many workers as Settings, Media sizes asks for. */
+async function workDerivatives(b: PgBoss, workers: number) {
+	const localConcurrency = Math.min(8, Math.max(1, Math.round(workers) || 1));
+	await b.work(QUEUE_DERIVATIVES, { batchSize: 1, localConcurrency }, async (jobs) => {
+		for (const job of jobs) await handlers[QUEUE_DERIVATIVES]?.(job.data);
+	});
+}
+
+/** Change how many images are made into sizes at once, without a restart. */
+export async function setDerivativeWorkers(workers: number) {
+	if (!boss) return;
+	await boss.offWork(QUEUE_DERIVATIVES).catch(() => {});
+	await workDerivatives(boss, workers);
 }
 
 /** Queue a job. Returns false when the queue is not running (the caller can run the work directly). */

@@ -18,7 +18,7 @@
 import { and, count, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync } from 'node:fs';
-import { cp, lstat, mkdir, readdir, readFile, readlink, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, cp, link as hardLink, lstat, mkdir, readdir, readFile, readlink, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -271,7 +271,11 @@ export async function runBuild(buildId: number) {
 		for (const f of files) {
 			const dest = join(out, f.to);
 			await mkdir(dirname(dest), { recursive: true });
-			await cp(mediaPath(f.from), dest).catch((e) => log.push(`Skipped a missing file: ${f.from} (${(e as NodeJS.ErrnoException).code ?? e})`));
+			// A hard link costs no extra disk; media files are never changed in place (new sizes are written and renamed).
+			// Falls back to a copy when the site and media folders are on different disks.
+			await hardLink(mediaPath(f.from), dest)
+				.catch(() => copyFile(mediaPath(f.from), dest))
+				.catch((e) => log.push(`Skipped a missing file: ${f.from} (${(e as NodeJS.ErrnoException).code ?? e})`));
 		}
 		const logo = snapshot.site.logoLight;
 		if (logo && !logo.endsWith('.svg')) {

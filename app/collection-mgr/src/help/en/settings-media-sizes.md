@@ -11,3 +11,5 @@ For each size (**thumbnail**, **medium** and **large**) set the longest edge in 
 **Allow the public to download originals** is off by default.
 
 After changing sizes, choose **Make all sizes again** to remake the copies for every image. This runs in the background and may take a while for a large collection. A single object's copies can be remade from its Media tab with **Make sizes again**.
+
+**Images made at the same time** is 1 at install, which suits a small server. When loading a large batch of photos (for example an images zip in a CSV import), set it to the number of processors on your server so the copies are made faster; each extra one uses more memory while it works. The change applies straight away.

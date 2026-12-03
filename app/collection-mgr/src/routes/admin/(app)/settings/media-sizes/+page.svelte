@@ -42,6 +42,11 @@
 			<Switch name="allowPublicOriginal" checked={data.sizes.allowPublicOriginal} class="mt-0.5" />
 			<span><span class="font-medium">Allow the public to download originals</span><br /><span class="text-muted-foreground">Off by default. Originals may contain location data.</span></span>
 		</label>
+		<div class="grid gap-2 md:max-w-xs">
+			<Label for="workers">Images made at the same time</Label>
+			<Input id="workers" name="workers" type="number" min={1} max={8} value={data.sizes.workers} />
+			<p class="text-xs text-muted-foreground">1 at install. Set it to the number of processors on your server to load large batches of photos faster; higher numbers use more memory.</p>
+		</div>
 	</section>
 	<div class="flex flex-wrap justify-end gap-2">
 		<Button type="submit" variant="outline" formaction="?/regenerate">Make all sizes again</Button>

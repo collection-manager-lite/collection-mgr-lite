@@ -176,7 +176,9 @@ export async function makePreview(id: number) {
 		const webp = await sharp(png).resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).webp({ quality: 80 }).toBuffer();
 		const rel = join('attachment-previews', String(row.id), 'page1.webp');
 		await mkdir(dirname(mediaPath(rel)), { recursive: true });
-		await writeFile(mediaPath(rel), webp);
+		// Written beside and renamed, so a published website build that links to the old file keeps it.
+		await writeFile(mediaPath(rel) + '.part', webp);
+		await rename(mediaPath(rel) + '.part', mediaPath(rel));
 		await db().update(a).set({ previewPath: rel, previewStatus: 'ready', pageCount: pages }).where(eq(a.id, id));
 	} catch (err) {
 		await db().update(a).set({ previewStatus: 'failed', pageCount: null }).where(eq(a.id, id));

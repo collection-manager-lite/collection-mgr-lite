@@ -90,6 +90,8 @@ export interface MediaSizeSettings {
 	large: { longEdge: number; format: 'webp' | 'jpeg' | 'avif' };
 	stripGps: boolean;
 	allowPublicOriginal: boolean;
+	/** How many images are made into sizes at the same time (1 to 8). More is faster on servers with more processors. */
+	workers: number;
 }
 
 export interface RecordDefaults {
@@ -333,7 +335,8 @@ export const settingDefaults: SettingsMap = {
 		medium: { longEdge: 800, format: 'webp' },
 		large: { longEdge: 2000, format: 'webp' },
 		stripGps: true,
-		allowPublicOriginal: false
+		allowPublicOriginal: false,
+		workers: 1
 	},
 	records: {
 		defaultVisibility: 'private',

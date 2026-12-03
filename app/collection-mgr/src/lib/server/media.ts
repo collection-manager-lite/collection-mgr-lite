@@ -196,7 +196,9 @@ export async function makeDerivatives(mediaId: number) {
 			img = spec.format === 'jpeg' ? img.jpeg({ quality: 82, mozjpeg: true }) : spec.format === 'avif' ? img.avif({ quality: 55 }) : img.webp({ quality: 80 });
 			const { data, info } = await img.toBuffer({ resolveWithObject: true });
 			const rel = join(dir, `${name}.${spec.format === 'jpeg' ? 'jpg' : spec.format}`);
-			await writeFile(mediaPath(rel), data);
+			// Written beside and renamed, so a published website build that links to the old file keeps it.
+			await writeFile(mediaPath(rel) + '.part', data);
+			await rename(mediaPath(rel) + '.part', mediaPath(rel));
 			out[name] = { path: rel, width: info.width, height: info.height, format: spec.format };
 		}
 		// Remove sizes from an earlier format that are no longer referenced.
