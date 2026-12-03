@@ -46,11 +46,18 @@ Everything is kept in `./data` next to `docker-compose.yml`:
 | `data/db` | The PostgreSQL database | Yes |
 | `data/media` | Uploaded files and logos | Yes |
 | `data/secrets` | Keys generated on first start (sign in sessions, encrypted mail password) | Yes |
-| `data/backups` | Automatic database backups taken before each upgrade | Optional |
+| `data/backups` | Nightly database backups, backups made from Settings, Backups, and the automatic backup taken before each upgrade or restore | Copy elsewhere |
 | `data/site` | The generated public website | No, it can be rebuilt |
 | `data/caddy` | HTTPS certificates | No, they are fetched again |
 
-To take a safe copy, stop the container first (`docker compose stop`), copy the folder, then start it again. One click backups from the app arrive in a later phase.
+The app backs up the database every night into `data/backups` (Settings, Backups). For a complete copy, an Admin chooses **Download full backup** there; keep it away from the server. You can also stop the container (`docker compose stop`), copy the whole `data` folder, then start it again.
+
+To restore, choose **Restore** beside a backup in Settings, Backups. For a large file, copy it into `data/backups` and run:
+
+```
+docker exec collection-mgr cml-restore backup-2026-12-03-010000.zip
+docker compose restart
+```
 
 ## Upgrading
 

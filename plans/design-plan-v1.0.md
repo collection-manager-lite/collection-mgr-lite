@@ -229,7 +229,8 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 **Operations**
 
 - Health check endpoint, structured logs to stdout.
-- Nightly `pg_dump` into the data volume, keeping 14 days, plus a one click "Download backup" (database dump and media as a zip) for admins (Phase 2, not built yet; the automatic backup before each upgrade is built).
+- Backups (Settings, Backups, Admin only): a nightly `pg_dump` into `/data/backups` at an hour the Admin chooses, kept 14 days by default (both configurable, on at install); "Back up database now"; and "Download full backup", a zip streamed to the browser with the database dump, all media and template overrides. The database is also dumped automatically before each upgrade.
+- Restore: an Admin picks a backup on the server (or uploads one) and types RESTORE. The app writes a request and restarts; the container start up script dumps the current database to a safety file, loads the backup, swaps in its media for a full backup, and puts the old data back if anything fails. The result shows on the Backups page. `cml-restore <file>` does the same from the command line for large files.
 - Environment variables only for secrets and URLs. Every other default in this plan (units, date format, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
 - Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
 
@@ -313,7 +314,7 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
 | 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
 
-**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, and object exit are built; backups and restore, the images zip in CSV import and video poster frames remain.
+**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, and backups and restore are built; the images zip in CSV import and video poster frames remain.
 
 **Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file.
 
@@ -364,6 +365,7 @@ Every design question raised has been answered; the table records each decision,
 | Attachments (Phase 2) | Built as an Attachments tab. Accepted types: PDF, Word, OpenDocument, RTF, text, Markdown, spreadsheets, slides and scanned images. PDFs get a first page preview (poppler) and open in a pdf.js viewer; other types download. Public attachments on Public objects are downloads on the object page. |
 | Stories and attachments in the API | Planned with the open API in Phase 3; the public views they will read already exist. |
 | New media visibility | New media inherits the object's visibility at upload, then can be changed per item; attachments and stories stay Private by default (Kevin, 3 December 2026). |
+| Backups (Phase 2) | Nightly database dumps on at install (hour and days kept set in Settings, Backups). Full backups download as a zip and are not stored. Restore runs at container start, after a safety dump, and rolls back on failure. Backups do not carry the secrets, so a restore onto a new server needs the mail password entered again. |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |

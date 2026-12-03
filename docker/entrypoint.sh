@@ -7,7 +7,7 @@
 #   /data/site-templates  optional template overrides
 #   /data/caddy           HTTPS certificates
 #   /data/secrets         generated secrets (back this up)
-#   /data/backups         automatic backups taken before upgrades
+#   /data/backups         nightly, manual and before upgrade/restore backups
 set -euo pipefail
 
 DATA="${DATA_DIR:-/data}"
@@ -18,6 +18,7 @@ mkdir -p "$DATA"/{db,media,site,site-templates,caddy,secrets,backups} "$SOCK"
 chown postgres:postgres "$DATA/db" "$SOCK"
 chmod 700 "$DATA/db" "$DATA/secrets"
 chown -R cml:cml "$DATA/media" "$DATA/site" "$DATA/site-templates"
+chown cml:cml "$DATA/backups"
 
 # --- Secrets: use the environment if given, otherwise generate once and keep.
 secret() { # name env_var
@@ -58,6 +59,12 @@ if [ -z "${DATABASE_URL:-}" ]; then
 		|| psql_su -d postgres -c "CREATE ROLE cml_app LOGIN"
 	export DATABASE_URL="postgres://cml_app@localhost/collection?host=$SOCK"
 	MIGRATION_URL="postgres://postgres@localhost/collection?host=$SOCK"
+	# Backups read every table, including migration bookkeeping and job queues.
+	export BACKUP_DATABASE_URL="$MIGRATION_URL"
+	export CML_RESTORE=1
+	# A restore asked for in the app (or with cml-restore) runs now, before anything uses the database.
+	PG_SOCKET="$SOCK" PG_BIN="$PG_BIN" BACKUP_DIR="$DATA/backups" /usr/local/bin/cml-restore --pending \
+		|| log "The restore script stopped with an error; see above."
 else
 	BUNDLED=0
 	MIGRATION_URL="${MIGRATION_DATABASE_URL:-$DATABASE_URL}"
@@ -137,6 +144,11 @@ log "Started (address: $SITE_ADDRESS)"
 set +e
 wait -n "$APP_PID" "$CADDY_PID"
 status=$?
+if [ "$STOPPING" = 0 ] && [ -f "$DATA/backups/restore-request.json" ]; then
+	log "Restarting to restore a backup"
+	shutdown
+	exec "$0" "$@"
+fi
 log "A process exited (status $status)"
 shutdown
 exit "$status"

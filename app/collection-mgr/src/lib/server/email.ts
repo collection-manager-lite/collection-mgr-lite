@@ -20,7 +20,14 @@ export class EmailNotConfiguredError extends Error {
 /** SMTP password supplied in plain text (setup wizard, test before save) or stored encrypted. */
 export function transportFor(s: EmailSettings, plainPassword?: string) {
 	let pass: string | undefined = plainPassword;
-	if (pass === undefined && s.passwordEncrypted) pass = decryptSecret(s.passwordEncrypted, config.encryptionKey);
+	if (pass === undefined && s.passwordEncrypted) {
+		try {
+			pass = decryptSecret(s.passwordEncrypted, config.encryptionKey);
+		} catch {
+			// Saved with another key, for example after restoring a backup onto a new server.
+			throw new Error('The saved mail server password cannot be read on this server (for example after restoring a backup onto a new server). An Admin needs to enter it again in Settings, Email.');
+		}
+	}
 	return nodemailer.createTransport({
 		host: s.host,
 		port: s.port,

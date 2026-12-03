@@ -31,9 +31,10 @@ ENV APP_VERSION=${APP_VERSION} \
     MEDIA_DIR=/data/media \
     PORT=3000
 
-# poppler-utils makes the first page preview of PDF attachments (pdftoppm, pdfinfo).
+# poppler-utils makes the first page preview of PDF attachments (pdftoppm, pdfinfo),
+# ffmpeg takes poster frames from videos, unzip unpacks full backups on restore.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends poppler-utils \
+ && apt-get install -y --no-install-recommends poppler-utils ffmpeg unzip \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
@@ -52,8 +53,8 @@ COPY --from=build /app/collection-mgr/seed ./collection-mgr/seed
 COPY --from=build /app/website ./website
 COPY LICENSE ./LICENSE
 COPY docker/Caddyfile docker/entrypoint.sh ./docker/
-COPY docker/cml-recover docker/cml-seed /usr/local/bin/
-RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed
+COPY docker/cml-recover docker/cml-seed docker/cml-restore /usr/local/bin/
+RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed /usr/local/bin/cml-restore
 
 VOLUME ["/data"]
 EXPOSE 80 443

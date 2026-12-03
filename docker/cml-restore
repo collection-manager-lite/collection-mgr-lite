@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Restore a backup from the backups folder (data/backups).
+#
+#   cml-restore <file>      ask for a restore; it runs when the container restarts
+#   cml-restore --pending   run a requested restore (called by the entrypoint at start,
+#                           while PostgreSQL is running and nothing else uses it)
+#
+# A full backup (.zip) replaces the database, media and template overrides.
+# A database backup (.sql.gz) replaces the database only. The current database
+# is always dumped to before-restore-<date>.sql.gz first, and put back if the
+# restore fails.
+set -euo pipefail
+
+DATA="${DATA_DIR:-/data}"
+B="$(realpath -m "${BACKUP_DIR:-$DATA/backups}")"
+MEDIA="$(realpath -m "${MEDIA_DIR:-$DATA/media}")"
+TEMPLATES="$(realpath -m "${SITE_TEMPLATES_DIR:-$DATA/site-templates}")"
+REQ="$B/restore-request.json"
+RESULT="$B/restore-result.json"
+SOCK="${PG_SOCKET:-/run/postgresql}"
+DB="${PG_DATABASE:-collection}"
+APP_OWNER="${APP_OWNER:-cml:cml}"
+PG_BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin | tail -1)}"
+log() { echo "[collection-mgr] $*"; }
+NAME_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(zip|sql\.gz)$'
+
+as_postgres() { if command -v gosu >/dev/null; then gosu postgres "$@"; else runuser -u postgres -- "$@"; fi; }
+psql_su() { as_postgres "$PG_BIN/psql" -h "$SOCK" -U postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+
+if [ "${1:-}" != "--pending" ]; then
+	file="$(basename "${1:?Usage: cml-restore <backup file name in data/backups>}")"
+	[[ "$file" =~ $NAME_RE ]] || { echo "Not a backup file name: $file"; exit 1; }
+	[ -f "$B/$file" ] || { echo "Not found: $B/$file"; exit 1; }
+	printf '{"file":"%s","requestedBy":"command line","requestedAt":"%s"}\n' "$file" "$(date -u +%FT%TZ)" > "$REQ"
+	echo "Restore of $file requested. Restart the container to run it: docker compose restart"
+	exit 0
+fi
+
+[ -f "$REQ" ] || exit 0
+file="$(node -e 'try{process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).file||""))}catch{}' "$REQ")"
+# Remove the request first, so a failing restore never loops on every start.
+rm -f "$REQ"
+ts="$(date +%Y-%m-%d-%H%M%S)"
+
+result() { # ok message [safety]
+	node -e 'const [f,ok,file,msg,safety]=process.argv.slice(1);require("fs").writeFileSync(f,JSON.stringify({ok:ok==="1",file,finishedAt:new Date().toISOString(),message:msg,...(safety?{safetyBackup:safety}:{})}))' \
+		"$RESULT" "$1" "$file" "$2" "${3:-}"
+	chown "$APP_OWNER" "$RESULT" 2>/dev/null || true
+}
+
+if ! [[ "$file" =~ $NAME_RE ]] || [ ! -f "$B/$file" ]; then
+	log "Restore skipped: backup file not found ($file)"
+	result 0 "The backup file was not found, so nothing was changed."
+	exit 0
+fi
+src="$B/$file"
+tmp="$B/.restore-$ts"
+trap 'rm -rf "$tmp"' EXIT
+log "Restoring $file"
+
+dump=""
+if [[ "$file" == *.zip ]]; then
+	mkdir -p "$tmp"
+	if ! unzip -q "$src" -d "$tmp"; then
+		result 0 "The zip file could not be opened, so nothing was changed."
+		exit 0
+	fi
+	dump="$tmp/database.sql.gz"
+	made_by="$(node -e 'try{process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).appVersion||""))}catch{}' "$tmp/manifest.json")"
+	if [ -n "$made_by" ] && [ -n "${APP_VERSION:-}" ] && [ "$made_by" != "development" ] && [ "$made_by" != "$APP_VERSION" ] \
+		&& [ "$(printf '%s\n%s\n' "$made_by" "$APP_VERSION" | sort -V | tail -1)" = "$made_by" ]; then
+		result 0 "This backup was made by version $made_by, which is newer than this app ($APP_VERSION). Upgrade first. Nothing was changed."
+		exit 0
+	fi
+else
+	dump="$src"
+fi
+if [ ! -s "$dump" ] || ! gzip -t "$dump" 2>/dev/null; then
+	result 0 "The backup holds no readable database dump, so nothing was changed."
+	exit 0
+fi
+
+safety="before-restore-$ts.sql.gz"
+log "Saving the current database to $safety"
+as_postgres "$PG_BIN/pg_dump" -h "$SOCK" -U postgres "$DB" | gzip > "$B/$safety"
+chown "$APP_OWNER" "$B/$safety" 2>/dev/null || true
+
+load_db() { # dump file
+	psql_su -d postgres -c "DROP DATABASE IF EXISTS \"$DB\" WITH (FORCE)" &&
+	psql_su -d postgres -c "CREATE DATABASE \"$DB\"" &&
+	gunzip -c "$1" | as_postgres "$PG_BIN/psql" -h "$SOCK" -U postgres -v ON_ERROR_STOP=1 -q -d "$DB" >/dev/null
+}
+
+if ! load_db "$dump"; then
+	log "Restore failed; putting the previous database back"
+	if load_db "$B/$safety"; then
+		result 0 "The database in the backup could not be loaded, so the previous data was put back. See the container log for details." "$safety"
+	else
+		result 0 "The restore failed and the previous data could not be loaded automatically. Restore $safety by hand (see Help)." "$safety"
+	fi
+	exit 0
+fi
+
+swap_folder() { # from-in-zip target label
+	[ -d "$1" ] || return 0
+	local keep="$B/$3-before-restore-$ts"
+	rm -rf "$B/$3-before-restore-"* 2>/dev/null || true
+	if [ -d "$2" ]; then mv "$2" "$keep" || return 1; fi
+	mkdir -p "$(dirname "$2")"
+	if ! mv "$1" "$2"; then
+		# Put the previous folder back so the app keeps its files.
+		[ -d "$keep" ] && mv "$keep" "$2"
+		return 1
+	fi
+	chown -R "$APP_OWNER" "$2" 2>/dev/null || true
+}
+media_note=""
+if [[ "$file" == *.zip ]]; then
+	if ! swap_folder "$tmp/media" "$MEDIA" media || ! swap_folder "$tmp/site-templates" "$TEMPLATES" site-templates; then
+		log "The database was restored but the media folder could not be replaced"
+		result 0 "The database was restored, but the images and documents could not be replaced, so the previous files were kept. See the container log." "$safety"
+		exit 0
+	fi
+	[ -d "$MEDIA" ] || { mkdir -p "$MEDIA"; chown "$APP_OWNER" "$MEDIA" 2>/dev/null || true; }
+	media_note=" Images and documents were restored too."
+fi
+log "Restore finished"
+result 1 "The backup was restored.$media_note Publish the website again so it matches." "$safety"

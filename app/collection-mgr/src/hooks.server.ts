@@ -6,6 +6,7 @@ import { startJobs } from '#lib/server/jobs.ts';
 import { sweepPendingDerivatives } from '#lib/server/media.ts';
 import { sweepPendingPreviews } from '#lib/server/attachments.ts';
 import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
+import { startNightlyBackups } from '#lib/server/backups.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
@@ -81,9 +82,10 @@ export const handleError: HandleServerError = ({ error: err, kind }) => {
 	return { message: 'Something went wrong on the server.', errorId };
 };
 
-/** Start the background queue (image sizes, publishing, imports) and auto publish with the server. */
+/** Start the background queue (image sizes, publishing, imports), nightly backups and auto publish with the server. */
 export const init: ServerInit = async () => {
 	if (building) return;
+	startNightlyBackups();
 	void startJobs()
 		.then(async (b) => {
 			if (b) {

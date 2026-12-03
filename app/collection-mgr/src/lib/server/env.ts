@@ -47,5 +47,20 @@ export const config = {
 	/** The Astro website project shipped with the app. */
 	get websiteDir() {
 		return env.WEBSITE_DIR || '';
+	},
+	/** Database backups, restore requests and uploaded backup files. */
+	get backupDir() {
+		return env.BACKUP_DIR || '/data/backups';
+	},
+	/** Connection used by pg_dump. The container sets one that can read every table. */
+	get backupDatabaseUrl() {
+		return env.BACKUP_DATABASE_URL || required('DATABASE_URL');
+	},
+	/** Set by the container: a restore requested in the app runs when the app restarts. */
+	get restoreEnabled() {
+		return env.CML_RESTORE === '1';
+	},
+	get appVersion() {
+		return env.APP_VERSION || 'development';
 	}
 };

@@ -4,7 +4,7 @@
 
 	let { children } = $props();
 
-	// Panels are added here as they are built. Backups arrive in a later phase.
+	// Panels are added here as they are built.
 	const panels = [
 		{ href: '/admin/settings/branding', label: 'Branding' },
 		{ href: '/admin/settings/users', label: 'Users' },
@@ -15,7 +15,8 @@
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
 		{ href: '/admin/settings/custom-fields', label: 'Custom fields' },
 		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
-		{ href: '/admin/settings/licences', label: 'Licences and rights' }
+		{ href: '/admin/settings/licences', label: 'Licences and rights' },
+		{ href: '/admin/settings/backups', label: 'Backups' }
 	];
 </script>
 

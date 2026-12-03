@@ -79,7 +79,7 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | `site_build` | One row per "Publish website" run | `status` (queued, running, succeeded, failed), `trigger` (manual, auto, rollback), `folder`, `started_by`, `queued_at`, `started_at`, `finished_at`, `object_count`, `image_count`, `page_count`, `size_bytes`, `error`, `log` |
 | `import_batch` | One uploaded CSV file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned), `row_count`, `imported_count`, `mapping`, `rows`, `error`, `imported_at`, `undone_at`, `undone_by` |
 
-Setting groups (`setting.key`): branding, regional (units, date format, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, reminders, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location and record defaults), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+Setting groups (`setting.key`): branding, regional (units, date format, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, reminders, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location and record defaults), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
 
 Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
 
@@ -138,6 +138,8 @@ All state is under `/data`: `db` (PostgreSQL), `media`, `site`, `site-templates`
 | `attachments/ab/cd/<sha256>.<ext>` | Attachment files, untouched |
 | `attachment-previews/<attachment id>/page1.webp` | First page preview of a PDF attachment |
 
+`/data/backups` holds database dumps (`nightly-`, `manual-`, `before-<version>-` and `before-restore-` `.sql.gz` files), uploaded backups, and `restore-request.json` / `restore-result.json` while a restore is asked for and after it runs. A full backup zip holds `manifest.json`, `database.sql.gz`, `media/...` and `site-templates/...`; it is streamed to the Admin and not kept on the server.
+
 A publish copies only published files into `/data/site/builds/<folder>` (`media/<id>/...`, `files/<id>/...`, `brand/...`), so private files never reach the site.
 
 ## 7. Migrations
@@ -157,5 +159,5 @@ Migrations run automatically when the container starts, after an automatic datab
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
-- Video poster frames (ffmpeg), the images zip in CSV import, and backups and restore from the Admin screen.
+- Video poster frames (ffmpeg) and the images zip in CSV import.
 - Inventory (stocktake) and loans tables, planned for v2.

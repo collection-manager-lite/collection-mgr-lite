@@ -141,6 +141,15 @@ export interface SiteState {
 	lastPublishedAt: string | null;
 }
 
+/** Nightly database backups into the backups folder (/data/backups). */
+export interface BackupSettings {
+	nightly: boolean;
+	/** Hour of the day (0 to 23, in the Regional time zone) for the nightly backup. */
+	hour: number;
+	/** Nightly backups older than this many days are removed. */
+	keepDays: number;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -159,6 +168,7 @@ export interface SettingsMap {
 	system: SystemSettings;
 	website: WebsiteSettings;
 	site: SiteState;
+	backups: BackupSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -254,6 +264,11 @@ export const settingDefaults: SettingsMap = {
 		currentBuildId: null,
 		previousBuildId: null,
 		lastPublishedAt: null
+	},
+	backups: {
+		nightly: true,
+		hour: 1,
+		keepDays: 14
 	}
 };
 

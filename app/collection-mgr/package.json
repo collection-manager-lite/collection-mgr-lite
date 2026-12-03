@@ -32,6 +32,7 @@
     "pdfjs-dist": "^6.5.438",
     "pg-boss": "^12.40.1",
     "sharp": "^0.35.6",
+    "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
   },
   "devDependencies": {
@@ -43,6 +44,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.10.0",
     "@types/nodemailer": "^6.4.17",
+    "@types/yauzl": "^3.4.0",
     "@types/yazl": "^3.3.1",
     "bits-ui": "^2.22.0",
     "cn": "^0.5.2",
