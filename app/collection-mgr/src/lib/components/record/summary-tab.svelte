@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Thumb from '#lib/components/records/thumb.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { code128Svg } from '#lib/barcode.ts';
+	import Printer from '@lucide/svelte/icons/printer';
 	import { formatDay } from '#lib/format.ts';
 	import { describeSize } from '#lib/units.ts';
 	import type { RecordData } from './types.ts';
@@ -10,6 +13,7 @@
 	const lookup = (list: keyof RecordData['lookups'], id: number | null) => (id ? (data.lookups[list].find((x) => x.id === id)?.label ?? '') : '');
 	const materials = $derived(o.materialIds.map((id) => lookup('material', id)).filter(Boolean));
 	const size = $derived(describeSize(o, data.display.units));
+	const barcode = $derived(code128Svg(o.objectNumber, { label: `Barcode for object number ${o.objectNumber}` }));
 	const primary = $derived(data.media.find((m) => m.isPrimary && m.active));
 	const df = $derived(data.display.dateFormat);
 	const made = $derived(
@@ -125,5 +129,15 @@
 				<div><dt class="text-xs text-muted-foreground">Last changed</dt><dd>{data.names.updatedBy ?? 'Unknown'}</dd></div>
 			</dl>
 		</div>
+		{#if barcode}
+			<div class="rounded-xl border bg-card p-4 shadow-xs">
+				<p class="mb-2 text-xs text-muted-foreground">Barcode</p>
+				<div class="h-16 rounded-md bg-white px-2 py-1.5">{@html barcode}</div>
+				<p class="mt-1 text-center font-mono text-sm">{o.objectNumber}</p>
+				{#if o.status !== 'deleted'}
+					<Button variant="outline" size="sm" class="mt-3 w-full print:hidden" href="/admin/labels?ids={o.id}&back=/admin/objects/{o.objectNumber}"><Printer /> Print label</Button>
+				{/if}
+			</div>
+		{/if}
 	</aside>
 </div>

@@ -139,6 +139,8 @@ The dashboard shows six cards, one for each stage of the simplified Spectrum wor
 
 **Lists, bulk actions and printing.** Every list supports search, filters and selecting many rows to change visibility, location or collection group in one step. Every object record has a print friendly view, and any list can be exported to CSV.
 
+**Barcode labels.** Every object has a Code 128 barcode made from its permanent object number (for example `OBJ-000016`), shown on the record's Summary tab. **Print label** on the record, **Print labels** for a selection on the Objects page, or **Print labels** for every object matching the Objects filters (up to 2000) opens a print page that lays labels out on a chosen label sheet: the title (cut short to fit), the barcode, the object number and, once accessioned, the accession number. Staff can skip labels already used on a part used sheet and print several copies of each. Built in sheets are A4 Avery L7160, L7159, L7161, L7163, L7651 and L7656 (with their J inkjet twins) and US Letter 5160 and 5163. In Settings, Labels an Admin chooses which sheets staff see, the default sheet, whether the title and accession number start switched on, one sheet of their own with its measurements, and a printer adjustment in millimetres. Typing or scanning an exact object number into the search box opens that record. Each print is written to the audit log.
+
 **Simplicity rules for the UI**
 
 - Plain language labels ("Receive", "Accept into collection", "Move", "Remove from collection"), with the Spectrum term in small text beneath.
@@ -369,6 +371,7 @@ Every design question raised has been answered; the table records each decision,
 | Open API (Phase 3) | Built with collections, locations, stories (Markdown and HTML) and documents. Live data through the public views, files served by the API, per minute limits and optional hashed keys managed in Settings, Open API. |
 | New media visibility | New media inherits the object's visibility at upload, then can be changed per item; attachments and stories stay Private by default (Kevin, 3 December 2026). |
 | Backups (Phase 2) | Nightly database dumps on at install (hour and days kept set in Settings, Backups). Full backups download as a zip and are not stored. Restore runs at container start, after a safety dump, and rolls back on failure. Backups do not carry the secrets, so a restore onto a new server needs the mail password entered again. |
+| Barcode labels | Code 128 from the object number (not the accession number, which can change), drawn as SVG by the app with no extra library. QR codes left out for now. Built in Avery sheets plus one Admin defined sheet; the default sheet is L7160 (Kevin's request, 3 December 2026; layout choices made while building). |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |

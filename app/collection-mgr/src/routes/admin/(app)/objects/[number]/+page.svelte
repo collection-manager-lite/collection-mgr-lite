@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PageHeader } from '#lib/components/help/index.ts';
 	import HistoryTab from '#lib/components/record/history-tab.svelte';
@@ -28,6 +29,7 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Printer from '@lucide/svelte/icons/printer';
+	import Tag from '@lucide/svelte/icons/tag';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
 	let { data } = $props();
@@ -94,6 +96,9 @@
 			<DropdownMenu.Content align="end" class="min-w-56">
 				{#if !readOnly}<DropdownMenu.Item onclick={() => (visOpen = true)}>Change visibility</DropdownMenu.Item>{/if}
 				<DropdownMenu.Item onclick={() => window.print()}><Printer /> Print record</DropdownMenu.Item>
+				{#if o.status !== 'deleted'}
+					<DropdownMenu.Item onclick={() => goto(`/admin/labels?ids=${o.id}&back=/admin/objects/${o.objectNumber}`)}><Tag /> Print label</DropdownMenu.Item>
+				{/if}
 				{#if inEntry && o.decision && !o.exitStartedAt}
 					<DropdownMenu.Item onclick={() => document.getElementById('undo-decision')?.click()}>Undo decision</DropdownMenu.Item>
 				{/if}

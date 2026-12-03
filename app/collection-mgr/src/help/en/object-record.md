@@ -22,6 +22,8 @@ Open any object from a list or the search box at the top to see its record. The 
 
 The buttons at the top change with the object's stage: **Start review**, **Approve or decline** (or **Decide**), **Accession** and **Edit**. To move an object, open the **Location** tab and choose **Move**. The collection group is set when you edit the record.
 
-Under **More actions** (the three dots) you will find **Change visibility**, **Print record** and, before accessioning, **Undo decision**. Admins also see **Change accession number** and **Delete (entered in error)**.
+Under **More actions** (the three dots) you will find **Change visibility**, **Print record**, **Print label** and, before accessioning, **Undo decision**. Admins also see **Change accession number** and **Delete (entered in error)**.
 
 **Delete** is only for objects recorded by mistake, before they are accessioned. It never removes the record: it marks the object as deleted and hides it from lists. An Admin can find it under the Deleted filter in Objects and **Restore** it.
+
+The **Summary** tab shows the object's barcode, made from its object number, with a **Print label** button. See [Barcode labels](help:object-labels).

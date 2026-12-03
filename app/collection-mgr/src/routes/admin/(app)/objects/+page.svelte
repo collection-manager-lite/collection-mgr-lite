@@ -21,6 +21,7 @@
 	import { Selection } from '#lib/selection.svelte.ts';
 	import { cn } from '#lib/utils.ts';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Tag from '@lucide/svelte/icons/tag';
 
 	let { data } = $props();
 	const sel = new Selection();
@@ -53,6 +54,7 @@
 	{#snippet actions()}
 		<Button variant="outline" href="/admin/objects/export{page.url.search}" data-sveltekit-reload title="Download every object matching the current filters">Export CSV</Button>
 		<Button variant="outline" href="/admin/import">Import CSV</Button>
+		<Button variant="outline" href="/admin/labels{page.url.search}" title="Print barcode labels for every object matching the current filters"><Tag /> Print labels</Button>
 		<Button variant="outline" href="/admin/entry/new"><Plus /> Record a new entry</Button>
 	{/snippet}
 </PageHeader>
@@ -119,6 +121,7 @@
 			<Button variant="outline" size="sm" onclick={() => (visOpen = true)}>Change visibility</Button>
 			<Button variant="outline" size="sm" onclick={() => (moveOpen = true)}>Move</Button>
 			<Button variant="outline" size="sm" onclick={() => (groupOpen = true)}>Add to collection group</Button>
+			<Button variant="outline" size="sm" onclick={() => goto(`/admin/labels?ids=${sel.ids.join(',')}&back=${encodeURIComponent(page.url.pathname + page.url.search)}`)}><Tag /> Print labels</Button>
 			<Button variant="ghost" size="sm" onclick={() => sel.clear()}>Clear</Button>
 		</div>
 	{/if}
