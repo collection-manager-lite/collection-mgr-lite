@@ -59,6 +59,12 @@ export function formatDay(value: string | null | undefined, format: DateFormat):
 }
 
 /** Today's date (YYYY-MM-DD) in a time zone. */
+/** The calendar day (YYYY-MM-DD) of a moment in a time zone. */
+export function dayIn(value: Date | string, timeZone: string): string {
+	const p = parts(new Date(value), timeZone);
+	return `${p.year}-${p.month}-${p.day}`;
+}
+
 export function todayIn(timeZone: string): string {
 	const p = parts(new Date(), timeZone);
 	return `${p.year}-${p.month}-${p.day}`;

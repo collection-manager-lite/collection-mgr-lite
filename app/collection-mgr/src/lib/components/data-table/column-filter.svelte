@@ -1,5 +1,8 @@
 <script lang="ts" generics="T">
+	import { page } from '$app/state';
+	import DatePicker from '#lib/components/date-picker.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import { formatDateRange, parseDateRange } from '#lib/table.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Popover from '#lib/components/ui/popover/index.ts';
@@ -42,6 +45,12 @@
 		open = false;
 	}
 	const label = $derived(column.header.toLowerCase());
+	const range = $derived(parseDateRange(value) ?? { from: null, to: null });
+	function setRange(from: string | null, to: string | null) {
+		// Keep the range the right way round if someone picks a To before the From.
+		if (from && to && to < from) [from, to] = [to, from];
+		onchange(from || to ? formatDateRange({ from, to }) : '');
+	}
 </script>
 
 <Popover.Root bind:open>
@@ -59,7 +68,15 @@
 	</Popover.Trigger>
 	<Popover.Content class="w-64" align="start">
 		<p class="text-xs font-medium text-muted-foreground">Filter by {label}</p>
-		{#if column.filter === 'select'}
+		{#if column.filter === 'date'}
+			<div class="grid gap-1.5">
+				<span class="text-xs">From</span>
+				<DatePicker {...page.data.dates} value={range.from ?? ''} max={range.to ?? undefined} placeholder="Any date" onchange={(v) => setRange(v || null, range.to)} />
+				<span class="text-xs">To</span>
+				<DatePicker {...page.data.dates} value={range.to ?? ''} min={range.from ?? undefined} placeholder="Any date" onchange={(v) => setRange(range.from, v || null)} />
+				<p class="text-xs text-muted-foreground">Both dates are included. Leave one empty for "on or after" or "on or before".</p>
+			</div>
+		{:else if column.filter === 'select'}
 			<NativeSelect class="w-full" {value} onchange={(e) => onchange(e.currentTarget.value)} aria-label="Filter by {label}">
 				<option value="">Any</option>
 				{#each column.options ?? [] as o (o.value)}<option value={o.value}>{o.label}</option>{/each}

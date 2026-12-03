@@ -43,7 +43,7 @@
 			filter: 'select',
 			options: ['Active', 'Invited', 'Inactive'].map((v) => ({ value: v, label: v }))
 		},
-		{ id: 'lastSignIn', header: 'Last signed in', value: (u) => (u.lastSignInAt ? new Date(u.lastSignInAt) : null), class: 'hidden lg:table-cell' },
+		{ id: 'lastSignIn', header: 'Last signed in', value: (u) => (u.lastSignInAt ? new Date(u.lastSignInAt) : null), filter: 'date', class: 'hidden lg:table-cell' },
 		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right whitespace-nowrap' }
 	];
 

@@ -1,5 +1,5 @@
 import { countObjects, decide, listObjects, OBJECT_SORTS, ObjectRuleError, startReview, type ObjectFilters } from '#lib/server/objects.ts';
-import { tableQuery } from '#lib/table.ts';
+import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { displaySettings, ids, optStr } from '#lib/server/page-data.ts';
 import { fail } from '@sveltejs/kit';
 
@@ -22,6 +22,7 @@ export async function load({ url }) {
 		numberLike: sp.get('number') ?? '',
 		titleLike: sp.get('title') ?? '',
 		partyLike: sp.get('party') ?? '',
+		receivedRange: parseDateRange(sp.get('received')),
 		attention: waitingOnly ? 'waiting' : null,
 		sort: 'oldest',
 		orderBy,

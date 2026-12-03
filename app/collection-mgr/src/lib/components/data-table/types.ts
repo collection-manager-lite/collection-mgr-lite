@@ -14,8 +14,12 @@ export interface DataColumn<T> {
 	value?: (row: T) => CellValue;
 	/** Clicking the heading sorts. Defaults to true for columns with a visible heading. */
 	sortable?: boolean;
-	/** A filter in the heading: free text ("contains") or a pick from `options`. */
-	filter?: 'text' | 'select';
+	/**
+	 * A filter in the heading: free text ("contains"), a pick from `options`, or a date range
+	 * (From and To). Date columns' `value` returns a Date (a moment, compared in the Admin time zone)
+	 * or an ISO day string.
+	 */
+	filter?: 'text' | 'select' | 'date';
 	options?: { value: string; label: string }[];
 	/** Server paged tables: the address parameter the filter is sent as. Defaults to the id. */
 	param?: string;

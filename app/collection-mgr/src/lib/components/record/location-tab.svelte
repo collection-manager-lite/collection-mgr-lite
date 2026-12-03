@@ -11,7 +11,7 @@
 	let moveOpen = $state(false);
 	type Move = RecordData['moves'][number];
 	const columns: DataColumn<Move>[] = [
-		{ id: 'when', header: 'When', value: (m) => new Date(m.at), cellClass: 'whitespace-nowrap', hideable: false },
+		{ id: 'when', header: 'When', value: (m) => new Date(m.at), filter: 'date', cellClass: 'whitespace-nowrap', hideable: false },
 		{ id: 'from', header: 'From', value: (m) => m.fromName ?? 'Arrived', filter: 'text' },
 		{ id: 'to', header: 'To', value: (m) => m.toName, filter: 'text' },
 		{ id: 'by', header: 'By', value: (m) => (m.firstName ? `${m.firstName} ${m.lastName}` : ''), filter: 'text', class: 'hidden md:table-cell' },

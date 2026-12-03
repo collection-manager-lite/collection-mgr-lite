@@ -35,7 +35,7 @@
 		{ id: 'number', header: 'Object number', filter: 'text', hideable: false, cellClass: 'font-medium' },
 		{ id: 'title', header: 'Title', filter: 'text', hideable: false, cellClass: 'max-w-72 truncate' },
 		{ id: 'party', header: 'From', filter: 'text', cellClass: 'max-w-48 truncate' },
-		{ id: 'received', header: 'Received' },
+		{ id: 'received', header: 'Received', filter: 'date' },
 		{ id: 'status', header: 'Status' },
 		{ id: 'waiting', header: 'Waiting' },
 		{ id: 'actions', header: 'Actions', srOnly: true, cellClass: 'text-right' }

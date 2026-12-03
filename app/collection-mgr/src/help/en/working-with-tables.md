@@ -15,7 +15,11 @@ On a phone, use the **Sort** list above the table.
 
 ## Filter
 
-Press the small funnel beside a heading to filter that column. Type a few letters (for example part of a title or a number), or pick a value from the list (for example a location or Public). The funnel turns solid while a filter is on, and each filter shows as a chip above the table. Press the **x** on a chip to remove it. Filters add up, so Type: Pottery and Location: Storeroom shows only pottery in the storeroom.
+Press the small funnel beside a heading to filter that column. Type a few letters (for example part of a title or a number), or pick a value from the list (for example a location or Public).
+
+Date columns (such as Received, Decided, Accessioned, Leaving and the date of a valuation) filter by a range: choose a **From** date, a **To** date, or both. Both dates are included, so From 2026-01-01 To 2026-03-31 shows the first three months of 2026. Leave one empty for "on or after" or "on or before". Dates show in the format set in [Defaults and numbering](help:settings-defaults), and times count by the organisation's time zone.
+
+The funnel turns solid while a filter is on, and each filter shows as a chip above the table. Press the **x** on a chip to remove it. Filters add up, so Type: Pottery and Location: Storeroom shows only pottery in the storeroom.
 
 On a phone, the filter buttons sit above the list.
 

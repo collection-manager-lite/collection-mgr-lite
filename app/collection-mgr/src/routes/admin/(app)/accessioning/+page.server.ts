@@ -1,5 +1,5 @@
 import { allAccessionNumbers, countObjects, dashboardCounts, listObjects, OBJECT_SORTS, proposeAccessionNumbers, type ObjectFilters } from '#lib/server/objects.ts';
-import { tableQuery } from '#lib/table.ts';
+import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { nextAcquisitionNumber, formatAccession } from '#lib/numbering.ts';
 import { todayIn } from '#lib/format.ts';
@@ -27,6 +27,10 @@ export async function load({ url }) {
 			numberLike: sp.get('number') ?? '',
 			titleLike: sp.get('title') ?? '',
 			partyLike: sp.get('party') ?? '',
+			receivedRange: parseDateRange(sp.get('received')),
+			decidedRange: parseDateRange(sp.get('decided')),
+			accessionedRange: parseDateRange(sp.get('accessioned')),
+			timeZone: display.timeZone,
 			orderBy: t.sort ? { key: t.sort, dir: t.dir } : null,
 			page: t.page,
 			pageSize: t.pageSize

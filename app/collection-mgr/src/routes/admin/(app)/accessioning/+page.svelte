@@ -30,7 +30,7 @@
 		{ id: 'number', header: data.tab === 'recent' ? 'Accession number' : 'Object number', filter: 'text', hideable: false, cellClass: 'font-medium' },
 		{ id: 'title', header: 'Title', filter: 'text', hideable: false, cellClass: 'max-w-72 truncate' },
 		{ id: 'party', header: 'From', filter: 'text', class: 'hidden md:table-cell', cellClass: 'max-w-48 truncate' },
-		{ ...dateCol, class: 'hidden md:table-cell' },
+		{ ...dateCol, filter: 'date', class: 'hidden md:table-cell' },
 		...(data.tab === 'approved'
 			? [
 					{ id: 'proposed', header: 'Proposed number', sortable: false, cellClass: 'font-mono' },

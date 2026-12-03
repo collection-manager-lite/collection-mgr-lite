@@ -33,12 +33,12 @@
 		...(data.tab === 'declined'
 			? [
 					{ id: 'owner', header: 'Owner', filter: 'text' as const, class: 'hidden md:table-cell' },
-					{ id: 'decided', header: 'Declined', class: 'hidden md:table-cell' }
+					{ id: 'decided', header: 'Declined', filter: 'date' as const, class: 'hidden md:table-cell' }
 				]
 			: [
 					{ id: 'reason', header: 'Reason', filter: 'select' as const, options: data.reasons.map((x) => ({ value: String(x.id), label: x.label })) },
 					{ id: 'to', header: 'Going to', filter: 'text' as const, class: 'hidden md:table-cell', cellClass: 'max-w-48 truncate' },
-					{ id: 'date', header: data.tab === 'done' ? 'Left' : 'Leaving', class: 'hidden md:table-cell' }
+					{ id: 'date', header: data.tab === 'done' ? 'Left' : 'Leaving', filter: 'date' as const, class: 'hidden md:table-cell' }
 				]),
 		{ id: 'open', header: 'Open', srOnly: true, cellClass: 'text-right' }
 	]);

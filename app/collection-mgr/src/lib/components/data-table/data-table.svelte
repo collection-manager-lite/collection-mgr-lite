@@ -19,7 +19,8 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Table from '#lib/components/ui/table/index.ts';
-	import { PAGE_SIZES } from '#lib/table.ts';
+	import { dayIn, formatDay } from '#lib/format.ts';
+	import { inDateRange, PAGE_SIZES, parseDateRange } from '#lib/table.ts';
 	import { cn } from '#lib/utils.ts';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
@@ -99,6 +100,12 @@
 
 	function filterMatches(c: DataColumn<T>, v: CellValue, wanted: string) {
 		if (c.filter === 'select') return String(v ?? '') === wanted;
+		if (c.filter === 'date') {
+			const r = parseDateRange(wanted);
+			if (!r) return true;
+			const day = v instanceof Date ? dayIn(v, page.data.dates?.timeZone ?? 'UTC') : typeof v === 'string' ? v : null;
+			return inDateRange(day, r);
+		}
 		return String(v ?? '')
 			.toLowerCase()
 			.includes(wanted.toLowerCase());
@@ -322,6 +329,13 @@
 		return u.pathname + u.search;
 	}
 	function filterLabel(c: DataColumn<T>, v: string) {
+		if (c.filter === 'date') {
+			const r = parseDateRange(v);
+			const f = page.data.dates?.format ?? 'YYYY-MM-DD';
+			if (!r) return v;
+			if (r.from && r.to) return r.from === r.to ? formatDay(r.from, f) : `${formatDay(r.from, f)} to ${formatDay(r.to, f)}`;
+			return r.from ? `on or after ${formatDay(r.from, f)}` : `on or before ${formatDay(r.to, f)}`;
+		}
 		return c.options?.find((o) => o.value === v)?.label ?? v;
 	}
 	function mobileSort(v: string) {

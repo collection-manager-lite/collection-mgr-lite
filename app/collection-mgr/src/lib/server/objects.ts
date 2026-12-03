@@ -12,7 +12,7 @@ import {
 	validAccessionNumber
 } from '#lib/numbering.ts';
 import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
-import { likePattern, type SortDir } from '../table';
+import { likePattern, type DateRange, type SortDir } from '../table';
 import { alias } from 'drizzle-orm/pg-core';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
@@ -624,6 +624,11 @@ export interface ObjectFilters {
 	partyLike?: string;
 	state?: ObjectStatus | null;
 	record?: 'complete' | 'incomplete' | null;
+	/** Date filters from table headings. Moments are compared as days in `timeZone`. */
+	receivedRange?: DateRange | null;
+	decidedRange?: DateRange | null;
+	accessionedRange?: DateRange | null;
+	timeZone?: string;
 	page?: number;
 	pageSize?: number;
 }
@@ -637,6 +642,15 @@ export const isObjectStatus = (v: string | null): v is ObjectStatus => !!v && (O
 const hasPrimaryImage = sql`EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`;
 /** Matches the "Incomplete" badge on the Objects list: no description, no type or no primary image. */
 const incompleteSql = sql`(${o.description} IS NULL OR ${o.description} = '' OR ${o.objectTypeId} IS NULL OR NOT ${hasPrimaryImage})`;
+/** A date range test for a date column, or a timestamp column read as a day in a time zone. */
+export function dateRangeSql(col: SQL | AnyColumn, r: DateRange | null | undefined, timeZone?: string): SQL | undefined {
+	if (!r) return undefined;
+	const day = timeZone ? sql`(${col} AT TIME ZONE ${timeZone})::date` : sql`${col}::date`;
+	const parts: SQL[] = [];
+	if (r.from) parts.push(sql`${day} >= ${r.from}::date`);
+	if (r.to) parts.push(sql`${day} <= ${r.to}::date`);
+	return and(...parts);
+}
 const ordered = (expr: SQL | AnyColumn, dir: SortDir) => (dir === 'desc' ? sql`${expr} DESC NULLS LAST` : sql`${expr} ASC NULLS LAST`);
 
 const primaryMedia = alias(schema.media, 'primary_media');
@@ -658,6 +672,12 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	if (f.partyLike?.trim())
 		where.push(sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.entryPartyId} AND p.name ILIKE ${likePattern(f.partyLike)})`);
 	if (f.state) where.push(eq(o.status, f.state));
+	for (const cond of [
+		dateRangeSql(o.entryDate, f.receivedRange),
+		dateRangeSql(o.decisionAt, f.decidedRange, f.timeZone ?? 'UTC'),
+		dateRangeSql(o.accessionedAt, f.accessionedRange, f.timeZone ?? 'UTC')
+	])
+		if (cond) where.push(cond);
 	if (f.record === 'incomplete') where.push(incompleteSql);
 	if (f.record === 'complete') where.push(sql`NOT ${incompleteSql}`);
 	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);

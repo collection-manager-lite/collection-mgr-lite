@@ -32,6 +32,34 @@ export function tableQuery<K extends string>(sp: URLSearchParams, sorts: readonl
 	};
 }
 
+/** A date filter from a table heading: either end may be open. Dates are ISO (YYYY-MM-DD). */
+export interface DateRange {
+	from: string | null;
+	to: string | null;
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Read a date filter written as "from..to" (for example 2026-01-01..2026-03-31, or 2026-01-01.. for "from"). */
+export function parseDateRange(v: string | null | undefined): DateRange | null {
+	if (!v) return null;
+	const [a = '', b = ''] = v.split('..');
+	const from = ISO_DAY.test(a) ? a : null;
+	const to = ISO_DAY.test(b) ? b : null;
+	return from || to ? { from, to } : null;
+}
+
+export function formatDateRange(r: DateRange): string {
+	return `${r.from ?? ''}..${r.to ?? ''}`;
+}
+
+/** Is an ISO day inside a range (both ends included)? */
+export function inDateRange(day: string | null | undefined, r: DateRange): boolean {
+	if (!day) return false;
+	const d = day.slice(0, 10);
+	return (!r.from || d >= r.from) && (!r.to || d <= r.to);
+}
+
 /** Escape a search term for ILIKE and wrap it in wildcards. */
 export function likePattern(q: string): string {
 	return `%${q.trim().replace(/[\\%_]/g, (c) => '\\' + c)}%`;

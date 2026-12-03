@@ -20,7 +20,7 @@
 	// The list arrives newest first, so the first active one is the latest, whatever order it is shown in.
 	const latestId = $derived(data.valuations.find((v) => v.active)?.id);
 	const columns = $derived<DataColumn<Valuation>[]>([
-		{ id: 'date', header: 'Date', value: (v) => v.valuedOn, hideable: false },
+		{ id: 'date', header: 'Date', value: (v) => String(v.valuedOn), filter: 'date', hideable: false },
 		{ id: 'amount', header: 'Amount', value: (v) => Number(v.amount), cellClass: 'tabular-nums' },
 		{ id: 'type', header: 'Type', value: (v) => v.type, filter: 'select', options: data.valuationTypes.map((t) => ({ value: t.value, label: t.label })) },
 		{ id: 'valuer', header: 'Valuer', value: (v) => v.valuer ?? '', filter: 'text', class: 'hidden md:table-cell' },

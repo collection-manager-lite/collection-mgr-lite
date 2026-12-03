@@ -1,6 +1,6 @@
 import { todayIn } from '#lib/format.ts';
 import { completeExit, EXIT_SORTS, exitCounts, listExits, returnReasonId, startExit, type ExitTab } from '#lib/server/exits.ts';
-import { tableQuery } from '#lib/table.ts';
+import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { getLookups } from '#lib/server/lookups.ts';
 import { ObjectRuleError } from '#lib/server/objects.ts';
 import { displaySettings, ids, optDate, optInt, optStr } from '#lib/server/page-data.ts';
@@ -22,7 +22,10 @@ export async function load({ url }) {
 		titleLike: sp.get('title') ?? '',
 		ownerLike: sp.get('owner') ?? '',
 		toLike: sp.get('to') ?? '',
-		reasonId: Number(sp.get('reason')) || null
+		reasonId: Number(sp.get('reason')) || null,
+		decidedRange: parseDateRange(sp.get('decided')),
+		dateRange: parseDateRange(sp.get('date')),
+		timeZone: display.timeZone
 	});
 	return { tab, list, counts, year, display, reasons: lookups.exit_reason, returnId };
 }

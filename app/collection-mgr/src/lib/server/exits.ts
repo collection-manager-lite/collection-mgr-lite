@@ -13,11 +13,11 @@
  * assembly leave with their whole. Nothing is ever deleted.
  */
 import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
-import { likePattern, type SortDir } from '../table';
+import { likePattern, type DateRange, type SortDir } from '../table';
 import { alias } from 'drizzle-orm/pg-core';
 import { audit } from './audit';
 import { db, schema } from './db';
-import { findOrCreateParty, ObjectRuleError } from './objects';
+import { dateRangeSql, findOrCreateParty, ObjectRuleError } from './objects';
 
 const o = schema.object;
 
@@ -167,6 +167,10 @@ export interface ExitListOptions {
 	/** Where an exiting object is going. */
 	toLike?: string;
 	reasonId?: number | null;
+	/** Date filters: when a declined object was declined, and when an exit is or was due to leave. */
+	decidedRange?: DateRange | null;
+	dateRange?: DateRange | null;
+	timeZone?: string;
 }
 
 export async function listExits(tab: ExitTab, page = 1, pageSize = 50, opts: ExitListOptions = {}) {
@@ -185,6 +189,10 @@ export async function listExits(tab: ExitTab, page = 1, pageSize = 50, opts: Exi
 	if (opts.toLike?.trim())
 		conds.push(sql`EXISTS (SELECT 1 FROM ${schema.party} p WHERE p.id = ${o.exitPartyId} AND p.name ILIKE ${likePattern(opts.toLike)})`);
 	if (opts.reasonId) conds.push(eq(o.exitReasonId, opts.reasonId));
+	const tz = opts.timeZone ?? 'UTC';
+	conds.push(dateRangeSql(o.decisionAt, opts.decidedRange, tz));
+	// The planned leaving date, or the day it actually left when no date was planned.
+	conds.push(dateRangeSql(sql`coalesce(${o.exitDate}, (${o.exitedAt} AT TIME ZONE ${tz})::date)`, opts.dateRange));
 	const where = and(...conds);
 	const sortExpr: Record<ExitSortKey, SQL | AnyColumn> = {
 		number: sql`coalesce(${o.accessionSortKey}, ${o.objectNumber})`,
