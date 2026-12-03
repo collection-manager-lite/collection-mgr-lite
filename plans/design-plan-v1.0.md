@@ -11,8 +11,8 @@ Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Do
 1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
 2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments (with PDF preview) and stories, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
 3. **UX:** a branded, responsive dashboard of four cards (Onboarding, Collection, Locations, Media and publishing) that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
-4. **Architecture:** one container running SvelteKit, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
-5. **Outputs:** a live public website and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
+4. **Architecture:** one container running SvelteKit, an Astro site builder, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
+5. **Outputs:** a static public website built with Astro on request and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
 
 The sections below give the detail for each choice, then the roadmap and the decision log.
 
@@ -126,7 +126,7 @@ The dashboard shows four cards, and every task is at most three clicks away: Car
 | Onboarding | Objects Received or Under review | Received more than 30 days ago with no decision | Receive an object | Intake queue with Accession, Decline buttons; CSV import |
 | Collection | Accessioned objects | Missing location detail, no primary image, incomplete core record | Find an object | Searchable list, filters by location, type, visibility; tree view for assemblies |
 | Locations | Locations in use | Objects in the default Intake location | Move objects | Location tree with object counts; click a location to see its contents |
-| Media and publishing | Public objects on the website | Public objects with no image or no rights statement | Publish site | Media library, rights, website preview, API settings |
+| Media and publishing | Public objects on the website | Public objects with no image or no rights statement; website changes not yet published | Publish site | Media library, rights, website preview, API settings |
 
 **Record page.** One page per object with tabs: Summary (core fields, condition, labelled custom fields, collection group and primary image), Media (upload, drag to reorder, star to set primary), Location (current place, Move button, history), History (procedure events and the full change log), Attachments (documents with PDF preview), Stories, Valuations, and Parts (child objects, only shown for assemblies).
 
@@ -141,7 +141,7 @@ The dashboard shows four cards, and every task is at most three clicks away: Car
 - shadcn-svelte components only: Card, Table, Dialog, Sheet for edit panels, Tabs, Badge, Command for search, Sonner for toasts. Keyboard accessible and aiming for WCAG 2.2 AA.
 - Two roles only. User: all object management (onboarding, accessioning, cataloguing, locations, media, valuations, CSV import and export). Admin: everything a User can do, plus Settings (branding, feature switches, email, numbering, media sizes), user management, backups and Admin corrections such as changing an accession number. Admins add users in Settings, Users by entering first name, last name, email and role (Admin or User); the new user gets an invitation email and signs in with a one time code. Admins can change a user's role or deactivate them, with two safeguards against lockout: an Admin cannot deactivate their own account or remove their own Admin role, and the last active Admin cannot be deactivated. Inactive users cannot sign in, but their name stays on everything they recorded. Users appear everywhere (history, movements, audit trail) by first and last name. A read only role can be added later if needed.
 
-**Branding: one Settings page brands both the staff app and the website.** An Admin uploads and picks everything in Settings, Branding, with a live preview. There are no code changes and no rebuild.
+**Branding: one Settings page brands both the staff app and the website.** An Admin uploads and picks everything in Settings, Branding, with a live preview. There are no code changes: the staff app updates at once, and the website picks up the change at its next publish, when the settings are written into the Astro site configuration.
 
 | Setting | Staff app | Public website |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ A Help Centre page lists every topic with search, and also covers getting starte
 
 ## 4. Architecture: one container, two volumes
 
-Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic HTTPS together, with all state on two mounted volumes (`/data/db` and `/data/media`), so a non technical host can install it with one command and back it up by copying two folders.
+Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic HTTPS together, with all state on two mounted volumes (`/data/db` and `/data/media`), so a non technical host can install it with one command and back it up by copying two folders. A third folder, /data/site, holds the generated public website; it can always be rebuilt, so it needs no backup.
 
 **Components inside the container**
 
@@ -196,6 +196,8 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 - **Job queue in PostgreSQL:** a Postgres backed queue (for example pg-boss) runs image derivatives, CSV imports and site rebuilds in the background. No Redis needed.
 - **Image processing with sharp (libvips):** fast, low memory, handles JPEG, PNG, TIFF, WebP and AVIF.
 - **Auth:** Better Auth with its Email OTP plugin: users sign in with a one time code emailed to them, with no passwords to manage. Sessions live in PostgreSQL. No external identity provider required.
+
+**Repository and public site build.** The code is one repository with two apps sharing one data layer: `apps/admin` (the SvelteKit staff app and API) and `apps/site` (the Astro public site), plus `packages/db` (Drizzle schema and the public view queries) and `packages/ui` (shared Svelte components, which Astro can also render). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
 
 **Sign in and email.** Because sign in depends on email, SMTP settings are part of first run setup, not an afterthought.
 
@@ -242,17 +244,28 @@ The website and API both read through a single "public view" of the data, so the
 | --- | --- | --- |
 | Public website | Off | Public pages return "not found"; the site root goes to the staff sign in page. Visibility settings are kept, ready for when it is turned on. |
 | Open API | Off | All `/api/v1` routes return "not found" and the API documentation is hidden. |
-| Static site export (later) | Off | The export button is hidden. |
+| Download built site | Off | The download button is hidden. |
 
 The switches only control what is exposed publicly; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
 
-**Public collections website**
+**Public collections website (static, built with Astro)**
 
-- Served live by the same app under the site root (staff app under `/admin`), so changes appear as soon as a record is saved. No separate build step for users to remember.
-- Live is the decided approach. A later, optional "Export static site" button could produce a zip of HTML and images for collections that must host on existing council web space.
-- Pages: home (featured objects chosen by staff), browse with filters (object type, material, subject tag, maker, date range, collection group, location on display), collection group pages, a Stories page listing published stories, search, object detail (images, description, licence, credit line, custom fields marked for the website, published stories, "currently on display at" when the location is marked public), and an About page edited in Settings.
-- Branding (name, logos, header and accent colours, footer text) comes from the shared Branding settings described in the UX section, with light and dark mode and a responsive layout. One clean theme, branded per organisation, not a theme marketplace.
-- Each object page has a stable URL based on its number, Open Graph tags for sharing, and schema.org markup for search engines.
+The public website is a static site generated by Astro from Public records, so visitors never touch the database.
+
+1. **Publish:** a User or Admin clicks "Publish website" on the Media and publishing card, and a background job runs the Astro build inside the container.
+2. **Build:** the build reads only the public view (Public objects, media, attachments, stories and collection groups) and copies only Public image derivatives, so private files never reach the site.
+3. **Switch over:** the build writes to a new folder under `/data/site` and goes live in one step when complete. The previous build is kept for one click rollback.
+4. **Serve:** Caddy serves `/data/site` at the site root and passes `/admin` (the staff app) and `/api` to SvelteKit.
+5. **Stay current:** the card shows "Website out of date: N changes since last publish". An optional auto publish, off by default and configurable in Settings, can rebuild nightly or a set number of minutes after the last change.
+
+**Templates and style configuration**
+
+- Page templates are Astro components shipped with the app: home (featured objects), browse with filters (object type, material, subject tag, maker, date range, collection group, location on display), object detail (images, description, licence, credit line, custom fields marked for the website, published stories, public attachments, "currently on display at" when the location is public), collection group pages, a Stories page, search, and an About page edited in Settings.
+- Style comes from configuration, not code. At each build the app writes the Branding settings (name, logos, header and accent colours, fonts, footer text, light and dark variants) and layout options (for example grid density and image position on object pages) into the Astro site configuration as theme tokens and CSS variables.
+- Developers or advanced self hosters can override any template by placing their own Astro files in a mounted `/data/site-templates` folder. Non technical users only ever use Settings.
+- Search and filters run in the visitor's browser with Pagefind, which indexes the site at build time.
+- Each object page has a stable URL based on its object number, Open Graph tags for sharing, and schema.org markup for search engines.
+- "Download built site" gives a zip of the current build for organisations that host it on existing council web space.
 
 **Optional open API**
 
@@ -296,8 +309,8 @@ Every design question raised has been answered; the table records each decision,
 | --- | --- |
 | Database packaging | PostgreSQL runs inside the single container. An external `DATABASE_URL` stays an advanced option only. |
 | Secure web address | Automatic HTTPS (Let's Encrypt) built into the container; can be switched off behind an existing proxy. |
-| Public website | Updates live from the database; no publish step. |
-| Feature switches | Public website, open API and static export toggled in Settings; all off at install. |
+| Public website | Static site built with Astro from Public records when a User or Admin clicks Publish; optional auto publish, off by default. |
+| Feature switches | Public website, open API and built site download toggled in Settings; all off at install. |
 | Scope | Five Spectrum procedures in v1; Inventory (stocktake) and loans in v2. |
 | Object numbering | Permanent object number from onboarding (`OBJ-000123`, prefix configurable); status shows progress. |
 | Accession numbers | Separate field, format Year.Acquisition.Item, for example 2026.3.1. |
@@ -321,6 +334,7 @@ Every design question raised has been answered; the table records each decision,
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
 | Stories | Zero to many stories per object, rich text edited in the UI, saved as Markdown, published as HTML when Public. |
+| Website templates and style | Astro templates for objects, groups, stories and pages; branding and layout options written into the Astro config at each build; optional template overrides for developers. |
 
 **Assumptions**
 
