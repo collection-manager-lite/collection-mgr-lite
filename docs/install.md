@@ -83,6 +83,17 @@ Only addresses and secrets are set this way. Everything else is configured by an
 | `DATABASE_URL` | bundled database | Use an external PostgreSQL instead of the bundled one (advanced) |
 | `BETTER_AUTH_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_TOKEN` | generated into `data/secrets` | Override the generated secrets |
 | `SETUP_CODE` | generated | Choose your own setup code |
+| `EMAIL_DEV_LOG` | off | Set to `1` to write emails (including sign in codes) to the container log instead of sending them, while no mail server is set up. For testing only |
+
+## Trying it without a mail server
+
+To test on your own computer without SMTP, add `EMAIL_DEV_LOG: "1"` under `environment` in `docker-compose.yml` and start the container. In the setup wizard leave the mail server blank and finish. Every email, including sign in codes, is then written to the log:
+
+```
+docker compose logs -f collection-mgr | grep -A3 "email:dev"
+```
+
+Once you save real mail server details in Settings, Email, the app sends email as normal. Do not use log only email on a server other people can reach.
 
 ## Behind an existing proxy
 

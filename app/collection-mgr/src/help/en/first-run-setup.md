@@ -15,4 +15,6 @@ Your IT provider or email host can give you the mail server details: host, port,
 
 If you cannot set up email yet, you can finish without it and sign in with the recovery command. See [Recovering access](help:recovering-access).
 
+If the app was started with log only email (for trying it out), the Email step says so. Leave the mail server blank and finish; sign in codes then appear in the server log. See [Email settings](help:settings-email).
+
 Everything here can be changed later in Settings.

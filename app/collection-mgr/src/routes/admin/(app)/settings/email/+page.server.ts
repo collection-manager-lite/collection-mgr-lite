@@ -13,7 +13,8 @@ export async function load({ locals }) {
 		email: { ...safe, hasPassword: !!passwordEncrypted },
 		testTo: locals.user!.email,
 		timeZone: regional.timeZone,
-		dateFormat: regional.dateFormat
+		dateFormat: regional.dateFormat,
+		emailLogOnly: config.emailDevLog
 	};
 }
 

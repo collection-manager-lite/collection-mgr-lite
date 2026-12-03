@@ -16,7 +16,7 @@ import { timingSafeEqual } from 'node:crypto';
  * wizard asks for it, so a stranger cannot claim a new installation.
  */
 export async function load() {
-	return { needsCode: !!config.setupCode };
+	return { needsCode: !!config.setupCode, emailLogOnly: config.emailDevLog };
 }
 
 function readEmail(form: FormData): { settings: EmailSettings; password: string } {
@@ -82,7 +82,9 @@ export const actions = {
 		const { settings, password } = readEmail(form);
 		const skipEmail = form.get('skipEmail') === 'on';
 		const tested = form.get('testOk') === '1';
-		if (!skipEmail && !tested) errors.email = 'Send a test email first, or tick the box to finish without email.';
+		// In log only mode (EMAIL_DEV_LOG=1) emails go to the container log, so no mail server is needed.
+		const logOnly = config.emailDevLog && !settings.host;
+		if (!skipEmail && !tested && !logOnly) errors.email = 'Send a test email first, or tick the box to finish without email.';
 		if (Object.keys(errors).length) {
 			return fail(400, { action: 'finish', error: Object.values(errors).join(' ') });
 		}
