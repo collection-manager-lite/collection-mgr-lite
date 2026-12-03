@@ -63,7 +63,7 @@ if [ -z "${DATABASE_URL:-}" ]; then
 	PG_EFFECTIVE_CACHE_SIZE="${PG_EFFECTIVE_CACHE_SIZE:-$(clamp $((mem_mb * 6 / 10)) 256 49152)MB}"
 	PG_WORK_MEM="${PG_WORK_MEM:-16MB}"
 	PG_MAINTENANCE_WORK_MEM="${PG_MAINTENANCE_WORK_MEM:-$(clamp $((mem_mb / 32)) 64 1024)MB}"
-	PG_RANDOM_PAGE_COST="${PG_RANDOM_PAGE_COST:-1.1}"
+	PG_RANDOM_PAGE_COST="${PG_RANDOM_PAGE_COST:-4}"
 	log "PostgreSQL memory for ${mem_mb} MB: shared_buffers $PG_SHARED_BUFFERS, effective_cache_size $PG_EFFECTIVE_CACHE_SIZE, work_mem $PG_WORK_MEM, maintenance_work_mem $PG_MAINTENANCE_WORK_MEM"
 	# Unix socket only: the database is never reachable from outside the container.
 	gosu postgres "$PG_BIN/pg_ctl" -D "$DATA/db" -w -t 60 -l "$DATA/db/postgres.log" \
