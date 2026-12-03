@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { PageHeader } from '#lib/components/help/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
@@ -16,16 +17,77 @@
 	$effect(() => {
 		w = structuredClone(data.website);
 	});
+	// svelte-ignore state_referenced_locally
+	let f = $state(structuredClone(data.features));
+	$effect(() => {
+		f = structuredClone(data.features);
+	});
 	let busy = $state(false);
 </script>
 
 <PageHeader
 	title="Website"
-	description="Words and layout for the public website. Colours and logos come from Branding. Changes show after the next publish."
+	description="Switch the public website on or off, and set its words and layout. Colours and logos come from Branding. Switches apply straight away; words and layout show after the next publish."
 	helpTopic="settings-website"
 />
 
 <form method="POST" action="?/save" use:enhance={withToast({ setBusy: (v) => (busy = v) })} class="grid gap-6">
+	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+		<h2 class="text-lg font-semibold">Public website</h2>
+		<div class="flex gap-4">
+			<Switch id="publicWebsite" name="publicWebsite" bind:checked={f.publicWebsite} class="mt-0.5" />
+			<div class="grid flex-1 gap-1">
+				<Label for="publicWebsite">Public website <Badge variant={f.publicWebsite ? 'success' : 'secondary'}>{f.publicWebsite ? 'On' : 'Off'}</Badge></Label>
+				<p class="text-sm text-muted-foreground">
+					A fast static website of objects marked Public, with your branding. It is rebuilt when someone clicks Publish website, so
+					visitors never touch your database. While off, the site address goes to the staff sign in page.
+				</p>
+				<p class="text-xs text-muted-foreground">
+					Switching off takes the website down straight away; switching on again brings back the last published version. You can
+					publish and preview while it is off. <a href="/admin/website" class="underline">Go to publishing</a>
+				</p>
+				<div class="mt-3 grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
+					<div class="grid gap-2">
+						<Label for="autoPublish">Auto publish</Label>
+						<NativeSelect class="w-full" id="autoPublish" name="autoPublish" bind:value={f.autoPublish}>
+							<option value="off">Off, publish by hand</option>
+							<option value="nightly">Every night</option>
+							<option value="after-changes">A set time after the last change</option>
+						</NativeSelect>
+					</div>
+					{#if f.autoPublish === 'after-changes'}
+						<div class="grid gap-2">
+							<Label for="delay">Minutes after the last change</Label>
+							<Input id="delay" name="autoPublishDelayMinutes" type="number" min={5} max={1440} bind:value={f.autoPublishDelayMinutes} />
+						</div>
+					{:else}
+						<input type="hidden" name="autoPublishDelayMinutes" value={f.autoPublishDelayMinutes} />
+					{/if}
+					{#if f.autoPublish === 'nightly'}
+						<div class="grid gap-2">
+							<Label for="hour">Hour of the night (0 to 23)</Label>
+							<Input id="hour" name="autoPublishHour" type="number" min={0} max={23} bind:value={f.autoPublishHour} />
+						</div>
+					{:else}
+						<input type="hidden" name="autoPublishHour" value={f.autoPublishHour} />
+					{/if}
+					<p class="text-xs text-muted-foreground sm:col-span-2">
+						Off by default. Auto publish only runs when something has changed since the last publish, and uses the time zone in
+						Defaults.
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="flex gap-4 border-t pt-4">
+			<Switch id="builtSiteDownload" name="builtSiteDownload" bind:checked={f.builtSiteDownload} class="mt-0.5" />
+			<div class="grid flex-1 gap-1">
+				<Label for="builtSiteDownload">Built site download <Badge variant={f.builtSiteDownload ? 'success' : 'secondary'}>{f.builtSiteDownload ? 'On' : 'Off'}</Badge></Label>
+				<p class="text-sm text-muted-foreground">Lets Admins download the last published website as plain files, to host somewhere else such as council web hosting.</p>
+			</div>
+		</div>
+	</section>
+
 	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 		<h2 class="text-lg font-semibold">Home and About pages</h2>
 		<div class="grid gap-2">
@@ -96,7 +158,7 @@
 	</section>
 
 	<div class="flex justify-end gap-2">
-		<Button variant="outline" onclick={() => (w = structuredClone(data.website))}>Cancel</Button>
+		<Button variant="outline" onclick={() => ((w = structuredClone(data.website)), (f = structuredClone(data.features)))}>Cancel</Button>
 		<Button type="submit" disabled={busy}>Save website settings</Button>
 	</div>
 </form>

@@ -31,11 +31,11 @@ Never published: Private and Restricted records, valuations, people's contact de
 
 ## Preview before going live
 
-Press **Preview** to look at the published copy while signed in. Preview works even while the website is switched off, so you can check everything before an Admin switches on **Public website** in [Features](help:settings-features).
+Press **Preview** to look at the published copy while signed in. Preview works even while the website is switched off, so you can check everything before an Admin switches on **Public website** in [Website settings](help:settings-website).
 
 ## Website out of date
 
-The page and the dashboard count the changes made since the last publish. Publish again to include them. An Admin can turn on **Auto publish** in [Features](help:settings-features) to publish every night or a set time after the last change. It is off unless switched on.
+The page and the dashboard count the changes made since the last publish. Publish again to include them. An Admin can turn on **Auto publish** in [Website settings](help:settings-website) to publish every night or a set time after the last change. It is off unless switched on.
 
 ## Go back to the earlier version
 
@@ -43,7 +43,7 @@ The version before the latest publish is kept. If something looks wrong, an Admi
 
 ## Download the built site
 
-If your council or host wants plain web files, an Admin can switch on **Built site download** in [Features](help:settings-features), then press **Download built site (zip)**. Set the website address first in [Website settings](help:settings-website) if the files will live in a folder of another website.
+If your council or host wants plain web files, an Admin can switch on **Built site download** in [Website settings](help:settings-website), then press **Download built site (zip)**. Set the website address first on the same page if the files will live in a folder of another website.
 
 ## Search on the website
 

@@ -24,7 +24,7 @@ Every object moves through up to six stages, and the dashboard has one card for 
 2. If you are an Admin, check [branding](help:settings-branding), [email](help:settings-email), [defaults and numbering](help:settings-defaults) and [users](help:settings-users).
 3. Record your first arrival in [Object entry](help:object-entry-new), or bring in an existing spreadsheet with [CSV import](help:csv-import).
 4. Accession the objects you keep, catalogue them and add photos.
-5. When you are ready to share, mark objects Public and [publish the website](help:website-publishing). The website and open API stay off until an Admin turns them on in [Features](help:settings-features).
+5. When you are ready to share, mark objects Public and [publish the website](help:website-publishing). The website stays off until an Admin turns it on in [Website settings](help:settings-website), and the open API until it is turned on in [Open API settings](help:settings-api).
 
 ## Finding your way around
 

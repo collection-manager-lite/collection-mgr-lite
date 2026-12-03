@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { PageHeader } from '#lib/components/help/index.ts';
-	import { Alert, AlertDescription, AlertTitle } from '#lib/components/ui/alert/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
@@ -19,6 +18,11 @@
 	let a = $state(structuredClone(data.api));
 	$effect(() => {
 		a = structuredClone(data.api);
+	});
+	// svelte-ignore state_referenced_locally
+	let apiOn = $state(data.apiOn);
+	$effect(() => {
+		apiOn = data.apiOn;
 	});
 	let createOpen = $state(false);
 	let shown = $state<{ key: string; name: string } | null>(null);
@@ -40,21 +44,35 @@
 
 <PageHeader title="Open API" description="A read only data feed of Public objects for other websites and aggregators." helpTopic="settings-api" />
 
-{#if !data.apiOn}
-	<Alert class="mb-4">
-		<AlertTitle>The open API is off</AlertTitle>
-		<AlertDescription>Every address under /api/v1 answers "not found" until an Admin turns it on in <a class="underline" href="/admin/settings/features">Features</a>. You can set limits and make keys now.</AlertDescription>
-	</Alert>
-{:else}
-	<div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-sm shadow-xs">
-		<Badge variant="success">On</Badge>
-		<span class="font-mono break-all">{data.origin}/api/v1</span>
-		<span class="ml-auto flex flex-wrap gap-2">
-			<Button variant="outline" size="sm" href="/api/v1/docs" target="_blank" rel="noopener"><ExternalLink /> Guide for developers</Button>
-			<Button variant="ghost" size="sm" href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI description</Button>
-		</span>
+<form method="POST" action="?/toggle" use:enhance={withToast()} class="mb-4 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+	<div class="flex gap-4">
+		<Switch id="openApi" name="openApi" bind:checked={apiOn} class="mt-0.5" />
+		<div class="grid flex-1 gap-1">
+			<Label for="openApi">Open API <Badge variant={apiOn ? 'success' : 'secondary'}>{apiOn ? 'On' : 'Off'}</Badge></Label>
+			<p class="text-sm text-muted-foreground">
+				A read only data feed of Public objects for other websites and aggregators, such as Trove. Includes rights and image links.
+				Never includes valuations, people's contact details or anything Private or Restricted.
+			</p>
+			<p class="text-xs text-muted-foreground">
+				Off when the app is installed. While off, every address under /api/v1 answers "not found". You can set limits and make keys
+				before switching it on.
+			</p>
+		</div>
 	</div>
-{/if}
+	{#if data.apiOn}
+		<div class="flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+			<span class="font-mono break-all">{data.origin}/api/v1</span>
+			<span class="ml-auto flex flex-wrap gap-2">
+				<Button variant="outline" size="sm" href="/api/v1/docs" target="_blank" rel="noopener"><ExternalLink /> Guide for developers</Button>
+				<Button variant="ghost" size="sm" href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI description</Button>
+			</span>
+		</div>
+	{/if}
+	<div class="flex justify-end gap-2 border-t pt-4">
+		<Button variant="outline" onclick={() => (apiOn = data.apiOn)}>Cancel</Button>
+		<Button type="submit">Save</Button>
+	</div>
+</form>
 
 <form method="POST" action="?/save" use:enhance={withToast()} class="mb-4 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 	<div class="flex gap-4">

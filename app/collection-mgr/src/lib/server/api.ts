@@ -1,6 +1,6 @@
 /**
  * The open API (read only, /api/v1). Off until an Admin turns it on in
- * Settings, Features; while off every route answers 404.
+ * Settings, Open API; while off every route answers 404.
  *
  * Like the website, it reads only the public views (public_object,
  * public_media, public_story, public_attachment, public_collection_group,

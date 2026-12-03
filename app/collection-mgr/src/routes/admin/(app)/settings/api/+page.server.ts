@@ -24,6 +24,11 @@ export const actions = {
 		await saveSetting('api', { requireKey: form.get('requireKey') === 'on', perMinute, keyPerMinute }, locals.user!.id);
 		return { ok: 'Open API settings saved.' };
 	},
+	toggle: async ({ request, locals }) => {
+		const on = (await request.formData()).get('openApi') === 'on';
+		await saveSetting('features', { openApi: on }, locals.user!.id);
+		return { ok: on ? 'Open API switched on. It answers straight away.' : 'Open API switched off. Every API address now answers "not found".' };
+	},
 	create: async ({ request, locals }) => {
 		const form = await request.formData();
 		const name = String(form.get('name') ?? '').trim().slice(0, 100);

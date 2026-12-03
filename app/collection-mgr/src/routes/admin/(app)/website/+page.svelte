@@ -53,7 +53,7 @@
 			<Alert>
 				<p>
 					The Public website switch is off, so nothing is shown to the public. You can still publish and preview.
-					{#if isAdmin}<a class="font-medium underline" href="/admin/settings/features">Switch it on in Features</a>{:else}An Admin can switch it on in Settings, Features.{/if}
+					{#if isAdmin}<a class="font-medium underline" href="/admin/settings/website">Switch it on in Website settings</a>{:else}An Admin can switch it on in Settings, Website.{/if}
 				</p>
 			</Alert>
 		{/if}
@@ -100,7 +100,7 @@
 		{/if}
 		<p class="border-t pt-3 text-xs text-muted-foreground">
 			Auto publish: {s.autoPublish === 'off' ? 'off' : s.autoPublish === 'nightly' ? 'every night' : 'after changes'}.
-			{#if isAdmin}<a class="underline" href="/admin/settings/features">Change</a> · <a class="underline" href="/admin/settings/website">Website words and layout</a>{/if}
+			{#if isAdmin}<a class="underline" href="/admin/settings/website">Change in Website settings</a>{/if}
 		</p>
 	</section>
 </div>

@@ -1,9 +1,10 @@
 import { getSettings, saveSetting } from '#lib/server/settings.ts';
+import { syncLiveLink } from '#lib/server/site.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load() {
-	const { website, branding } = await getSettings('website', 'branding');
-	return { website, orgName: branding.orgName };
+	const { website, branding, features } = await getSettings('website', 'branding', 'features');
+	return { website, features, orgName: branding.orgName };
 }
 
 export const actions = {
@@ -37,6 +38,21 @@ export const actions = {
 			},
 			locals.user!.id
 		);
-		return { ok: 'Website settings saved. They show on the website after the next publish.' };
+		// The website switches live in the features group, so other code keeps reading them there.
+		const auto = String(form.get('autoPublish') ?? 'off');
+		await saveSetting(
+			'features',
+			{
+				publicWebsite: form.get('publicWebsite') === 'on',
+				autoPublish: auto === 'nightly' || auto === 'after-changes' ? auto : 'off',
+				autoPublishDelayMinutes: Math.max(5, Math.min(1440, Number(form.get('autoPublishDelayMinutes') ?? 30) || 30)),
+				autoPublishHour: Math.max(0, Math.min(23, Math.round(Number(form.get('autoPublishHour') ?? 2)) || 0)),
+				builtSiteDownload: form.get('builtSiteDownload') === 'on'
+			},
+			locals.user!.id
+		);
+		// The website goes up or down with its switch.
+		await syncLiveLink().catch((e) => console.error('[website] live link:', e.message));
+		return { ok: 'Website settings saved. Switches apply straight away; words and layout show after the next publish.' };
 	}
 };

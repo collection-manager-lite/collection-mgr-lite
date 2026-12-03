@@ -6,7 +6,7 @@ import { error, redirect } from '@sveltejs/kit';
 export async function GET({ locals }) {
 	if (!locals.user) redirect(303, '/admin/signin');
 	if (locals.user.role !== 'admin') error(403, 'Only Admins can download the built website.');
-	if (!(await getSetting('features')).builtSiteDownload) error(404, 'Built site download is switched off in Settings, Features.');
+	if (!(await getSetting('features')).builtSiteDownload) error(404, 'Built site download is switched off in Settings, Website.');
 	const zip = await zipCurrentBuild();
 	if (!zip) error(404, 'Publish the website first.');
 	return new Response(zip.stream, {

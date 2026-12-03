@@ -1,10 +1,16 @@
 ---
 title: Website settings
-summary: Home page words, the About page, layout choices and the website address.
+summary: Switching the public website on or off, auto publish, the built site download, home page words, layout and the website address.
 section: Admin guide
 order: 61
 ---
-These settings shape the public website. Colours, logos and footer text are set in [Branding](help:settings-branding). Changes show on the website after the next publish; see [Publishing the website](help:website-publishing).
+These settings turn the public website on and shape it. Colours, logos and footer text are set in [Branding](help:settings-branding). The switches apply as soon as you save; words and layout show on the website after the next publish (see [Publishing the website](help:website-publishing)).
+
+## Public website
+
+- **Public website:** a static website of objects marked Public, rebuilt when someone clicks Publish website. It is off when the app is installed. Switching it off takes the website down at once; switching it on brings back the last published version. You can publish and preview while it is off.
+- **Auto publish:** off by default. It can publish every night at the hour you choose, or a set number of minutes after the last change, using the time zone in [Defaults](help:settings-defaults). It only runs when something has changed.
+- **Built site download:** off by default. Lets Admins download the published website as a zip of plain files to host elsewhere, from the Website page.
 
 ## Home and About pages
 

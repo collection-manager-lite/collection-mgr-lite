@@ -51,7 +51,7 @@
 		{#if data.site.changes > 0}<Badge variant="warning">Website out of date: {data.site.changes} {data.site.changes === 1 ? 'change' : 'changes'} since last publish</Badge>{:else if data.site.published}The website is up to date.{/if}
 	</span>
 	<a href="/admin/website" class="font-medium hover:underline">Website and publishing</a>
-	{#if isAdmin}<a href="/admin/settings/features" class="font-medium hover:underline">Manage in Settings</a>{/if}
+	{#if isAdmin}<a href="/admin/settings/website" class="font-medium hover:underline">Website settings</a><a href="/admin/settings/api" class="font-medium hover:underline">Open API settings</a>{/if}
 </section>
 
 <div class="mb-4 flex flex-wrap gap-2">
