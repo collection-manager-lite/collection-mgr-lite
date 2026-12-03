@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import HelpButton from './help-button.svelte';
 
@@ -6,11 +7,15 @@
 		title,
 		description,
 		helpTopic,
-		actions
-	}: { title: string; description?: string; helpTopic: string; actions?: Snippet } = $props();
+		actions,
+		tabTitle
+	}: { title: string; description?: string; helpTopic: string; actions?: Snippet; tabTitle?: string } = $props();
+	// Browser tab: the page name, then the app name from Branding. tabTitle replaces the page name (empty for the app name alone).
+	const appName = $derived(page.data.brand?.appName || 'Collection Mgr - Lite');
+	const tab = $derived((tabTitle ?? title) ? `${tabTitle ?? title} · ${appName}` : appName);
 </script>
 
-<svelte:head><title>{title}</title></svelte:head>
+<svelte:head><title>{tab}</title></svelte:head>
 
 <div class="mb-6 flex flex-wrap items-start gap-3">
 	<div class="min-w-0 flex-1">

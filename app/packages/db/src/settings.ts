@@ -14,6 +14,8 @@ export type Visibility = 'public' | 'private' | 'restricted';
 
 export interface BrandingSettings {
 	orgName: string;
+	/** App name shown in the browser tab, after each page's name. */
+	appName: string;
 	/** Short text shown in the logo square when no logo is uploaded. */
 	initials: string;
 	headerColour: string;
@@ -229,6 +231,7 @@ export type SettingsKey = keyof SettingsMap;
 export const settingDefaults: SettingsMap = {
 	branding: {
 		orgName: 'My Collection',
+		appName: 'Collection Mgr - Lite',
 		initials: 'MC',
 		headerColour: '#1E4D5C',
 		accentColour: '#1D6A85',

@@ -6,7 +6,8 @@ order: 30
 ---
 One set of branding is used for the staff app and the public website.
 
-- **Organisation name** shows in the header and browser tab.
+- **Organisation name** shows in the header.
+- **App name in the browser tab** follows each page's name in the browser tab, and shows alone on the dashboard. It is Collection Mgr - Lite to start.
 - **Initials** show in place of a logo until you upload one.
 - **Logos:** upload a light mode logo, and optionally a separate one for dark mode. SVG or PNG, square works best.
 - **Header colour** is the bar across the top. Header text is set to white or black automatically so it stays readable.

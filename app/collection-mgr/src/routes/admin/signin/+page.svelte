@@ -16,7 +16,7 @@
 	const action = (name: string) => `?/${name}${data.next !== '/admin' ? `&next=${encodeURIComponent(data.next)}` : ''}`;
 </script>
 
-<svelte:head><title>Sign in · {data.brand.orgName}</title></svelte:head>
+<svelte:head><title>Sign in · {data.brand.appName}</title></svelte:head>
 
 <div class="flex min-h-screen flex-col">
 	<header class="flex h-16 items-center gap-3 bg-brand-header px-4 text-brand-header-fg sm:px-6">

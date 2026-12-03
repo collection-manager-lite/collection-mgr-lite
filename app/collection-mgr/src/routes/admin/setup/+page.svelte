@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { HelpButton } from '#lib/components/help/index.ts';
 	import { Alert } from '#lib/components/ui/alert/index.ts';
@@ -52,7 +53,7 @@
 	);
 </script>
 
-<svelte:head><title>Set up Collection Manager Lite</title></svelte:head>
+<svelte:head><title>Set up · {page.data.brand?.appName || 'Collection Mgr - Lite'}</title></svelte:head>
 
 <div class="min-h-screen px-4 py-10">
 	<div class="mx-auto max-w-xl">

@@ -22,6 +22,7 @@ export const actions = {
 		}
 		const patch: Record<string, unknown> = {
 			orgName,
+			appName: String(form.get('appName') ?? '').trim().slice(0, 60) || 'Collection Mgr - Lite',
 			initials: initials || orgName.slice(0, 2).toUpperCase(),
 			headerColour: headerColour.toUpperCase(),
 			accentColour: accentColour.toUpperCase(),

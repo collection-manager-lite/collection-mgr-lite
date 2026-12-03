@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page as appPage } from '$app/state';
 	import { HelpButton } from '#lib/components/help/index.ts';
 	import { Alert } from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -96,7 +97,7 @@
 </script>
 
 <svelte:head>
-	<title>Print labels</title>
+	<title>Print labels · {appPage.data.brand?.appName || 'Collection Mgr - Lite'}</title>
 	{@html `<style>@page{size:${sheet.page === 'Letter' ? 'letter' : 'A4'};margin:0}</style>`}
 </svelte:head>
 

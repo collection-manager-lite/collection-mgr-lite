@@ -6,6 +6,7 @@ export async function load() {
 	return {
 		brand: {
 			orgName: b.orgName,
+			appName: b.appName,
 			initials: b.initials,
 			hasLogoLight: !!b.logoLight,
 			hasLogoDark: !!b.logoDark,

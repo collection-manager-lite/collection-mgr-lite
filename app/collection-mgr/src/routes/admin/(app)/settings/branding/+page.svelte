@@ -51,6 +51,11 @@
 			</div>
 		</div>
 		<p class="-mt-3 text-xs text-muted-foreground">Initials are shown in place of a logo until you upload one.</p>
+		<div class="grid gap-2">
+			<Label for="appName">App name in the browser tab</Label>
+			<Input id="appName" name="appName" bind:value={b.appName} maxlength={60} placeholder="Collection Mgr - Lite" />
+			<p class="text-xs text-muted-foreground">Shown in the browser tab after each page's name, and alone on the dashboard. Collection Mgr - Lite to start.</p>
+		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
 			{#each [['light', 'Logo, light mode', data.branding.logoLight], ['dark', 'Logo, dark mode (optional)', data.branding.logoDark]] as [mode, label, current] (mode)}

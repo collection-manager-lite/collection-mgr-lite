@@ -72,6 +72,7 @@
 
 <PageHeader
 	title="{greeting}, {data.user.firstName}"
+	tabTitle=""
 	description="Here is where every object in the collection sits today."
 	helpTopic="dashboard"
 />
