@@ -9,7 +9,7 @@ Dec 3, 2026 · Kevin Read
 Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Docker container that covers five of the nine Spectrum 5.1 primary procedures in a simplified form, with branding, in app help and publishing built in. Five design choices carry this:
 
 1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
-2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments with PDF preview, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
+2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments (with PDF preview) and stories, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
 3. **UX:** a branded, responsive dashboard of four cards (Onboarding, Collection, Locations, Media and publishing) that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
 4. **Architecture:** one container running SvelteKit, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
 5. **Outputs:** a live public website and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
@@ -51,9 +51,9 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 
 A "Declined" decision at step 2 sends the object to Exit as a return to owner. Records are never physically deleted: Deleted is a status an Admin sets, which hides the object from lists, counts and searches, and an Admin can restore it. Accessioned objects can never be Deleted; they leave the collection only through Exit.
 
-## 2. Data model: fourteen tables, four hard rules
+## 2. Data model: fifteen tables, four hard rules
 
-The model stays small enough to explain on one page: fourteen tables, with four rules the database itself enforces.
+The model stays small enough to explain on one page: fifteen tables, with four rules the database itself enforces.
 
 **Hard rules**
 
@@ -80,6 +80,7 @@ The model stays small enough to explain on one page: fourteen tables, with four 
 | `user` | Staff | id, first\_name, last\_name, email (unique, used to sign in), role (Admin, User), active; Better Auth keeps sessions and codes in its own tables |
 | `setting` | App configuration | branding, feature switches, SMTP, numbering, media sizes, upload limit, default licence, custom field labels and website toggles |
 | `attachment` | Documents linked to an object (zero to many), separate from media | id, object\_id, title, description, original\_filename, path, mime, size, checksum, preview\_path, visibility, uploaded by and at, active |
+| `story` | Narratives about an object (zero to many), for engagement | id, object\_id, title, body (Markdown), storyteller or credit, source note, featured media\_id (optional), sort\_order, visibility, created and updated by and at, active |
 
 **Numbering: two numbers, one permanent.** Status, not the number, shows where an object is in its life.
 
@@ -102,13 +103,15 @@ When accessioning, the app suggests the next number: a new acquisition gets the 
 
 **Attachments.** An object can have any number of attachments (zero to many), such as deeds of gift, receipts, condition reports, letters or research notes. They are kept separate from media: they never become the primary image and are not resized, but they are stored the same way, as files in the `/data/media` volume with only their details in the database. PDFs get a first page thumbnail and open in a built in viewer; other file types (for example Word or spreadsheets) show an icon and download. Attachments are Private by default and can be made Public to offer them on the website.
 
-**Visibility is one setting, not three flags.** Each object, media item and collection group has one of:
+**Stories.** An object can have any number of stories: narratives, memories, oral history notes or research that add to its record and help engage visitors. Stories are written in a simple rich text editor in the staff app (headings, bold, italics, lists, links and quotes), built on Tiptap to fit the shadcn-svelte look. The body is saved as Markdown, which is portable for export and the API, and the website renders it to sanitised HTML. Each story has a title, an optional storyteller or credit line (for example "As told by the donor's granddaughter"), an optional featured image chosen from the object's media, and the same Public, Private or Restricted setting as other records, Private by default.
+
+**Visibility is one setting, not three flags.** Each object, media item, attachment, story and collection group has one of:
 
 - **Public:** shown on the website and API (when those features are switched on).
 - **Private:** staff only (the default for new records).
 - **Restricted:** staff only, with a reason from the pick list shown as a warning banner (for example culturally sensitive, donor condition, privacy, security).
 
-A media item is only published when both it and its object are Public. A child of an assembly is only published when its parent is Public.
+A media item is only published when both it and its object are Public. A child of an assembly is only published when its parent is Public. Stories and attachments follow the same rule: they are only published when both they and their object are Public.
 
 **Rights.** Rights statements are picked from a short list seeded with the six Creative Commons licences, CC0, Public Domain Mark, "All rights reserved" and "Copyright undetermined". Rights attach to media; object descriptions take a site wide default licence. The website prints the licence and attribution under every image.
 
@@ -125,7 +128,7 @@ The dashboard shows four cards, and every task is at most three clicks away: Car
 | Locations | Locations in use | Objects in the default Intake location | Move objects | Location tree with object counts; click a location to see its contents |
 | Media and publishing | Public objects on the website | Public objects with no image or no rights statement | Publish site | Media library, rights, website preview, API settings |
 
-**Record page.** One page per object with tabs: Summary (core fields, condition, labelled custom fields, collection group and primary image), Media (upload, drag to reorder, star to set primary), Location (current place, Move button, history), History (procedure events and the full change log), Attachments (documents with PDF preview), Valuations, and Parts (child objects, only shown for assemblies).
+**Record page.** One page per object with tabs: Summary (core fields, condition, labelled custom fields, collection group and primary image), Media (upload, drag to reorder, star to set primary), Location (current place, Move button, history), History (procedure events and the full change log), Attachments (documents with PDF preview), Stories, Valuations, and Parts (child objects, only shown for assemblies).
 
 **Lists, bulk actions and printing.** Every list supports search, filters and selecting many rows to change visibility, location or collection group in one step. Every object record has a print friendly view, and any list can be exported to CSV.
 
@@ -247,7 +250,7 @@ The switches only control what is exposed publicly; staff features (objects, med
 
 - Served live by the same app under the site root (staff app under `/admin`), so changes appear as soon as a record is saved. No separate build step for users to remember.
 - Live is the decided approach. A later, optional "Export static site" button could produce a zip of HTML and images for collections that must host on existing council web space.
-- Pages: home (featured objects chosen by staff), browse with filters (object type, material, subject tag, maker, date range, collection group, location on display), collection group pages, search, object detail (images, description, licence, credit line, custom fields marked for the website, "currently on display at" when the location is marked public), and an About page edited in Settings.
+- Pages: home (featured objects chosen by staff), browse with filters (object type, material, subject tag, maker, date range, collection group, location on display), collection group pages, a Stories page listing published stories, search, object detail (images, description, licence, credit line, custom fields marked for the website, published stories, "currently on display at" when the location is marked public), and an About page edited in Settings.
 - Branding (name, logos, header and accent colours, footer text) comes from the shared Branding settings described in the UX section, with light and dark mode and a responsive layout. One clean theme, branded per organisation, not a theme marketplace.
 - Each object page has a stable URL based on its number, Open Graph tags for sharing, and schema.org markup for search engines.
 
@@ -255,7 +258,7 @@ The switches only control what is exposed publicly; staff features (objects, med
 
 - Off by default; turned on in Settings, Features (see Feature switches above).
 - Read only REST JSON: `GET /api/v1/objects` (paged, filterable, searchable), `GET /api/v1/objects/{number}`, `GET /api/v1/locations` (public display locations only).
-- Each object includes its rights statement and image URLs for each derivative. An OpenAPI description is published at `/api/v1/openapi.json`.
+- Each object includes its rights statement, image URLs for each derivative, and its published stories (as Markdown and HTML). An OpenAPI description is published at `/api/v1/openapi.json`.
 - Basic rate limiting per IP; optional API keys if a collection wants to know who is using it.
 - Later options: IIIF image and presentation manifests, and an export suited to aggregators such as Trove (Australian assumption; contribution route to be confirmed).
 
@@ -317,6 +320,7 @@ Every design question raised has been answered; the table records each decision,
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
+| Stories | Zero to many stories per object, rich text edited in the UI, saved as Markdown, published as HTML when Public. |
 
 **Assumptions**
 
