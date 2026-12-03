@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allStories, objectUrl, plainText, storyImage, summary, url } from '../../lib/data';
+---
+<Base title="Stories" description="Memories, oral history and research about objects in the collection.">
+	<h1>Stories</h1>
+	<p class="lead">Memories, oral history and research about objects in the collection.</p>
+	{allStories.length === 0 ? (
+		<p>There are no stories to show yet. <a href={url('/objects/')}>Browse all objects</a>.</p>
+	) : (
+		<ul class="story-list">
+			{allStories.map(({ story, object }) => {
+				const img = storyImage(object, story);
+				return (
+					<li class="story-card">
+						<a href={`${objectUrl(object.number)}#story-${story.id}`}>
+							<div class="thumb">{img ? <img src={url(img.thumb)} alt="" loading="lazy" /> : <span>{object.title}</span>}</div>
+							<div class="card-body">
+								<span class="card-title">{story.title}</span>
+								<span class="card-meta">About {object.title}</span>
+								{story.storyteller && <span class="card-meta">{story.storyteller}</span>}
+								<span class="story-excerpt">{summary(plainText(story.body), 200)}</span>
+							</div>
+						</a>
+					</li>
+				);
+			})}
+		</ul>
+	)}
+</Base>

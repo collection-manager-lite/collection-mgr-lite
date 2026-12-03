@@ -19,7 +19,8 @@ export function withToast(opts: { onSuccess?: () => void; setBusy?: (b: boolean)
 			} else if (result.type === 'error') {
 				toast.error('Something went wrong on the server.');
 			}
-			await update({ reset: false });
+			// Stay on this address (for example ?tab=media) rather than the action's own URL.
+			await update({ reset: false, navigate: false });
 		};
 	};
 }

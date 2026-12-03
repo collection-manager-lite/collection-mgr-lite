@@ -26,6 +26,25 @@ export interface SiteImage {
 	original: string | null;
 	licence: Licence | null;
 }
+export interface SiteStory {
+	id: number;
+	title: string;
+	body: string;
+	storyteller: string | null;
+	imageId: number | null;
+	date: string;
+}
+export interface SiteAttachment {
+	id: number;
+	title: string;
+	description: string | null;
+	url: string;
+	filename: string;
+	type: string;
+	size: string;
+	pages: number | null;
+	preview: string | null;
+}
 export interface SiteObject {
 	number: string;
 	accessionNumber: string | null;
@@ -49,6 +68,8 @@ export interface SiteObject {
 	onDisplayAt: string | null;
 	custom: { label: string; value: string }[];
 	images: SiteImage[];
+	stories: SiteStory[];
+	attachments: SiteAttachment[];
 	updatedAt: string;
 }
 export interface SiteGroup {
@@ -84,6 +105,11 @@ export interface SiteData {
 
 const file = resolve(process.env.SITE_DATA_FILE || 'sample-data.json');
 export const data: SiteData = JSON.parse(readFileSync(file, 'utf8'));
+// Snapshots from before stories and attachments existed have neither.
+for (const o of data.objects) {
+	o.stories ??= [];
+	o.attachments ??= [];
+}
 export const site = data.site;
 
 export const objectByNumber = new Map(data.objects.map((o) => [o.number, o]));
@@ -150,6 +176,26 @@ export const primaryImage = (o: SiteObject) => o.images[0] ?? null;
 export function licenceText(l: Licence | null): string {
 	if (!l) return '';
 	return l.code && l.code !== l.label ? `${l.label} (${l.code})` : l.label;
+}
+
+/** Every published story with its object, newest object order kept. */
+export const allStories = data.objects.flatMap((o) => o.stories.map((story) => ({ story, object: o })));
+
+/** The story's chosen image, or else the object's primary image. */
+export function storyImage(o: SiteObject, st: SiteStory): SiteImage | null {
+	return (st.imageId ? o.images.find((i) => i.id === st.imageId) : null) ?? o.images[0] ?? null;
+}
+
+/** Plain text of a Markdown story, for summaries. */
+export function plainText(md: string): string {
+	return md
+		.replace(/^#+\s*/gm, '')
+		.replace(/^>\s?/gm, '')
+		.replace(/^\s*([-*+]|\d+\.)\s+/gm, '')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/[*_`]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
 }
 
 /** Sorted unique values for filters. */

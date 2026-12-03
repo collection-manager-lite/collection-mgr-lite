@@ -36,7 +36,14 @@
 		exit: 'Exited',
 		'exit-reverse': 'Exit reversed',
 		import: 'Imported from CSV',
-		'import-undo': 'Import undone'
+		'import-undo': 'Import undone',
+		retire: 'Retired',
+		reorder: 'Order changed'
+	};
+	const TABLE: Record<string, string> = { story: 'Story', attachment: 'Attachment' };
+	const actionLabel = (table: string, action: string) => {
+		const a = ACTION[action] ?? action;
+		return TABLE[table] ? `${TABLE[table]}: ${a.toLowerCase()}` : a;
 	};
 	const FIELD: Record<string, string> = {
 		objectTypeId: 'Object type',
@@ -50,7 +57,9 @@
 		currentLocationId: 'Location',
 		collectionGroupId: 'Collection group',
 		parentId: 'Part of',
-		restrictedReasonId: 'Restricted reason'
+		restrictedReasonId: 'Restricted reason',
+		featuredMediaId: 'Featured image',
+		storyteller: 'Told by'
 	};
 	const label = (k: string) => FIELD[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ (\d)/, ' $1');
 	const show = (v: unknown) => (v === null || v === undefined || v === '' ? 'empty' : Array.isArray(v) ? v.join(', ') || 'empty' : String(v));
@@ -79,7 +88,7 @@
 		<ol class="divide-y">
 			{#each data.changes as c (c.id)}
 				<li class="px-5 py-3 text-sm">
-					<p class="font-medium">{ACTION[c.action] ?? c.action}</p>
+					<p class="font-medium">{actionLabel(c.table, c.action)}</p>
 					<p class="text-muted-foreground">{c.firstName ? `${c.firstName} ${c.lastName}` : 'System'}, {fmt(c.at)}</p>
 					{#if c.changes && typeof c.changes === 'object'}
 						<ul class="mt-1 grid gap-0.5 text-xs">

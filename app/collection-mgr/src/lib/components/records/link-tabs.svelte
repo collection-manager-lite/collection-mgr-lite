@@ -15,9 +15,10 @@
 </script>
 
 <Tabs.Root {value} onValueChange={change}>
-	<Tabs.List variant="line" class="flex-wrap">
+	<!-- On narrow screens the tabs scroll sideways instead of wrapping over the page. -->
+	<Tabs.List variant="line" class="max-w-full justify-start overflow-x-auto overflow-y-hidden">
 		{#each items as item (item.value)}
-			<Tabs.Trigger value={item.value}>{item.label}</Tabs.Trigger>
+			<Tabs.Trigger value={item.value} class="flex-none">{item.label}</Tabs.Trigger>
 		{/each}
 	</Tabs.List>
 </Tabs.Root>

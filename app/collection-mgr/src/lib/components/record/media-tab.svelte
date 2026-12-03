@@ -63,7 +63,7 @@
 
 	<div class="flex items-center justify-end gap-2 text-sm">
 		<label class="flex items-center gap-2">
-			<Switch checked={data.showRetiredMedia} onCheckedChange={(v) => goto(v ? '?tab=media&retired=1' : '?tab=media', { replace: true, reset: false })} aria-label="Show retired files" />
+			<Switch checked={data.showRetired} onCheckedChange={(v) => goto(v ? '?tab=media&retired=1' : '?tab=media', { replace: true, reset: false })} aria-label="Show retired files" />
 			Show retired
 		</label>
 	</div>

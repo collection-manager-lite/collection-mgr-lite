@@ -22,10 +22,12 @@ Only records that are safe to share:
 - Objects that are **Accessioned** and **Public**. Parts of an assembly only show when the whole object is Public too.
 - Images that are **Public** on a Public object, in the sizes from [Media sizes](help:settings-media-sizes). Originals only when Media sizes allows it.
 - Collections that are **Public**.
+- Stories that are **Public** on a Public object, on the object's page and on a **Stories** page (the menu shows Stories only when there is at least one). See [Stories](help:object-stories).
+- Attachments that are **Public** on a Public object, as downloads on the object's page. See [Attachments](help:object-attachments).
 - "Currently on display at" for objects in a location marked as a public display.
 - Custom fields an Admin has labelled and ticked **Show on website**.
 
-Never published: Private and Restricted records, valuations, people's contact details, entry and acquisition notes, condition notes and storage locations.
+Never published: Private and Restricted records, valuations, people's contact details, entry and acquisition notes, condition notes, story source notes and storage locations.
 
 ## Preview before going live
 

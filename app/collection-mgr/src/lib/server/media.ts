@@ -72,7 +72,7 @@ export async function uploadMedia(objectId: number, files: File[], userId: strin
 	const real = files.filter((f) => f && f.size > 0);
 	if (!real.length) throw new MediaRuleError('Choose at least one file.');
 	for (const f of real) {
-		if (!kindOf(f.type)) throw new MediaRuleError(`${f.name} is not an image, audio or video file this app can store. Documents go in Attachments (coming soon).`);
+		if (!kindOf(f.type)) throw new MediaRuleError(`${f.name} is not an image, audio or video file this app can store. Documents go on the Attachments tab.`);
 		if (f.size > uploadLimitMb * 1024 * 1024) throw new MediaRuleError(`${f.name} is larger than the ${uploadLimitMb} MB limit set in Settings.`);
 	}
 	const [{ hasPrimary }] = await db()

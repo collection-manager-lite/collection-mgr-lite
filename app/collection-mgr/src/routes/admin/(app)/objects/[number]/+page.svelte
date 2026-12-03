@@ -5,6 +5,8 @@
 	import HistoryTab from '#lib/components/record/history-tab.svelte';
 	import LocationTab from '#lib/components/record/location-tab.svelte';
 	import MediaTab from '#lib/components/record/media-tab.svelte';
+	import StoriesTab from '#lib/components/record/stories-tab.svelte';
+	import AttachmentsTab from '#lib/components/record/attachments-tab.svelte';
 	import PartsTab from '#lib/components/record/parts-tab.svelte';
 	import SummaryTab from '#lib/components/record/summary-tab.svelte';
 	import ValuationsTab from '#lib/components/record/valuations-tab.svelte';
@@ -59,6 +61,8 @@
 	const tabs = $derived([
 		{ value: 'summary', label: 'Summary' },
 		{ value: 'media', label: `Media (${data.media.filter((m) => m.active).length})` },
+		{ value: 'stories', label: `Stories (${data.stories.filter((x) => x.active).length})` },
+		{ value: 'attachments', label: `Attachments (${data.attachments.filter((x) => x.active).length})` },
 		{ value: 'location', label: 'Location' },
 		{ value: 'history', label: 'History' },
 		{ value: 'valuations', label: `Valuations (${data.valuations.filter((v) => v.active).length})` },
@@ -159,6 +163,10 @@
 
 {#if data.tab === 'media'}
 	<MediaTab {data} {readOnly} />
+{:else if data.tab === 'stories'}
+	<StoriesTab {data} {readOnly} />
+{:else if data.tab === 'attachments'}
+	<AttachmentsTab {data} {readOnly} />
 {:else if data.tab === 'location'}
 	<LocationTab {data} {readOnly} />
 {:else if data.tab === 'history'}

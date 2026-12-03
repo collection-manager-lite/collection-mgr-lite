@@ -31,6 +31,11 @@ ENV APP_VERSION=${APP_VERSION} \
     MEDIA_DIR=/data/media \
     PORT=3000
 
+# poppler-utils makes the first page preview of PDF attachments (pdftoppm, pdfinfo).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends poppler-utils \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
 RUN useradd --system --home-dir /opt/cml --shell /usr/sbin/nologin cml

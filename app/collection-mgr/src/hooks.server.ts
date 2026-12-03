@@ -4,6 +4,7 @@ import { getSetting } from '#lib/server/settings.ts';
 import { error, redirect } from '@sveltejs/kit';
 import { startJobs } from '#lib/server/jobs.ts';
 import { sweepPendingDerivatives } from '#lib/server/media.ts';
+import { sweepPendingPreviews } from '#lib/server/attachments.ts';
 import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
@@ -85,7 +86,10 @@ export const init: ServerInit = async () => {
 	if (building) return;
 	void startJobs()
 		.then(async (b) => {
-			if (b) await sweepPendingDerivatives();
+			if (b) {
+				await sweepPendingDerivatives();
+				await sweepPendingPreviews();
+			}
 			await recoverSite();
 			startAutoPublish();
 		})

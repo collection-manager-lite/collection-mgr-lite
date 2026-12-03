@@ -89,7 +89,7 @@
 			} else if (result.type === 'failure') {
 				toast.error((result.data as { error?: string } | undefined)?.error ?? 'That did not work.');
 			}
-			await update({ reset: false });
+			await update({ reset: false, navigate: false });
 		};
 	};
 </script>

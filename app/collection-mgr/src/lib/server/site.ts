@@ -35,7 +35,7 @@ const b = schema.siteBuild;
 export class SiteRuleError extends Error {}
 
 /** Tables whose changes can alter the website. */
-const SITE_TABLES = ['object', 'media', 'collection_group', 'rights', 'location', 'lookup'];
+const SITE_TABLES = ['object', 'media', 'story', 'attachment', 'collection_group', 'rights', 'location', 'lookup'];
 const SITE_SETTINGS = ['branding', 'website', 'customFields', 'licensing', 'regional', 'mediaSizes'];
 
 // ---------------------------------------------------------------------------

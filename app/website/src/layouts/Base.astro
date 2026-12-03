@@ -5,7 +5,7 @@
  * and is written into the site data at each publish.
  */
 import '../styles/site.css';
-import { readableOn, site, url, licenceText } from '../lib/data';
+import { allStories, readableOn, site, url, licenceText } from '../lib/data';
 
 interface Props {
 	title?: string;
@@ -23,6 +23,7 @@ const path = Astro.url.pathname;
 const nav = [
 	{ href: url('/objects/'), label: 'Objects' },
 	{ href: url('/collections/'), label: 'Collections' },
+	...(allStories.length ? [{ href: url('/stories/'), label: 'Stories' }] : []),
 	{ href: url('/search/'), label: 'Search' },
 	...(site.aboutText ? [{ href: url('/about/'), label: site.aboutTitle }] : [])
 ];

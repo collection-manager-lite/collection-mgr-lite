@@ -36,6 +36,20 @@
       "when": 1796294635816,
       "tag": "0004_public_view",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796297361134,
+      "tag": "0005_stories_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796297367055,
+      "tag": "0006_public_stories_attachments",
+      "breakpoints": true
     }
   ]
 }

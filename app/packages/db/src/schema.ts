@@ -7,6 +7,7 @@
  * media, rights statements and valuations.
  * Phase 2: website builds (publish history) and the public view (see
  * migrations/0004_public_view.sql), object exit and CSV import batches.
+ * Phase 2 also adds stories and attachments (public views in 0006).
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -575,3 +576,77 @@ export const importBatch = pgTable('import_batch', {
 	undoneAt: timestamp('undone_at', { withTimezone: true }),
 	undoneBy: text('undone_by').references(() => user.id)
 });
+
+// ---------------------------------------------------------------------------
+// Phase 2: stories and attachments
+// ---------------------------------------------------------------------------
+
+/**
+ * Stories about an object (zero to many): memories, oral history notes or
+ * research. The body is Markdown. Published only when the story and its
+ * object are both Public.
+ */
+export const story = pgTable(
+	'story',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		title: text('title').notNull(),
+		body: text('body').notNull().default(''),
+		/** Storyteller or credit, for example "As told by the donor's granddaughter". */
+		storyteller: text('storyteller'),
+		sourceNote: text('source_note'),
+		featuredMediaId: integer('featured_media_id').references(() => media.id),
+		sortOrder: integer('sort_order').notNull().default(0),
+		visibility: visibilityEnum('visibility').notNull().default('private'),
+		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('story_object_idx').on(t.objectId, t.sortOrder),
+		check('story_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
+	]
+);
+
+/**
+ * Documents linked to an object (zero to many), such as deeds of gift,
+ * receipts or condition reports. Kept apart from media: never the primary
+ * image and never resized. PDFs get a first page preview image.
+ */
+export const attachment = pgTable(
+	'attachment',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		title: text('title').notNull(),
+		description: text('description'),
+		originalFilename: text('original_filename').notNull(),
+		/** Path relative to the media folder. */
+		path: text('path').notNull(),
+		mime: text('mime').notNull(),
+		size: bigint('size', { mode: 'number' }).notNull(),
+		checksum: text('checksum').notNull(),
+		/** First page image for PDFs, relative to the media folder. */
+		previewPath: text('preview_path'),
+		previewStatus: derivativeStatusEnum('preview_status').notNull().default('none'),
+		pageCount: integer('page_count'),
+		sortOrder: integer('sort_order').notNull().default(0),
+		visibility: visibilityEnum('visibility').notNull().default('private'),
+		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('attachment_object_idx').on(t.objectId, t.sortOrder),
+		check('attachment_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
+	]
+);

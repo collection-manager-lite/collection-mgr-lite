@@ -11,10 +11,12 @@ Open any object from a list or the search box at the top to see its record. The 
 
 - **Summary:** the core record, how it came in, and any custom fields.
 - **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
+- **Stories:** memories, oral history and research, written in a simple editor and shared on the website when Public. See [Stories](help:object-stories).
+- **Attachments:** documents such as deeds of gift and condition reports, with a built in PDF viewer. See [Attachments](help:object-attachments).
 - **Location:** the current location and the full location history.
 - **Parts:** the parts that make up this object, if it is an assembly.
 - **Valuations:** staff only, never shown publicly. Older valuations stay in the list when a new one is added.
-- **History:** procedures (entry, review, decision, accession) and the change log of every field edit, with who made it.
+- **History:** procedures (entry, review, decision, accession) and the change log of every field edit, story and attachment change, with who made it.
 
 ## Actions
 

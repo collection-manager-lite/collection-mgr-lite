@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ObjectCard from '../../components/ObjectCard.astro';
-import { data, groupById, groupUrl, licenceText, objectByNumber, objectUrl, paragraphs, site, summary, url, type SiteObject } from '../../lib/data';
+import { data, groupById, groupUrl, licenceText, markdown, objectByNumber, objectUrl, paragraphs, site, summary, url, type SiteObject } from '../../lib/data';
 
 export function getStaticPaths() {
 	return data.objects.map((o) => ({ params: { number: o.number }, props: { object: o } }));
@@ -118,6 +118,46 @@ const jsonLd = {
 			</span>
 		</div>
 	</article>
+	{o.stories.length > 0 && (
+		<section class="stories" aria-labelledby="stories-heading" data-pagefind-body>
+			<h2 id="stories-heading">{o.stories.length === 1 ? 'Story' : 'Stories'}</h2>
+			{o.stories.map((st) => {
+				const img = st.imageId ? o.images.find((i) => i.id === st.imageId) : null;
+				return (
+					<article class="story" id={`story-${st.id}`}>
+						<h3>{st.title}</h3>
+						{st.storyteller && <p class="storyteller">{st.storyteller}</p>}
+						{img && (
+							<figure class="story-figure">
+								<img src={url(img.medium)} alt={img.alt} width={img.width ?? undefined} height={img.height ?? undefined} loading="lazy" />
+								{img.caption && <figcaption>{img.caption}</figcaption>}
+							</figure>
+						)}
+						<div class="prose" set:html={markdown(st.body)} />
+					</article>
+				);
+			})}
+		</section>
+	)}
+	{o.attachments.length > 0 && (
+		<section class="documents" aria-labelledby="documents-heading">
+			<h2 id="documents-heading">Documents</h2>
+			<ul class="doc-list">
+				{o.attachments.map((d) => (
+					<li class="doc">
+						<a class="doc-thumb" href={url(d.url)} aria-hidden="true" tabindex="-1">
+							{d.preview ? <img src={url(d.preview)} alt="" loading="lazy" /> : <span>{d.filename.split('.').pop()?.toUpperCase()}</span>}
+						</a>
+						<div>
+							<a class="doc-title" href={url(d.url)} download={d.filename}>{d.title}</a>
+							<p class="doc-meta">{[d.type, d.size, d.pages ? `${d.pages} ${d.pages === 1 ? 'page' : 'pages'}` : null].filter(Boolean).join(' · ')}</p>
+							{d.description && <p class="doc-desc">{d.description}</p>}
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
 	{parts.length > 0 && (
 		<section>
 			<h2>Parts of this object</h2>

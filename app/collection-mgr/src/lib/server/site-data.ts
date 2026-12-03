@@ -1,7 +1,8 @@
 /**
  * The website snapshot: everything the Astro build needs, read only from the
  * public view (public_object, public_media, public_collection_group,
- * public_location; see migration 0004). Nothing here may read the base tables
+ * public_location; see migration 0004; public_story and public_attachment,
+ * see migration 0006). Nothing here may read the base tables
  * for collection data, so Private and Restricted records, valuations, contact
  * details and staff notes can never reach the website.
  *
@@ -12,6 +13,7 @@ import { sql } from 'drizzle-orm';
 import { extname } from 'node:path';
 import { formatDay, type DateFormat } from '#lib/format.ts';
 import { describeSize, type Units } from '#lib/units.ts';
+import { typeLabel } from './attachments';
 import { db, schema } from './db';
 import { getSettings } from './settings';
 import { eq } from 'drizzle-orm';
@@ -53,7 +55,33 @@ export interface SiteObject {
 	onDisplayAt: string | null;
 	custom: { label: string; value: string }[];
 	images: SiteImage[];
+	stories: SiteStory[];
+	attachments: SiteAttachment[];
 	updatedAt: string;
+}
+
+export interface SiteStory {
+	id: number;
+	title: string;
+	/** Markdown; the website renders it with raw HTML escaped. */
+	body: string;
+	storyteller: string | null;
+	/** Id of one of the object's public images, if one was chosen and is public. */
+	imageId: number | null;
+	date: string;
+}
+
+export interface SiteAttachment {
+	id: number;
+	title: string;
+	description: string | null;
+	/** Site relative URL of the file, for example /files/7/deed-of-gift.pdf */
+	url: string;
+	filename: string;
+	type: string;
+	size: string;
+	pages: number | null;
+	preview: string | null;
 }
 
 export interface SiteGroup {
@@ -94,6 +122,26 @@ export interface SiteFile {
 }
 
 type Row = Record<string, unknown>;
+
+/** File names on the website: letters, digits, dot, dash and underscore only. */
+function safeName(name: string) {
+	const ext = extname(name).toLowerCase();
+	const base =
+		name
+			.slice(0, name.length - extname(name).length)
+			.normalize('NFKD')
+			.replace(/[^\w.-]+/g, '-')
+			.replace(/-+/g, '-')
+			.replace(/^[-.]+|[-.]+$/g, '')
+			.toLowerCase()
+			.slice(0, 80) || 'document';
+	return base + ext.replace(/[^.\w]/g, '');
+}
+
+function humanSize(bytes: number) {
+	if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+	return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
 const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
@@ -112,6 +160,8 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 	const objectRows = (await db().execute(sql`SELECT * FROM public_object ORDER BY accession_sort_key NULLS LAST, object_number`)) as unknown as Row[];
 	const mediaRows = (await db().execute(sql`SELECT * FROM public_media ORDER BY object_id, is_primary DESC, sort_order, id`)) as unknown as Row[];
 	const groupRows = (await db().execute(sql`SELECT * FROM public_collection_group ORDER BY name`)) as unknown as Row[];
+	const storyRows = (await db().execute(sql`SELECT * FROM public_story ORDER BY object_id, sort_order, id`)) as unknown as Row[];
+	const attachmentRows = (await db().execute(sql`SELECT * FROM public_attachment ORDER BY object_id, sort_order, id`)) as unknown as Row[];
 
 	const numberById = new Map<number, string>(objectRows.map((r) => [Number(r.id), String(r.object_number)]));
 	const files: SiteFile[] = [];
@@ -141,6 +191,46 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 			licence: m.rights_label ? { label: String(m.rights_label), code: s(m.rights_code), url: s(m.rights_url), holder: s(m.rights_holder) } : null
 		});
 		imagesByObject.set(Number(m.object_id), list);
+	}
+
+	const storiesByObject = new Map<number, SiteStory[]>();
+	for (const r of storyRows) {
+		const list = storiesByObject.get(Number(r.object_id)) ?? [];
+		list.push({
+			id: Number(r.id),
+			title: String(r.title),
+			body: String(r.body ?? ''),
+			storyteller: s(r.storyteller),
+			imageId: n(r.featured_media_id),
+			date: formatDay(new Date(String(r.created_at)).toISOString().slice(0, 10), dateFormat)
+		});
+		storiesByObject.set(Number(r.object_id), list);
+	}
+
+	const attachmentsByObject = new Map<number, SiteAttachment[]>();
+	for (const r of attachmentRows) {
+		const id = Number(r.id);
+		const filename = String(r.original_filename);
+		const url = `/files/${id}/${safeName(filename)}`;
+		files.push({ from: String(r.path), to: url.slice(1) });
+		let preview: string | null = null;
+		if (r.preview_path) {
+			preview = `/files/${id}/preview.webp`;
+			files.push({ from: String(r.preview_path), to: preview.slice(1) });
+		}
+		const list = attachmentsByObject.get(Number(r.object_id)) ?? [];
+		list.push({
+			id,
+			title: String(r.title),
+			description: s(r.description),
+			url,
+			filename,
+			type: typeLabel(filename),
+			size: humanSize(Number(r.size)),
+			pages: n(r.page_count),
+			preview
+		});
+		attachmentsByObject.set(Number(r.object_id), list);
 	}
 
 	const customDefs = [
@@ -186,6 +276,8 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 			onDisplayAt: website.showDisplayLocation ? s(r.display_location_name) : null,
 			custom,
 			images: imagesByObject.get(id) ?? [],
+			stories: storiesByObject.get(id) ?? [],
+			attachments: attachmentsByObject.get(id) ?? [],
 			updatedAt: new Date(String(r.updated_at)).toISOString()
 		};
 	});

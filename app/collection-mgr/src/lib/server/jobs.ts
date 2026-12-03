@@ -12,7 +12,8 @@ import { config } from './env';
 export const QUEUE_DERIVATIVES = 'media-derivatives';
 export const QUEUE_PUBLISH = 'site-publish';
 export const QUEUE_IMPORT = 'csv-import';
-const QUEUES = [QUEUE_DERIVATIVES, QUEUE_PUBLISH, QUEUE_IMPORT];
+export const QUEUE_ATTACHMENT_PREVIEW = 'attachment-preview';
+const QUEUES = [QUEUE_DERIVATIVES, QUEUE_PUBLISH, QUEUE_IMPORT, QUEUE_ATTACHMENT_PREVIEW];
 
 let boss: PgBoss | null = null;
 let starting: Promise<PgBoss | null> | null = null;
@@ -49,7 +50,7 @@ export async function startJobs(): Promise<PgBoss | null> {
 			await b.start();
 			for (const q of QUEUES) {
 				// Publishing and imports are not retried automatically: a failure is shown to the person, who can run it again.
-				const retry = q === QUEUE_DERIVATIVES ? { retryLimit: 3, retryDelay: 30, retryBackoff: true } : { retryLimit: 0 };
+				const retry = q === QUEUE_DERIVATIVES || q === QUEUE_ATTACHMENT_PREVIEW ? { retryLimit: 3, retryDelay: 30, retryBackoff: true } : { retryLimit: 0 };
 				await b.createQueue(q, retry).catch(() => {});
 				await b.work(q, { batchSize: 1 }, async (jobs) => {
 					for (const job of jobs) await handlers[q]?.(job.data);

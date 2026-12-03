@@ -19,11 +19,16 @@
   },
   "dependencies": {
     "@cml/db": "*",
+    "@tiptap/core": "^3.34.0",
+    "@tiptap/markdown": "^3.34.0",
+    "@tiptap/pm": "^3.34.0",
+    "@tiptap/starter-kit": "^3.34.0",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "marked": "^18.4.0",
     "nodemailer": "^10.6.3",
     "pagefind": "^1.6.0",
+    "pdfjs-dist": "^6.5.438",
     "pg-boss": "^12.40.1",
     "sharp": "^0.35.6",
     "yazl": "^3.3.1"

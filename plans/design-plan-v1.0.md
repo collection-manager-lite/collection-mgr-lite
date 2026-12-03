@@ -353,6 +353,9 @@ Every design question raised has been answered; the table records each decision,
 | Object exit (Phase 2) | Two steps (start, then complete), with cancel and Admin reverse; parts move with their whole. |
 | Import undo (Phase 2) | Undo marks imported objects Deleted and frees their accession numbers. |
 | CSV export (Phase 2) | Export follows the Objects list filters and uses the import template columns; valuations excluded. |
+| Stories (Phase 2) | Built as a Stories tab with a Tiptap editor saving Markdown, an "As told by" line, an optional featured image from the object's images and a staff only source note. The website shows them on the object page and on a Stories page whose cards link to the story on the object page. |
+| Attachments (Phase 2) | Built as an Attachments tab. Accepted types: PDF, Word, OpenDocument, RTF, text, Markdown, spreadsheets, slides and scanned images. PDFs get a first page preview (poppler) and open in a pdf.js viewer; other types download. Public attachments on Public objects are downloads on the object page. |
+| Stories and attachments in the API | Planned with the open API in Phase 3; the public views they will read already exist. |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |

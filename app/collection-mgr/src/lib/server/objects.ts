@@ -783,6 +783,7 @@ export async function objectChangeLog(id: number) {
 		.select({
 			id: schema.auditLog.id,
 			at: schema.auditLog.at,
+			table: schema.auditLog.tableName,
 			action: schema.auditLog.action,
 			changes: schema.auditLog.changes,
 			note: schema.auditLog.note,
@@ -791,7 +792,14 @@ export async function objectChangeLog(id: number) {
 		})
 		.from(schema.auditLog)
 		.leftJoin(schema.user, eq(schema.user.id, schema.auditLog.userId))
-		.where(and(eq(schema.auditLog.tableName, 'object'), eq(schema.auditLog.recordId, String(id))))
+		.where(
+			or(
+				and(eq(schema.auditLog.tableName, 'object'), eq(schema.auditLog.recordId, String(id))),
+				// Stories and attachments belong to the object, so their changes show here too.
+				sql`(${schema.auditLog.tableName} = 'story' AND ${schema.auditLog.recordId} IN (SELECT id::text FROM ${schema.story} WHERE object_id = ${id}))`,
+				sql`(${schema.auditLog.tableName} = 'attachment' AND ${schema.auditLog.recordId} IN (SELECT id::text FROM ${schema.attachment} WHERE object_id = ${id}))`
+			)
+		)
 		.orderBy(desc(schema.auditLog.id))
 		.limit(200);
 }

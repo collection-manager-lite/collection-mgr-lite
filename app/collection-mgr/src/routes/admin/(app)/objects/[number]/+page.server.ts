@@ -25,13 +25,23 @@ import {
 	startReview
 } from '#lib/server/objects.ts';
 import { cancelExit, completeExit, reverseExit, startExit } from '#lib/server/exits.ts';
+import { addStory, moveStory, setStoryActive, storiesForObject, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
+import {
+	ATTACHMENT_ACCEPT,
+	AttachmentRuleError,
+	attachmentsForObject,
+	queuePreview,
+	setAttachmentActive,
+	updateAttachment,
+	uploadAttachments
+} from '#lib/server/attachments.ts';
 import { formContext, ids, optDate, optInt, optNum, optStr, str } from '#lib/server/page-data.ts';
 import { db, schema } from '#lib/server/db.ts';
 import { todayIn } from '#lib/format.ts';
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-const TABS = ['summary', 'media', 'location', 'history', 'valuations', 'parts'] as const;
+const TABS = ['summary', 'media', 'stories', 'attachments', 'location', 'history', 'valuations', 'parts'] as const;
 
 export async function load({ params, url }) {
 	const rec = await getObjectByNumber(params.number);
@@ -39,12 +49,15 @@ export async function load({ params, url }) {
 	const t = url.searchParams.get('tab');
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
-	const [ctx, media, moves, valuations, changes] = await Promise.all([
+	const retired = url.searchParams.get('retired') === '1';
+	const [ctx, media, moves, valuations, changes, stories, attachments] = await Promise.all([
 		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
-		mediaForObject(id, url.searchParams.get('retired') === '1'),
+		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
 		valuationsFor(id),
-		tab === 'history' ? objectChangeLog(id) : Promise.resolve([])
+		tab === 'history' ? objectChangeLog(id) : Promise.resolve([]),
+		storiesForObject(id, retired && tab === 'stories'),
+		attachmentsForObject(id, retired && tab === 'attachments')
 	]);
 	return {
 		...rec,
@@ -54,10 +67,13 @@ export async function load({ params, url }) {
 		moves,
 		valuations,
 		changes,
+		stories,
+		attachments,
 		accept: ACCEPT,
+		attachmentAccept: ATTACHMENT_ACCEPT,
 		valuationTypes: VALUATION_TYPES,
 		today: todayIn(ctx.display.timeZone),
-		showRetiredMedia: url.searchParams.get('retired') === '1'
+		showRetired: retired
 	};
 }
 
@@ -72,7 +88,14 @@ async function run(fn: () => Promise<string | void>) {
 		const ok = await fn();
 		return { ok: ok || 'Saved.' };
 	} catch (err) {
-		if (err instanceof ObjectRuleError || err instanceof MediaRuleError || err instanceof CatalogueRuleError) return fail(400, { error: err.message });
+		if (
+			err instanceof ObjectRuleError ||
+			err instanceof MediaRuleError ||
+			err instanceof CatalogueRuleError ||
+			err instanceof StoryRuleError ||
+			err instanceof AttachmentRuleError
+		)
+			return fail(400, { error: err.message });
 		throw err;
 	}
 }
@@ -90,7 +113,98 @@ async function mediaOf(event: RequestEvent<{ number: string }>, form: FormData) 
 	return mid!;
 }
 
+/** Story and attachment actions are checked to belong to this object. */
+async function childOf(event: RequestEvent<{ number: string }>, form: FormData, kind: 'story' | 'attachment') {
+	const oid = await objectId(event);
+	const field = kind === 'story' ? 'storyId' : 'attachmentId';
+	const cid = optInt(form, field);
+	const table = kind === 'story' ? schema.story : schema.attachment;
+	const [row] = cid ? await db().select({ objectId: table.objectId }).from(table).where(eq(table.id, cid)) : [];
+	if (!row || row.objectId !== oid) error(404, kind === 'story' ? 'Story not found.' : 'Attachment not found.');
+	return cid!;
+}
+
+function visibilityOf(form: FormData) {
+	const v = str(form, 'visibility');
+	return v === 'public' || v === 'restricted' ? v : 'private';
+}
+
+function storyInput(form: FormData): StoryInput {
+	return {
+		title: str(form, 'title'),
+		body: typeof form.get('body') === 'string' ? (form.get('body') as string) : '',
+		storyteller: optStr(form, 'storyteller'),
+		sourceNote: optStr(form, 'sourceNote'),
+		featuredMediaId: optInt(form, 'featuredMediaId'),
+		visibility: visibilityOf(form),
+		restrictedReasonId: optInt(form, 'restrictedReasonId')
+	};
+}
+
 export const actions = {
+	storySave: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const sid = optInt(form, 'storyId') ? await childOf(e, form, 'story') : null;
+		return run(async () => {
+			if (sid) {
+				await updateStory(sid, storyInput(form), e.locals.user!.id);
+				return 'Story saved.';
+			}
+			await addStory(id, storyInput(form), e.locals.user!.id);
+			return 'Story added.';
+		});
+	},
+	storyMove: async (e) => {
+		const form = await e.request.formData();
+		const sid = await childOf(e, form, 'story');
+		return run(async () => (await moveStory(sid, form.get('direction') === 'up' ? 'up' : 'down', e.locals.user!.id), 'Order changed.'));
+	},
+	storyRetire: async (e) => {
+		const form = await e.request.formData();
+		const sid = await childOf(e, form, 'story');
+		return run(async () => (await setStoryActive(sid, false, e.locals.user!.id), 'Story retired. Turn on Show retired to see or restore it.'));
+	},
+	storyRestore: async (e) => {
+		const form = await e.request.formData();
+		const sid = await childOf(e, form, 'story');
+		return run(async () => (await setStoryActive(sid, true, e.locals.user!.id), 'Story restored.'));
+	},
+	attachmentUpload: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		const files = form.getAll('files').filter((f): f is File => f instanceof File);
+		return run(async () => {
+			const created = await uploadAttachments(id, files, e.locals.user!.id);
+			return `${created.length} document${created.length === 1 ? '' : 's'} attached.`;
+		});
+	},
+	attachmentUpdate: async (e) => {
+		const form = await e.request.formData();
+		const aid = await childOf(e, form, 'attachment');
+		return run(() =>
+			updateAttachment(
+				aid,
+				{ title: str(form, 'title'), description: optStr(form, 'description'), visibility: visibilityOf(form), restrictedReasonId: optInt(form, 'restrictedReasonId') },
+				e.locals.user!.id
+			)
+		);
+	},
+	attachmentRetire: async (e) => {
+		const form = await e.request.formData();
+		const aid = await childOf(e, form, 'attachment');
+		return run(async () => (await setAttachmentActive(aid, false, e.locals.user!.id), 'Document retired. Turn on Show retired to see or restore it.'));
+	},
+	attachmentRestore: async (e) => {
+		const form = await e.request.formData();
+		const aid = await childOf(e, form, 'attachment');
+		return run(async () => (await setAttachmentActive(aid, true, e.locals.user!.id), 'Document restored.'));
+	},
+	attachmentPreview: async (e) => {
+		const form = await e.request.formData();
+		const aid = await childOf(e, form, 'attachment');
+		return run(async () => (await queuePreview(aid), 'Making the preview again.'));
+	},
 	startExit: async (e) => {
 		const form = await e.request.formData();
 		const id = await objectId(e);
