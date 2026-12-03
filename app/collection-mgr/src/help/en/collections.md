@@ -22,6 +22,8 @@ Choose **Edit** (or the group's name) in **Collections**. The page has the group
 
 An object can be in one group only. If an object is already in another group it shows **In** and that group's name, and adding it **moves** it to this group. Objects that have exited or were deleted are not offered.
 
+**Parts go with their whole.** Adding an assembly, such as a tea set, also adds all its parts, and removing it removes its parts too. This is the same wherever you change the group, including **Add to collection group** in **Objects**.
+
 You can also tick objects in **Objects** and choose **Add to collection group**, or choose the group when you edit a record or accession objects.
 
 ## Remove objects from a group

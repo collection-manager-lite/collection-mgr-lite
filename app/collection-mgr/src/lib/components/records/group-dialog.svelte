@@ -20,7 +20,7 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Add to a collection group</Dialog.Title>
-			<Dialog.Description>Groups hold objects that arrived together, such as a donated pottery collection. Add new groups in Collections.</Dialog.Description>
+			<Dialog.Description>Groups hold objects that arrived together, such as a donated pottery collection. Parts go with their whole. Add new groups in Collections.</Dialog.Description>
 		</Dialog.Header>
 		<form
 			method="POST"

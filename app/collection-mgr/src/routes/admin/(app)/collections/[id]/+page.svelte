@@ -78,6 +78,7 @@
 		</a>
 	{:else if id === 'title'}
 		<a href="/admin/objects/{r.objectNumber}" class="font-medium hover:underline">{r.title}</a>
+		{#if r.parts}<span class="text-xs text-muted-foreground"> Assembly, {r.parts} parts</span>{/if}
 		{#if r.parentId}<span class="text-xs text-muted-foreground"> Part</span>{/if}
 	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} />
 	{:else if id === 'visibility'}<VisibilityBadge value={r.visibility} />
@@ -139,7 +140,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-2 border-b p-4">
 			<div>
 				<h2 class="text-lg font-semibold">Objects in this collection</h2>
-				<p class={hint}>An object can be in one collection. Removing an object only takes it out of the collection; the object itself is kept.</p>
+				<p class={hint}>An object can be in one collection. Parts go with their whole. Removing an object only takes it out of the collection; the object itself is kept.</p>
 			</div>
 			<Button onclick={() => (addOpen = true)} disabled={!g.active} title={g.active ? undefined : 'Restore the collection before adding objects'}><Plus /> Add objects</Button>
 		</div>

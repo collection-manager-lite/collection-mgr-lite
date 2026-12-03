@@ -509,9 +509,28 @@ export async function setVisibility(ids: number[], visibility: Visibility, restr
 	return n;
 }
 
+/** The given objects plus all their parts (and parts of parts), skipping deleted ones. */
+export async function withParts(ids: number[]) {
+	let all = [...new Set(ids)];
+	let frontier = all;
+	while (frontier.length) {
+		const kids = await db()
+			.select({ id: o.id })
+			.from(o)
+			.where(and(inArray(o.parentId, frontier), ne(o.status, 'deleted')));
+		frontier = kids.map((k) => k.id).filter((k) => !all.includes(k));
+		all = all.concat(frontier);
+	}
+	return all;
+}
+
+/**
+ * Put objects in a collection group, or take them out (null). Parts always go with their
+ * whole, so an assembly is never split across groups. Returns how many records changed.
+ */
 export async function setCollectionGroup(ids: number[], groupId: number | null, userId: string) {
 	let n = 0;
-	for (const id of ids) {
+	for (const id of await withParts(ids)) {
 		try {
 			if (await updateObject(id, { collectionGroupId: groupId }, userId)) n++;
 		} catch (e) {

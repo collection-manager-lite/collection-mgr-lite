@@ -14,6 +14,7 @@
 		accessionNumber: string | null;
 		title: string;
 		primaryMediaId: number | null;
+		parts: number;
 		currentGroupId: number | null;
 		currentGroup: string | null;
 	}
@@ -80,7 +81,7 @@
 			<Dialog.Title>Add objects to {groupName}</Dialog.Title>
 			<Dialog.Description>
 				Search by object number, accession number or title, tick the objects you want, then choose Add. An object can be in one collection, so
-				adding an object that is already in another collection moves it here.
+				adding an object that is already in another collection moves it here. Parts always go with their whole.
 			</Dialog.Description>
 		</Dialog.Header>
 		<Input type="search" bind:value={q} oninput={onInput} placeholder="Search by number or title" aria-label="Search objects to add" />
@@ -98,7 +99,11 @@
 								<Thumb mediaId={r.primaryMediaId} class="size-9" />
 								<span class="min-w-0 flex-1">
 									<span class="block truncate font-medium">{r.title}</span>
-									<span class="block text-xs text-muted-foreground">{r.accessionNumber ? `${r.accessionNumber} · ${r.objectNumber}` : r.objectNumber}</span>
+									<span class="block text-xs text-muted-foreground"
+										>{r.accessionNumber ? `${r.accessionNumber} · ${r.objectNumber}` : r.objectNumber}{#if r.parts}, assembly with {r.parts} part{r.parts === 1
+												? ''
+												: 's'} (added too){/if}</span
+									>
 								</span>
 								{#if r.currentGroup}<Badge variant="warning" class="shrink-0" title="Adding moves it out of {r.currentGroup}">In {r.currentGroup}</Badge>{/if}
 							</label>

@@ -150,6 +150,7 @@ const memberFields = {
 	decision: schema.object.decision,
 	visibility: schema.object.visibility,
 	parentId: schema.object.parentId,
+	parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${schema.object.id} AND c.status <> 'deleted')`,
 	primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = ${schema.object.id} AND m.is_primary AND m.active LIMIT 1)`
 };
 
@@ -191,7 +192,7 @@ export async function groupCandidates(groupId: number, q: string, limit = 50) {
 	return { rows: rows.slice(0, limit), more: rows.length > limit };
 }
 
-/** Add objects to a group (moving them out of any other group). Returns how many changed. */
+/** Add objects and their parts to a group (moving them out of any other group). Returns how many changed. */
 export async function addToGroup(groupId: number, ids: number[], userId: string) {
 	if (!ids.length) throw new CatalogueRuleError('Choose at least one object to add.');
 	const g = await getGroup(groupId);
@@ -201,7 +202,7 @@ export async function addToGroup(groupId: number, ids: number[], userId: string)
 }
 
 /**
- * Take objects out of a group. Only membership changes: the objects themselves are kept.
+ * Take objects out of a group, with their parts. Only membership changes: the objects themselves are kept.
  * Objects that are not in this group are left alone. Returns how many changed and how many
  * could not change because their records are read only (exited).
  */
@@ -213,8 +214,13 @@ export async function removeFromGroup(groupId: number, ids: number[], userId: st
 		.from(o)
 		.where(and(inArray(o.id, ids), eq(o.collectionGroupId, groupId), ne(o.status, 'deleted')));
 	const wanted = inGroup.map((r) => r.id);
+	// Exited records are read only, so they (and their parts) stay where they are.
+	const before = await db()
+		.select({ id: o.id })
+		.from(o)
+		.where(and(inArray(o.id, wanted.length ? wanted : [0]), eq(o.status, 'exited')));
 	const removed = await setCollectionGroup(wanted, null, userId);
-	return { removed, skipped: wanted.length - removed };
+	return { removed, skipped: before.length };
 }
 
 export async function setGroupActive(id: number, active: boolean, userId: string) {
