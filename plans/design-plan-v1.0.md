@@ -200,7 +200,7 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 
 The same SMTP settings send user invitations and, later, optional notices such as "objects waiting in Onboarding for over 30 days".
 
-**Media pipeline.** On upload the original is stored untouched under a content hash path and its checksum recorded. A job then generates the derivatives defined in settings. Default sizes:
+**Media pipeline.** Media files are never stored in the database: they live as ordinary files in the `/data/media` folder, a mounted Docker volume, so they survive container upgrades and rebuilds, and the database holds only each file's path, checksum and metadata. On upload the original is stored untouched under a content hash path and its checksum recorded. A job then generates the derivatives defined in settings. Default sizes:
 
 | Derivative | Long edge (px) | Format | Used for |
 | --- | --- | --- | --- |
@@ -311,6 +311,7 @@ Every design question raised has been answered; the table records each decision,
 | Delivery | Built together as a project; no time estimates. |
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
+| Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 
 **Assumptions**
 
