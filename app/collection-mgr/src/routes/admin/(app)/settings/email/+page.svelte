@@ -30,7 +30,9 @@
 	use:enhance={withToast({ setBusy: (v) => (busy = v) })}
 	class="grid gap-5 rounded-xl border bg-card p-5 shadow-xs"
 >
-	{#if e.lastTestAt}
+	{#if data.emailLogOnly && !e.host}
+		<Alert>Log only email is on. Sign in codes and other emails are written to the server log instead of being sent. Add mail server details to send real email.</Alert>
+	{:else if e.lastTestAt}
 		{#if e.lastTestOk}
 			<Alert variant="success"><CircleCheck />Last test email delivered on {formatDateTime(e.lastTestAt, data.dateFormat, data.timeZone)}.</Alert>
 		{:else}

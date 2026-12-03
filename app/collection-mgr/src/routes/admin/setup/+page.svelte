@@ -40,6 +40,9 @@
 		if (form?.action === 'test' && form && 'testOk' in form && form.testOk) testOk = true;
 	});
 
+	// Log only mode with no mail server entered: finishing needs no test email.
+	const logOnly = $derived(data.emailLogOnly && !v.host.trim());
+
 	const canNext = $derived(
 		step === 0
 			? v.orgName.trim() && (!data.needsCode || v.setupCode.trim())
@@ -138,6 +141,12 @@
 					Sign in codes and invitations are sent through your mail server. Your IT provider or email host can give you these
 					details.
 				</p>
+				{#if data.emailLogOnly}
+					<Alert>
+						Log only email is on, so you can leave these blank. Sign in codes and other emails are written to the server log instead
+						of being sent. Whoever installed the app can read them with <code>docker compose logs</code>.
+					</Alert>
+				{/if}
 				<div class="grid gap-4 sm:grid-cols-[1fr_7rem]">
 					<div class="grid gap-2">
 						<Label for="host">Mail server (SMTP host)</Label>
@@ -194,9 +203,9 @@
 					<dt class="text-muted-foreground">First Admin</dt>
 					<dd>{v.firstName} {v.lastName}, {v.email}</dd>
 					<dt class="text-muted-foreground">Email</dt>
-					<dd>{testOk ? `Working (${v.host})` : 'Not tested yet'}</dd>
+					<dd>{testOk ? `Working (${v.host})` : logOnly ? 'Log only (emails are written to the server log)' : 'Not tested yet'}</dd>
 				</dl>
-				{#if !testOk}
+				{#if !testOk && !logOnly}
 					<label class="flex items-start gap-2 rounded-lg bg-warning-bg p-3 text-sm text-warning">
 						<input type="checkbox" name="skipEmail" bind:checked={v.skipEmail} class="mt-0.5" />
 						<span
@@ -215,7 +224,7 @@
 				{#if step < 3}
 					<Button onclick={() => (step += 1)} disabled={!canNext}>Next</Button>
 				{:else}
-					<Button type="submit" disabled={busy || (!testOk && !v.skipEmail)}>{busy ? 'Finishing...' : 'Finish setup'}</Button>
+					<Button type="submit" disabled={busy || (!testOk && !v.skipEmail && !logOnly)}>{busy ? 'Finishing...' : 'Finish setup'}</Button>
 				{/if}
 			</div>
 		</form>
