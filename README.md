@@ -27,7 +27,7 @@ Large commercial collection management systems are powerful but complex and cost
 
 ## Status
 
-Early planning. No application code yet. See the [design plan](https://claude.ai/artifact/6xB1AN1Ygz8DA68PDkARzF).
+Early planning. No application code yet. See the [design plan](plans/design-plan-v1.0.md).
 
 ## Licence
 

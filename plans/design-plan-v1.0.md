@@ -1,0 +1,326 @@
+# Collection Manager Lite: Design Plan (Final v1.0)
+
+Dec 3, 2026 · Kevin Read
+
+> Source: the [live design plan](https://claude.ai/artifact/6xB1AN1Ygz8DA68PDkARzF), exported to Markdown on 3 December 2026.
+
+## Recommendation
+
+Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Docker container that covers five of the nine Spectrum 5.1 primary procedures in a simplified form, with branding, in app help and publishing built in. Five design choices carry this:
+
+1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
+2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
+3. **UX:** a branded, responsive dashboard of four cards (Onboarding, Collection, Locations, Media and publishing) that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
+4. **Architecture:** one container running SvelteKit, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
+5. **Outputs:** a live public website and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
+
+The sections below give the detail for each choice, then the roadmap and the decision log.
+
+## Situation, complication, question
+
+**Situation.** Small collections, such as council heritage collections, local historical societies, regional galleries and private collectors, still hold real cultural assets and have the same basic duties as large museums: know what you hold, where it is, how you got it, and what you may share.
+
+**Complication.** The systems built for this are designed for large institutions. They are expensive, have hundreds of fields, and assume trained registrars. Many small operators fall back on spreadsheets, which lose provenance, location history and image rights, and cannot publish a website.
+
+**Question.** What is the smallest system that lets a volunteer or a one person team follow the core of Spectrum, keep good records, and publish their collection online, without IT staff?
+
+**Answer.** A focused, free, open source app that does five procedures well, hides everything else, and generates the public website from the same records. The rest of this document sets out that design.
+
+## 1. Scope: five Spectrum procedures, simplified
+
+Version 1 covers the five procedures every small collection uses weekly; the other four wait until users ask for them. [Spectrum 5.1](https://collectionstrust.org.uk/spectrum/) lists nine [primary procedures](https://collectionstrust.org.uk/spectrum/primary-procedures/). Spectrum is free for non commercial use under the Collections Trust licensing conditions, so the app should reference the procedure names but not reproduce the standard's text.
+
+| Spectrum procedure | Release | How Lite simplifies it |
+| --- | --- | --- |
+| Object entry | v1 | One "Received" form: who brought it, date, reason (potential acquisition, enquiry, loan), receipt number auto generated. |
+| Acquisition and accessioning | v1 | One "Accession" action: method (donation, purchase, bequest, field collection, transfer), source, date, approval note, transfer of title confirmed (yes/no plus file). Adds the accession number (Year.Acquisition.Item, for example 2026.3.1) alongside the object number. |
+| Location and movement control | v1 | Every object has a current location; moving it writes a history row automatically. Bulk move from a list. |
+| Cataloguing | v1 | A short core record (see Data model) plus optional extra fields grouped under "More detail". |
+| Object exit | v1 | One "Exit" action: return to owner, deaccession and disposal, or loan out (record only). Keeps the record, marks it inactive. |
+| Inventory | v2 | A simple stocktake: pick a location, tick what is present, flag what is missing. |
+| Loans in / Loans out | v2 | Loan agreement record with dates and reminders. Until then, Object entry and Exit cover the basics. |
+| Documentation planning | Out of app | Covered by a short guide in the docs, not software. |
+
+**Object status drives the whole app.** Each object carries one status, changed only through action buttons that record who did it and when:
+
+1. **Received** (Object entry recorded, not yet in the collection)
+2. **Under review** (optional, awaiting an acquisition decision)
+3. **Accessioned** (formally part of the collection, accession number assigned)
+4. **Exited** (returned, disposed of or deaccessioned; record kept read only)
+5. **Deleted** (entered in error; only possible for objects never accessioned)
+
+A "Declined" decision at step 2 sends the object to Exit as a return to owner. Records are never physically deleted: Deleted is a status an Admin sets, which hides the object from lists, counts and searches, and an Admin can restore it. Accessioned objects can never be Deleted; they leave the collection only through Exit.
+
+## 2. Data model: thirteen tables, four hard rules
+
+The model stays small enough to explain on one page: thirteen tables, with four rules the database itself enforces.
+
+**Hard rules**
+
+1. Every object has exactly one current location (NOT NULL foreign key). New objects default to an "Intake" location the user can rename.
+2. An object has at most one primary media item (partial unique index on `object_id` where `is_primary`). The first upload becomes primary automatically.
+3. Every object gets a permanent object number at onboarding that never changes. A separate, unique accession number is added only when the object is accessioned, and Accessioned status requires one.
+4. Nothing is physically deleted. Objects, media, locations, parties, groups and users are retired by status or an active flag, and the app's database role has no DELETE permission on these tables.
+
+**Core tables**
+
+| Table | Purpose | Key fields |
+| --- | --- | --- |
+| `object` | One collection item or assembly | id, object\_number, accession\_number (nullable, unique), accession\_sort\_key, status, title, description, object type, materials, subject tags, maker, date\_made (free text plus sortable year range), dimensions (mm), credit\_line, condition, condition\_note, condition\_date, parent\_id, collection\_group\_id, current\_location\_id, visibility, custom\_text\_1 to 3, custom\_date\_1 to 2, created and updated by and at |
+| `collection_group` | A collection received as a whole, such as a pottery collection | id, name, description, source party, acquisition reference, visibility, active |
+| `location` | User defined tree of places | id, parent\_id, name, kind (Site, Building, Room, Display, Storage, Unit), sort\_order, is\_public\_display, active |
+| `movement` | Location history, written automatically | object\_id, from\_location\_id, to\_location\_id, moved\_at, moved\_by, reason |
+| `procedure_event` | Spectrum actions | object\_id, type (entry, accession, exit, delete, restore), date, user, notes, attachment |
+| `party` | People and organisations | id, name, kind, contact details (staff only), role hints (donor, maker, vendor), active |
+| `media` | Files attached to objects | id, object\_id, kind (image, document, audio, video), original\_path, mime, checksum, is\_primary, sort\_order, caption, alt\_text, visibility, rights\_id, derivatives, active |
+| `rights` | Reusable rights statements | id, label, licence\_code (for example CC BY 4.0), url, holder, notes |
+| `valuation` | Valuations per object, staff only | object\_id, amount, currency, date, type (insurance, market, replacement), valuer, notes, attachment |
+| `lookup` | All Admin managed pick lists | list (object type, material, condition, restricted reason, exit reason, acquisition method), label, sort\_order, active |
+| `audit_log` | Full change history | user, time, table, record id, action, changed fields (before and after) |
+| `user` | Staff | id, first\_name, last\_name, email (unique, used to sign in), role (Admin, User), active; Better Auth keeps sessions and codes in its own tables |
+| `setting` | App configuration | branding, feature switches, SMTP, numbering, media sizes, upload limit, default licence, custom field labels and website toggles |
+
+**Numbering: two numbers, one permanent.** Status, not the number, shows where an object is in its life.
+
+| Number | When assigned | Format | Changes? |
+| --- | --- | --- | --- |
+| Object number | When the object is first received in Onboarding | Auto incrementing, for example `OBJ-000123` (prefix configurable in Settings) | Never. Used in URLs, the API, labels and movement history. |
+| Accession number | When the Accession action is completed | Year.Acquisition.Item, for example `2026.3.1`; assembly parts add a letter, `2026.3.1a` | Only by an Admin correction, which is logged. |
+
+When accessioning, the app suggests the next number: a new acquisition gets the next acquisition number for the year, and every item from that acquisition shares it. Objects never accessioned keep their object number and have no accession number. CSV import keeps legacy accession numbers exactly as supplied and assigns a new object number to every row. A hidden sort key makes `2026.3.10` sort after `2026.3.9`.
+
+**Collection groups.** When a museum receives a whole collection, such as a pottery collection, its objects are linked to one collection group. Accessioning several objects from one acquisition offers to create the group, and the group shares the acquisition part of the accession numbers (2026.3.1, 2026.3.2 and so on). Groups can be browsed in the staff app and, when Public, get their own page on the website. Other kinds of grouping, such as themes or exhibitions, will be designed later.
+
+**Assemblies.** An object with children is an assembly (for example a tea set and its cups). Children inherit the parent's location by default but may be moved separately, and the UI shows a tree with drag to reorder. A recursive query on `parent_id` is enough at this scale.
+
+**Pick lists and condition.** Admins maintain pick lists in Settings, Lists: add, rename, reorder or retire values, and retired values stay on old records. Condition labels come from this list, seeded with Good, Fair and Poor. Subject tags are free text typed by Users, with suggestions from tags already in use.
+
+**Custom fields.** Each object has three spare text fields and two spare date fields. A field appears in the staff app only once an Admin gives it a label in Settings, Custom fields, and each labelled field has a "Show on website" toggle. Custom fields are included in CSV import and export.
+
+**Valuations.** Any number per object; the latest shows on the record page to signed in staff. Valuations never appear on the website or API, whatever the object's visibility.
+
+**Visibility is one setting, not three flags.** Each object, media item and collection group has one of:
+
+- **Public:** shown on the website and API (when those features are switched on).
+- **Private:** staff only (the default for new records).
+- **Restricted:** staff only, with a reason from the pick list shown as a warning banner (for example culturally sensitive, donor condition, privacy, security).
+
+A media item is only published when both it and its object are Public. A child of an assembly is only published when its parent is Public.
+
+**Rights.** Rights statements are picked from a short list seeded with the six Creative Commons licences, CC0, Public Domain Mark, "All rights reserved" and "Copyright undetermined". Rights attach to media; object descriptions take a site wide default licence. The website prints the licence and attribution under every image.
+
+**Privacy and Australian context (assumption).** Party contact details and valuations are staff only and never reach the website, API or public exports, consistent with the Australian Privacy Principles and the state privacy laws that apply to councils. Defaults use metric units, DD/MM/YYYY dates, the Australia/Sydney time zone and AUD, and the Restricted reasons include "Aboriginal and Torres Strait Islander cultural material" with an optional community consultation note, reflecting Indigenous Cultural and Intellectual Property (ICIP) practice. All of these are settings, not hard coded.
+
+## 3. UX: four cards, three levels deep
+
+The dashboard shows four cards, and every task is at most three clicks away: Card, List, Record. Each card shows a count, the items needing attention, and one primary button.
+
+| Card | Headline count | Needs attention | Primary button | Drill down list |
+| --- | --- | --- | --- | --- |
+| Onboarding | Objects Received or Under review | Received more than 30 days ago with no decision | Receive an object | Intake queue with Accession, Decline buttons; CSV import |
+| Collection | Accessioned objects | Missing location detail, no primary image, incomplete core record | Find an object | Searchable list, filters by location, type, visibility; tree view for assemblies |
+| Locations | Locations in use | Objects in the default Intake location | Move objects | Location tree with object counts; click a location to see its contents |
+| Media and publishing | Public objects on the website | Public objects with no image or no rights statement | Publish site | Media library, rights, website preview, API settings |
+
+**Record page.** One page per object with tabs: Summary (core fields, condition, labelled custom fields, collection group and primary image), Media (upload, drag to reorder, star to set primary), Location (current place, Move button, history), History (procedure events and the full change log), Valuations, and Parts (child objects, only shown for assemblies).
+
+**Lists, bulk actions and printing.** Every list supports search, filters and selecting many rows to change visibility, location or collection group in one step. Every object record has a print friendly view, and any list can be exported to CSV.
+
+**Simplicity rules for the UI**
+
+- Plain language labels ("Receive", "Accept into collection", "Move", "Remove from collection"), with the Spectrum term in small text beneath.
+- Show the core 10 to 12 fields; everything else sits behind a "More detail" toggle.
+- One visibility switch per record with three options, shown as a coloured badge everywhere (green Public, grey Private, amber Restricted).
+- Global search box in the header, matching number, title, maker and description.
+- shadcn-svelte components only: Card, Table, Dialog, Sheet for edit panels, Tabs, Badge, Command for search, Sonner for toasts. Keyboard accessible and aiming for WCAG 2.2 AA.
+- Two roles only. User: all object management (onboarding, accessioning, cataloguing, locations, media, valuations, CSV import and export). Admin: everything a User can do, plus Settings (branding, feature switches, email, numbering, media sizes), user management, backups and Admin corrections such as changing an accession number. Admins add users in Settings, Users by entering first name, last name, email and role (Admin or User); the new user gets an invitation email and signs in with a one time code. Admins can change a user's role or deactivate them, with two safeguards against lockout: an Admin cannot deactivate their own account or remove their own Admin role, and the last active Admin cannot be deactivated. Inactive users cannot sign in, but their name stays on everything they recorded. Users appear everywhere (history, movements, audit trail) by first and last name. A read only role can be added later if needed.
+
+**Branding: one Settings page brands both the staff app and the website.** An Admin uploads and picks everything in Settings, Branding, with a live preview. There are no code changes and no rebuild.
+
+| Setting | Staff app | Public website |
+| --- | --- | --- |
+| Organisation name | Header, next to the logo; browser tab title | Site title, header and footer |
+| Logo (light and dark versions; SVG or PNG) | Top left corner of the header | Header; favicon generated from it |
+| Header background colour | Applied to the app header | Applied to the site header (can be set separately) |
+| Accent colour | Buttons, links, focus rings | Buttons, links, highlights |
+| Footer text | Not shown | Footer, for example an Acknowledgement of Country |
+
+Colours are stored as theme tokens and injected as CSS variables at request time, matching the variables shadcn-svelte already uses, so every component picks up the brand automatically. Header text colour (light or dark) is chosen automatically for contrast, and the preview warns if a chosen colour fails WCAG AA contrast in either mode.
+
+**Light and dark mode.** Both the staff app and the website follow the device setting by default, with a toggle (Light, Dark, System) remembered per user. The org's colours get a dark mode variant generated automatically, which an Admin can override. A second logo upload is used in dark mode when supplied.
+
+**Responsive layout, mobile first.** One codebase serves every screen size using Tailwind breakpoints:
+
+| Screen | Navigation | Dashboard | Lists | Editing |
+| --- | --- | --- | --- | --- |
+| Phone (under 768 px) | Header with menu button; key actions in a bottom bar | Cards stacked, one column | Tables become tappable card rows | Full screen sheets; camera upload to photograph an object at intake |
+| Tablet (768 to 1279 px) | Collapsible side menu | Two column card grid | Tables with fewer columns | Side sheets |
+| Desktop (1280 px and up) | Fixed side menu | Four card grid | Full tables with column choice | Side sheets and inline edit |
+
+Touch targets are at least 44 px, and every screen is tested at 360, 768 and 1280 px wide in both light and dark mode before release.
+
+**In app help: every card and screen explains itself, and help ships with the feature.** Help is written for the person doing the job, in plain language, and appears in four places:
+
+| Where | What it shows | Example |
+| --- | --- | --- |
+| "?" button on every card and page | A side panel with that topic: what it is for, the steps, tips, and the Spectrum procedure it maps to | Onboarding: "Receiving an object" in five steps |
+| First visit intro | A short dismissible banner the first time a user opens a card; can be reshown from the user menu | "This is where new arrivals wait until you accept them into the collection." |
+| Empty states | When a list is empty, a sentence on what goes here and the button to start | "No locations yet. Start with your building, then add rooms and shelves." |
+| Field hints | One line under or beside fields that need explaining | Accession number: "Year.Acquisition.Item, suggested for you" |
+
+A Help Centre page lists every topic with search, and also covers getting started, a glossary of Spectrum terms, and an Admin guide (branding, features, users, backups).
+
+**How help stays maintained**
+
+1. Help topics are Markdown files in the repository (`src/help/<topic>.md`), versioned with the code, so help changes travel in the same pull request as the feature.
+2. Every page and card declares its help topic id. An automated test fails the build if a declared topic has no file, or a topic file is orphaned.
+3. The pull request template includes a "Help updated" checkbox, and the project's definition of done for any user facing change includes updating its help topic, empty state and field hints.
+4. All help text uses the same translation files as the UI labels, so it can be translated later.
+5. Each release's notes link to the help topics that changed, so users can see what is new.
+
+## 4. Architecture: one container, two volumes
+
+Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic HTTPS together, with all state on two mounted volumes (`/data/db` and `/data/media`), so a non technical host can install it with one command and back it up by copying two folders.
+
+**Components inside the container**
+
+- **SvelteKit (Node adapter):** staff app, public website routes and API routes in one codebase. Server side rendering throughout, so the public site works without JavaScript and is search engine friendly.
+- **PostgreSQL:** started by a small process supervisor (for example s6-overlay) alongside Node. If `DATABASE_URL` points elsewhere, the bundled database stays off, which suits shared hosting with a managed database.
+- **Drizzle ORM and migrations:** schema in TypeScript, migrations run automatically at start up.
+- **Job queue in PostgreSQL:** a Postgres backed queue (for example pg-boss) runs image derivatives, CSV imports and site rebuilds in the background. No Redis needed.
+- **Image processing with sharp (libvips):** fast, low memory, handles JPEG, PNG, TIFF, WebP and AVIF.
+- **Auth:** Better Auth with its Email OTP plugin: users sign in with a one time code emailed to them, with no passwords to manage. Sessions live in PostgreSQL. No external identity provider required.
+
+**Sign in and email.** Because sign in depends on email, SMTP settings are part of first run setup, not an afterthought.
+
+1. **First run wizard:** on first launch the app asks for the organisation name, the first Admin's email, and SMTP details, then sends a test email before finishing.
+2. **Settings, Email (Admin only):** host, port, security (STARTTLS or SSL/TLS), username, password, from name and from address, plus a "Send test email" button. The SMTP password is encrypted at rest with a key supplied as an environment variable, and never shown again after saving.
+3. **Signing in:** the user enters their email, receives a 6 digit code valid for a few minutes, and enters it. Only emails of users an Admin has added can sign in; there is no self registration. Repeated failed attempts are rate limited.
+4. **Recovery:** if email breaks and no one can sign in, a documented command inside the container prints a one time Admin sign in code to the console, so a self hoster is never locked out.
+
+The same SMTP settings send user invitations and, later, optional notices such as "objects waiting in Onboarding for over 30 days".
+
+**Media pipeline.** On upload the original is stored untouched under a content hash path and its checksum recorded. A job then generates the derivatives defined in settings. Default sizes:
+
+| Derivative | Long edge (px) | Format | Used for |
+| --- | --- | --- | --- |
+| thumb | 200 | WebP | Lists and grids |
+| medium | 800 | WebP | Record page and website detail |
+| large | 2000 | WebP | Website zoom and download |
+| original | unchanged | as uploaded | Staff download only, never public unless allowed in settings |
+
+Changing the size settings offers a "Regenerate all" button. EXIF location data is stripped from public derivatives by default.
+
+**Operations**
+
+- Health check endpoint, structured logs to stdout.
+- Nightly `pg_dump` into the data volume, keeping 14 days, plus a one click "Download backup" (database dump and media as a zip) for admins.
+- Environment variables only for secrets and URLs; everything else lives in the Settings screen.
+- Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
+
+**HTTPS, search, uploads and upgrades**
+
+- **Automatic HTTPS:** a built in Caddy web server obtains and renews free Let's Encrypt certificates once the organisation points its domain at the server. It can be switched off when the container sits behind an existing proxy, such as on a shared server.
+- **Search:** PostgreSQL full text search plus trigram matching (pg\_trgm) for partial numbers and misspellings. Nothing extra to install.
+- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents get a first page thumbnail; audio and video are stored as uploaded.
+- **Upgrades:** pull the new image and restart. The app takes an automatic database backup before running migrations, and refuses to start a downgrade.
+- **Change history:** every create, edit and status change writes an `audit_log` row, shown on the record's History tab.
+
+## 5. Outputs: website, API and CSV import share one publishing rule
+
+The website and API both read through a single "public view" of the data, so the rule "only Public objects with Public media" is written once and cannot drift between them.
+
+**Feature switches.** Optional features are turned on and off by an Admin in Settings, Features, with no restart. The Media and publishing card shows which are on.
+
+| Feature | Default at install | When switched off |
+| --- | --- | --- |
+| Public website | Off | Public pages return "not found"; the site root goes to the staff sign in page. Visibility settings are kept, ready for when it is turned on. |
+| Open API | Off | All `/api/v1` routes return "not found" and the API documentation is hidden. |
+| Static site export (later) | Off | The export button is hidden. |
+
+The switches only control what is exposed publicly; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
+
+**Public collections website**
+
+- Served live by the same app under the site root (staff app under `/admin`), so changes appear as soon as a record is saved. No separate build step for users to remember.
+- Live is the decided approach. A later, optional "Export static site" button could produce a zip of HTML and images for collections that must host on existing council web space.
+- Pages: home (featured objects chosen by staff), browse with filters (object type, material, subject tag, maker, date range, collection group, location on display), collection group pages, search, object detail (images, description, licence, credit line, custom fields marked for the website, "currently on display at" when the location is marked public), and an About page edited in Settings.
+- Branding (name, logos, header and accent colours, footer text) comes from the shared Branding settings described in the UX section, with light and dark mode and a responsive layout. One clean theme, branded per organisation, not a theme marketplace.
+- Each object page has a stable URL based on its number, Open Graph tags for sharing, and schema.org markup for search engines.
+
+**Optional open API**
+
+- Off by default; turned on in Settings, Features (see Feature switches above).
+- Read only REST JSON: `GET /api/v1/objects` (paged, filterable, searchable), `GET /api/v1/objects/{number}`, `GET /api/v1/locations` (public display locations only).
+- Each object includes its rights statement and image URLs for each derivative. An OpenAPI description is published at `/api/v1/openapi.json`.
+- Basic rate limiting per IP; optional API keys if a collection wants to know who is using it.
+- Later options: IIIF image and presentation manifests, and an export suited to aggregators such as Trove (Australian assumption; contribution route to be confirmed).
+
+**CSV import**
+
+1. Download a template CSV with the core fields and an example row.
+2. Upload the file; the app auto matches column names and lets the user fix any mapping.
+3. Choose whether rows come in as Received (onboarding) or Accessioned (existing collection being migrated).
+4. Locations are written as a path, such as `Main Hall > Case 3 > Shelf 2`, and created if missing. Collection groups and pick list values are matched by name and created if missing, and custom fields map to their labels.
+5. Optional zip of images matched to rows by filename; the first match becomes primary.
+6. A dry run shows a preview, row level errors and duplicate numbers before anything is saved. The import then runs as a background job and can be undone as one batch.
+
+CSV export of the whole collection, or of any filtered list, comes in v1 too, so users never feel locked in.
+
+## 6. Roadmap: four phases, each closed by a gate
+
+Build in four phases and release v1.0 only after a real pilot collection is using it and its public website is live.
+
+Version 1.0 ships once a pilot collection is live on its own website. The four phases run in order, each closed by a gate; gates decide progress, not dates.
+
+| Phase | Scope | Gate |
+| --- | --- | --- |
+| 0. Foundations | Repo, licence, CI; Docker image, volumes; schema and migrations; login and roles; location tree | Installs with one command |
+| 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
+| 2. Publish (v1.0) | Public website; visibility rules; CSV import and export; object exit; backups and restore | **Pilot website goes live** |
+| 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; IIIF, aggregators | Order set by user requests |
+
+Phase 0 also sets up the help framework and its build check, so every later feature ships with its help. Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
+
+## Decision log, assumptions and connectors
+
+Every design question raised has been answered; the table records each decision, all made on 3 December 2026.
+
+| Topic | Decision |
+| --- | --- |
+| Database packaging | PostgreSQL runs inside the single container. An external `DATABASE_URL` stays an advanced option only. |
+| Secure web address | Automatic HTTPS (Let's Encrypt) built into the container; can be switched off behind an existing proxy. |
+| Public website | Updates live from the database; no publish step. |
+| Feature switches | Public website, open API and static export toggled in Settings; all off at install. |
+| Scope | Five Spectrum procedures in v1; Inventory (stocktake) and loans in v2. |
+| Object numbering | Permanent object number from onboarding (`OBJ-000123`, prefix configurable); status shows progress. |
+| Accession numbers | Separate field, format Year.Acquisition.Item, for example 2026.3.1. |
+| Deleting records | Logical deletes by status only; only never accessioned objects can be Deleted; Admins can restore. |
+| Collection groups | Default grouping is a collection received as a whole (for example a pottery collection); other groupings later. |
+| Pick lists | Admin managed lists for object type, materials, condition and other reasons; free text subject tags. |
+| Condition | Simple condition, note and date per object; labels come from the pick list in Settings. |
+| Custom fields | Three text and two date fields, shown only when an Admin labels them, each with a website toggle. |
+| Valuations | Recorded against objects, visible to staff only. |
+| Branding, themes, devices | Org branding for staff app and website; light and dark mode; responsive for phone, tablet and desktop. |
+| In app help | Help on every card and screen, maintained with each feature. |
+| Authentication | Better Auth Email OTP only: emailed one time codes, no passwords, no other methods for now. |
+| Email | SMTP settings in Settings, captured in the first run wizard. |
+| User roles | User (all object management) and Admin (adds settings, configuration and user management). |
+| User management | Admins create users (first name, last name, email, role) and can deactivate others, never themselves. |
+| Code licence | Deferred; decide before the first public release. |
+| Delivery | Built together as a project; no time estimates. |
+| Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
+
+**Assumptions**
+
+- Australian defaults (metric, DD/MM/YYYY, Sydney time zone, AUD, ICIP restricted reason, Acknowledgement of Country footer) are settings, not hard coded.
+- Australian privacy law applies to donor and contact details, which therefore stay staff only.
+- One organisation per installation; shared hosting means one container per organisation.
+- English only in v1, with all labels and help in translation files so other languages can follow.
+
+**Connectors that would help**
+
+- **GitHub:** needed once a repository exists, to hold the code, issues and this plan. You can [connect GitHub](https://claude.ai/connect-github) when ready.
+- **Context7 (already connected):** gives current documentation for SvelteKit, shadcn-svelte, Better Auth, Drizzle and sharp during the build.
+- **Mermaid Chart (already connected):** useful for keeping the data model diagram in the repository as code.
+- **Neon (sign in expired):** could host a free development PostgreSQL database before the Docker image exists. Reconnect it under Settings, Connectors if you want this.
