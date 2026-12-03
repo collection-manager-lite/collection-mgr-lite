@@ -31,6 +31,8 @@ export interface RegionalSettings {
 	units: 'metric' | 'imperial';
 	dateFormat: 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'D MMM YYYY';
 	timeZone: string;
+	/** First day of the week in date pickers: 0 Sunday, 1 Monday, 6 Saturday. */
+	weekStart: 0 | 1 | 6;
 	currency: string;
 	uploadLimitMb: number;
 }
@@ -236,6 +238,7 @@ export const settingDefaults: SettingsMap = {
 		units: 'metric',
 		dateFormat: 'YYYY-MM-DD',
 		timeZone: 'Australia/Sydney',
+		weekStart: 1,
 		currency: 'AUD',
 		uploadLimitMb: 100
 	},

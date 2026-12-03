@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DatePicker from '#lib/components/date-picker.svelte';
 	import { enhance } from '$app/forms';
 	import { PageHeader } from '#lib/components/help/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
@@ -116,7 +117,7 @@
 			</div>
 			<div class="grid gap-2">
 				<Label for="conditionDate">Checked on</Label>
-				<Input id="conditionDate" name="conditionDate" type="date" value={o.conditionDate ?? ''} />
+				<DatePicker id="conditionDate" name="conditionDate" value={o.conditionDate ?? ''} {...data.dates} />
 			</div>
 		</div>
 		<div class="grid gap-2">
@@ -142,7 +143,7 @@
 					{#if cf[k].label}
 						<div class="grid gap-2">
 							<Label for={name}>{cf[k].label}</Label>
-							<Input id={name} {name} type="date" value={value ?? ''} />
+							<DatePicker id={name} {name} value={value ?? ''} {...data.dates} />
 							{#if cf[k].hint}<p class={hint}>{cf[k].hint}</p>{/if}
 						</div>
 					{/if}
@@ -229,7 +230,7 @@
 					</div>
 					<div class="grid gap-2">
 						<Label for="acquisitionDate">Date acquired</Label>
-						<Input id="acquisitionDate" name="acquisitionDate" type="date" value={o.acquisitionDate ?? ''} />
+						<DatePicker id="acquisitionDate" name="acquisitionDate" value={o.acquisitionDate ?? ''} {...data.dates} />
 					</div>
 					<div class="grid gap-2 md:col-span-2">
 						<Label for="acquisitionNote">Approval note</Label>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DatePicker from '#lib/components/date-picker.svelte';
 	import { enhance } from '$app/forms';
 	import { PageHeader } from '#lib/components/help/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
@@ -62,7 +63,7 @@
 		<div class="grid gap-4 md:grid-cols-3">
 			<div class="grid gap-2">
 				<Label for="entryDate">Date it arrived</Label>
-				<Input id="entryDate" name="entryDate" type="date" value={data.today} max={data.today} required />
+				<DatePicker id="entryDate" name="entryDate" value={data.today} max={data.today} required {...data.dates} />
 			</div>
 			<div class="grid gap-2">
 				<Label for="entryReasonId">Reason</Label>

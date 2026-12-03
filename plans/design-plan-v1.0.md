@@ -233,7 +233,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 - Health check endpoint, structured logs to stdout.
 - Backups (Settings, Backups, Admin only): a nightly `pg_dump` into `/data/backups` at an hour the Admin chooses, kept 14 days by default (both configurable, on at install); "Back up database now"; and "Download full backup", a zip streamed to the browser with the database dump, all media and template overrides. The database is also dumped automatically before each upgrade.
 - Restore: an Admin picks a backup on the server (or uploads one) and types RESTORE. The app writes a request and restarts; the container start up script dumps the current database to a safety file, loads the backup, swaps in its media for a full backup, and puts the old data back if anything fails. The result shows on the Backups page. `cml-restore <file>` does the same from the command line for large files.
-- Environment variables only for secrets and URLs. Every other default in this plan (units, date format, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
+- Environment variables only for secrets and URLs. Every other default in this plan (units, date format, week start, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
 - Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
 
 **HTTPS, search, uploads and upgrades**
@@ -338,6 +338,7 @@ Every design question raised has been answered; the table records each decision,
 | Feature switches | Public website, open API and built site download toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |
 | Dashboard | Six cards, one per Spectrum stage: Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit. |
 | Scope | Five Spectrum procedures in v1; Inventory (stocktake) and loans in v2. |
+| Date entry | Every date field uses the shadcn-svelte date picker (Popover and Calendar) with month and year lists. It shows dates in the Regional date format and starts weeks on the Regional week start (Monday at install), never the browser's locale; forms still send ISO dates (YYYY-MM-DD). |
 | Object numbering | Permanent object number from onboarding (`OBJ-000123`, prefix configurable); status shows progress. |
 | Accession numbers | Separate field, format Year.Acquisition.Item, for example 2026.3.1. |
 | Deleting records | Logical deletes by status only; only never accessioned objects can be Deleted; Admins can restore. |

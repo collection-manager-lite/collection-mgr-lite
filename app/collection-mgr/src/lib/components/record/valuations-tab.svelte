@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DatePicker from '#lib/components/date-picker.svelte';
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -34,7 +36,7 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="v-date">Date</Label>
-					<Input id="v-date" name="valuedOn" type="date" value={data.today} required />
+					<DatePicker id="v-date" name="valuedOn" value={data.today} required {...page.data.dates} />
 				</div>
 				<div class="grid gap-2">
 					<Label for="v-type">Type</Label>

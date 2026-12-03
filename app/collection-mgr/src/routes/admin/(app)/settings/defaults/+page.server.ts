@@ -27,6 +27,8 @@ export const actions = {
 	save: async ({ request, locals }) => {
 		const form = await request.formData();
 		const units = form.get('units') === 'imperial' ? 'imperial' : 'metric';
+		const ws = Number(form.get('weekStart'));
+		const weekStart = ([0, 1, 6] as const).find((x) => x === ws) ?? 1;
 		const df = String(form.get('dateFormat'));
 		const dateFormat = (['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'D MMM YYYY'] as const).find((x) => x === df) ?? 'YYYY-MM-DD';
 		const timeZone = String(form.get('timeZone') ?? '');
@@ -56,7 +58,7 @@ export const actions = {
 		const defaultVisibility = vis === 'public' ? vis : 'private';
 
 		const id = locals.user!.id;
-		await saveSetting('regional', { units, dateFormat, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
+		await saveSetting('regional', { units, dateFormat, weekStart, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
 		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits }, id);
 		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility }, id);
 		return { ok: 'Defaults saved.' };

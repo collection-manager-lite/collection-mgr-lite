@@ -58,6 +58,15 @@
 				</NativeSelect>
 			</div>
 			<div class="grid gap-2">
+				<Label for="weekStart">Weeks start on</Label>
+				<NativeSelect class="w-full" id="weekStart" name="weekStart" bind:value={r.weekStart}>
+					<option value={1}>Monday</option>
+					<option value={0}>Sunday</option>
+					<option value={6}>Saturday</option>
+				</NativeSelect>
+				<p class="text-xs text-muted-foreground">The first column in the calendar when choosing a date.</p>
+			</div>
+			<div class="grid gap-2">
 				<Label for="timeZone">Time zone</Label>
 				<NativeSelect class="w-full" id="timeZone" name="timeZone" bind:value={r.timeZone}>
 					{#each data.timeZones as tz (tz)}<option value={tz}>{tz}</option>{/each}

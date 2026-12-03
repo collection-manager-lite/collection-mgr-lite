@@ -1,6 +1,6 @@
 ---
 title: Defaults and numbering
-summary: Units, date format, time zone, currency, upload limit and object numbers.
+summary: Units, date format, week start, time zone, currency, upload limit and object numbers.
 section: Admin guide
 order: 70
 ---
@@ -9,10 +9,15 @@ These settings control how things are shown and numbered. Changing them never ch
 ## Regional defaults
 
 - **Units:** metric (mm, cm, kg) or imperial.
-- **Date format:** for example YYYY-MM-DD (2026-12-03).
+- **Date format:** for example YYYY-MM-DD (2026-12-03). Every date in the app is shown this way, including the date you see in a date field while you edit. The browser's own language settings do not change it.
+- **Weeks start on:** Monday, Sunday or Saturday. This is the first column of the calendar that opens when you choose a date. Monday at install.
 - **Time zone:** used for all dates and times shown.
 - **Currency** for valuations.
 - **Upload limit** for each file.
+
+## Choosing a date
+
+Click a date field to open a calendar. Use the month and year lists at the top to jump back quickly, for example to an acquisition in 1952, then click the day. Optional dates have a small cross to clear them. Days after today are greyed out where a date cannot be in the future, such as the date an object arrived.
 
 ## Numbering
 

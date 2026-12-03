@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DatePicker from '#lib/components/date-picker.svelte';
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
@@ -66,7 +68,7 @@
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="grid gap-2">
 					<Label for="exit-date">Date it leaves</Label>
-					<Input id="exit-date" name="exitDate" type="date" />
+					<DatePicker id="exit-date" name="exitDate" {...page.data.dates} />
 				</div>
 				<div class="grid gap-2">
 					<Label for="exit-auth">Authorised by</Label>
