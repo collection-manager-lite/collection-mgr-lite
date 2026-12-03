@@ -145,7 +145,7 @@ The website build (`site-data.ts`) and the open API, including its IIIF manifest
 
 | View | Migration | Contents |
 | --- | --- | --- |
-| `public_object` | 0004, 0008 | Published objects with public fields only, lookup labels, public collection group, public display location, and custom fields that are labelled and marked for the website. Since 0008 it also holds Public borrowed objects while their loan in is In, with `credit_line` taken from the loan |
+| `public_object` | 0004, 0008, 0010 | Published objects with public fields only, lookup labels, public collection group, public display location, and custom fields that are labelled and marked for the website. Since 0008 it also holds Public borrowed objects while their loan in is In, with `credit_line` taken from the loan. Since 0010 each row is tested on its own (it qualifies and so does every object above it in its assembly, checked by the function `object_chain_public(parent_id)`), with no WITH clause, so Postgres can use indexes when the API asks for one object or one page; custom field switches come from `website_custom_field_shown(field)` |
 | `public_media` | 0004 | Published images: sizes, caption, alt text, rights statement |
 | `public_collection_group` | 0004 | Public, active groups |
 | `public_location` | 0004 | Active public display locations |
@@ -184,6 +184,7 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0007_api_keys | `api_key` |
 | 0008_loans | `loan`, `loan_object`, `attachment.loan_id` (and `attachment.object_id` now nullable), loan number sequences, new procedure types, the On loan location and its setting, `public_object` with borrowed objects |
 | 0009_stocktake | `stocktake`, `stocktake_item`, `stocktake_event`, `object.missing_at` and `missing_stocktake_id`, procedure types missing and found, `stocktake_number_seq` |
+| 0010_capacity_public_view | `public_object` rewritten to test each row on its own (same rule, much faster for one object or one page), functions `object_chain_public` and `website_custom_field_shown`, index `object_catalogue_order_idx` on `object(accession_sort_key, object_number)` replacing `object_accession_sort_idx` |
 
 ## 8. Not built yet
 

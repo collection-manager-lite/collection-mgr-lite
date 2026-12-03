@@ -71,6 +71,13 @@
       "when": 1796332562923,
       "tag": "0009_stocktake",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796335386281,
+      "tag": "0010_capacity_public_view",
+      "breakpoints": true
     }
   ]
 }

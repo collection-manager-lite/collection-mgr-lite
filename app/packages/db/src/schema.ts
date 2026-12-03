@@ -386,7 +386,8 @@ export const object = pgTable(
 		index('object_location_idx').on(t.currentLocationId),
 		index('object_parent_idx').on(t.parentId),
 		index('object_group_idx').on(t.collectionGroupId),
-		index('object_accession_sort_idx').on(t.accessionSortKey),
+		// Catalogue order (accession number, then object number) for lists, the API and exports.
+		index('object_catalogue_order_idx').on(t.accessionSortKey, t.objectNumber),
 		index('object_import_batch_idx').on(t.importBatchId),
 		index('object_missing_idx').on(t.missingAt),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
