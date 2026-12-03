@@ -20,8 +20,9 @@
 	@internal path /internal /internal/*
 	respond @internal 404
 
-	# The staff app, API and health check always go to the app.
-	@app path /admin /admin/* /api /api/* /healthz
+	# The staff app (and its code files under /_app), API and health check
+	# always go to the app, even while the public website is live.
+	@app path /admin /admin/* /_app/* /api /api/* /healthz
 	handle @app {
 		reverse_proxy 127.0.0.1:3000
 	}

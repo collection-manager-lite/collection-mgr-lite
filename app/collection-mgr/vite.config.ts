@@ -12,7 +12,10 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
-			adapter: adapter({ out: 'build' })
+			adapter: adapter({ out: 'build' }),
+			// Notice a new deploy within a minute, so open tabs reload instead of
+			// asking for old code files that no longer exist.
+			version: { pollInterval: 60_000 }
 		})
 	],
 	test: {
