@@ -1,0 +1,457 @@
+/**
+ * The open API (read only, /api/v1). Off until an Admin turns it on in
+ * Settings, Features; while off every route answers 404.
+ *
+ * Like the website, it reads only the public views (public_object,
+ * public_media, public_story, public_attachment, public_collection_group,
+ * public_location), so Private and Restricted records, valuations, contact
+ * details and staff notes can never be returned. Files are served through the
+ * same views: an image or document that is not public is simply not found.
+ *
+ * Requests are limited per minute (per address, or per key) and keys are
+ * optional unless Settings, Open API says they are required.
+ */
+import { createHash, randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { extname } from 'node:path';
+import { Readable } from 'node:stream';
+import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import type { RequestEvent } from '@sveltejs/kit';
+import { describeSize, type Units } from '#lib/units.ts';
+import { typeLabel } from './attachments';
+import { audit } from './audit';
+import { db, schema } from './db';
+import { mediaPath } from './media';
+import { publicMarkdown } from './markdown';
+import { getSettings } from './settings';
+
+type Row = Record<string, unknown>;
+const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
+const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+const iso = (v: unknown) => (v ? new Date(String(v)).toISOString() : null);
+
+export const API_VERSION = '1.0.0';
+export const MAX_PAGE_SIZE = 100;
+
+const CORS = {
+	'Access-Control-Allow-Origin': '*',
+	'Access-Control-Allow-Methods': 'GET, OPTIONS',
+	'Access-Control-Allow-Headers': 'X-API-Key, Content-Type',
+	'Access-Control-Expose-Headers': 'X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After'
+};
+
+export function apiJson(data: unknown, status = 200, extra: Record<string, string> = {}) {
+	return new Response(JSON.stringify(data, null, 2), {
+		status,
+		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=60' : 'no-store', ...CORS, ...extra }
+	});
+}
+
+export function apiError(status: number, message: string, extra: Record<string, string> = {}) {
+	return apiJson({ error: { status, message } }, status, extra);
+}
+
+export function apiOptions() {
+	return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Max-Age': '86400' } });
+}
+
+// ---------------------------------------------------------------------------
+// Keys
+// ---------------------------------------------------------------------------
+
+const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
+
+export async function createApiKey(name: string, note: string | null, userId: string) {
+	const key = `cml_${randomBytes(24).toString('base64url')}`;
+	const [row] = await db()
+		.insert(schema.apiKey)
+		.values({ name, note, prefix: key.slice(0, 10), keyHash: hashKey(key), createdBy: userId })
+		.returning({ id: schema.apiKey.id });
+	await audit({ userId, table: 'api_key', recordId: row.id, action: 'create', note: name });
+	return { id: row.id, key };
+}
+
+export async function revokeApiKey(id: number, userId: string) {
+	const [row] = await db()
+		.update(schema.apiKey)
+		.set({ active: false, revokedAt: new Date(), revokedBy: userId })
+		.where(and(eq(schema.apiKey.id, id), eq(schema.apiKey.active, true)))
+		.returning({ id: schema.apiKey.id, name: schema.apiKey.name });
+	if (row) await audit({ userId, table: 'api_key', recordId: id, action: 'revoke', note: row.name });
+	return !!row;
+}
+
+export async function listApiKeys() {
+	return db().select().from(schema.apiKey).orderBy(desc(schema.apiKey.active), desc(schema.apiKey.id));
+}
+
+// ---------------------------------------------------------------------------
+// Rate limits (in memory, one minute windows)
+// ---------------------------------------------------------------------------
+
+const windows = new Map<string, { start: number; count: number }>();
+let lastSweep = 0;
+
+export function takeToken(id: string, limit: number, now = Date.now()) {
+	if (now - lastSweep > 60_000) {
+		for (const [k, w] of windows) if (now - w.start >= 60_000) windows.delete(k);
+		lastSweep = now;
+	}
+	let w = windows.get(id);
+	if (!w || now - w.start >= 60_000) {
+		w = { start: now, count: 0 };
+		windows.set(id, w);
+	}
+	w.count++;
+	return { ok: w.count <= limit, remaining: Math.max(0, limit - w.count), retryAfter: Math.ceil((w.start + 60_000 - now) / 1000) };
+}
+
+/**
+ * Check the API is on, the key (if any) and the rate limit. Returns a Response
+ * to send instead when the request may not go ahead.
+ */
+export async function apiGate(event: RequestEvent): Promise<{ response: Response } | { headers: Record<string, string> }> {
+	const { features, api } = await getSettings('features', 'api');
+	if (!features.openApi) return { response: apiError(404, 'Not found') };
+	const key = event.request.headers.get('x-api-key') || event.url.searchParams.get('api_key');
+	let bucket: string;
+	let limit: number;
+	if (key) {
+		const [row] = await db().select({ id: schema.apiKey.id, active: schema.apiKey.active }).from(schema.apiKey).where(eq(schema.apiKey.keyHash, hashKey(key)));
+		if (!row || !row.active) return { response: apiError(401, 'This API key is not valid or has been revoked.') };
+		bucket = `key:${row.id}`;
+		limit = api.keyPerMinute;
+		void db()
+			.update(schema.apiKey)
+			.set({ requestCount: sql`${schema.apiKey.requestCount} + 1`, lastUsedAt: new Date() })
+			.where(eq(schema.apiKey.id, row.id))
+			.catch(() => {});
+	} else {
+		if (api.requireKey) return { response: apiError(401, 'This API needs a key. Send it in the X-API-Key header. Ask the collection for one.') };
+		let ip = 'unknown';
+		try {
+			ip = event.getClientAddress();
+		} catch {
+			// no address available
+		}
+		bucket = `ip:${ip}`;
+		limit = api.perMinute;
+	}
+	const t = takeToken(bucket, limit);
+	const headers = { 'X-RateLimit-Limit': String(limit), 'X-RateLimit-Remaining': String(t.remaining) };
+	if (!t.ok) return { response: apiError(429, `Too many requests. The limit is ${limit} a minute; try again in ${t.retryAfter} seconds.`, { ...headers, 'Retry-After': String(t.retryAfter) }) };
+	return { headers };
+}
+
+// ---------------------------------------------------------------------------
+// Data
+// ---------------------------------------------------------------------------
+
+interface Ctx {
+	origin: string;
+	units: Units;
+	allowOriginal: boolean;
+	textRights: { label: string; code: string | null; url: string | null } | null;
+	websiteBase: string | null;
+	showDisplayLocation: boolean;
+	custom: { col: string; label: string }[];
+}
+
+async function context(origin: string): Promise<Ctx> {
+	const { regional, mediaSizes, licensing, website, features, site, customFields } = await getSettings('regional', 'mediaSizes', 'licensing', 'website', 'features', 'site', 'customFields');
+	let textRights: Ctx['textRights'] = null;
+	if (licensing.objectTextRightsId) {
+		const [r] = await db().select().from(schema.rights).where(eq(schema.rights.id, licensing.objectTextRightsId));
+		if (r) textRights = { label: r.label, code: r.licenceCode, url: r.url };
+	}
+	const live = features.publicWebsite && site.currentBuildId !== null;
+	const custom = (
+		[
+			['custom_text_1', customFields.text1],
+			['custom_text_2', customFields.text2],
+			['custom_text_3', customFields.text3],
+			['custom_date_1', customFields.date1],
+			['custom_date_2', customFields.date2]
+		] as const
+	)
+		.filter(([, d]) => d.label && d.showOnWebsite)
+		.map(([col, d]) => ({ col, label: d.label }));
+	return {
+		origin,
+		units: regional.units as Units,
+		allowOriginal: mediaSizes.allowPublicOriginal,
+		textRights,
+		websiteBase: live ? (website.siteUrl || origin).replace(/\/+$/, '') : null,
+		showDisplayLocation: website.showDisplayLocation,
+		custom
+	};
+}
+
+function image(m: Row, c: Ctx) {
+	const id = Number(m.id);
+	const der = (m.derivatives ?? {}) as Record<string, { width?: number; height?: number }>;
+	const url = (size: string) => `${c.origin}/api/v1/media/${id}/${size}`;
+	return {
+		id,
+		primary: Boolean(m.is_primary),
+		alt: s(m.alt_text) ?? '',
+		caption: s(m.caption),
+		width: n(m.width),
+		height: n(m.height),
+		urls: {
+			thumb: url('thumb'),
+			medium: url('medium'),
+			large: url('large'),
+			...(c.allowOriginal ? { original: url('original') } : {})
+		},
+		sizes: Object.fromEntries(Object.entries(der).map(([k, v]) => [k, { width: v.width ?? null, height: v.height ?? null }])),
+		rights: m.rights_label ? { label: String(m.rights_label), code: s(m.rights_code), url: s(m.rights_url), holder: s(m.rights_holder) } : null
+	};
+}
+
+function summary(r: Row, primary: Row | undefined, c: Ctx) {
+	const number = String(r.object_number);
+	return {
+		number,
+		accessionNumber: s(r.accession_number),
+		title: String(r.title),
+		objectType: s(r.object_type),
+		maker: s(r.maker),
+		dateMade: s(r.date_made),
+		yearFrom: n(r.date_made_from),
+		yearTo: n(r.date_made_to),
+		thumbnail: primary ? `${c.origin}/api/v1/media/${Number(primary.id)}/thumb` : null,
+		updatedAt: iso(r.updated_at),
+		links: { self: `${c.origin}/api/v1/objects/${encodeURIComponent(number)}`, website: c.websiteBase ? `${c.websiteBase}/objects/${encodeURIComponent(number)}/` : null }
+	};
+}
+
+export interface ObjectQuery {
+	q?: string | null;
+	type?: string | null;
+	maker?: string | null;
+	collection?: number | null;
+	hasImages?: boolean;
+	updatedSince?: string | null;
+	sort?: 'accession' | 'updated' | 'title';
+	page?: number;
+	pageSize?: number;
+}
+
+export function parseObjectQuery(url: URL): ObjectQuery | string {
+	const p = url.searchParams;
+	const page = p.get('page') ? Number(p.get('page')) : 1;
+	const pageSize = p.get('pageSize') ? Number(p.get('pageSize')) : 20;
+	if (!Number.isInteger(page) || page < 1) return 'page must be a whole number from 1.';
+	if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) return `pageSize must be between 1 and ${MAX_PAGE_SIZE}.`;
+	const collection = p.get('collection') ? Number(p.get('collection')) : null;
+	if (collection !== null && !Number.isInteger(collection)) return 'collection must be a collection id.';
+	const updatedSince = p.get('updatedSince');
+	if (updatedSince && Number.isNaN(Date.parse(updatedSince))) return 'updatedSince must be a date, for example 2026-12-01 or 2026-12-01T10:00:00Z.';
+	const sort = p.get('sort') ?? 'accession';
+	if (!['accession', 'updated', 'title'].includes(sort)) return 'sort must be accession, updated or title.';
+	const hasImages = p.get('hasImages');
+	if (hasImages && !['true', 'false'].includes(hasImages)) return 'hasImages must be true or false.';
+	return {
+		q: p.get('q')?.trim().slice(0, 200) || null,
+		type: p.get('type')?.trim().slice(0, 200) || null,
+		maker: p.get('maker')?.trim().slice(0, 200) || null,
+		collection,
+		hasImages: hasImages === 'true',
+		updatedSince,
+		sort: sort as ObjectQuery['sort'],
+		page,
+		pageSize
+	};
+}
+
+const like = (v: string) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+export async function listObjects(query: ObjectQuery, origin: string) {
+	const c = await context(origin);
+	const where: SQL[] = [sql`true`];
+	if (query.q) {
+		const q = like(query.q);
+		where.push(
+			sql`(o.title ILIKE ${q} OR o.description ILIKE ${q} OR o.maker ILIKE ${q} OR o.accession_number ILIKE ${q} OR o.object_number ILIKE ${q} OR o.object_type ILIKE ${q} OR array_to_string(o.subject_tags, ' ') ILIKE ${q} OR array_to_string(o.materials, ' ') ILIKE ${q})`
+		);
+	}
+	if (query.type) where.push(sql`lower(o.object_type) = lower(${query.type})`);
+	if (query.maker) where.push(sql`o.maker ILIKE ${like(query.maker)}`);
+	if (query.collection) where.push(sql`o.collection_group_id = ${query.collection}`);
+	if (query.hasImages) where.push(sql`EXISTS (SELECT 1 FROM public_media pm WHERE pm.object_id = o.id)`);
+	if (query.updatedSince) where.push(sql`o.updated_at >= ${new Date(query.updatedSince).toISOString()}::timestamptz`);
+	const cond = sql.join(where, sql` AND `);
+	const order =
+		query.sort === 'updated' ? sql`o.updated_at DESC, o.object_number` : query.sort === 'title' ? sql`lower(o.title), o.object_number` : sql`o.accession_sort_key NULLS LAST, o.object_number`;
+	const pageSize = query.pageSize ?? 20;
+	const page = query.page ?? 1;
+	const [{ total }] = (await db().execute(sql`SELECT count(*)::int AS total FROM public_object o WHERE ${cond}`)) as unknown as { total: number }[];
+	const rows = (await db().execute(sql`SELECT * FROM public_object o WHERE ${cond} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`)) as unknown as Row[];
+	const ids = rows.map((r) => Number(r.id));
+	const primaries = ids.length
+		? ((await db().execute(
+				sql`SELECT DISTINCT ON (object_id) id, object_id FROM public_media WHERE object_id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)}) ORDER BY object_id, is_primary DESC, sort_order, id`
+			)) as unknown as Row[])
+		: [];
+	const byObject = new Map(primaries.map((p) => [Number(p.object_id), p]));
+	const pages = Math.max(1, Math.ceil(total / pageSize));
+	const link = (pg: number) => {
+		const u = new URL(`${origin}/api/v1/objects`);
+		for (const [k, v] of Object.entries({ ...query, page: pg })) if (v !== null && v !== undefined && v !== false && !(k === 'sort' && v === 'accession') && !(k === 'pageSize' && v === 20)) u.searchParams.set(k, String(v));
+		return u.toString();
+	};
+	return {
+		total,
+		page,
+		pageSize,
+		pages,
+		links: { self: link(page), next: page < pages ? link(page + 1) : null, prev: page > 1 ? link(page - 1) : null },
+		items: rows.map((r) => summary(r, byObject.get(Number(r.id)), c))
+	};
+}
+
+export async function getObject(number: string, origin: string) {
+	const [r] = (await db().execute(sql`SELECT * FROM public_object WHERE object_number = ${number}`)) as unknown as Row[];
+	if (!r) return null;
+	const c = await context(origin);
+	const id = Number(r.id);
+	const [media, stories, attachments, parts, parentRows, groupRows] = (await Promise.all([
+		db().execute(sql`SELECT * FROM public_media WHERE object_id = ${id} ORDER BY is_primary DESC, sort_order, id`),
+		db().execute(sql`SELECT * FROM public_story WHERE object_id = ${id} ORDER BY sort_order, id`),
+		db().execute(sql`SELECT * FROM public_attachment WHERE object_id = ${id} ORDER BY sort_order, id`),
+		db().execute(sql`SELECT object_number FROM public_object WHERE parent_id = ${id} ORDER BY accession_sort_key NULLS LAST, object_number`),
+		r.parent_id ? db().execute(sql`SELECT object_number FROM public_object WHERE id = ${Number(r.parent_id)}`) : Promise.resolve([]),
+		r.collection_group_id ? db().execute(sql`SELECT id, name FROM public_collection_group WHERE id = ${Number(r.collection_group_id)}`) : Promise.resolve([])
+	])) as unknown as Row[][];
+	const base = summary(r, media[0], c);
+	const objUrl = (num: string) => `${c.origin}/api/v1/objects/${encodeURIComponent(num)}`;
+	return {
+		...base,
+		description: s(r.description),
+		materials: (r.materials as string[]) ?? [],
+		tags: (r.subject_tags as string[]) ?? [],
+		dimensions: {
+			heightMm: n(r.height_mm),
+			widthMm: n(r.width_mm),
+			depthMm: n(r.depth_mm),
+			weightG: n(r.weight_g),
+			display: describeSize({ heightMm: n(r.height_mm), widthMm: n(r.width_mm), depthMm: n(r.depth_mm), weightG: n(r.weight_g) }, c.units) || null,
+			note: s(r.dimensions_note)
+		},
+		creditLine: s(r.credit_line),
+		inscription: s(r.inscription),
+		parent: parentRows[0] ? { number: String(parentRows[0].object_number), link: objUrl(String(parentRows[0].object_number)) } : null,
+		parts: parts.map((p) => ({ number: String(p.object_number), link: objUrl(String(p.object_number)) })),
+		collection: groupRows[0] ? { id: Number(groupRows[0].id), name: String(groupRows[0].name) } : null,
+		onDisplayAt: c.showDisplayLocation ? s(r.display_location_name) : null,
+		customFields: c.custom.filter((f) => r[f.col] !== null && r[f.col] !== undefined && r[f.col] !== '').map((f) => ({ label: f.label, value: String(r[f.col]).slice(0, f.col.startsWith('custom_date') ? 10 : undefined) })),
+		textRights: c.textRights,
+		accessionedAt: iso(r.accessioned_at),
+		images: media.map((m) => image(m, c)),
+		stories: stories.map((st) => ({
+			id: Number(st.id),
+			title: String(st.title),
+			storyteller: s(st.storyteller),
+			markdown: String(st.body ?? ''),
+			html: publicMarkdown(String(st.body ?? '')),
+			imageId: n(st.featured_media_id),
+			createdAt: iso(st.created_at),
+			updatedAt: iso(st.updated_at)
+		})),
+		attachments: attachments.map((a) => ({
+			id: Number(a.id),
+			title: String(a.title),
+			description: s(a.description),
+			filename: String(a.original_filename),
+			type: typeLabel(String(a.original_filename)),
+			mime: String(a.mime),
+			size: Number(a.size),
+			pages: n(a.page_count),
+			url: `${c.origin}/api/v1/attachments/${Number(a.id)}`,
+			previewUrl: a.preview_path ? `${c.origin}/api/v1/attachments/${Number(a.id)}/preview` : null
+		}))
+	};
+}
+
+export async function listCollections(origin: string) {
+	const rows = (await db().execute(
+		sql`SELECT g.id, g.name, g.description, g.updated_at, (SELECT count(*)::int FROM public_object o WHERE o.collection_group_id = g.id) AS objects FROM public_collection_group g ORDER BY g.name`
+	)) as unknown as Row[];
+	return {
+		items: rows.map((g) => ({
+			id: Number(g.id),
+			name: String(g.name),
+			description: s(g.description),
+			objectCount: Number(g.objects),
+			updatedAt: iso(g.updated_at),
+			links: { objects: `${origin}/api/v1/objects?collection=${Number(g.id)}` }
+		}))
+	};
+}
+
+export async function listLocations() {
+	const rows = (await db().execute(
+		sql`SELECT l.id, l.name, l.kind, (SELECT count(*)::int FROM public_object o WHERE o.display_location_id = l.id) AS objects FROM public_location l ORDER BY l.name`
+	)) as unknown as Row[];
+	return { items: rows.map((l) => ({ id: Number(l.id), name: String(l.name), kind: s(l.kind), objectCount: Number(l.objects) })) };
+}
+
+// ---------------------------------------------------------------------------
+// Files
+// ---------------------------------------------------------------------------
+
+const IMAGE_MIME: Record<string, string> = { webp: 'image/webp', jpeg: 'image/jpeg', jpg: 'image/jpeg', avif: 'image/avif', png: 'image/png' };
+
+async function sendFile(path: string, type: string, headers: Record<string, string>) {
+	const info = await stat(path).catch(() => null);
+	if (!info) return apiError(404, 'Not found');
+	return new Response(Readable.toWeb(createReadStream(path)) as ReadableStream, {
+		headers: { 'Content-Type': type, 'Content-Length': String(info.size), 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', ...CORS, ...headers }
+	});
+}
+
+/** An image size (or the original, when Settings allow it), only for public images. */
+export async function publicImage(id: number, size: string, headers: Record<string, string>) {
+	const [m] = (await db().execute(sql`SELECT derivatives, original_path, mime FROM public_media WHERE id = ${id}`)) as unknown as Row[];
+	if (!m) return apiError(404, 'Not found');
+	if (size === 'original') {
+		const { mediaSizes } = await getSettings('mediaSizes');
+		if (!mediaSizes.allowPublicOriginal) return apiError(404, 'Original files are not shared by this collection.');
+		return sendFile(mediaPath(String(m.original_path)), String(m.mime), headers);
+	}
+	const d = ((m.derivatives ?? {}) as Record<string, { path: string; format: string }>)[size];
+	if (!d) return apiError(404, 'Not found');
+	return sendFile(mediaPath(d.path), IMAGE_MIME[d.format] ?? IMAGE_MIME[extname(d.path).slice(1)] ?? 'application/octet-stream', headers);
+}
+
+/** A public attachment, or its first page preview. */
+export async function publicAttachment(id: number, preview: boolean, headers: Record<string, string>) {
+	const [a] = (await db().execute(sql`SELECT path, mime, original_filename, preview_path FROM public_attachment WHERE id = ${id}`)) as unknown as Row[];
+	if (!a) return apiError(404, 'Not found');
+	if (preview) {
+		if (!a.preview_path) return apiError(404, 'This document has no preview.');
+		return sendFile(mediaPath(String(a.preview_path)), 'image/webp', headers);
+	}
+	// Documents always download, so nothing uploaded can run in the browser.
+	return sendFile(mediaPath(String(a.path)), String(a.mime), {
+		...headers,
+		'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(String(a.original_filename))}`,
+		'Content-Security-Policy': 'sandbox'
+	});
+}
+
+/** Run an API handler behind the gate, adding rate limit headers and catching errors. */
+export async function apiRoute(event: RequestEvent, fn: (headers: Record<string, string>) => Promise<Response>): Promise<Response> {
+	const gate = await apiGate(event);
+	if ('response' in gate) return gate.response;
+	try {
+		const res = await fn(gate.headers);
+		for (const [k, v] of Object.entries(gate.headers)) res.headers.set(k, v);
+		return res;
+	} catch (e) {
+		console.error('[api]', e);
+		return apiError(500, 'Something went wrong on the server.');
+	}
+}

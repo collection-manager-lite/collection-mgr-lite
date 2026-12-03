@@ -141,6 +141,16 @@ export interface SiteState {
 	lastPublishedAt: string | null;
 }
 
+/** Open API limits and keys (the API itself is switched on in Features). */
+export interface ApiSettings {
+	/** When on, every request needs a key made in Settings, Open API. */
+	requireKey: boolean;
+	/** Requests per minute from one address without a key. */
+	perMinute: number;
+	/** Requests per minute for each key. */
+	keyPerMinute: number;
+}
+
 /** Nightly database backups into the backups folder (/data/backups). */
 export interface BackupSettings {
 	nightly: boolean;
@@ -169,6 +179,7 @@ export interface SettingsMap {
 	website: WebsiteSettings;
 	site: SiteState;
 	backups: BackupSettings;
+	api: ApiSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -269,6 +280,11 @@ export const settingDefaults: SettingsMap = {
 		nightly: true,
 		hour: 1,
 		keepDays: 14
+	},
+	api: {
+		requireKey: false,
+		perMinute: 60,
+		keyPerMinute: 600
 	}
 };
 

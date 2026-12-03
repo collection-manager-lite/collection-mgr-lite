@@ -10,6 +10,7 @@
 		{ href: '/admin/settings/users', label: 'Users' },
 		{ href: '/admin/settings/email', label: 'Email' },
 		{ href: '/admin/settings/features', label: 'Features' },
+		{ href: '/admin/settings/api', label: 'Open API' },
 		{ href: '/admin/settings/website', label: 'Website' },
 		{ href: '/admin/settings/defaults', label: 'Defaults and numbering' },
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },

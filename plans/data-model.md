@@ -4,12 +4,12 @@ Matches the code as built through Phase 2 (migrations 0000 to 0006), 3 December 
 
 ## Summary
 
-The data model is seventeen application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
+The data model is eighteen application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
 
 1. **One object table carries the whole life of an item.** Object entry, the acquisition decision, accessioning, cataloguing, location and exit are all columns on `object`, and `status` says where it is in its life. History lives in `movement`, `procedure_event` and `audit_log`.
 2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Locations, collection groups, parties, pick lists and rights statements are shared reference tables.
 3. **The database enforces the hard rules.** One current location, at most one primary image, permanent object numbers, an accession number for every accessioned object, a reason for every Restricted record, and no physical deletes.
-4. **Visibility is one setting per record, and publishing reads only the public views.** `public_object`, `public_media`, `public_story`, `public_attachment`, `public_collection_group` and `public_location` hold the one rule for the website (and, later, the API).
+4. **Visibility is one setting per record, and publishing reads only the public views.** `public_object`, `public_media`, `public_story`, `public_attachment`, `public_collection_group` and `public_location` hold the one rule for the website and the open API.
 5. **Files never go in the database.** Originals, image sizes, attachment files and PDF previews are files under `/data/media`; rows keep only paths, checksums and details.
 
 The sections below give the detail.
@@ -77,9 +77,10 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | `session`, `account`, `verification` | Better Auth's own tables for sessions and one time codes | managed by Better Auth |
 | `setting` | App configuration, one JSON value per group | `key`, `value`, `updated_by`, `updated_at` |
 | `site_build` | One row per "Publish website" run | `status` (queued, running, succeeded, failed), `trigger` (manual, auto, rollback), `folder`, `started_by`, `queued_at`, `started_at`, `finished_at`, `object_count`, `image_count`, `page_count`, `size_bytes`, `error`, `log` |
+| `api_key` | Optional keys for the open API (Phase 3). Only a SHA-256 hash is stored; revoking sets `active` false, never deletes | `name`, `prefix`, `key_hash` (unique), `note`, `active`, `request_count`, `last_used_at`, `created_by`, `revoked_at`, `revoked_by` |
 | `import_batch` | One uploaded CSV file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned), `row_count`, `imported_count`, `mapping`, `rows`, `error`, `imported_at`, `undone_at`, `undone_by` |
 
-Setting groups (`setting.key`): branding, regional (units, date format, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, reminders, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location and record defaults), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+Setting groups (`setting.key`): branding, regional (units, date format, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, reminders, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location and record defaults), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
 
 Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
 
@@ -156,6 +157,7 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0004_public_view | `public_object`, `public_media`, `public_collection_group`, `public_location` |
 | 0005_stories_attachments | `story`, `attachment` |
 | 0006_public_stories_attachments | `public_story`, `public_attachment` |
+| 0007_api_keys | `api_key` |
 
 ## 8. Not built yet
 

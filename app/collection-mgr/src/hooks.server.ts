@@ -16,7 +16,8 @@ const PUBLIC_ADMIN = ['/admin/signin', '/admin/setup', '/admin/branding/'];
 const session: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
 	event.locals.sessionId = null;
-	if (!building && (event.url.pathname.startsWith('/admin') || event.url.pathname.startsWith('/api/'))) {
+	// The open API (/api/v1) is anonymous or keyed, so it never looks up a staff session.
+	if (!building && (event.url.pathname.startsWith('/admin') || (event.url.pathname.startsWith('/api/') && !event.url.pathname.startsWith('/api/v1')))) {
 		const s = await auth().api.getSession({ headers: event.request.headers });
 		const u = s?.user as (SessionUser & Record<string, unknown>) | undefined;
 		if (s && u && u.active) {

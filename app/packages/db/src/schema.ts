@@ -650,3 +650,29 @@ export const attachment = pgTable(
 		check('attachment_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
 	]
 );
+
+// ---------------------------------------------------------------------------
+// Phase 3: open API keys
+// ---------------------------------------------------------------------------
+
+/**
+ * Optional keys for the open API, so a collection can see who uses it. Only a
+ * hash of the key is stored; the key is shown once when it is made. Keys are
+ * never deleted: revoking sets active to false.
+ */
+export const apiKey = pgTable('api_key', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	/** Who the key is for, for example "Trove" or "Council website". */
+	name: text('name').notNull(),
+	/** First characters of the key, shown so people can tell keys apart. */
+	prefix: text('prefix').notNull(),
+	keyHash: text('key_hash').notNull().unique(),
+	note: text('note'),
+	active: boolean('active').notNull().default(true),
+	requestCount: integer('request_count').notNull().default(0),
+	lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+	createdBy: text('created_by').references(() => user.id),
+	revokedAt: timestamp('revoked_at', { withTimezone: true }),
+	revokedBy: text('revoked_by').references(() => user.id),
+	...timestamps
+});
