@@ -5,6 +5,7 @@ import { filtersFromUrl } from '#lib/server/object-filters.ts';
 import { matchingIds } from '#lib/server/objects.ts';
 import { locationOptions } from '#lib/server/page-data.ts';
 import { getSetting } from '#lib/server/settings.ts';
+import { publicNumbers, websiteLinkContext } from '#lib/server/web-links.ts';
 import { redirect } from '@sveltejs/kit';
 import { and, asc, inArray, ne } from 'drizzle-orm';
 
@@ -40,6 +41,7 @@ export async function load({ url, locals }) {
 	const settings = await getSetting('labels');
 	const sheets = availableSheets(settings);
 	const back = sp.get('back');
+	const [links, onSite] = await Promise.all([websiteLinkContext(url.origin), publicNumbers(objects.map((x) => x.objectNumber))]);
 	return {
 		objects,
 		truncated,
@@ -48,7 +50,8 @@ export async function load({ url, locals }) {
 		settings,
 		// Only return to pages inside the staff app.
 		back: back && back.startsWith('/admin/') && !back.startsWith('//') ? back : fromFilters ? `/admin/objects${url.search}` : '/admin/objects',
-		isAdmin: locals.user.role === 'admin'
+		isAdmin: locals.user.role === 'admin',
+		web: { base: links.base, websiteOn: links.websiteOn, siteUrlSet: links.siteUrlSet, notOnSite: objects.filter((x) => !onSite.has(x.objectNumber)).length }
 	};
 }
 

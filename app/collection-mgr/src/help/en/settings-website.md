@@ -23,4 +23,4 @@ Simple formatting works in the welcome and About text: `**bold**`, `*italics*`, 
 
 ## Website address
 
-The full address of the website, used for share previews (for example on Facebook) and by search engines. When this app serves the website, use its own address with nothing after the domain. If you download the built site to host in a folder of another website, include the folder.
+The full address of the website, used for share previews (for example on Facebook) and by search engines. When this app serves the website, use its own address with nothing after the domain. If you download the built site to host in a folder of another website, include the folder. The QR codes on [object labels](help:object-labels) use this address too, so set it before printing labels.

@@ -43,6 +43,7 @@ export const actions = {
 				custom: savedCustom,
 				showTitle: form.get('showTitle') === 'on',
 				showAccessionNumber: form.get('showAccessionNumber') === 'on',
+				showQrCode: form.get('showQrCode') === 'on',
 				nudgeX,
 				nudgeY
 			},

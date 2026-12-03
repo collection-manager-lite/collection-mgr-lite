@@ -16,6 +16,6 @@ These settings shape the [barcode labels](help:object-labels) staff print for ob
 
 The app checks that the labels fit on the page. Leave the name blank to hide the sheet.
 
-**On each label.** Every label has the barcode and the object number. Choose whether labels start with the **object title** and the **accession number** turned on. Staff can change both for each print.
+**On each label.** Every label has the barcode and the object number. Choose whether labels start with the **object title**, the **accession number** and the **QR code** turned on. Staff can change them for each print. The QR code links to the object's page on the public website, built from the address in [Website settings](help:settings-website); if that is blank, this server's own address is used.
 
 **Printer adjustment.** Some printers place everything a millimetre or two off. Print a test sheet, measure how far out it is, and enter it here. Use minus numbers to move left or up. This applies to every sheet.

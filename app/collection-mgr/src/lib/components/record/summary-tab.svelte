@@ -3,6 +3,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { code128Svg } from '#lib/barcode.ts';
+	import { qrSvg } from '#lib/qr.ts';
 	import Printer from '@lucide/svelte/icons/printer';
 	import { formatDay } from '#lib/format.ts';
 	import { describeSize } from '#lib/units.ts';
@@ -14,6 +15,14 @@
 	const materials = $derived(o.materialIds.map((id) => lookup('material', id)).filter(Boolean));
 	const size = $derived(describeSize(o, data.display.units));
 	const barcode = $derived(code128Svg(o.objectNumber, { label: `Barcode for object number ${o.objectNumber}` }));
+	const qr = $derived(qrSvg(data.web.url, { label: `QR code linking to ${data.web.url}` }));
+	const webNote = $derived(
+		!data.web.websiteOn
+			? 'The public website is turned off, so this link will not open yet.'
+			: !data.web.passesRule
+				? 'Not on the website: only accessioned, Public objects are published, so this link will not open yet.'
+				: null
+	);
 	const primary = $derived(data.media.find((m) => m.isPrimary && m.active));
 	const df = $derived(data.display.dateFormat);
 	const made = $derived(
@@ -134,6 +143,14 @@
 				<p class="mb-2 text-xs text-muted-foreground">Barcode</p>
 				<div class="h-16 rounded-md bg-white px-2 py-1.5">{@html barcode}</div>
 				<p class="mt-1 text-center font-mono text-sm">{o.objectNumber}</p>
+				<div class="mt-4 flex items-start gap-3 border-t pt-4">
+					<div class="size-24 shrink-0 rounded-md bg-white p-1">{@html qr}</div>
+					<div class="min-w-0 text-xs">
+						<p class="text-muted-foreground">QR code: opens this object on the public website</p>
+						<a href={data.web.url} target="_blank" rel="noopener" class="mt-1 block break-all hover:underline">{data.web.url}</a>
+						{#if webNote}<p class="mt-1 text-warning">{webNote}</p>{/if}
+					</div>
+				</div>
 				{#if o.status !== 'deleted'}
 					<Button variant="outline" size="sm" class="mt-3 w-full print:hidden" href="/admin/labels?ids={o.id}&back=/admin/objects/{o.objectNumber}"><Printer /> Print label</Button>
 				{/if}

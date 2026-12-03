@@ -91,6 +91,14 @@
 			<Switch name="showAccessionNumber" checked={l.showAccessionNumber} class="mt-0.5" />
 			<span><span class="font-medium">Accession number</span><br /><span class="text-muted-foreground">Shown beside the object number once an object is accessioned.</span></span>
 		</label>
+		<label class="flex items-start gap-3 text-sm">
+			<Switch name="showQrCode" checked={l.showQrCode} class="mt-0.5" />
+			<span
+				><span class="font-medium">QR code</span><br /><span class="text-muted-foreground"
+					>Links to the object's page on the public website, using the address in <a class="underline" href="/admin/settings/website">Settings, Website</a>. Left off labels under 18 mm high.</span
+				></span
+			>
+		</label>
 	</section>
 
 	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">

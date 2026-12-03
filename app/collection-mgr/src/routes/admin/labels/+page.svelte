@@ -8,6 +8,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { code128Bars, code128Svg, canEncode } from '#lib/barcode.ts';
 	import { PAGE_SIZES, perSheet, placeLabels } from '#lib/labels.ts';
+	import { objectWebUrl, qrSvg } from '#lib/qr.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Printer from '@lucide/svelte/icons/printer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -24,13 +25,17 @@
 	const start = untrack(() => ({
 		sheetId: data.sheets.some((s) => s.id === data.settings.defaultSheet) ? data.settings.defaultSheet : data.sheets[0].id,
 		showTitle: data.settings.showTitle,
-		showAccession: data.settings.showAccessionNumber
+		showAccession: data.settings.showAccessionNumber,
+		showQr: data.settings.showQrCode
 	}));
 	let sheetId = $state(start.sheetId);
 	let skip = $state(0);
 	let copies = $state(1);
 	let showTitle = $state(start.showTitle);
 	let showAccession = $state(start.showAccession);
+	let showQr = $state(start.showQr);
+	/** QR codes need a little height to scan with a phone. */
+	const MIN_QR_LABEL_MM = 18;
 
 	const sheet = $derived(data.sheets.find((s) => s.id === sheetId) ?? data.sheets[0]);
 	const page = $derived(PAGE_SIZES[sheet.page]);
@@ -45,7 +50,11 @@
 
 	// Sizes inside a label, in mm.
 	const pad = $derived(sheet.height < 15 ? 0.8 : sheet.height < 25 ? 1.2 : 2);
-	const innerW = $derived(sheet.width - pad * 2);
+	const qrFits = $derived(sheet.height >= MIN_QR_LABEL_MM);
+	const qrOn = $derived(showQr && qrFits);
+	const qrSide = $derived(qrOn ? Math.min(sheet.height - pad * 2, (sheet.width - pad * 2) * 0.38) : 0);
+	const qrGap = $derived(qrOn ? pad : 0);
+	const innerW = $derived(sheet.width - pad * 2 - qrSide - qrGap);
 	const font = $derived(Math.min(3.6, Math.max(1.7, sheet.height * 0.075)));
 	const titleLines = $derived(sheet.height < 25 ? 1 : 2);
 
@@ -55,6 +64,16 @@
 		if (!hit) {
 			hit = canEncode(text) ? { svg: code128Svg(text), modules: code128Bars(text).modules } : { svg: '', modules: 0 };
 			svgCache.set(text, hit);
+		}
+		return hit;
+	}
+	const qrCache = new Map<string, string>();
+	function qr(objectNumber: string) {
+		const url = objectWebUrl(data.web.base, objectNumber);
+		let hit = qrCache.get(url);
+		if (hit === undefined) {
+			hit = qrSvg(url);
+			qrCache.set(url, hit);
 		}
 		return hit;
 	}
@@ -112,6 +131,7 @@
 			<div class="flex flex-wrap items-end gap-4 pb-1.5 text-sm">
 				<label class="flex items-center gap-2"><Switch bind:checked={showTitle} /> Title</label>
 				<label class="flex items-center gap-2"><Switch bind:checked={showAccession} /> Accession number</label>
+				<label class="flex items-center gap-2"><Switch bind:checked={showQr} /> QR code</label>
 			</div>
 		</div>
 	</header>
@@ -126,6 +146,33 @@
 					<TriangleAlert />
 					<p>These labels are narrow for the barcode, so some scanners may struggle. Try a wider label, or test one sheet first.</p>
 				</Alert>
+			{/if}
+			{#if showQr && !qrFits}
+				<Alert class="mb-4"><p>QR codes are left off these labels because they are under {MIN_QR_LABEL_MM} mm high, too small to scan with a phone.</p></Alert>
+			{:else if qrOn && data.objects.length}
+				{#if !data.web.websiteOn}
+					<Alert variant="warning" class="mb-4">
+						<TriangleAlert />
+						<p>
+							The public website is turned off, so the QR codes will not open anything until it is turned on and published. The labels still work: each QR code
+							keeps pointing at the object's future page.
+						</p>
+					</Alert>
+				{:else if data.web.notOnSite}
+					<Alert variant="warning" class="mb-4">
+						<TriangleAlert />
+						<p>
+							{data.web.notOnSite} of these objects {data.web.notOnSite === 1 ? 'is' : 'are'} not on the website (only accessioned, Public objects are published), so
+							{data.web.notOnSite === 1 ? 'its QR code' : 'their QR codes'} will not open until {data.web.notOnSite === 1 ? 'it is' : 'they are'} made Public and the website is published.
+						</p>
+					</Alert>
+				{/if}
+				{#if !data.web.siteUrlSet}
+					<p class="mb-4 text-sm text-muted-foreground">
+						QR codes link to <span class="font-mono">{data.web.base}</span>. If the website has its own address, {data.isAdmin ? 'set it in' : 'an Admin can set it in'}
+						{#if data.isAdmin}<a class="underline" href="/admin/settings/website">Settings, Website</a>{:else}Settings, Website{/if} before printing.
+					</p>
+				{/if}
 			{/if}
 			{#if data.objects.length === 0}
 				<div class="rounded-xl border bg-card p-8 text-center shadow-xs">
@@ -159,23 +206,28 @@
 							{@const o = items[i]}
 							{@const bc = barcode(o.objectNumber)}
 							<div
-								class="label absolute flex flex-col overflow-hidden"
+								class="label absolute flex overflow-hidden"
 								style="left:{p.x + data.settings.nudgeX}mm;top:{p.y + data.settings.nudgeY}mm;width:{sheet.width}mm;height:{sheet.height}mm;padding:{pad}mm;font-size:{font}mm;line-height:1.15"
 							>
-								{#if showTitle}
-									<p class="label-title shrink-0 font-semibold" style="-webkit-line-clamp:{titleLines};line-clamp:{titleLines}">{o.title}</p>
+								{#if qrOn}
+									<div class="shrink-0 self-center" style="width:{qrSide}mm;height:{qrSide}mm;margin-right:{qrGap}mm">{@html qr(o.objectNumber)}</div>
 								{/if}
-								<div class="flex min-h-0 flex-1 items-center justify-center" style="padding:{font * 0.25}mm 0">
-									{#if bc.svg}
-										<div style="width:{barWidth(bc.modules)}mm;height:100%">{@html bc.svg}</div>
-									{:else}
-										<span class="text-[0.8em]">No barcode: number has unusual characters</span>
+								<div class="flex min-w-0 flex-1 flex-col">
+									{#if showTitle}
+										<p class="label-title shrink-0 font-semibold" style="-webkit-line-clamp:{titleLines};line-clamp:{titleLines}">{o.title}</p>
 									{/if}
+									<div class="flex min-h-0 flex-1 items-center justify-center" style="padding:{font * 0.25}mm 0">
+										{#if bc.svg}
+											<div style="width:{barWidth(bc.modules)}mm;height:100%">{@html bc.svg}</div>
+										{:else}
+											<span class="text-[0.8em]">No barcode: number has unusual characters</span>
+										{/if}
+									</div>
+									<p class="flex shrink-0 justify-between gap-2 font-mono" style="font-size:0.9em">
+										<span>{o.objectNumber}</span>
+										{#if showAccession && o.accessionNumber}<span class="truncate">{o.accessionNumber}</span>{/if}
+									</p>
 								</div>
-								<p class="flex shrink-0 justify-between gap-2 font-mono" style="font-size:0.9em">
-									<span>{o.objectNumber}</span>
-									{#if showAccession && o.accessionNumber}<span class="truncate">{o.accessionNumber}</span>{/if}
-								</p>
 							</div>
 						{/if}
 					{/each}

@@ -26,4 +26,4 @@ Under **More actions** (the three dots) you will find **Change visibility**, **P
 
 **Delete** is only for objects recorded by mistake, before they are accessioned. It never removes the record: it marks the object as deleted and hides it from lists. An Admin can find it under the Deleted filter in Objects and **Restore** it.
 
-The **Summary** tab shows the object's barcode, made from its object number, with a **Print label** button. See [Barcode labels](help:object-labels).
+The **Summary** tab shows the object's barcode, made from its object number, and a QR code linking to its page on the public website, with a **Print label** button. See [Barcode labels](help:object-labels).

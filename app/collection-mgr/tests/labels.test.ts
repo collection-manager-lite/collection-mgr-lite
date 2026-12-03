@@ -74,3 +74,21 @@ describe('label sheets', () => {
 		expect(p[2].sheet).toBe(1);
 	});
 });
+
+describe('QR codes', () => {
+	it('builds the website address for an object', async () => {
+		const { objectWebUrl } = await import('../src/lib/qr.ts');
+		expect(objectWebUrl('https://collection.example.org/', 'OBJ-000016')).toBe('https://collection.example.org/objects/OBJ-000016/');
+		expect(objectWebUrl('https://example.org/museum', 'A B')).toBe('https://example.org/museum/objects/A%20B/');
+	});
+	it('draws a square code with a quiet zone', async () => {
+		const { qrMatrix, qrSize, qrSvg } = await import('../src/lib/qr.ts');
+		const url = 'https://collection.example.org/objects/OBJ-000016/';
+		const m = qrMatrix(url);
+		expect(m.length).toBe(m[0].length);
+		expect((m.length - 17) % 4).toBe(0);
+		expect(qrSize(url)).toBe(m.length + 8);
+		expect(qrSvg(url)).toContain('<path');
+		expect(qrSvg('')).toBe('');
+	});
+});

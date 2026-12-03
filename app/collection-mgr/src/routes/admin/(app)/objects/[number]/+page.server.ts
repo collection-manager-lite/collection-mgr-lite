@@ -40,6 +40,8 @@ import { db, schema } from '#lib/server/db.ts';
 import { todayIn } from '#lib/format.ts';
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
+import { objectWebUrl } from '#lib/qr.ts';
+import { publicNumbers, websiteLinkContext } from '#lib/server/web-links.ts';
 
 const TABS = ['summary', 'media', 'stories', 'attachments', 'location', 'history', 'valuations', 'parts'] as const;
 
@@ -50,19 +52,22 @@ export async function load({ params, url }) {
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
 	const retired = url.searchParams.get('retired') === '1';
-	const [ctx, media, moves, valuations, changes, stories, attachments] = await Promise.all([
+	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite] = await Promise.all([
 		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
 		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
 		valuationsFor(id),
 		tab === 'history' ? objectChangeLog(id) : Promise.resolve([]),
 		storiesForObject(id, retired && tab === 'stories'),
-		attachmentsForObject(id, retired && tab === 'attachments')
+		attachmentsForObject(id, retired && tab === 'attachments'),
+		websiteLinkContext(url.origin),
+		publicNumbers([rec.object.objectNumber])
 	]);
 	return {
 		...rec,
 		...ctx,
 		tab,
+		web: { url: objectWebUrl(links.base, rec.object.objectNumber), websiteOn: links.websiteOn, passesRule: onSite.has(rec.object.objectNumber) },
 		media,
 		moves,
 		valuations,

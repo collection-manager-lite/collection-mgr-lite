@@ -31,6 +31,7 @@
     "pagefind": "^1.6.0",
     "pdfjs-dist": "^6.5.438",
     "pg-boss": "^12.40.1",
+    "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.6",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"

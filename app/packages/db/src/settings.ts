@@ -194,6 +194,8 @@ export interface LabelSettings {
 	custom: LabelSheetSpec;
 	showTitle: boolean;
 	showAccessionNumber: boolean;
+	/** QR code linking to the object's page on the public website, beside the barcode. */
+	showQrCode: boolean;
 	/** Moves everything on the page right (x) and down (y), in mm, for printers that print slightly off. */
 	nudgeX: number;
 	nudgeY: number;
@@ -336,6 +338,7 @@ export const settingDefaults: SettingsMap = {
 		custom: { name: '', page: 'A4', across: 3, down: 7, width: 63.5, height: 38.1, top: 15.15, left: 7.25, hPitch: 66, vPitch: 38.1 },
 		showTitle: true,
 		showAccessionNumber: true,
+		showQrCode: true,
 		nudgeX: 0,
 		nudgeY: 0
 	}
