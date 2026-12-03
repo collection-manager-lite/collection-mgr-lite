@@ -8,7 +8,7 @@ Dec 3, 2026 · Kevin Read
 
 Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Docker container that covers five of the nine Spectrum 5.1 primary procedures in a simplified form, with branding, in app help and publishing built in. Five design choices carry this:
 
-1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
+1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1, with Loans in and out added in v1.1. Inventory (stocktake) follows in v2.
 2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments (with PDF preview) and stories, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
 3. **UX:** a branded, responsive dashboard of six cards, one per Spectrum stage (Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit), that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
 4. **Architecture:** one container running SvelteKit, an Astro site builder, PostgreSQL and automatic HTTPS, with all state in one `/data` folder, passwordless email sign in through Better Auth, and image derivatives generated in the background.
@@ -38,7 +38,7 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 | Cataloguing | v1 | A short core record (see Data model) plus optional extra fields grouped under "More detail". |
 | Object exit | v1 | One "Exit" action: return to owner, deaccession and disposal, or loan out (record only). Keeps the record, marks it inactive. |
 | Inventory | v2 (deferred) | A simple stocktake: pick a location, tick what is present, flag what is missing. |
-| Loans in / Loans out | v2 (deferred) | Loan agreement record with dates and reminders. Until then, Object entry and Exit cover the basics. |
+| Loans in / Loans out | v1.1 (built) | One Loan record for lending (out) or borrowing (in) many objects, with a reusable contact, five simple statuses, automatic moves to and from an "On loan" location, documents, a printable agreement and weekly due date reminders. See Loans in and out below. |
 | Documentation planning | Out of app | Covered by a short guide in the docs, not software. |
 
 **Object status drives the whole app.** Each object carries one status, changed only through action buttons that record who did it and when:
@@ -51,16 +51,16 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 
 A "Declined" decision at step 2 sends the object to Exit as a return to owner. Records are never physically deleted: Deleted is a status an Admin sets, which hides the object from lists, counts and searches, and an Admin can restore it. Accessioned objects can never be Deleted; they leave the collection only through Exit.
 
-## 2. Data model: eighteen tables, five hard rules
+## 2. Data model: twenty tables, five hard rules
 
-The model stays small enough to explain on one page: eighteen application tables built around `object`, with five rules the database itself enforces. The full specification, matching the code column by column (tables, relationships, statuses, visibility, public views, files on disk and migrations 0000 to 0007), is in [data-model.md](data-model.md).
+The model stays small enough to explain on one page: twenty application tables built around `object`, with five rules the database itself enforces. The full specification, matching the code column by column (tables, relationships, statuses, visibility, public views, files on disk and migrations 0000 to 0008), is in [data-model.md](data-model.md).
 
 **Hard rules**
 
 1. Every object has exactly one current location (NOT NULL foreign key). New objects default to an "Intake" location the user can rename.
 2. An object has at most one primary media item (partial unique index on `object_id` where `is_primary`). The first upload becomes primary automatically.
 3. Every object gets a permanent object number at onboarding that never changes. A separate, unique accession number is added only when the object is accessioned, and Accessioned status requires one.
-4. Nothing is physically deleted. Objects, media, stories, attachments, locations, parties, groups and users are retired by status or an active flag, and the app's database role has no DELETE permission on these tables.
+4. Nothing is physically deleted. Objects, media, stories, attachments, locations, parties, groups, loans and users are retired by status or an active flag, and the app's database role has no DELETE permission on these tables.
 5. Every Restricted object, media item, story or attachment has a reason from the pick list (check constraint), and location codes are unique ignoring case.
 
 **Core tables**
@@ -72,7 +72,7 @@ The model stays small enough to explain on one page: eighteen application tables
 | `location` | User defined tree of places | id, parent\_id, code (short, unique, used in CSV files and on labels), name, kind (Site, Building, Room, Display, Storage, Unit), sort\_order, is\_public\_display, active |
 | `movement` | Location history, written automatically | object\_id, from\_location\_id, to\_location\_id, moved\_at, moved\_by, reason |
 | `procedure_event` | Spectrum actions | object\_id, type (entry, review, approve, decline, accession, accession number change, exit start, exit cancel, exit, exit reverse, delete, restore, import, import undo), date, user, notes, details |
-| `party` | People and organisations | id, name, kind (person, organisation, unknown), contact details (staff only), notes, active |
+| `party` | People and organisations (Contacts): donors, owners, lenders and borrowers | id, name, kind (person, organisation, unknown), contact details (staff only), notes, active |
 | `media` | Images, audio and video for an object | id, object\_id, kind (image, audio, video), original\_path, mime, size, checksum, width, height, is\_primary, sort\_order, caption, alt\_text, visibility (inherited from the object at upload) and restricted reason, rights\_id, derivatives and their status, active |
 | `rights` | Reusable rights statements | id, label, licence\_code (for example CC BY 4.0), url, holder, notes |
 | `valuation` | Valuations per object, staff only | object\_id, amount, currency, date, type (insurance, market, replacement, other), valuer, notes, active |
@@ -80,10 +80,12 @@ The model stays small enough to explain on one page: eighteen application tables
 | `audit_log` | Full change history | user, time, table, record id, action, changed fields (before and after) |
 | `user` | Staff | id, first\_name, last\_name, email (unique, used to sign in), role (Admin, User), active; Better Auth keeps sessions and codes in its own tables |
 | `setting` | App configuration, one JSON value per group | branding, regional defaults and upload limit, numbering, feature switches, SMTP, media sizes, record defaults, custom field labels and website toggles, default licence, website text and layout, current and previous site build |
-| `attachment` | Documents linked to an object (zero to many), separate from media | id, object\_id, title, description, original\_filename, path, mime, size, checksum, preview\_path, preview\_status, page\_count, sort\_order, visibility and restricted reason, uploaded by and at, active |
+| `attachment` | Documents linked to an object or to a loan (zero to many), separate from media | id, object\_id or loan\_id (exactly one), title, description, original\_filename, path, mime, size, checksum, preview\_path, preview\_status, page\_count, sort\_order, visibility and restricted reason, uploaded by and at, active |
 | `story` | Narratives about an object (zero to many), for engagement | id, object\_id, title, body (Markdown), storyteller or credit, source note (staff only), featured media\_id (optional), sort\_order, visibility and restricted reason, created and updated by and at, active |
 | `site_build` | One row per Publish website run | status, trigger (manual, auto, rollback), folder, who and when, object, image and page counts, size, error, log |
 | `import_batch` | One uploaded CSV file with its dry run and result | status, filename, mode (received or accessioned), row counts, column mapping, parsed rows, error, imported and undone by and at |
+| `loan` | One loan out (lending) or loan in (borrowing) | id, loan\_number, direction (out, in), status (requested, agreed, active, returned, closed, cancelled), party\_id (borrower or lender), purpose, venue, start\_date, due\_date, status dates, insurance value and currency, credit\_line, conditions, notes |
+| `loan_object` | The objects on a loan | loan\_id, object\_id, previous\_location\_id (where a loaned out object goes back to), note, active |
 
 Better Auth keeps sessions and one time codes in its own `session`, `account` and `verification` tables, and background jobs use pg-boss tables in a separate `pgboss` schema; neither holds collection data.
 
@@ -256,7 +258,7 @@ The website and API both read through a single "public view" of the data, so the
 | Public website | Off | Public pages return "not found"; the site root goes to the staff sign in page. Visibility settings are kept, ready for when it is turned on. |
 | Open API | Off | All `/api/v1` routes return "not found" and the API documentation is hidden. |
 | Download built site | Off | The download button is hidden. |
-| Email reminders for waiting objects | On | No reminder emails are sent. When on, every active Admin gets one email a week (Monday 8 am by default, in the Regional time zone) listing objects waiting in Object entry for more than 30 days, with a link to them; nothing is sent when none are waiting. The day, hour and 30 day threshold are configurable. Needs working SMTP settings. |
+| Email reminders for waiting objects | On | No reminder emails are sent. When on, every active Admin gets one email a week (Monday 8 am by default, in the Regional time zone) listing objects waiting in Object entry for more than 30 days and, unless turned off in Settings, Loans, loans due back within 30 days or overdue, with links to them; nothing is sent when there is nothing to list. The day, hour and both thresholds are configurable. Needs working SMTP settings. |
 
 The public switches only control what is exposed publicly, and the reminder switch only controls email; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
 
@@ -289,7 +291,7 @@ The public website is a static site generated by Astro from Public records, so v
 - An OpenAPI 3.1 description at `/api/v1/openapi.json` and a short guide for developers at `/api/v1/docs`. Any website may call it from a browser (CORS open, GET only).
 - Rate limits per minute, per address (60) and per key (600), both set in Settings, Open API. Optional API keys (shown once, stored hashed, revoked rather than deleted) show who uses the API; "Require a key" limits it to key holders.
 - IIIF Presentation 3.0 (built in Phase 3): a manifest per Public object with Public images at `/api/v1/iiif/{number}/manifest` (one canvas per image, using the Large size, with Creative Commons or RightsStatements.org licences in `rights` and other statements as text) and a collection of them at `/api/v1/iiif/collection`. There is no IIIF Image API server, so viewers show the Large image without deep zoom.
-- Later option: an export suited to aggregators such as Trove (Australian assumption; contribution route to be confirmed), deferred with stocktake, loans and the Admin dashboard.
+- Aggregator exports (for example to Trove) are out of scope (Kevin, 4 December 2026). Aggregators that can read a REST API or IIIF manifests can use the open API instead.
 
 **CSV import**
 
@@ -306,6 +308,20 @@ CSV export of the whole collection, or of any filtered list, comes in v1 too, so
 
 Exit has two steps so it can be prepared and checked before the object leaves. **Start exit** records the reason (Admin pick list), who it goes to, planned date, who authorised it and a note; the status does not change. **Complete exit** sets the status to Exited; the record stays, read only, and leaves the website and collection counts. An exit in progress can be cancelled, and an Admin can reverse a completed exit with a reason. Parts of an assembly leave and return with their whole. Declined arrivals appear on the Exits page ready to return to their owner.
 
+**Loans in and out (v1.1)**
+
+Loans give a small collection one simple record for lending objects to another organisation (loan out) or borrowing objects (loan in), from first request to final paperwork. Every signed in User and Admin can manage loans; Admins also set the loan defaults in Settings, Loans. The design rests on seven points (Kevin, 4 December 2026):
+
+1. **One record, two directions.** A loan has a number (`LO-000001` for loans out, `LI-000001` for loans in; prefixes and digits in Settings, Defaults and numbering), the borrower or lender, purpose (for example an exhibition title), venue, start date, due back date, loan conditions, staff notes, an optional insurance value and, for loans in, the credit line to show with the objects (default "Lent by" and the lender's name, set in Settings, Loans). **Fill from valuations** adds up the objects' latest insurance valuations as a starting figure. Insurance values, like valuations, are staff only.
+2. **Reusable contacts.** Borrowers and lenders come from **Contacts**, the same list of people and organisations that holds donors and owners, so one contact can be a donor, a lender and a borrower. The Contacts page lists, adds, edits and retires contacts (name, kind, email, phone, address, notes) and shows each contact's loans. Contact details are staff only.
+3. **Simple statuses, no approval step.** Requested, Agreed, Out (or In), Returned and Closed, plus Cancelled for a loan that never goes ahead (only before it goes out or comes in). Any User moves a loan forward with one button; Requested can go straight to Out or In. Each step records its date, who did it and an optional note in the loan's history, and nothing is deleted.
+4. **Many objects, parts follow their whole.** A loan covers any number of objects, added or removed while it is Requested or Agreed and fixed once it is Out or In. Adding or removing an assembly adds or removes its parts. Loans out take Accessioned objects that are not exiting and not on another open loan. Loans in record the borrowed objects on the loan: **Record borrowed objects** creates object records in Received status, with the Loan in entry reason, the lender as source and a receipt number. Borrowed objects are kept out of the Object entry queue, its counts and its reminder, because they are not offered to the collection.
+5. **Locations move with the loan.** **Mark as out** moves each object (and its parts) to the system **On loan** location and remembers where it was; **Mark as returned** puts each object back where it was, or in one location the person picks. **Mark as in** moves borrowed objects from Intake to the location the person picks, and **Mark as returned** on a loan in sends them back through Object exit (reason Return to owner, going to the lender), so their records stay, read only. Every move writes the normal movement history with the loan number as the reason. The On loan location is created by the app, can be renamed but not retired, and cannot be picked in Move, so only loans put objects there. While an object is out on loan it cannot be moved, exited or added to another loan. Records show an **On loan** or **Borrowed** badge linking to the loan, on the record and in the Objects list.
+6. **Paperwork in, agreement out.** Documents such as the signed agreement, condition reports, facility reports and insurance certificates are attached to the loan (the same file types and PDF preview as object attachments), always staff only. **Print agreement** opens a print ready loan agreement: the organisation's name and logo, loan number, both parties with contact details, purpose, venue, dates, the object list (numbers, title, maker, dimensions and condition), insurance value, loan conditions, the standard terms an Admin writes in Settings, Loans, and signature lines for both parties. The browser prints it on paper or saves it as PDF.
+7. **Reminders and visibility.** The Loans page flags loans **Due soon** (within 30 days, set in Settings, Loans) and **Overdue**, and the weekly reminder email lists them (on by default, can be turned off in Settings, Loans). Loaned out objects keep their own visibility and stay on the website if Public. Borrowed objects that are Public appear on the website while the loan is In, with the loan's credit line; they leave at the next publish after the return. Loan details, insurance values and contacts are never published.
+
+The Loans page has a tab for each direction with Out (or In) now, Due soon and Overdue counts, and a sortable, filterable table of loans. The six dashboard cards stay as they are. The old workaround of recording a loan out as an exit with the Loan out reason is no longer needed; that pick list value stays for existing records and an Admin can retire it.
+
 ## 6. Roadmap: four phases, each closed by a gate
 
 Build in four phases and release v1.0 only after a real pilot collection is using it and its public website is live.
@@ -317,15 +333,15 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 0. Foundations | Repo, licence, CI; Docker image, volumes; schema and migrations; login and roles; location tree | Installs with one command |
 | 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
-| 3. Extend (v1.1, v2) | Built: open API (opt in), static site export, IIIF. Deferred: inventory stocktake, loans in and out, Admin dashboard, aggregators | Order set by user requests |
+| 3. Extend (v1.1, v2) | Built: open API (opt in), static site export, IIIF, loans in and out. Deferred: inventory stocktake. Backlog: Admin dashboard. Out of scope: aggregator exports | Order set by user requests |
 
-**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, video poster frames and the images zip in CSV import are built, so Phase 2 is complete apart from the pilot website gate. In Phase 3 the open API, IIIF manifests and the static site export (Built site download) are built; stocktake, loans, the Admin dashboard and aggregator exports are deferred (Kevin, 3 December 2026). Also built along the way: barcode and QR code labels, sortable and filterable tables with date range filters, the calendar date picker in the Regional date format, weekly reminder emails and the About page.
+**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, video poster frames and the images zip in CSV import are built, so Phase 2 is complete apart from the pilot website gate. In Phase 3 the open API, IIIF manifests, the static site export (Built site download) and loans in and out with Contacts are built. Stocktake is deferred, the Admin dashboard stays on the backlog, and aggregator exports are out of scope (Kevin, 4 December 2026). Also built along the way: barcode and QR code labels, sortable and filterable tables with date range filters, the calendar date picker in the Regional date format, weekly reminder emails and the About page.
 
 **Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file.
 
 Phase 0 also sets up the help framework and its build check, so every later feature ships with its help.
 
-**Admin dashboard (v2, deferred).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
+**Admin dashboard (backlog).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
 
 Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
 
@@ -340,7 +356,7 @@ Every design question raised has been answered; the table records each decision,
 | Public website | Static site built with Astro from Public records when a User or Admin clicks Publish; optional auto publish, off by default. |
 | Feature switches | Public website, open API and built site download toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |
 | Dashboard | Six cards, one per Spectrum stage: Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit. |
-| Scope | Five Spectrum procedures in v1; Inventory (stocktake) and loans in v2. |
+| Scope | Five Spectrum procedures in v1; loans in and out in v1.1; Inventory (stocktake) in v2. |
 | Date entry | Every date field uses the shadcn-svelte date picker (Popover and Calendar) with month and year lists. It shows dates in the Regional date format and starts weeks on the Regional week start (Monday at install), never the browser's locale; forms still send ISO dates (YYYY-MM-DD). |
 | Object numbering | Permanent object number from onboarding (`OBJ-000123`, prefix configurable); status shows progress. |
 | Accession numbers | Separate field, format Year.Acquisition.Item, for example 2026.3.1. |
@@ -379,7 +395,9 @@ Every design question raised has been answered; the table records each decision,
 | Barcode labels | Code 128 from the object number (not the accession number, which can change), drawn as SVG by the app with no extra library. QR codes added beside the barcode (Kevin, 3 December 2026), linking to the object's website page and drawn with the MIT licensed qrcode-generator library. Built in Avery sheets plus one Admin defined sheet; the default sheet is L7160 (Kevin's request, 3 December 2026; layout choices made while building). |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
 | Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
-| Admin dashboard | Bookmarked for v2: a summary of activity statistics for Admins; detail to be added later. |
+| Admin dashboard | Stays on the backlog: a summary of activity statistics for Admins; detail to be added later (Kevin, 4 December 2026). |
+| Aggregator exports | Out of scope, for example Trove feeds (Kevin, 4 December 2026). |
+| Loans (v1.1) | Loans out and in, available to all staff, with no approval step. Borrowers and lenders are reusable Contacts (the party list). One loan covers many objects and parts follow their whole. Loaned out objects move to a system On loan location and back to where they were; borrowed objects arrive in a location the person picks. Documents attach to the loan and the app prints a loan agreement. The weekly reminder lists loans due soon (30 days, configurable) and overdue. Optional insurance value per loan. Borrowed objects follow the normal visibility rules, with the lender's credit line (Kevin, 4 December 2026). |
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
