@@ -29,7 +29,7 @@ Large commercial collection management systems are powerful but complex and cost
 
 ## Status
 
-**Phases 0 and 1 are built and Phase 2 (Publish) is nearly done.** Built in Phase 2: the static public website (Publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and CSV export. Still to come in Phase 2: backups and restore from the Admin screen.
+**Phases 0, 1 and 2 are built, and Phase 3 has started.** Phase 2 (Publish) brought the static public website (Publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import (with an optional images zip) and export, video poster frames, and backups and restore. Phase 3 so far adds the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys) and IIIF manifests. Stocktake, loans, the Admin dashboard and aggregator exports are deferred.
 
 Phase 0 (Foundations) It includes the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system. Phase 1 added object records, accessioning, moves and media. See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
 
