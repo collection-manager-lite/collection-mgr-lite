@@ -18,7 +18,9 @@ export const actions = {
 				autoPublishHour: Math.max(0, Math.min(23, Math.round(Number(form.get('autoPublishHour') ?? 2)) || 0)),
 				openApi: form.get('openApi') === 'on',
 				builtSiteDownload: form.get('builtSiteDownload') === 'on',
-				emailReminders: form.get('emailReminders') === 'on'
+				emailReminders: form.get('emailReminders') === 'on',
+				reminderDay: Math.max(0, Math.min(6, Math.round(Number(form.get('reminderDay') ?? 1)) || 0)),
+				reminderHour: Math.max(0, Math.min(23, Math.round(Number(form.get('reminderHour') ?? 8)) || 0))
 			},
 			locals.user!.id
 		);

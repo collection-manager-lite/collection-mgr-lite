@@ -253,7 +253,7 @@ The website and API both read through a single "public view" of the data, so the
 | Public website | Off | Public pages return "not found"; the site root goes to the staff sign in page. Visibility settings are kept, ready for when it is turned on. |
 | Open API | Off | All `/api/v1` routes return "not found" and the API documentation is hidden. |
 | Download built site | Off | The download button is hidden. |
-| Email reminders for waiting objects | On | No reminder emails are sent. When on, Admins get one email a week listing objects waiting in Object entry for more than 30 days; the day and the 30 day threshold are configurable. Needs working SMTP settings. |
+| Email reminders for waiting objects | On | No reminder emails are sent. When on, every active Admin gets one email a week (Monday 8 am by default, in the Regional time zone) listing objects waiting in Object entry for more than 30 days, with a link to them; nothing is sent when none are waiting. The day, hour and 30 day threshold are configurable. Needs working SMTP settings. |
 
 The public switches only control what is exposed publicly, and the reminder switch only controls email; staff features (objects, media, CSV import and export) are always available. Starting with everything public switched off means nothing is published until the organisation decides it is ready.
 

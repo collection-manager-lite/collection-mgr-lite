@@ -53,6 +53,10 @@ export interface FeatureSettings {
 	openApi: boolean;
 	builtSiteDownload: boolean;
 	emailReminders: boolean;
+	/** Day of the week for the reminder email (0 Sunday to 6 Saturday, Regional time zone). */
+	reminderDay: number;
+	/** Hour of the day (0 to 23) for the reminder email. */
+	reminderHour: number;
 }
 
 export interface EmailSettings {
@@ -217,7 +221,9 @@ export const settingDefaults: SettingsMap = {
 		autoPublishHour: 2,
 		openApi: false,
 		builtSiteDownload: false,
-		emailReminders: false
+		emailReminders: true,
+		reminderDay: 1,
+		reminderHour: 8
 	},
 	email: {
 		host: '',
