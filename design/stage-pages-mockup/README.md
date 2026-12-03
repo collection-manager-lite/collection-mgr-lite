@@ -12,7 +12,7 @@ All names, objects and counts are invented sample data, matching the counts on t
 | `stage-2-accessioning` | Acquisition and accessioning | Summary counts, objects approved and waiting for a number, proposed accession numbers in Year.Acquisition.Item format, bulk Accession |
 | `stage-3-cataloguing` | Cataloguing | Searchable Objects list with filters, Needs attention chips, bulk actions (visibility, move, collection group), Restricted and assembly examples |
 | `stage-4-locations` | Locations and movement | Location tree with object counts and the Intake shelf flagged, contents of the selected location, recent moves |
-| `stage-5-media-publishing` | Media and publishing | Website and API status, media grid, Needs attention chips (no image, no rights statement, missing alt text) |
+| `stage-5-media-publishing` | Media and publishing | Website and API status, Publish site button, media grid, Needs attention chips (no image, no rights statement, missing alt text) |
 | `stage-6-object-exit` | Object exit | Summary counts, exits in progress and completed, reasons (return, disposal, transfer, loan out) |
 
 Each page comes as a `.png` (1440 px wide, light mode) and a static `.html` you can open in any browser. Buttons and links do nothing.

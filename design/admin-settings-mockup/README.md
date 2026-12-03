@@ -11,7 +11,7 @@ All names and counts (Riverbend Shire Museum, Sam Taylor and so on) are invented
 | `settings-branding` | Branding | Organisation name, light and dark logos, header and accent colours, website footer text, live preview and contrast check |
 | `settings-users` | Users | User list with role and status, add a user (first name, last name, email, role), lockout safeguards |
 | `settings-email` | Email | SMTP host, port, security, username, encrypted password, from name and address, send a test, recovery note |
-| `settings-features` | Features | Public website and open API switches (both off at install), static export marked as later |
+| `settings-features` | Features | Public website (static site rebuilt on Publish, optional auto publish), open API and built site download, all off at install |
 | `settings-defaults-numbering` | Defaults and numbering | Units, date format, time zone, currency, upload limit, object number prefix, accession number format |
 | `settings-media-sizes` | Media sizes | Thumbnail, medium and large sizes and formats, GPS stripping, original download, Regenerate all |
 | `settings-pick-lists` | Pick lists | All Admin lists, with Condition selected: reorder, rename, retire and restore labels |
