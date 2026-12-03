@@ -39,9 +39,9 @@ Large commercial collection management systems are powerful but complex and cost
 - **Phase 0 (Foundations):** the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system.
 - **Phase 1 (Core records):** object entry, accessioning, cataloguing, moves and media.
 - **Phase 2 (Publish):** the static public website (publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and export, video poster frames, and backups and restore.
-- **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys) and IIIF manifests.
+- **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys), IIIF manifests, loans in and out with Contacts, and stocktake (inventory) with offline phone scanning.
 - **Added along the way:** barcode and QR code labels, sortable and filterable tables with date range filters, a calendar date picker that follows the Regional date format, weekly reminder emails about waiting objects, and an About page with the licence.
-- **Deferred:** stocktake (inventory), loans in and out, the Admin statistics dashboard and aggregator exports such as Trove. They are not built and wait until they are asked for.
+- **Not built yet:** the Admin statistics dashboard and object handling (hazard flag) are on the backlog; aggregator exports such as Trove are out of scope.
 
 See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
 

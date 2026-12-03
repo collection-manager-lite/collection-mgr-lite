@@ -51,9 +51,9 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 
 A "Declined" decision at step 2 sends the object to Exit as a return to owner. Records are never physically deleted: Deleted is a status an Admin sets, which hides the object from lists, counts and searches, and an Admin can restore it. Accessioned objects can never be Deleted; they leave the collection only through Exit.
 
-## 2. Data model: twenty tables, five hard rules
+## 2. Data model: twenty-three tables, five hard rules
 
-The model stays small enough to explain on one page: twenty application tables built around `object`, with five rules the database itself enforces. The full specification, matching the code column by column (tables, relationships, statuses, visibility, public views, files on disk and migrations 0000 to 0008), is in [data-model.md](data-model.md).
+The model stays small enough to explain on one page: twenty-three application tables built around `object`, with five rules the database itself enforces. The full specification, matching the code column by column (tables, relationships, statuses, visibility, public views, files on disk and migrations 0000 to 0009), is in [data-model.md](data-model.md).
 
 **Hard rules**
 

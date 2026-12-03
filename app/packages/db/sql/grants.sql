@@ -11,8 +11,9 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :app_role;
 -- Sessions and one time codes expire and are removed by Better Auth.
 GRANT DELETE ON TABLE "session", "verification" TO :app_role;
 
--- The audit log is append only.
+-- The audit log and the stocktake scan log are append only.
 REVOKE UPDATE ON TABLE "audit_log" FROM :app_role;
+REVOKE UPDATE ON TABLE "stocktake_event" FROM :app_role;
 
 -- Migration bookkeeping is not the app's business.
 REVOKE ALL ON ALL TABLES IN SCHEMA drizzle FROM :app_role;

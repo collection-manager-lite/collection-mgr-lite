@@ -10,7 +10,9 @@ export const STATUS_SETS: Record<string, ObjectStatus[]> = {
 
 /** Read the Objects list filters from the address, shared by the list, its CSV export and label printing. */
 export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[], isAdmin: boolean) {
-	let status = sp.get('status') ?? 'collection';
+	const missing = sp.get('missing') === '1';
+	// Missing objects can be at any stage, so that filter starts from all objects.
+	let status = sp.get('status') ?? (missing ? 'all' : 'collection');
 	if (!STATUS_SETS[status] || (status === 'deleted' && !isAdmin)) status = 'collection';
 	const loc = Number(sp.get('location')) || null;
 	// A location includes everything inside it.
@@ -34,6 +36,7 @@ export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[],
 		numberLike: sp.get('number') ?? '',
 		titleLike: sp.get('title') ?? '',
 		state: isObjectStatus(sp.get('state')) && STATUS_SETS[status].includes(sp.get('state') as ObjectStatus) ? (sp.get('state') as ObjectStatus) : null,
+		missing,
 		record: sp.get('record') === 'complete' || sp.get('record') === 'incomplete' ? (sp.get('record') as 'complete' | 'incomplete') : null
 	};
 	const att: ObjectFilters['attention'] = attention === 'missing-core' || attention === 'no-image' ? attention : null;

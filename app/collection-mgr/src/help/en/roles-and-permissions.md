@@ -7,7 +7,7 @@ standalone: true
 ---
 There are two roles.
 
-**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, stories and attachments, record valuations, start and complete exits, import or export CSV files, print barcode labels and publish the website.
+**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, stories and attachments, record valuations, start and complete exits, import or export CSV files, print barcode labels, manage loans, run stocktakes and publish the website.
 
 **Admin** can do everything a User can, plus:
 

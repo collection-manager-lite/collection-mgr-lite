@@ -15,6 +15,8 @@ Every object always has one current location. When you move an object, the app r
 
 Select objects in **Movement** or **Objects** and choose **Move**, or use **Move** on a record. Parts move with their whole. You always choose an existing location by its name and code.
 
+To check that what the records say matches the shelves, run a [stocktake](help:stocktake) for a location.
+
 Admins open **Locations** in the Admin part of the menu to build the location tree. Users pick from that tree when they move objects. See [Locations](help:locations).
 
 Click a column heading to sort the table, or use the funnel beside it to filter. The list of objects in a location can be sorted and filtered by number or title. See [Sorting and filtering tables](help:working-with-tables).

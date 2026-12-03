@@ -19,6 +19,8 @@
 	import StatusBadge from '#lib/components/records/status-badge.svelte';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
 	import LoanBadge from '#lib/components/records/loan-badge.svelte';
+	import LocationSelect from '#lib/components/records/location-select.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import VisibilityDialog from '#lib/components/records/visibility-dialog.svelte';
 	import { Alert } from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -45,6 +47,8 @@
 	let numberOpen = $state(false);
 	let exitOpen = $state(false);
 	let reverseOpen = $state(false);
+	let foundOpen = $state(false);
+	let foundLocation = $state('');
 	const exitInProgress = $derived(!!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted');
 	const canStartExit = $derived(!o.exitStartedAt && o.status !== 'exited' && o.status !== 'deleted' && !data.loan);
 	const exitReason = $derived(data.lookups.exit_reason?.find((r) => r.id === o.exitReasonId)?.label);
@@ -135,7 +139,25 @@
 	<StatusBadge status={o.status} decision={o.decision} />
 	<VisibilityBadge value={o.visibility} {reason} />
 	{#if data.loan}<LoanBadge direction={data.loan.direction} number={data.loan.loanNumber} href="/admin/loans/{data.loan.id}" />{/if}
+	{#if data.stocktake.missing}<a href={data.stocktake.missing.stocktakeId ? `/admin/stocktake/${data.stocktake.missing.stocktakeId}` : undefined}><Badge variant="destructive">Missing</Badge></a>{/if}
+	{#if data.stocktake.lastChecked}
+		<span class="text-muted-foreground">Last checked <a href="/admin/stocktake/{data.stocktake.lastChecked.stocktakeId}" class="hover:underline">{formatDate(data.stocktake.lastChecked.at, data.display.dateFormat, data.display.timeZone)}</a></span>
+	{/if}
 </div>
+
+{#if data.stocktake.missing && !readOnly}
+	<Alert variant="destructive" class="mb-4">
+		<TriangleAlert />
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<p>
+				<strong>Missing.</strong> Not found in stocktake
+				{#if data.stocktake.missing.stocktakeId}<a href="/admin/stocktake/{data.stocktake.missing.stocktakeId}" class="underline">{data.stocktake.missing.number}</a>{/if}
+				on {formatDate(data.stocktake.missing.at, data.display.dateFormat, data.display.timeZone)}. It is still recorded at its last known location.
+			</p>
+			<Button size="sm" variant="outline" onclick={() => ((foundLocation = ''), (foundOpen = true))}>Mark as found</Button>
+		</div>
+	</Alert>
+{/if}
 
 {#if data.loan?.direction === 'out'}
 	<Alert variant="warning" class="mb-4">
@@ -268,6 +290,29 @@
 				<Input id="acc-reason" name="reason" required placeholder="For example: typing error at accession" />
 			</div>
 			<Dialog.Footer><Button type="submit">Change number</Button></Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root bind:open={foundOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Mark as found</Dialog.Title>
+			<Dialog.Description>The object is no longer Missing. If it was found somewhere other than its recorded location, choose where it is now and it moves there.</Dialog.Description>
+		</Dialog.Header>
+		<form method="POST" action="?/markFound" use:enhance={withToast({ onSuccess: () => (foundOpen = false) })} class="grid gap-3">
+			<div class="grid gap-2">
+				<Label for="foundLocation">Where it is now</Label>
+				<LocationSelect id="foundLocation" locations={data.locations.filter((l) => !l.onLoan)} bind:value={foundLocation} placeholder="Where it is recorded now" />
+			</div>
+			<div class="grid gap-2">
+				<Label for="foundNote">Note (optional)</Label>
+				<Input id="foundNote" name="note" maxlength={500} placeholder="For example: found behind the cabinet" />
+			</div>
+			<div class="flex justify-end gap-2">
+				<Button type="button" variant="outline" onclick={() => (foundOpen = false)}>Cancel</Button>
+				<Button type="submit">Mark as found</Button>
+			</div>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

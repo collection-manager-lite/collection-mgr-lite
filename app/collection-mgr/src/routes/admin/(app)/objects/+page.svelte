@@ -113,7 +113,7 @@
 	{:else if id === 'location'}{locPath(r.locationId)}
 	{:else if id === 'visibility'}<VisibilityBadge value={r.visibility} />
 	{:else if id === 'record'}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{:else}<Badge variant="outline">Complete</Badge>{/if}
-	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} /> <LoanBadge direction={r.loanDirection} number={r.loanNumber} />
+	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} /> <LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if r.missingAt}<Badge variant="destructive">Missing</Badge>{/if}
 	{/if}
 {/snippet}
 
@@ -126,7 +126,7 @@
 				<a href="/admin/objects/{r.objectNumber}" class="min-w-0 flex-1">
 					<span class="block truncate font-medium">{r.title}</span>
 					<span class="block text-sm text-muted-foreground">{r.accessionNumber ?? r.objectNumber}</span>
-					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} /><LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
+					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} /><LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if r.missingAt}<Badge variant="destructive">Missing</Badge>{/if}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
 				</a>
 			</li>
 		{/each}
@@ -191,6 +191,13 @@
 				onclick={() => setParam('attention', data.attention === chip.key ? null : chip.key)}>{chip.label} ({chip.n})</button
 			>
 		{/each}
+		{#if data.counts.missing || data.filters.missing}
+			<button
+				class={cn('rounded-full border px-3 py-1', data.filters.missing ? 'border-destructive/40 bg-destructive/10 text-destructive' : 'hover:bg-muted')}
+				aria-pressed={!!data.filters.missing}
+				onclick={() => setParam('missing', data.filters.missing ? null : '1')}>Missing ({data.counts.missing})</button
+			>
+		{/if}
 	</div>
 
 	{#if sel.count > 0}
@@ -212,7 +219,7 @@
 		{cell}
 		{head}
 		server={data.list}
-		remember={['q', 'status', 'group', 'attention']}
+		remember={['q', 'status', 'group', 'attention', 'missing']}
 		noun="objects"
 		{mobile}
 		{empty}

@@ -13,6 +13,7 @@ import Globe from '@lucide/svelte/icons/globe';
 import DoorOpen from '@lucide/svelte/icons/door-open';
 import Handshake from '@lucide/svelte/icons/handshake';
 import Contact from '@lucide/svelte/icons/contact';
+import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 
 /**
  * Side menu. Items are added as each phase builds them.
@@ -24,6 +25,7 @@ export const mainNav = [
 	{ href: '/admin/accessioning', label: 'Accessioning', icon: Stamp },
 	{ href: '/admin/collections', label: 'Collections', icon: Layers },
 	{ href: '/admin/movement', label: 'Movement', icon: ArrowLeftRight },
+	{ href: '/admin/stocktake', label: 'Stocktake', icon: ClipboardCheck },
 	{ href: '/admin/exits', label: 'Exits', icon: DoorOpen },
 	{ href: '/admin/loans', label: 'Loans', icon: Handshake },
 	{ href: '/admin/contacts', label: 'Contacts', icon: Contact },

@@ -116,3 +116,17 @@ Once you save real mail server details in Settings, Email, the app sends email a
 ## Behind an existing proxy
 
 On a shared server where Caddy, Traefik or nginx already handles HTTPS, set `SITE_ADDRESS: ":80"`, map a different port (for example `"8080:80"`), set `ORIGIN` to the public `https://` address, and point your proxy at that port. Run one container, with its own data folder, per collection.
+
+## Testing stocktake on a phone over your local network
+
+The stocktake scan page uses the phone camera and works offline. Browsers only allow the live camera and offline mode on a secure (HTTPS) address, so a plain `http://192.168.x.x` address is not enough. A real installation with a domain name already has HTTPS. To test on a local network:
+
+1. **Give Caddy the computer's network address.** Set `SITE_ADDRESS` to the address, for example `SITE_ADDRESS: "192.168.68.100"`, and remove any `ORIGIN: http://...` line from your local settings (the container then uses `https://192.168.68.100`). Restart with `docker compose up -d`. Caddy makes a certificate for the address from its own local certificate authority.
+2. **Trust Caddy's certificate on the phone.** Copy `data/caddy/pki/authorities/local/root.crt` to the phone (by email to yourself or a file share), then install it:
+   - **iPhone:** open the file, install the profile in Settings, General, VPN and Device Management, then turn on full trust in Settings, General, About, Certificate Trust Settings.
+   - **Android:** Settings, Security, More security settings (or Encryption and credentials), Install a certificate, CA certificate.
+3. **Open `https://192.168.68.100/admin` on the phone** and sign in. The camera and offline scanning now work. Remove the certificate from the phone when you finish testing.
+
+A quicker option for Android only: in Chrome open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add `http://192.168.68.100`, enable it and relaunch Chrome. iPhones have no such option.
+
+Without HTTPS the scan page still works for testing: **Take photo of label**, typing a number and a USB or Bluetooth barcode scanner all record objects, but the live camera and opening the page with no connection do not.

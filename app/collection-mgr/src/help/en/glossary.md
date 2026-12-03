@@ -21,6 +21,8 @@ standalone: true
 
 **Loan in, loan out:** borrowing objects from a lender, or lending your objects to a borrower, for a set time. See [Loans in and out](help:loans).
 
+**Missing:** a badge on an object that a [stocktake](help:stocktake) did not find. It sits beside the object's status, so an accessioned object stays accessioned. **Mark as found** on the record takes it off, and so does a later stocktake that finds the object.
+
 **On loan:** the location that holds your objects while they are lent out.
 
 **IIIF:** an international standard for sharing images, used by many museum and library viewers. The open API offers IIIF manifests for Public objects with images.
@@ -38,3 +40,5 @@ standalone: true
 **Private, Public, Restricted:** who can see a record. Private is staff only, Public can appear on your website, Restricted is staff only with a warning, such as for culturally sensitive material.
 
 **Spectrum:** the UK collections management standard, published by Collections Trust. This app follows a simplified version of five of its procedures.
+
+**Stocktake:** checking that the objects recorded in a location are really there (Spectrum calls this Inventory). See [Stocktake](help:stocktake).

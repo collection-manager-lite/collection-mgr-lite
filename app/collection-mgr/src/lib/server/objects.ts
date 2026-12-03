@@ -664,6 +664,8 @@ export interface ObjectFilters {
 	partyLike?: string;
 	state?: ObjectStatus | null;
 	record?: 'complete' | 'incomplete' | null;
+	/** Only objects marked Missing by a stocktake. */
+	missing?: boolean;
 	/** Date filters from table headings. Moments are compared as days in `timeZone`. */
 	receivedRange?: DateRange | null;
 	decidedRange?: DateRange | null;
@@ -720,6 +722,7 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 		dateRangeSql(o.accessionedAt, f.accessionedRange, f.timeZone ?? 'UTC')
 	])
 		if (cond) where.push(cond);
+	if (f.missing) where.push(isNotNull(o.missingAt));
 	if (f.record === 'incomplete') where.push(incompleteSql);
 	if (f.record === 'complete') where.push(sql`NOT ${incompleteSql}`);
 	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);
@@ -795,7 +798,8 @@ export async function listObjects(f: ObjectFilters) {
 				primaryReady: sql<boolean>`${primaryMedia.derivativeStatus} = 'ready'`,
 				parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`,
 				loanNumber: currentLoanNumberSql(o.id),
-				loanDirection: currentLoanDirectionSql(o.id)
+				loanDirection: currentLoanDirectionSql(o.id),
+				missingAt: o.missingAt
 			})
 			.from(o)
 			.leftJoin(typeL, eq(typeL.id, o.objectTypeId))

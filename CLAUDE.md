@@ -6,7 +6,7 @@ Standing rules for anyone (people or Claude) working in this repository. Read th
 
 Collection Manager Lite: a free, open source collection manager for small museums, councils and private collections. It follows a simplified version of Spectrum 5.1 and stays much simpler than the large commercial systems.
 
-The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and the database is explained in [plans/data-model.md](plans/data-model.md). Mockups are in [design/](design/). Stocktake, loans, the Admin dashboard and aggregator exports are deferred: do not build them until Kevin asks.
+The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and the database is explained in [plans/data-model.md](plans/data-model.md). Mockups are in [design/](design/). Loans and stocktake are built. The Admin dashboard and object handling (hazard flag) are on the backlog, and aggregator exports are out of scope: do not build them until Kevin asks.
 
 ## Licence
 

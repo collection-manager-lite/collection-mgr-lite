@@ -40,13 +40,14 @@ export async function load({ url, locals }) {
 		page: t.page,
 		pageSize: t.pageSize
 	};
-	const [list, missingCore, noImage, everything] = await Promise.all([
+	const [list, missingCore, noImage, everything, missingCount] = await Promise.all([
 		listObjects(filters),
 		countObjects({ ...base, attention: 'missing-core' }),
 		countObjects({ ...base, attention: 'no-image' }),
-		countObjects({ statuses: STATUS_SETS[status] })
+		countObjects({ statuses: STATUS_SETS[status] }),
+		countObjects({ ...base, missing: true })
 	]);
-	return { ...ctx, list, status, attention: filters.attention, counts: { missingCore, noImage, everything }, filters: { ...base, location: loc } };
+	return { ...ctx, list, status, attention: filters.attention, counts: { missingCore, noImage, everything, missing: missingCount }, filters: { ...base, location: loc } };
 }
 
 async function run(fn: () => Promise<string>) {

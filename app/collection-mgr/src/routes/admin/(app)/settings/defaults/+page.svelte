@@ -131,6 +131,19 @@
 					</NativeSelect>
 				</div>
 			</div>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="grid gap-2">
+					<Label for="stocktakePrefix">Stocktake prefix</Label>
+					<Input id="stocktakePrefix" name="stocktakePrefix" bind:value={n.stocktakePrefix} maxlength={12} required />
+					<p class="text-xs text-muted-foreground">Stocktakes are numbered <code class="rounded bg-muted px-1">{n.stocktakePrefix}{'1'.padStart(Number(n.stocktakeDigits), '0')}</code>.</p>
+				</div>
+				<div class="grid gap-2">
+					<Label for="stocktakeDigits">Stocktake digits</Label>
+					<NativeSelect class="w-full" id="stocktakeDigits" name="stocktakeDigits" bind:value={n.stocktakeDigits}>
+						{#each [4, 5, 6, 7, 8] as d (d)}<option value={d}>{d}</option>{/each}
+					</NativeSelect>
+				</div>
+			</div>
 			<div class="grid gap-2">
 				<Label for="accessionFormat">Accession number format</Label>
 				<NativeSelect class="w-full" id="accessionFormat" disabled value="year.acquisition.item"><option value="year.acquisition.item">Year.Acquisition.Item</option></NativeSelect>

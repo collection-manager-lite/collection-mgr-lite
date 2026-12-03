@@ -1,13 +1,13 @@
 # Collection Manager Lite: Data Model
 
-Matches the code as built through Phase 3 and loans (migrations 0000 to 0008: Phases 0 to 2, the open API and IIIF, and loans in and out), 4 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
+Matches the code as built through Phase 3, loans and stocktake (migrations 0000 to 0009: Phases 0 to 2, the open API and IIIF, loans in and out, and stocktake), 4 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
 
 ## Summary
 
-The data model is twenty application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
+The data model is twenty-three application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
 
 1. **One object table carries the whole life of an item.** Object entry, the acquisition decision, accessioning, cataloguing, location and exit are all columns on `object`, and `status` says where it is in its life. History lives in `movement`, `procedure_event` and `audit_log`.
-2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Loans group many objects through `loan_object`. Locations, collection groups, parties (contacts), pick lists and rights statements are shared reference tables.
+2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Loans group many objects through `loan_object`, and stocktakes check many objects through `stocktake_item`. Locations, collection groups, parties (contacts), pick lists and rights statements are shared reference tables.
 3. **The database enforces the hard rules.** One current location, at most one primary image, permanent object numbers, an accession number for every accessioned object, a reason for every Restricted record, and no physical deletes.
 4. **Visibility is one setting per record, and publishing reads only the public views.** `public_object`, `public_media`, `public_story`, `public_attachment`, `public_collection_group` and `public_location` hold the one rule for the website and the open API.
 5. **Files never go in the database.** Originals, image sizes, attachment files and PDF previews are files under `/data/media`; rows keep only paths, checksums and details.
@@ -47,6 +47,7 @@ Column lists show the important fields; every table also has `id` (identity) and
 | `attachment` | Documents linked to an object or, staff only, to a loan | `title`, `description`, `original_filename`, `path`, `mime`, `size`, `checksum`, `preview_path`, `preview_status`, `page_count`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object` or `loan` (one of the two), `lookup` |
 | `valuation` | Valuations, staff only | `amount`, `currency`, `valued_on`, `type` (insurance, market, replacement, other), `valuer`, `notes`, `active` | `object` |
 | `collection_group` | A collection received as a whole | `name`, `description`, `source_party_id`, `acquisition_reference`, `visibility`, `active` | `party` |
+| | Missing (stocktake) | `missing_at`, `missing_stocktake_id` (a flag beside `status`, set when a stocktake finishes without finding the object, cleared by Mark as found or a later stocktake), index `object_missing_idx` | `stocktake` |
 
 ### Loans
 
@@ -57,6 +58,16 @@ Column lists show the important fields; every table also has `id` (identity) and
 
 A loan has no Admin approval step. `active` shows as Out for a loan out and In for a loan in. Parts go with their whole when objects are added to a loan out. Marking a loan out as Out moves its objects to the system "On loan" location (`setting.loans.onLoanLocationId`, created by migration 0008 and protected from retiring) and records where each was; Mark as returned moves them back, or to one chosen location. Borrowed objects are ordinary `object` rows in Received status, recorded through Object entry with the lender as the entry party and kept out of the Object entry queue, its counts and its reminder. When a loan in is returned each borrowed object leaves through a completed exit to the lender; when one is cancelled they are marked deleted. The list of objects is fixed once a loan is Out or In. Loan documents are `attachment` rows with `loan_id` and are always Private.
 
+### Stocktake
+
+| Table | Purpose | Key fields | Relationships |
+| --- | --- | --- | --- |
+| `stocktake` | One inventory check of a location (Spectrum: Inventory), staff only | `stocktake_number` (unique, from `stocktake_number_seq`, for example `ST-000001`), `name`, `status` (open, finished, cancelled), `location_id`, `include_sublocations`, `notes`, `started_at`, `started_by`, `finished_at`, `finished_by`, `cancelled_at`, `cancelled_by`, and the counts saved at finish: `expected_count`, `found_count`, `missing_count`, `misplaced_count`, `unknown_count` | `location`, `user` |
+| `stocktake_item` | One object in a stocktake: expected (in the snapshot taken at start) or found there unexpectedly | `stocktake_id`, `object_id`, `expected`, `expected_location_id`, `found_at`, `found_by`, `found_location_id`, `method` (scan, photo, typed, tick, whole), `condition_id`, `note`, `review` (moved, left), `reviewed_at`, `reviewed_by`, `last_event_id`, `last_event_at`; unique on (`stocktake_id`, `object_id`) | `stocktake`, `object`, `location`, `lookup` (condition), `user` |
+| `stocktake_event` | Every scan, tick and undo as it arrived, insert only | `stocktake_id`, `client_id` (unique, made on the device so a resend counts once), `user_id`, `action` (found, not_found), `object_id`, `code` (as scanned), `method`, `location_id`, `condition_id`, `note`, `happened_at` (device time, kept between the start and now), `received_at`, `outcome` (applied, late, unknown, ignored), `device` | `stocktake`, `object`, `location`, `user` |
+
+When two events touch the same object, the one that happened later wins; an older event arriving late is kept with outcome `late` and changes nothing. A code that matches no object is kept with outcome `unknown` and listed under Unknown codes. Parts are found with their whole (`method` whole), a switch in Settings, Stocktake. Finishing marks expected objects that were not found as Missing (unless they are now on loan, and only while the Settings switch is on), clears Missing on objects that were found, applies new conditions, and saves the counts. Update location writes normal `movement` rows with the stocktake number as the reason. The app role cannot UPDATE `stocktake_event` (`sql/grants.sql`).
+
 ### History
 
 | Table | Purpose | Key fields |
@@ -65,7 +76,7 @@ A loan has no Admin approval step. `active` shows as Out for a loan out and In f
 | `procedure_event` | Spectrum actions on an object | `object_id`, `type`, `at`, `event_date`, `user_id`, `notes`, `details` (JSON) |
 | `audit_log` | Every create, edit and status change, insert only | `at`, `user_id`, `table_name`, `record_id`, `action`, `changes` (field by field before and after), `note` |
 
-`procedure_event.type` is one of: entry, review, approve, decline, accession, accession_number_change, exit_start, exit_cancel, exit, exit_reverse, delete, restore, import, import_undo, loan_out, loan_in, loan_return.
+`procedure_event.type` is one of: entry, review, approve, decline, accession, accession_number_change, exit_start, exit_cancel, exit, exit_reverse, delete, restore, import, import_undo, loan_out, loan_in, loan_return, missing, found.
 
 The History tab on an object shows its procedure events plus audit rows for the object and for its stories and attachments. Audit rows on site related tables also count as "changes since the last publish".
 
@@ -91,7 +102,7 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | `api_key` | Optional keys for the open API (Phase 3). Only a SHA-256 hash is stored; revoking sets `active` false, never deletes | `name`, `prefix`, `key_hash` (unique), `note`, `active`, `request_count`, `last_used_at`, `created_by`, `revoked_at`, `revoked_by` |
 | `import_batch` | One uploaded CSV file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned), `row_count`, `imported_count`, `mapping`, `rows`, `error`, `imported_at`, `undone_at`, `undone_by` |
 
-Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object, receipt, loan out and loan in prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), loans (On loan location, days before due that count as due soon, include loans in the weekly reminder, credit line template, agreement title and standard terms), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object, receipt, loan out, loan in and stocktake prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), loans (On loan location, days before due that count as due soon, include loans in the weekly reminder, credit line template, agreement title and standard terms), stocktake (include sub-locations by default, parts found with their whole, mark Missing at finish, apply conditions at finish, refresh seconds, beep and vibrate on scan), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
 
 Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
 
@@ -110,6 +121,7 @@ An exit in progress keeps the current status and sets `exit_started_at`. The acq
 - **Object number:** permanent, from `object_number_seq`, for example `OBJ-000123`.
 - **Receipt number:** one per arrival, shared by the objects in it, from `receipt_number_seq`, for example `R-000045`.
 - **Loan number:** from `loan_out_number_seq` or `loan_in_number_seq`, prefix and digits from Settings, for example `LO-000001` and `LI-000001`.
+- **Stocktake number:** from `stocktake_number_seq`, prefix and digits from Settings, for example `ST-000001`.
 - **Accession number:** Year.Acquisition.Item (for example `2026.3.1`, parts `2026.3.1a`), unique, changed only by a logged Admin correction. `accession_sort_key` makes `2026.3.10` sort after `2026.3.9`. CSV import keeps legacy numbers as written; undoing an import frees them.
 
 ## 4. Visibility
@@ -171,12 +183,13 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0006_public_stories_attachments | `public_story`, `public_attachment` |
 | 0007_api_keys | `api_key` |
 | 0008_loans | `loan`, `loan_object`, `attachment.loan_id` (and `attachment.object_id` now nullable), loan number sequences, new procedure types, the On loan location and its setting, `public_object` with borrowed objects |
+| 0009_stocktake | `stocktake`, `stocktake_item`, `stocktake_event`, `object.missing_at` and `missing_stocktake_id`, procedure types missing and found, `stocktake_number_seq` |
 
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
-- Inventory (stocktake) tables: deferred (Kevin, 3 December 2026), planned for v2.
 - The Admin statistics dashboard: on the backlog; it would read existing tables and need no new ones.
 - Aggregator exports (Trove and similar): out of scope (Kevin, 4 December 2026).
+- Object handling (hazard flag with a handling note, hazard icon on labels): on the backlog (Kevin, 4 December 2026); it would add columns to `object`.
 
 Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV exports are written to `audit_log`, and each person's table view is kept in their browser.

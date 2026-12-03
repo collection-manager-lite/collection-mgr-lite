@@ -18,6 +18,7 @@
 		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
 		{ href: '/admin/settings/api', label: 'Open API' },
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
+		{ href: '/admin/settings/stocktake', label: 'Stocktake' },
 		{ href: '/admin/settings/users', label: 'Users' },
 		{ href: '/admin/settings/website', label: 'Website' }
 	];

@@ -1,3 +1,4 @@
+import { markFound, stocktakeInfoFor, StocktakeRuleError } from '#lib/server/stocktake.ts';
 import { addValuation, CatalogueRuleError, setValuationActive, valuationsFor, VALUATION_TYPES } from '#lib/server/catalogue.ts';
 import {
 	ACCEPT,
@@ -53,7 +54,7 @@ export async function load({ params, url }) {
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
 	const retired = url.searchParams.get('retired') === '1';
-	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans] = await Promise.all([
+	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans, stocktake] = await Promise.all([
 		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
 		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
@@ -64,7 +65,8 @@ export async function load({ params, url }) {
 		websiteLinkContext(url.origin),
 		publicNumbers([rec.object.objectNumber]),
 		currentLoanFor(id),
-		loansForObject(id)
+		loansForObject(id),
+		stocktakeInfoFor(id)
 	]);
 	return {
 		...rec,
@@ -74,6 +76,7 @@ export async function load({ params, url }) {
 		media,
 		loan,
 		loans,
+		stocktake,
 		moves,
 		valuations,
 		changes,
@@ -103,7 +106,8 @@ async function run(fn: () => Promise<string | void>) {
 			err instanceof MediaRuleError ||
 			err instanceof CatalogueRuleError ||
 			err instanceof StoryRuleError ||
-			err instanceof AttachmentRuleError
+			err instanceof AttachmentRuleError ||
+			err instanceof StocktakeRuleError
 		)
 			return fail(400, { error: err.message });
 		throw err;
@@ -152,6 +156,14 @@ function storyInput(form: FormData): StoryInput {
 }
 
 export const actions = {
+	markFound: async (e) => {
+		const form = await e.request.formData();
+		const id = await objectId(e);
+		return run(async () => {
+			await markFound(id, optInt(form, 'locationId'), optStr(form, 'note'), e.locals.user!.id);
+			return 'Marked as found. It is no longer Missing.';
+		});
+	},
 	storySave: async (e) => {
 		const form = await e.request.formData();
 		const id = await objectId(e);

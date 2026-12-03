@@ -24,6 +24,7 @@
     "@tiptap/markdown": "^3.34.0",
     "@tiptap/pm": "^3.34.0",
     "@tiptap/starter-kit": "^3.34.0",
+    "barcode-detector": "^3.2.5",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "marked": "^18.4.0",
@@ -34,7 +35,8 @@
     "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.6",
     "yauzl": "^3.4.0",
-    "yazl": "^3.3.1"
+    "yazl": "^3.3.1",
+    "zxing-wasm": "^3.1.8"
   },
   "devDependencies": {
     "@internationalized/date": "^3.12.4",

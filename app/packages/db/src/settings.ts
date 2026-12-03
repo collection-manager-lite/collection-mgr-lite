@@ -50,6 +50,9 @@ export interface NumberingSettings {
 	loanOutPrefix: string;
 	loanInPrefix: string;
 	loanDigits: number;
+	/** Stocktake numbers, for example ST-000001. */
+	stocktakePrefix: string;
+	stocktakeDigits: number;
 }
 
 export interface FeatureSettings {
@@ -223,6 +226,23 @@ export interface LoanSettings {
 	agreementTerms: string;
 }
 
+/** Stocktake (Settings, Stocktake). */
+export interface StocktakeSettings {
+	/** Starting value of "Include sub-locations" when a stocktake is started. */
+	includeSublocations: boolean;
+	/** Recording an assembly also records its parts that are on the list. */
+	partsWithWhole: boolean;
+	/** Mark expected objects that were not found as Missing when the stocktake finishes. */
+	markMissing: boolean;
+	/** A condition picked during the stocktake updates the object's condition when it finishes. */
+	updateCondition: boolean;
+	/** How often open stocktake pages fetch everyone's progress, in seconds. */
+	refreshSeconds: number;
+	/** Beep and vibrate on the phone scan page after each scan. */
+	beep: boolean;
+	vibrate: boolean;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -245,6 +265,7 @@ export interface SettingsMap {
 	api: ApiSettings;
 	labels: LabelSettings;
 	loans: LoanSettings;
+	stocktake: StocktakeSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -278,7 +299,9 @@ export const settingDefaults: SettingsMap = {
 		accessionFormat: 'year.acquisition.item',
 		loanOutPrefix: 'LO-',
 		loanInPrefix: 'LI-',
-		loanDigits: 6
+		loanDigits: 6,
+		stocktakePrefix: 'ST-',
+		stocktakeDigits: 6
 	},
 	features: {
 		publicWebsite: false,
@@ -383,6 +406,15 @@ export const settingDefaults: SettingsMap = {
 			'5. The borrower will credit the lender in labels and publications using the credit line given.',
 			'6. Either party may end the loan early by writing to the other. The objects are returned on or before the due back date.'
 		].join('\n')
+	},
+	stocktake: {
+		includeSublocations: true,
+		partsWithWhole: true,
+		markMissing: true,
+		updateCondition: true,
+		refreshSeconds: 15,
+		beep: true,
+		vibrate: true
 	}
 };
 

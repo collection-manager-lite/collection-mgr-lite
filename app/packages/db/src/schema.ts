@@ -8,7 +8,9 @@
  * Phase 2: website builds (publish history) and the public view (see
  * migrations/0004_public_view.sql), object exit and CSV import batches.
  * Phase 2 also adds stories and attachments (public views in 0006).
- * Phase 3: open API keys, then loans in and out (loan, loan_object).
+ * Phase 3: open API keys, then loans in and out (loan, loan_object), then
+ * stocktake (stocktake, stocktake_item, stocktake_event) and the Missing flag
+ * on objects.
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -371,6 +373,10 @@ export const object = pgTable(
 		/** CSV import batch that created this object, so a batch can be undone together. */
 		importBatchId: integer('import_batch_id'),
 
+		/** Missing: not found by a stocktake. A flag beside the status, cleared by Mark as found or a later stocktake. */
+		missingAt: timestamp('missing_at', { withTimezone: true }),
+		missingStocktakeId: integer('missing_stocktake_id').references((): AnyPgColumn => stocktake.id),
+
 		createdBy: text('created_by').references(() => user.id),
 		updatedBy: text('updated_by').references(() => user.id),
 		...timestamps
@@ -382,6 +388,7 @@ export const object = pgTable(
 		index('object_group_idx').on(t.collectionGroupId),
 		index('object_accession_sort_idx').on(t.accessionSortKey),
 		index('object_import_batch_idx').on(t.importBatchId),
+		index('object_missing_idx').on(t.missingAt),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
 		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),
 		check('object_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
@@ -428,7 +435,9 @@ export const procedureTypeEnum = pgEnum('procedure_type', [
 	'import_undo',
 	'loan_out',
 	'loan_in',
-	'loan_return'
+	'loan_return',
+	'missing',
+	'found'
 ]);
 
 /** Spectrum actions taken on an object, in order. */
@@ -770,4 +779,124 @@ export const loanObject = pgTable(
 		uniqueIndex('loan_object_uq').on(t.loanId, t.objectId).where(sql`${t.active}`),
 		index('loan_object_object_idx').on(t.objectId)
 	]
+);
+
+// ---------------------------------------------------------------------------
+// Phase 3: stocktake (Spectrum: Inventory)
+// ---------------------------------------------------------------------------
+
+export const stocktakeNumberSeq = 'stocktake_number_seq';
+
+/** open (in progress) > finished, or cancelled (never counts, changes nothing). */
+export const stocktakeStatusEnum = pgEnum('stocktake_status', ['open', 'finished', 'cancelled']);
+
+/** How an object was recorded: camera scan, photo of a label, typed or USB scanner, ticked on the list, or with its whole. */
+export const stocktakeMethodEnum = pgEnum('stocktake_method', ['scan', 'photo', 'typed', 'tick', 'whole']);
+
+/** A misplaced object's review: moved to where it was found, or left as recorded. */
+export const stocktakeReviewEnum = pgEnum('stocktake_review', ['moved', 'left']);
+
+/** One stocktake of a location (and, by default, its sub-locations). Never deleted: cancelled instead. */
+export const stocktake = pgTable(
+	'stocktake',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		/** ST-000001 (prefix in Settings, Defaults and numbering). Never changes. */
+		stocktakeNumber: text('stocktake_number').notNull().unique(),
+		name: text('name'),
+		status: stocktakeStatusEnum('status').notNull().default('open'),
+		locationId: integer('location_id')
+			.notNull()
+			.references(() => location.id),
+		includeSublocations: boolean('include_sublocations').notNull().default(true),
+		notes: text('notes'),
+		startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+		startedBy: text('started_by').references(() => user.id),
+		finishedAt: timestamp('finished_at', { withTimezone: true }),
+		finishedBy: text('finished_by').references(() => user.id),
+		cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+		cancelledBy: text('cancelled_by').references(() => user.id),
+		/** Totals kept when it finishes, so the list and report stay the same later. */
+		expectedCount: integer('expected_count'),
+		foundCount: integer('found_count'),
+		missingCount: integer('missing_count'),
+		misplacedCount: integer('misplaced_count'),
+		unknownCount: integer('unknown_count'),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [index('stocktake_status_idx').on(t.status), index('stocktake_location_idx').on(t.locationId)]
+);
+
+/**
+ * One object in a stocktake: expected (in the location when it started) or found there unexpectedly.
+ * Its found state is the result of the stocktake's events, latest action winning.
+ */
+export const stocktakeItem = pgTable(
+	'stocktake_item',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		stocktakeId: integer('stocktake_id')
+			.notNull()
+			.references(() => stocktake.id),
+		objectId: integer('object_id')
+			.notNull()
+			.references(() => object.id),
+		/** In the location when the stocktake started. False for objects found here from somewhere else. */
+		expected: boolean('expected').notNull(),
+		/** The object's recorded location when it joined the stocktake. */
+		expectedLocationId: integer('expected_location_id').references(() => location.id),
+		foundAt: timestamp('found_at', { withTimezone: true }),
+		foundBy: text('found_by').references(() => user.id),
+		foundLocationId: integer('found_location_id').references(() => location.id),
+		method: stocktakeMethodEnum('method'),
+		conditionId: integer('condition_id').references(() => lookup.id),
+		note: text('note'),
+		review: stocktakeReviewEnum('review'),
+		reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+		reviewedBy: text('reviewed_by').references(() => user.id),
+		/** The latest event applied, and when it happened on the device, so older events never undo newer ones. */
+		lastEventId: bigint('last_event_id', { mode: 'number' }),
+		lastEventAt: timestamp('last_event_at', { withTimezone: true }),
+		...timestamps
+	},
+	(t) => [
+		uniqueIndex('stocktake_item_uq').on(t.stocktakeId, t.objectId),
+		index('stocktake_item_object_idx').on(t.objectId),
+		index('stocktake_item_event_idx').on(t.stocktakeId, t.lastEventId)
+	]
+);
+
+/**
+ * Every scan or tick, exactly as sent. client_id is made on the device, so a scan sent twice (for
+ * example after the phone was offline) is stored once. Insert only.
+ */
+export const stocktakeEvent = pgTable(
+	'stocktake_event',
+	{
+		id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+		stocktakeId: integer('stocktake_id')
+			.notNull()
+			.references(() => stocktake.id),
+		clientId: text('client_id').notNull().unique(),
+		userId: text('user_id').references(() => user.id),
+		/** found, or not_found (a tick taken off). */
+		action: text('action').notNull(),
+		/** The object, when the code matched one. */
+		objectId: integer('object_id').references(() => object.id),
+		/** What was scanned or typed, as read. */
+		code: text('code'),
+		method: stocktakeMethodEnum('method'),
+		locationId: integer('location_id').references(() => location.id),
+		conditionId: integer('condition_id').references(() => lookup.id),
+		note: text('note'),
+		/** When it happened on the device (never later than when it arrived). */
+		happenedAt: timestamp('happened_at', { withTimezone: true }).notNull(),
+		receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+		/** applied, ignored (older than the latest action), unknown (no object matched) or late (after it finished). */
+		outcome: text('outcome').notNull(),
+		device: text('device')
+	},
+	(t) => [index('stocktake_event_stocktake_idx').on(t.stocktakeId, t.id), index('stocktake_event_object_idx').on(t.objectId)]
 );

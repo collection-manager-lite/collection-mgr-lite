@@ -17,7 +17,12 @@
 		import: 'Imported from CSV',
 		import_undo: 'CSV import undone',
 		delete: 'Deleted (entered in error)',
-		restore: 'Restored'
+		restore: 'Restored',
+		loan_out: 'Lent out (loan out)',
+		loan_in: 'Arrived on loan in',
+		loan_return: 'Loan returned',
+		missing: 'Marked Missing (not found in a stocktake)',
+		found: 'Found (no longer Missing)'
 	};
 	const ACTION: Record<string, string> = {
 		create: 'Created',
@@ -35,6 +40,8 @@
 		'exit-cancel': 'Exit cancelled',
 		exit: 'Exited',
 		'exit-reverse': 'Exit reversed',
+		missing: 'Marked Missing',
+		found: 'Marked as found',
 		import: 'Imported from CSV',
 		'import-undo': 'Import undone',
 		retire: 'Retired',
