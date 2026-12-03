@@ -35,5 +35,17 @@ export const config = {
 	},
 	get mediaDir() {
 		return env.MEDIA_DIR || '/data/media';
+	},
+	/** Built public websites (builds/, current, previous and live links). */
+	get siteDir() {
+		return env.SITE_DIR || '/data/site';
+	},
+	/** Optional template overrides copied over the shipped Astro templates. */
+	get siteTemplatesDir() {
+		return env.SITE_TEMPLATES_DIR || '/data/site-templates';
+	},
+	/** The Astro website project shipped with the app. */
+	get websiteDir() {
+		return env.WEBSITE_DIR || '';
 	}
 };

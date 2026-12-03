@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ObjectCard from '../../components/ObjectCard.astro';
+import { data, objectByNumber, paragraphs, summary, url, type SiteGroup, type SiteObject } from '../../lib/data';
+
+export function getStaticPaths() {
+	return data.groups.map((g) => ({ params: { id: String(g.id) }, props: { group: g } }));
+}
+const { group: g } = Astro.props as { group: SiteGroup };
+const objects = g.objects.map((n) => objectByNumber.get(n)).filter((o): o is SiteObject => !!o);
+---
+<Base title={g.name} description={summary(g.description) || undefined}>
+	<nav class="crumbs" aria-label="Breadcrumb"><a href={url('/collections/')}>Collections</a></nav>
+	<div data-pagefind-body>
+		<h1>{g.name}</h1>
+		{g.description && <div class="prose" set:html={paragraphs(g.description)} />}
+	</div>
+	<p class="result-count">{objects.length} {objects.length === 1 ? 'object' : 'objects'}</p>
+	<ul class="grid">{objects.map((o) => <ObjectCard object={o} />)}</ul>
+</Base>

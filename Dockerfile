@@ -15,7 +15,8 @@ COPY app/packages/db/package.json packages/db/
 RUN --mount=type=secret,id=ca,required=false \
     NODE_EXTRA_CA_CERTS=/run/secrets/ca npm ci --no-audit --no-fund
 COPY app/ ./
-RUN npm run build -w collection-mgr && npm run build -w website
+# The website is built at run time by Publish website; this build only checks the templates compile.
+RUN npm run build -w collection-mgr && npm run build -w website && rm -rf website/dist website/.astro
 RUN npm prune --omit=dev --no-audit --no-fund
 
 FROM caddy:2 AS caddy

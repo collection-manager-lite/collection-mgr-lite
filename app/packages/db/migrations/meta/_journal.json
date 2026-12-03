@@ -22,6 +22,20 @@
       "when": 1796291189692,
       "tag": "0002_core_records",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796294630157,
+      "tag": "0003_publish_exit_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796294635816,
+      "tag": "0004_public_view",
+      "breakpoints": true
     }
   ]
 }

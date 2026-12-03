@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import ObjectCard from '../../components/ObjectCard.astro';
+import { data, uniqueSorted } from '../../lib/data';
+
+const types = uniqueSorted(data.objects.map((o) => o.objectType));
+const materials = uniqueSorted(data.objects.flatMap((o) => o.materials));
+const makers = uniqueSorted(data.objects.map((o) => o.maker));
+const tags = uniqueSorted(data.objects.flatMap((o) => o.tags));
+const anyDisplay = data.objects.some((o) => o.onDisplayAt);
+---
+<Base title="Objects" description={`Browse ${data.objects.length} objects from the collection.`}>
+	<h1>Objects</h1>
+	<form class="filters" id="filters" role="search" aria-label="Filter objects">
+		<label>Search<input type="search" name="q" placeholder="Title, number or maker" /></label>
+		{types.length > 0 && (
+			<label>Object type<select name="type"><option value="">Any type</option>{types.map((t) => <option>{t}</option>)}</select></label>
+		)}
+		{materials.length > 0 && (
+			<label>Material<select name="material"><option value="">Any material</option>{materials.map((t) => <option>{t}</option>)}</select></label>
+		)}
+		{makers.length > 0 && (
+			<label>Maker<select name="maker"><option value="">Any maker</option>{makers.map((t) => <option>{t}</option>)}</select></label>
+		)}
+		{tags.length > 0 && (
+			<label>Subject<select name="tag"><option value="">Any subject</option>{tags.map((t) => <option>{t}</option>)}</select></label>
+		)}
+		{data.groups.length > 0 && (
+			<label>Collection<select name="group"><option value="">Any collection</option>{data.groups.map((g) => <option value={g.id}>{g.name}</option>)}</select></label>
+		)}
+		<label>Made from (year)<input type="number" name="from" inputmode="numeric" /></label>
+		<label>Made to (year)<input type="number" name="to" inputmode="numeric" /></label>
+		{anyDisplay && (
+			<label>On display<select name="display"><option value="">All objects</option><option value="1">On display now</option></select></label>
+		)}
+	</form>
+	<p class="result-count" id="count" aria-live="polite">{data.objects.length} objects</p>
+	<ul class="grid" id="results">{data.objects.map((o) => <ObjectCard object={o} filters />)}</ul>
+	<noscript><p class="small">Filters need JavaScript. All objects are listed above.</p></noscript>
+	<script is:inline>
+		(() => {
+			const form = document.getElementById('filters');
+			const cards = [...document.querySelectorAll('#results > li')];
+			const count = document.getElementById('count');
+			const params = new URLSearchParams(location.search);
+			for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+			const apply = () => {
+				const f = Object.fromEntries(new FormData(form));
+				const q = (f.q || '').toLowerCase().trim();
+				const from = f.from ? Number(f.from) : null;
+				const to = f.to ? Number(f.to) : null;
+				let shown = 0;
+				for (const c of cards) {
+					const d = c.dataset;
+					const ok =
+						(!q || d.text.includes(q)) &&
+						(!f.type || d.type === f.type) &&
+						(!f.material || d.materials.split('|').includes(f.material)) &&
+						(!f.maker || d.maker === f.maker) &&
+						(!f.tag || d.tags.split('|').includes(f.tag)) &&
+						(!f.group || d.group === f.group) &&
+						(!f.display || d.display === '1') &&
+						(from === null || (d.to !== '' && Number(d.to) >= from)) &&
+						(to === null || (d.from !== '' && Number(d.from) <= to));
+					c.hidden = !ok;
+					if (ok) shown++;
+				}
+				count.textContent = `${shown} ${shown === 1 ? 'object' : 'objects'}`;
+				const p = new URLSearchParams();
+				for (const [k, v] of Object.entries(f)) if (v) p.set(k, v);
+				history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+			};
+			form.addEventListener('input', apply);
+			form.addEventListener('submit', (e) => (e.preventDefault(), apply()));
+			apply();
+		})();
+	</script>
+</Base>

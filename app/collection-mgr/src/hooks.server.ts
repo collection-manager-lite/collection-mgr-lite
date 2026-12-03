@@ -4,6 +4,7 @@ import { getSetting } from '#lib/server/settings.ts';
 import { error, redirect } from '@sveltejs/kit';
 import { startJobs } from '#lib/server/jobs.ts';
 import { sweepPendingDerivatives } from '#lib/server/media.ts';
+import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
@@ -79,8 +80,14 @@ export const handleError: HandleServerError = ({ error: err, kind }) => {
 	return { message: 'Something went wrong on the server.', errorId };
 };
 
-/** Start the background queue (image sizes) with the server. */
+/** Start the background queue (image sizes, publishing, imports) and auto publish with the server. */
 export const init: ServerInit = async () => {
 	if (building) return;
-	void startJobs().then((b) => (b ? sweepPendingDerivatives() : 0)).catch((e) => console.error('[jobs]', e));
+	void startJobs()
+		.then(async (b) => {
+			if (b) await sweepPendingDerivatives();
+			await recoverSite();
+			startAutoPublish();
+		})
+		.catch((e) => console.error('[jobs]', e));
 };

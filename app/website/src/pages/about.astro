@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { markdown, site, summary } from '../lib/data';
+---
+<Base title={site.aboutTitle} description={summary(site.aboutText) || undefined}>
+	<h1>{site.aboutTitle}</h1>
+	{site.aboutText ? <div class="prose" set:html={markdown(site.aboutText)} /> : <p>More about {site.orgName} is coming soon.</p>}
+</Base>

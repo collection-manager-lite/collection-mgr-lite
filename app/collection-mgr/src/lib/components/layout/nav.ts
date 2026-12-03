@@ -9,10 +9,10 @@ import MapPin from '@lucide/svelte/icons/map-pin';
 import Settings from '@lucide/svelte/icons/settings';
 import Stamp from '@lucide/svelte/icons/stamp';
 import Users from '@lucide/svelte/icons/users';
+import Globe from '@lucide/svelte/icons/globe';
 
 /**
- * Side menu. Items are added as each phase builds them (Exits and Import CSV
- * arrive in Phase 2).
+ * Side menu. Items are added as each phase builds them.
  */
 export const mainNav = [
 	{ href: '/admin', label: 'Dashboard', icon: House, exact: true },
@@ -22,6 +22,7 @@ export const mainNav = [
 	{ href: '/admin/collections', label: 'Collections', icon: Layers },
 	{ href: '/admin/movement', label: 'Movement', icon: ArrowLeftRight },
 	{ href: '/admin/media', label: 'Media', icon: Image },
+	{ href: '/admin/website', label: 'Website', icon: Globe },
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
 ];
 

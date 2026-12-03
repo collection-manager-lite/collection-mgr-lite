@@ -21,7 +21,9 @@
 			rights: 'Rights statement',
 			collection_group: 'Collection',
 			valuation: 'Valuation',
-			party: 'Contact'
+			party: 'Contact',
+			site_build: 'Website version',
+			import_batch: 'CSV import'
 		};
 		const groups: Record<string, string> = {
 			branding: 'Branding',
@@ -33,7 +35,8 @@
 			system: 'Setup',
 			mediaSizes: 'Media sizes',
 			customFields: 'Custom fields',
-			licensing: 'Licence defaults'
+			licensing: 'Licence defaults',
+			website: 'Website settings'
 		};
 		const verb: Record<string, string> = {
 			create: 'added',
@@ -50,7 +53,9 @@
 			move: 'moved',
 			delete: 'deleted',
 			primary: 'made primary',
-			regenerate: 'sizes made again'
+			regenerate: 'sizes made again',
+			publish: 'publish started',
+			rollback: 'restored (rollback)'
 		};
 		if (r.table === 'setting') return r.recordId === 'system' ? 'Setup completed' : `${groups[r.recordId] ?? r.recordId} changed`;
 		if (r.action === 'recovery-code') return `Recovery sign in code printed for ${r.label}`;
@@ -131,9 +136,9 @@
 		rows={[
 			{ label: 'Objects without a primary image', value: o.noImage, attention: o.noImage > 0 },
 			{ label: 'Objects marked Public', value: o.publicCount },
-			{ label: 'Public website', value: data.features.publicWebsite ? 'On' : 'Off' }
+			{ label: `Public website ${data.features.publicWebsite ? 'on' : 'off'}: changes not yet published`, value: data.siteChanges, attention: data.siteChanges > 0 }
 		]}
-		link={{ href: '/admin/media', label: 'Open media' }}
+		link={{ href: '/admin/website', label: 'Publish website' }}
 	/>
 	<StageCard
 		stage={6}

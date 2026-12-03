@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { data, groupUrl, objectByNumber, summary, url } from '../../lib/data';
+---
+<Base title="Collections" description="Collections received as a whole and kept together.">
+	<h1>Collections</h1>
+	{data.groups.length === 0 ? (
+		<p>There are no collections to show yet. <a href={url('/objects/')}>Browse all objects</a>.</p>
+	) : (
+		<ul class="grid">
+			{data.groups.map((g) => {
+				const cover = g.objects.map((n) => objectByNumber.get(n)).find((o) => o?.images.length);
+				return (
+					<li class="card">
+						<a href={groupUrl(g.id)}>
+							<div class="thumb">{cover ? <img src={url(cover.images[0].thumb)} alt="" loading="lazy" /> : <span>{g.name}</span>}</div>
+							<div class="card-body">
+								<span class="card-title">{g.name}</span>
+								<span class="card-meta">{g.objects.length} {g.objects.length === 1 ? 'object' : 'objects'}</span>
+								{g.description && <span class="card-meta">{summary(g.description, 120)}</span>}
+							</div>
+						</a>
+					</li>
+				);
+			})}
+		</ul>
+	)}
+</Base>

@@ -1,0 +1,609 @@
+{
+ "generatedAt": "2026-12-03T10:58:00.863Z",
+ "site": {
+  "orgName": "My Collection",
+  "initials": "MC",
+  "tagline": "",
+  "introText": "Explore objects from our collection.",
+  "aboutTitle": "About",
+  "aboutText": "",
+  "footerText": "",
+  "siteUrl": "",
+  "headerColour": "#1E4D5C",
+  "accentColour": "#1D6A85",
+  "logoLight": null,
+  "logoDark": null,
+  "featuredCount": 8,
+  "gridDensity": "comfortable",
+  "imagePosition": "left",
+  "textLicence": null
+ },
+ "objects": [
+  {
+   "number": "OBJ-000016",
+   "accessionNumber": "1999-HHG-17",
+   "sortKey": "0000001999-hhg-0000000017",
+   "title": "Cocktail shaker, \"Gargle Blaster\" engraved",
+   "description": "Chrome cocktail shaker engraved with a fictional drink recipe. Catalogued years ago in the club's own register; the old number is kept as it was.",
+   "objectType": "Tool or equipment",
+   "materials": [
+    "Metal"
+   ],
+   "tags": [
+    "drinks",
+    "engraving"
+   ],
+   "maker": "Unknown",
+   "dateMade": "about 1999",
+   "yearFrom": 1997,
+   "yearTo": 2001,
+   "size": "230 x 90 x 90 mm, 410 g",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [],
+   "images": [],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000001",
+   "accessionNumber": "2026.1.1",
+   "sortKey": "0000002026.0000000001.0000000001",
+   "title": "Beach towel, \"Don't Panic\" print",
+   "description": "Large cotton beach towel printed with the words \"Don't Panic\" in friendly rounded letters on a deep blue ground. Sold at a 1980s fan convention and well used since; the owner says it travelled to every convention they attended for twenty years.",
+   "objectType": "Clothing and textile",
+   "materials": [
+    "Textile"
+   ],
+   "tags": [
+    "towels",
+    "conventions",
+    "slogans"
+   ],
+   "maker": "Unknown convention trader",
+   "dateMade": "about 1985",
+   "yearFrom": 1983,
+   "yearTo": 1987,
+   "size": "1500 x 760 mm, 620 g",
+   "dimensionsNote": null,
+   "creditLine": "Gift of the Magrathea Fan Club",
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "1980s convention era"
+    }
+   ],
+   "images": [
+    {
+     "id": 1,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/1/thumb.webp",
+     "medium": "/media/1/medium.webp",
+     "large": "/media/1/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000002",
+   "accessionNumber": "2026.1.2",
+   "sortKey": "0000002026.0000000001.0000000002",
+   "title": "Paperback first UK edition of the first novel",
+   "description": "Paperback copy of the first novel in the series, with original cover. Spine creased from reading; the previous owner wrote their name and the date of purchase inside the front cover.",
+   "objectType": "Document",
+   "materials": [
+    "Paper"
+   ],
+   "tags": [
+    "books",
+    "first editions"
+   ],
+   "maker": "Pan Books",
+   "dateMade": "1979",
+   "yearFrom": 1979,
+   "yearTo": 1979,
+   "size": "178 x 111 x 18 mm, 140 g",
+   "dimensionsNote": null,
+   "creditLine": "Gift of the Magrathea Fan Club",
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "Original publication era"
+    }
+   ],
+   "images": [
+    {
+     "id": 2,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/2/thumb.webp",
+     "medium": "/media/2/medium.webp",
+     "large": "/media/2/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000004",
+   "accessionNumber": "2026.1.4",
+   "sortKey": "0000002026.0000000001.0000000004",
+   "title": "Tea set, \"Infinite Improbability\" pattern",
+   "description": "Fan made porcelain tea set decorated with swirling improbability motifs and a tiny whale in the bottom of each cup. Made in a home kiln for a club anniversary.",
+   "objectType": "Ceramic",
+   "materials": [
+    "Ceramic"
+   ],
+   "tags": [
+    "tea",
+    "fan made",
+    "anniversaries"
+   ],
+   "maker": "J. Prosser (club member)",
+   "dateMade": "1992",
+   "yearFrom": 1992,
+   "yearTo": 1992,
+   "size": null,
+   "dimensionsNote": null,
+   "creditLine": "Gift of the Magrathea Fan Club",
+   "inscription": null,
+   "parent": null,
+   "parts": [
+    "OBJ-000005",
+    "OBJ-000006",
+    "OBJ-000007"
+   ],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "1990s club era"
+    }
+   ],
+   "images": [
+    {
+     "id": 3,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/3/thumb.webp",
+     "medium": "/media/3/medium.webp",
+     "large": "/media/3/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000005",
+   "accessionNumber": "2026.1.4a",
+   "sortKey": "0000002026.0000000001.0000000004a",
+   "title": "Teapot",
+   "description": "Teapot from the \"Infinite Improbability\" tea set, lid painted with a bowl of petunias.",
+   "objectType": "Ceramic",
+   "materials": [
+    "Ceramic"
+   ],
+   "tags": [
+    "tea",
+    "fan made"
+   ],
+   "maker": "J. Prosser (club member)",
+   "dateMade": "1992",
+   "yearFrom": 1992,
+   "yearTo": 1992,
+   "size": "160 x 240 x 140 mm, 820 g",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": "OBJ-000004",
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [],
+   "images": [
+    {
+     "id": 4,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/4/thumb.webp",
+     "medium": "/media/4/medium.webp",
+     "large": "/media/4/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000006",
+   "accessionNumber": "2026.1.4b",
+   "sortKey": "0000002026.0000000001.0000000004b",
+   "title": "Cup and saucer",
+   "description": "Cup and saucer from the tea set, with a small whale painted inside the cup.",
+   "objectType": "Ceramic",
+   "materials": [
+    "Ceramic"
+   ],
+   "tags": [
+    "tea",
+    "fan made",
+    "whales"
+   ],
+   "maker": "J. Prosser (club member)",
+   "dateMade": "1992",
+   "yearFrom": 1992,
+   "yearTo": 1992,
+   "size": "70 x 150 x 150 mm, 260 g",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": "OBJ-000004",
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [],
+   "images": [],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000007",
+   "accessionNumber": "2026.1.4c",
+   "sortKey": "0000002026.0000000001.0000000004c",
+   "title": "Milk jug",
+   "description": "Milk jug from the tea set, its handle shaped like a question mark.",
+   "objectType": "Ceramic",
+   "materials": [
+    "Ceramic"
+   ],
+   "tags": [
+    "tea",
+    "fan made"
+   ],
+   "maker": "J. Prosser (club member)",
+   "dateMade": "1992",
+   "yearFrom": 1992,
+   "yearTo": 1992,
+   "size": "95 x 110 x 80 mm, 210 g",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": "OBJ-000004",
+   "parts": [],
+   "group": null,
+   "onDisplayAt": null,
+   "custom": [],
+   "images": [],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000008",
+   "accessionNumber": "2026.2.1",
+   "sortKey": "0000002026.0000000002.0000000001",
+   "title": "Replica electronic guidebook prop",
+   "description": "Hand built replica of the electronic guidebook from a stage adaptation, made from a modified pocket calculator case with a printed cover reading \"Don't Panic\". The screen lights up when a hidden switch is pressed.",
+   "objectType": "Tool or equipment",
+   "materials": [
+    "Metal",
+    "Plastic"
+   ],
+   "tags": [
+    "props",
+    "replicas",
+    "stage"
+   ],
+   "maker": "R. Colluphid (fan prop maker)",
+   "dateMade": "about 1995",
+   "yearFrom": 1994,
+   "yearTo": 1996,
+   "size": "150 x 95 x 25 mm, 210 g",
+   "dimensionsNote": null,
+   "creditLine": "Purchased from R. Colluphid",
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Foyer",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "1990s club era"
+    }
+   ],
+   "images": [
+    {
+     "id": 5,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/5/thumb.webp",
+     "medium": "/media/5/medium.webp",
+     "large": "/media/5/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000009",
+   "accessionNumber": "2026.3.1",
+   "sortKey": "0000002026.0000000003.0000000001",
+   "title": "Poster, radio series 25th anniversary",
+   "description": "Screen printed poster made for a fan screening marking the anniversary of the original radio series. Shows a planet being demolished to make way for a road.",
+   "objectType": "Artwork",
+   "materials": [
+    "Paper"
+   ],
+   "tags": [
+    "posters",
+    "radio",
+    "anniversaries"
+   ],
+   "maker": "Fan club print workshop",
+   "dateMade": "2003",
+   "yearFrom": 2003,
+   "yearTo": 2003,
+   "size": "594 x 420 mm",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Foyer",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "2000s screenings era"
+    }
+   ],
+   "images": [
+    {
+     "id": 6,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/6/thumb.webp",
+     "medium": "/media/6/medium.webp",
+     "large": "/media/6/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000012",
+   "accessionNumber": "2026.4.1",
+   "sortKey": "0000002026.0000000004.0000000001",
+   "title": "Fanzine run, issues 1 to 12",
+   "description": "Twelve issues of a photocopied club fanzine, stapled, with hand drawn covers. Includes letters pages, convention reports and a long running comic strip about a two headed president.",
+   "objectType": "Document",
+   "materials": [
+    "Paper"
+   ],
+   "tags": [
+    "fanzines",
+    "comics",
+    "club history"
+   ],
+   "maker": "Magrathea Fan Club",
+   "dateMade": "1984 to 1990",
+   "yearFrom": 1984,
+   "yearTo": 1990,
+   "size": "297 x 210 x 30 mm, 900 g",
+   "dimensionsNote": null,
+   "creditLine": "Gift of the Magrathea Fan Club",
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": 1,
+   "onDisplayAt": null,
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "1980s convention era"
+    }
+   ],
+   "images": [
+    {
+     "id": 7,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/7/thumb.webp",
+     "medium": "/media/7/medium.webp",
+     "large": "/media/7/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000015",
+   "accessionNumber": "2026.4.4",
+   "sortKey": "0000002026.0000000004.0000000004",
+   "title": "Model spaceship, heart of gold",
+   "description": "Kit built model of an improbable white spaceship, hand painted and mounted on a wooden stand.",
+   "objectType": "Artwork",
+   "materials": [
+    "Plastic",
+    "Wood"
+   ],
+   "tags": [
+    "models",
+    "spaceships"
+   ],
+   "maker": "K. Benson (club member)",
+   "dateMade": "1997",
+   "yearFrom": 1997,
+   "yearTo": 1997,
+   "size": "120 x 350 x 160 mm, 480 g",
+   "dimensionsNote": null,
+   "creditLine": "Gift of the Magrathea Fan Club",
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": 1,
+   "onDisplayAt": "Exhibition Room",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "1990s club era"
+    }
+   ],
+   "images": [
+    {
+     "id": 8,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/8/thumb.webp",
+     "medium": "/media/8/medium.webp",
+     "large": "/media/8/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  },
+  {
+   "number": "OBJ-000017",
+   "accessionNumber": "2026.5.1",
+   "sortKey": "0000002026.0000000005.0000000001",
+   "title": "Bowl of petunias, ceramic sculpture",
+   "description": "Small glazed sculpture of a bowl of petunias, made for a club raffle. Base inscribed \"Oh no, not again\".",
+   "objectType": "Ceramic",
+   "materials": [
+    "Ceramic"
+   ],
+   "tags": [
+    "sculpture",
+    "flowers",
+    "raffles"
+   ],
+   "maker": "M. Halfrunt",
+   "dateMade": "2005",
+   "yearFrom": 2005,
+   "yearTo": 2005,
+   "size": "140 x 160 x 160 mm, 700 g",
+   "dimensionsNote": null,
+   "creditLine": null,
+   "inscription": null,
+   "parent": null,
+   "parts": [],
+   "group": null,
+   "onDisplayAt": "Foyer",
+   "custom": [
+    {
+     "label": "Fandom era",
+     "value": "2000s screenings era"
+    }
+   ],
+   "images": [
+    {
+     "id": 10,
+     "alt": "Test image",
+     "caption": null,
+     "width": 1600,
+     "height": 1200,
+     "thumb": "/media/10/thumb.webp",
+     "medium": "/media/10/medium.webp",
+     "large": "/media/10/large.webp",
+     "original": null,
+     "licence": {
+      "label": "Creative Commons Attribution 4.0",
+      "code": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "holder": null
+     }
+    }
+   ],
+   "updatedAt": "2026-12-03T10:44:36.479Z"
+  }
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "name": "Magrathea Fan Club archive",
+   "description": "Sample data",
+   "objects": [
+    "OBJ-000012",
+    "OBJ-000015"
+   ]
+  }
+ ]
+}

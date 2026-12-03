@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+---
+<Base title="Page not found">
+	<h1>Page not found</h1>
+	<p>This page does not exist, or the object is no longer shown online.</p>
+	<p><a class="btn" href={url('/objects/')}>Browse objects</a> <a class="btn" href={url('/search/')}>Search</a></p>
+</Base>

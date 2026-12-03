@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import ObjectCard from '../../components/ObjectCard.astro';
+import { data, groupById, groupUrl, licenceText, objectByNumber, objectUrl, paragraphs, site, summary, url, type SiteObject } from '../../lib/data';
+
+export function getStaticPaths() {
+	return data.objects.map((o) => ({ params: { number: o.number }, props: { object: o } }));
+}
+const { object: o } = Astro.props as { object: SiteObject };
+const group = o.group ? groupById.get(o.group) : null;
+const parent = o.parent ? objectByNumber.get(o.parent) : null;
+const parts = o.parts.map((n) => objectByNumber.get(n)).filter((x): x is SiteObject => !!x);
+const main = o.images[0] ?? null;
+const pageUrl = Astro.site ? new URL(objectUrl(o.number), Astro.site).href : undefined;
+
+const facts: [string, string][] = [];
+if (o.objectType) facts.push(['Object type', o.objectType]);
+if (o.maker) facts.push(['Maker', o.maker]);
+if (o.dateMade) facts.push(['Date made', o.dateMade]);
+if (o.materials.length) facts.push(['Materials', o.materials.join(', ')]);
+if (o.size) facts.push(['Size', o.size]);
+if (o.dimensionsNote) facts.push(['Size note', o.dimensionsNote]);
+if (o.inscription) facts.push(['Inscription', o.inscription]);
+for (const c of o.custom) facts.push([c.label, c.value]);
+if (o.creditLine) facts.push(['Credit line', o.creditLine]);
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'CreativeWork',
+	name: o.title,
+	identifier: o.accessionNumber ?? o.number,
+	...(o.description ? { description: summary(o.description, 500) } : {}),
+	...(o.maker ? { creator: { '@type': 'Thing', name: o.maker } } : {}),
+	...(o.dateMade ? { dateCreated: o.dateMade } : {}),
+	...(o.materials.length ? { material: o.materials.join(', ') } : {}),
+	...(o.tags.length ? { keywords: o.tags.join(', ') } : {}),
+	...(main && Astro.site ? { image: new URL(url(main.large), Astro.site).href } : {}),
+	...(pageUrl ? { url: pageUrl } : {}),
+	...(site.textLicence?.url ? { license: site.textLicence.url } : {}),
+	...(o.creditLine ? { creditText: o.creditLine } : {}),
+	provider: { '@type': 'Organization', name: site.orgName }
+};
+---
+<Base title={o.title} description={summary(o.description) || undefined} image={main?.large} type="article" jsonLd={jsonLd}>
+	<nav class="crumbs" aria-label="Breadcrumb">
+		<a href={url('/objects/')}>Objects</a>
+		{group && <> / <a href={groupUrl(group.id)}>{group.name}</a></>}
+		{parent && <> / <a href={objectUrl(parent.number)}>{parent.title}</a></>}
+	</nav>
+	<article class:list={['object', { 'has-images': o.images.length > 0 }]} data-pagefind-body>
+		{main && (
+			<div class="gallery" data-pagefind-ignore="all">
+				<figure class="figure">
+					<a id="main-link" href={url(main.large)}>
+						<img id="main-image" src={url(main.medium)} alt={main.alt} width={main.width ?? undefined} height={main.height ?? undefined} />
+					</a>
+					<figcaption id="main-caption">
+						{main.caption && <span>{main.caption}</span>}
+						{main.licence && (
+							<span class="licence">
+								{main.caption ? ' · ' : ''}
+								{main.licence.url ? <a href={main.licence.url} rel="license">{licenceText(main.licence)}</a> : licenceText(main.licence)}
+								{main.licence.holder ? `, ${main.licence.holder}` : ''}
+							</span>
+						)}
+						{main.original && <> · <a href={url(main.original)} download>Download original</a></>}
+					</figcaption>
+				</figure>
+				{o.images.length > 1 && (
+					<ul class="more-images" aria-label="More images">
+						{o.images.map((img, i) => (
+							<li>
+								<button
+									type="button"
+									aria-current={i === 0 ? 'true' : 'false'}
+									aria-label={`Show image ${i + 1}${img.alt ? `: ${img.alt}` : ''}`}
+									data-medium={url(img.medium)}
+									data-large={url(img.large)}
+									data-alt={img.alt}
+									data-caption={[img.caption, img.licence ? licenceText(img.licence) + (img.licence.holder ? `, ${img.licence.holder}` : '') : null].filter(Boolean).join(' · ')}
+								>
+									<img src={url(img.thumb)} alt="" loading="lazy" />
+								</button>
+							</li>
+						))}
+					</ul>
+				)}
+			</div>
+		)}
+		<div class="details">
+			{main && <span hidden data-pagefind-meta={`image:${url(main.thumb)}`}></span>}
+			{main && <span hidden data-pagefind-meta={`image_alt:${main.alt}`}></span>}
+			<h1>{o.title}</h1>
+			<p class="numbers">{o.accessionNumber ? `${o.accessionNumber} · ${o.number}` : o.number}</p>
+			{o.onDisplayAt && <p class="display-note">Currently on display at <strong>{o.onDisplayAt}</strong>.</p>}
+			{o.description && <div class="prose" set:html={paragraphs(o.description)} />}
+			{facts.length > 0 && (
+				<dl class="facts">
+					{facts.map(([k, v]) => (
+						<>
+							<dt>{k}</dt>
+							<dd>{v}</dd>
+						</>
+					))}
+				</dl>
+			)}
+			{o.tags.length > 0 && (
+				<>
+					<h2>Subjects</h2>
+					<ul class="tags">{o.tags.map((t) => <li><a href={`${url('/objects/')}?tag=${encodeURIComponent(t)}`} data-pagefind-filter="subject">{t}</a></li>)}</ul>
+				</>
+			)}
+			<span hidden>
+				{o.objectType && <span data-pagefind-filter="type">{o.objectType}</span>}
+				{o.materials.map((m) => <span data-pagefind-filter="material">{m}</span>)}
+				{o.maker && <span data-pagefind-filter="maker">{o.maker}</span>}
+				{group && <span data-pagefind-filter="collection">{group.name}</span>}
+			</span>
+		</div>
+	</article>
+	{parts.length > 0 && (
+		<section>
+			<h2>Parts of this object</h2>
+			<ul class="grid">{parts.map((p) => <ObjectCard object={p} />)}</ul>
+		</section>
+	)}
+	<script is:inline>
+		(() => {
+			const buttons = document.querySelectorAll('.more-images button');
+			const img = document.getElementById('main-image');
+			const link = document.getElementById('main-link');
+			const cap = document.getElementById('main-caption');
+			buttons.forEach((b) =>
+				b.addEventListener('click', () => {
+					img.src = b.dataset.medium;
+					img.alt = b.dataset.alt || '';
+					img.removeAttribute('width');
+					img.removeAttribute('height');
+					link.href = b.dataset.large;
+					cap.textContent = b.dataset.caption || '';
+					buttons.forEach((x) => x.setAttribute('aria-current', x === b ? 'true' : 'false'));
+				})
+			);
+		})();
+	</script>
+</Base>

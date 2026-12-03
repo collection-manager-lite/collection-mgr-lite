@@ -35,7 +35,7 @@
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 5' }]} />
 <PageHeader title="Media and publishing" description="Images, audio and video for every object, their rights, and what the public can see." helpTopic="stage-media">
 	{#snippet actions()}
-		<Button disabled title="Publishing the website arrives in the next build phase">Publish site</Button>
+		<Button href="/admin/website">Publish website</Button>
 	{/snippet}
 </PageHeader>
 
@@ -47,8 +47,10 @@
 	<span class="flex items-center gap-2 font-medium">Public website <Badge variant={data.features.publicWebsite ? 'success' : 'secondary'}>{data.features.publicWebsite ? 'On' : 'Off'}</Badge></span>
 	<span class="flex items-center gap-2 font-medium">Open API <Badge variant={data.features.openApi ? 'success' : 'secondary'}>{data.features.openApi ? 'On' : 'Off'}</Badge></span>
 	<span class="min-w-60 flex-1 text-muted-foreground">
-		{data.counts.publicObjects} objects are marked Public and ready for when the website is built. Publishing arrives in the next build phase.
+		{data.counts.publicObjects} objects are marked Public.
+		{#if data.site.changes > 0}<Badge variant="warning">Website out of date: {data.site.changes} {data.site.changes === 1 ? 'change' : 'changes'} since last publish</Badge>{:else if data.site.published}The website is up to date.{/if}
 	</span>
+	<a href="/admin/website" class="font-medium hover:underline">Website and publishing</a>
 	{#if isAdmin}<a href="/admin/settings/features" class="font-medium hover:underline">Manage in Settings</a>{/if}
 </section>
 

@@ -32,10 +32,13 @@
 			<div class="grid flex-1 gap-1">
 				<Label for="publicWebsite">Public website <Badge variant={f.publicWebsite ? 'success' : 'secondary'}>{f.publicWebsite ? 'On' : 'Off'}</Badge></Label>
 				<p class="text-sm text-muted-foreground">
-					A fast static website of objects marked Public, with your branding. It is rebuilt when someone clicks Publish, so visitors
-					never touch your database. While off, the site address goes to the staff sign in page.
+					A fast static website of objects marked Public, with your branding. It is rebuilt when someone clicks Publish website, so
+					visitors never touch your database. While off, the site address goes to the staff sign in page.
 				</p>
-				<p class="text-xs text-muted-foreground">Publishing arrives in Phase 2. You can switch this on now; nothing is published until then.</p>
+				<p class="text-xs text-muted-foreground">
+					Switching off takes the website down straight away; switching on again brings back the last published version. You can
+					publish and preview while it is off. <a href="/admin/website" class="underline">Go to Website</a>
+				</p>
 				<div class="mt-3 grid gap-3 rounded-lg border p-3 sm:grid-cols-2">
 					<div class="grid gap-2">
 						<Label for="autoPublish">Auto publish</Label>
@@ -52,8 +55,19 @@
 						</div>
 					{:else}
 						<input type="hidden" name="autoPublishDelayMinutes" value={f.autoPublishDelayMinutes} />
-						<p class="self-end text-xs text-muted-foreground">Off by default. Only applies once the website is on.</p>
 					{/if}
+					{#if f.autoPublish === 'nightly'}
+						<div class="grid gap-2">
+							<Label for="hour">Hour of the night (0 to 23)</Label>
+							<Input id="hour" name="autoPublishHour" type="number" min={0} max={23} bind:value={f.autoPublishHour} />
+						</div>
+					{:else}
+						<input type="hidden" name="autoPublishHour" value={f.autoPublishHour} />
+					{/if}
+					<p class="text-xs text-muted-foreground sm:col-span-2">
+						Off by default. Auto publish only runs when something has changed since the last publish, and uses the time zone in
+						Defaults.
+					</p>
 				</div>
 			</div>
 		</div>

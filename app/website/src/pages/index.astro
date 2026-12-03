@@ -1,7 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
+import ObjectCard from '../components/ObjectCard.astro';
+import { data, groupUrl, markdown, site, summary, url } from '../lib/data';
+
+// Featured: the most recently updated objects that have an image.
+const featured = [...data.objects]
+	.filter((o) => o.images.length)
+	.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+	.slice(0, Math.max(0, site.featuredCount));
 ---
-<Base>
-	<h1>Our collection</h1>
-	<p>The public collection website is coming soon.</p>
+<Base description={summary(site.tagline || site.introText)}>
+	<section class="hero">
+		<h1>{site.orgName}</h1>
+		{site.tagline && <p class="tagline">{site.tagline}</p>}
+		{site.introText && <div class="prose" set:html={markdown(site.introText)} />}
+		<p><a class="btn btn-primary" href={url('/objects/')}>Browse {data.objects.length} {data.objects.length === 1 ? 'object' : 'objects'}</a></p>
+	</section>
+
+	{featured.length > 0 && (
+		<section>
+			<div class="section-head">
+				<h2>Featured objects</h2>
+				<a href={url('/objects/')}>See all</a>
+			</div>
+			<ul class="grid">{featured.map((o) => <ObjectCard object={o} />)}</ul>
+		</section>
+	)}
+
+	{data.groups.length > 0 && (
+		<section>
+			<div class="section-head">
+				<h2>Collections</h2>
+				<a href={url('/collections/')}>See all</a>
+			</div>
+			<ul class="grid">
+				{data.groups.map((g) => (
+					<li class="card group-card">
+						<a href={groupUrl(g.id)}>
+							<div class="card-body">
+								<span class="card-title">{g.name}</span>
+								<span class="card-meta">{g.objects.length} {g.objects.length === 1 ? 'object' : 'objects'}</span>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	)}
+
+	{data.objects.length === 0 && <p>Objects will appear here once they are published.</p>}
 </Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/data';
+// The search page is always /search/, so the search files are at ../pagefind/.
+---
+<Base title="Search" description="Search the collection.">
+	<h1>Search</h1>
+	<link href="../pagefind/pagefind-ui.css" rel="stylesheet" />
+	<div id="search"></div>
+	<noscript><p>Search needs JavaScript. You can <a href={url('/objects/')}>browse all objects</a> instead.</p></noscript>
+	<script is:inline>
+		// The search files sit next to this page, so work out their address from it (works in a sub folder too).
+		const bundle = new URL('../pagefind/', location.href).pathname;
+		const s = document.createElement('script');
+		s.src = bundle + 'pagefind-ui.js';
+		s.onload = () => {
+			const ui = new PagefindUI({ element: '#search', bundlePath: bundle, showImages: true, showSubResults: false, resetStyles: false });
+			const q = new URLSearchParams(location.search).get('q');
+			if (q) ui.triggerSearch(q);
+		};
+		document.head.appendChild(s);
+	</script>
+</Base>

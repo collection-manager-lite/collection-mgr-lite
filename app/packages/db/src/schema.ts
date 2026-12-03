@@ -5,6 +5,8 @@
  * tree, Admin pick lists and the audit log.
  * Phase 1: objects, parties, collection groups, movements, procedure events,
  * media, rights statements and valuations.
+ * Phase 2: website builds (publish history) and the public view (see
+ * migrations/0004_public_view.sql), object exit and CSV import batches.
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -351,6 +353,22 @@ export const object = pgTable(
 		accessionedAt: timestamp('accessioned_at', { withTimezone: true }),
 		accessionedBy: text('accessioned_by').references(() => user.id),
 
+		// Object exit: started (in progress), then completed (status exited)
+		exitStartedAt: timestamp('exit_started_at', { withTimezone: true }),
+		exitStartedBy: text('exit_started_by').references(() => user.id),
+		exitReasonId: integer('exit_reason_id').references(() => lookup.id),
+		exitPartyId: integer('exit_party_id').references(() => party.id),
+		exitDate: date('exit_date'),
+		exitAuthorisedBy: text('exit_authorised_by'),
+		exitNote: text('exit_note'),
+		exitedAt: timestamp('exited_at', { withTimezone: true }),
+		exitedBy: text('exited_by').references(() => user.id),
+		/** Status to go back to when an Admin reverses a completed exit. */
+		statusBeforeExit: objectStatusEnum('status_before_exit'),
+
+		/** CSV import batch that created this object, so a batch can be undone together. */
+		importBatchId: integer('import_batch_id'),
+
 		createdBy: text('created_by').references(() => user.id),
 		updatedBy: text('updated_by').references(() => user.id),
 		...timestamps
@@ -361,6 +379,7 @@ export const object = pgTable(
 		index('object_parent_idx').on(t.parentId),
 		index('object_group_idx').on(t.collectionGroupId),
 		index('object_accession_sort_idx').on(t.accessionSortKey),
+		index('object_import_batch_idx').on(t.importBatchId),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
 		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),
 		check('object_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)
@@ -399,7 +418,12 @@ export const procedureTypeEnum = pgEnum('procedure_type', [
 	'accession_number_change',
 	'exit',
 	'delete',
-	'restore'
+	'restore',
+	'exit_start',
+	'exit_cancel',
+	'exit_reverse',
+	'import',
+	'import_undo'
 ]);
 
 /** Spectrum actions taken on an object, in order. */
@@ -491,3 +515,63 @@ export const valuation = pgTable(
 	},
 	(t) => [index('valuation_object_idx').on(t.objectId, t.valuedOn)]
 );
+
+// ---------------------------------------------------------------------------
+// Phase 2: publishing the website
+// ---------------------------------------------------------------------------
+
+export const siteBuildStatusEnum = pgEnum('site_build_status', ['queued', 'running', 'succeeded', 'failed']);
+
+/**
+ * One row per "Publish website" run. The built files live in
+ * /data/site/builds/<folder>; which build is live is kept in the `site`
+ * settings group (currentBuildId, previousBuildId).
+ */
+export const siteBuild = pgTable(
+	'site_build',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		status: siteBuildStatusEnum('status').notNull().default('queued'),
+		/** manual (Publish button), auto (auto publish) or rollback. */
+		trigger: text('trigger').notNull().default('manual'),
+		folder: text('folder'),
+		startedBy: text('started_by').references(() => user.id),
+		queuedAt: timestamp('queued_at', { withTimezone: true }).notNull().defaultNow(),
+		startedAt: timestamp('started_at', { withTimezone: true }),
+		finishedAt: timestamp('finished_at', { withTimezone: true }),
+		objectCount: integer('object_count'),
+		imageCount: integer('image_count'),
+		pageCount: integer('page_count'),
+		sizeBytes: bigint('size_bytes', { mode: 'number' }),
+		error: text('error'),
+		log: text('log')
+	},
+	(t) => [index('site_build_queued_idx').on(t.queuedAt)]
+);
+
+// ---------------------------------------------------------------------------
+// Phase 2: CSV import
+// ---------------------------------------------------------------------------
+
+export const importStatusEnum = pgEnum('import_status', ['checked', 'running', 'imported', 'failed', 'undone']);
+
+/** One uploaded CSV file. The dry run is saved here so the import can run from it. */
+export const importBatch = pgTable('import_batch', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	status: importStatusEnum('status').notNull().default('checked'),
+	filename: text('filename').notNull(),
+	/** received (new arrivals) or accessioned (existing collection being moved in). */
+	mode: text('mode').notNull(),
+	rowCount: integer('row_count').notNull().default(0),
+	importedCount: integer('imported_count').notNull().default(0),
+	/** { csvColumn: fieldKey } */
+	mapping: jsonb('mapping').notNull().default({}),
+	/** Parsed rows waiting to be imported (cleared once imported). */
+	rows: jsonb('rows'),
+	error: text('error'),
+	createdBy: text('created_by').references(() => user.id),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+	importedAt: timestamp('imported_at', { withTimezone: true }),
+	undoneAt: timestamp('undone_at', { withTimezone: true }),
+	undoneBy: text('undone_by').references(() => user.id)
+});

@@ -1,0 +1,52 @@
+---
+title: Publishing the website
+summary: Building the public website, previewing it, going back to the earlier version and downloading it.
+section: Stages
+order: 5.5
+spectrum: Cataloguing (sharing your collection)
+---
+The public website is a separate, fast copy of your collection made from objects marked **Public**. Visitors never touch your records or the database.
+
+## Publish the website
+
+1. Make sure the objects you want to share are **Accessioned** and marked **Public**, and their images are marked Public too.
+2. Go to **Website** in the menu (or press **Publish website** on the Media page).
+3. Press **Publish website**. It takes about a minute for a small collection; the page updates when it is done.
+
+The website you already have stays online while the new copy is built. When the new copy is ready it replaces the old one in one step, so visitors never see a half built site.
+
+## What goes on the website
+
+Only records that are safe to share:
+
+- Objects that are **Accessioned** and **Public**. Parts of an assembly only show when the whole object is Public too.
+- Images that are **Public** on a Public object, in the sizes from [Media sizes](help:settings-media-sizes). Originals only when Media sizes allows it.
+- Collections that are **Public**.
+- "Currently on display at" for objects in a location marked as a public display.
+- Custom fields an Admin has labelled and ticked **Show on website**.
+
+Never published: Private and Restricted records, valuations, people's contact details, entry and acquisition notes, condition notes and storage locations.
+
+## Preview before going live
+
+Press **Preview** to look at the published copy while signed in. Preview works even while the website is switched off, so you can check everything before an Admin switches on **Public website** in [Features](help:settings-features).
+
+## Website out of date
+
+The page and the dashboard count the changes made since the last publish. Publish again to include them. An Admin can turn on **Auto publish** in [Features](help:settings-features) to publish every night or a set time after the last change. It is off unless switched on.
+
+## Go back to the earlier version
+
+The version before the latest publish is kept. If something looks wrong, an Admin can press **Go back to this version**. The two versions swap in one step, and you can swap back the same way.
+
+## Download the built site
+
+If your council or host wants plain web files, an Admin can switch on **Built site download** in [Features](help:settings-features), then press **Download built site (zip)**. Set the website address first in [Website settings](help:settings-website) if the files will live in a folder of another website.
+
+## Search on the website
+
+Visitors can search and filter objects. The search index is made at each publish, so it always matches what is published.
+
+## Words, colours and logos
+
+Colours, logos and footer text come from [Branding](help:settings-branding). The home page text, About page and layout are in [Website settings](help:settings-website). Changes show after the next publish.

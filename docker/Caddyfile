@@ -20,7 +20,35 @@
 	@internal path /internal /internal/*
 	respond @internal 404
 
-	# Phase 2: the published static website will be served from /data/site
-	# here, with /admin and /api passed to the app.
-	reverse_proxy 127.0.0.1:3000
+	# The staff app, API and health check always go to the app.
+	@app path /admin /admin/* /api /api/* /healthz
+	handle @app {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	# The published website. /data/site/live points at the current build only
+	# while the Public website switch is on; otherwise nothing matches here and
+	# requests fall through to the app (the site root goes to staff sign in).
+	handle {
+		root * /data/site/live
+		@site file {
+			try_files {path} {path}/index.html
+		}
+		handle @site {
+			header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+			header /pagefind/* Cache-Control "public, max-age=300"
+			file_server
+		}
+		# Unknown addresses get the website's own "Page not found" page.
+		@notfound file /404.html
+		handle @notfound {
+			rewrite * /404.html
+			file_server {
+				status 404
+			}
+		}
+		handle {
+			reverse_proxy 127.0.0.1:3000
+		}
+	}
 }

@@ -48,6 +48,8 @@ export interface FeatureSettings {
 	publicWebsite: boolean;
 	autoPublish: 'off' | 'nightly' | 'after-changes';
 	autoPublishDelayMinutes: number;
+	/** Hour of the day (0 to 23, in the Regional time zone) for nightly auto publish. */
+	autoPublishHour: number;
 	openApi: boolean;
 	builtSiteDownload: boolean;
 	emailReminders: boolean;
@@ -107,6 +109,32 @@ export interface LicensingSettings {
 	objectTextRightsId: number | null;
 }
 
+/** Public website content and layout, written into the Astro config at each build. */
+export interface WebsiteSettings {
+	/** Full public address of the website, used for share links and search engines. */
+	siteUrl: string;
+	/** Short line under the organisation name on the home page. */
+	tagline: string;
+	/** Welcome text on the home page (Markdown). */
+	introText: string;
+	aboutTitle: string;
+	/** About page text (Markdown). */
+	aboutText: string;
+	/** How many objects with images the home page features. */
+	featuredCount: number;
+	gridDensity: 'comfortable' | 'compact';
+	imagePosition: 'left' | 'top';
+	/** Show "On display at" for objects in public display locations. */
+	showDisplayLocation: boolean;
+}
+
+/** Which website build is live. Kept by the app, not edited by people. */
+export interface SiteState {
+	currentBuildId: number | null;
+	previousBuildId: number | null;
+	lastPublishedAt: string | null;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -123,6 +151,8 @@ export interface SettingsMap {
 	customFields: CustomFieldSettings;
 	licensing: LicensingSettings;
 	system: SystemSettings;
+	website: WebsiteSettings;
+	site: SiteState;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -157,6 +187,7 @@ export const settingDefaults: SettingsMap = {
 		publicWebsite: false,
 		autoPublish: 'off',
 		autoPublishDelayMinutes: 30,
+		autoPublishHour: 2,
 		openApi: false,
 		builtSiteDownload: false,
 		emailReminders: false
@@ -200,6 +231,22 @@ export const settingDefaults: SettingsMap = {
 	system: {
 		setupComplete: false,
 		setupCompletedAt: null
+	},
+	website: {
+		siteUrl: '',
+		tagline: '',
+		introText: 'Explore objects from our collection.',
+		aboutTitle: 'About',
+		aboutText: '',
+		featuredCount: 8,
+		gridDensity: 'comfortable',
+		imagePosition: 'left',
+		showDisplayLocation: true
+	},
+	site: {
+		currentBuildId: null,
+		previousBuildId: null,
+		lastPublishedAt: null
 	}
 };
 

@@ -5,7 +5,7 @@ All code lives under `/app`, as npm workspaces:
 | Folder | What it is |
 | --- | --- |
 | `app/collection-mgr` | SvelteKit 3 staff app and API (Node adapter, Tailwind, shadcn-svelte components) |
-| `app/website` | Astro static public website (skeleton until Phase 2) |
+| `app/website` | Astro templates for the static public website, built by Publish website |
 | `app/packages/db` | Drizzle schema, migrations, settings registry and defaults |
 
 ## Requirements
@@ -70,6 +70,17 @@ The files are ours once added, so small edits are fine. Local edits so far: `ale
 - Import shared code with `#lib/...` and include the file extension (`#lib/server/db.ts`).
 - Environment variables are read from `process.env` on the server; in development `vite.config.ts` loads `.env`.
 - Build environment flags come from `$app/env`.
+
+## Public website
+
+The staff app builds the website when someone presses **Publish website** (`src/lib/server/site.ts`):
+
+1. `site-data.ts` reads only the public view (`public_object`, `public_media`, `public_collection_group`, `public_location`, defined in `packages/db/migrations/0004_public_view.sql`) into a snapshot. Never read base tables for website data.
+2. The Astro project in `app/website` is copied to `SITE_DIR/work/<build>` (files in `SITE_TEMPLATES_DIR` are copied over `src/` as overrides), the snapshot is written as `site-data.json`, and `astro build` writes to `SITE_DIR/builds/<build>`.
+3. Public image sizes and logos are copied in, Pagefind indexes the result, and the `current` link is switched to the new build (the old one becomes `previous` for rollback).
+4. `SITE_DIR/live` points at `current` only while the Public website switch is on. Caddy serves `live` and sends `/admin`, `/api` and `/healthz` to the app.
+
+Staff can preview the current build at `/admin/website/preview/` even while the website is off. To work on templates alone, run `npm run dev -w website`; it uses `app/website/sample-data.json` (the Hitchhiker sample, so images show as missing). In development set `SITE_DIR=./.data/site` in `.env`.
 
 ## Docker
 

@@ -1,0 +1,33 @@
+---
+import { objectUrl, primaryImage, url, type SiteObject } from '../lib/data';
+interface Props {
+	object: SiteObject;
+	filters?: boolean;
+}
+const { object: o, filters = false } = Astro.props;
+const img = primaryImage(o);
+const attrs = filters
+	? {
+			'data-type': o.objectType ?? '',
+			'data-materials': o.materials.join('|'),
+			'data-maker': o.maker ?? '',
+			'data-tags': o.tags.join('|'),
+			'data-group': o.group ?? '',
+			'data-from': o.yearFrom ?? o.yearTo ?? '',
+			'data-to': o.yearTo ?? o.yearFrom ?? '',
+			'data-display': o.onDisplayAt ? '1' : '',
+			'data-text': `${o.title} ${o.number} ${o.accessionNumber ?? ''} ${o.maker ?? ''}`.toLowerCase()
+		}
+	: {};
+---
+<li class="card" {...attrs}>
+	<a href={objectUrl(o.number)}>
+		<div class="thumb">
+			{img ? <img src={url(img.thumb)} alt={img.alt} loading="lazy" width={img.width ?? undefined} height={img.height ?? undefined} /> : <span>No image yet</span>}
+		</div>
+		<div class="card-body">
+			<span class="card-title">{o.title}</span>
+			<span class="card-meta">{[o.maker, o.dateMade].filter(Boolean).join(', ') || o.objectType || o.accessionNumber || o.number}</span>
+		</div>
+	</a>
+</li>

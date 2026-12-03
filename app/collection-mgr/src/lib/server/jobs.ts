@@ -10,6 +10,9 @@ import { PgBoss } from 'pg-boss';
 import { config } from './env';
 
 export const QUEUE_DERIVATIVES = 'media-derivatives';
+export const QUEUE_PUBLISH = 'site-publish';
+export const QUEUE_IMPORT = 'csv-import';
+const QUEUES = [QUEUE_DERIVATIVES, QUEUE_PUBLISH, QUEUE_IMPORT];
 
 let boss: PgBoss | null = null;
 let starting: Promise<PgBoss | null> | null = null;
@@ -26,7 +29,8 @@ function options() {
 	};
 }
 
-type Handler = (data: { mediaId: number }) => Promise<void>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Handler = (data: any) => Promise<void>;
 const handlers: Record<string, Handler> = {};
 
 /** Register the handler for a queue (called once at start up). */
@@ -43,10 +47,14 @@ export async function startJobs(): Promise<PgBoss | null> {
 			const b = new PgBoss({ ...options(), schema: 'pgboss', max: 3, createSchema: false });
 			b.on('error', (err) => console.error('[jobs]', err.message));
 			await b.start();
-			await b.createQueue(QUEUE_DERIVATIVES, { retryLimit: 3, retryDelay: 30, retryBackoff: true }).catch(() => {});
-			await b.work<{ mediaId: number }>(QUEUE_DERIVATIVES, { batchSize: 1 }, async (jobs) => {
-				for (const job of jobs) await handlers[QUEUE_DERIVATIVES]?.(job.data);
-			});
+			for (const q of QUEUES) {
+				// Publishing and imports are not retried automatically: a failure is shown to the person, who can run it again.
+				const retry = q === QUEUE_DERIVATIVES ? { retryLimit: 3, retryDelay: 30, retryBackoff: true } : { retryLimit: 0 };
+				await b.createQueue(q, retry).catch(() => {});
+				await b.work(q, { batchSize: 1 }, async (jobs) => {
+					for (const job of jobs) await handlers[q]?.(job.data);
+				});
+			}
 			boss = b;
 			console.log('[jobs] background queue started');
 			return b;
@@ -61,10 +69,11 @@ export async function startJobs(): Promise<PgBoss | null> {
 }
 
 /** Queue a job. Returns false when the queue is not running (the caller can run the work directly). */
-export async function enqueue(queue: string, data: { mediaId: number }): Promise<boolean> {
+export async function enqueue(queue: string, data: Record<string, unknown>, key?: string): Promise<boolean> {
 	const b = boss ?? (await startJobs());
 	if (!b) return false;
-	await b.send(queue, data, { singletonKey: `${queue}:${data.mediaId}` });
+	const singletonKey = key ?? `${queue}:${Object.values(data).join(':')}`;
+	await b.send(queue, data, { singletonKey });
 	return true;
 }
 

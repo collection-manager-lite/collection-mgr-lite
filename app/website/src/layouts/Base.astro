@@ -1,25 +1,118 @@
 ---
-import config from '../../site.config.json';
-const { title } = Astro.props;
+/**
+ * Page layout for the public website. Branding (name, logos, header and
+ * accent colours, footer text) comes from Settings, Branding in the staff app
+ * and is written into the site data at each publish.
+ */
+import '../styles/site.css';
+import { readableOn, site, url, licenceText } from '../lib/data';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: string | null;
+	type?: string;
+	jsonLd?: Record<string, unknown> | null;
+}
+const { title, description, image, type = 'website', jsonLd = null } = Astro.props;
+const fullTitle = title ? `${title} · ${site.orgName}` : site.orgName;
+const headerText = readableOn(site.headerColour);
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const ogImage = image && Astro.site ? new URL(url(image), Astro.site).href : null;
+const path = Astro.url.pathname;
+const nav = [
+	{ href: url('/objects/'), label: 'Objects' },
+	{ href: url('/collections/'), label: 'Collections' },
+	{ href: url('/search/'), label: 'Search' },
+	...(site.aboutText ? [{ href: url('/about/'), label: site.aboutTitle }] : [])
+];
 ---
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{title ? `${title} · ${config.orgName}` : config.orgName}</title>
-		<style is:global define:vars={{ header: config.headerColour, headerText: config.headerText, accent: config.accentColour }}>
-			body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #171717; }
-			header { background: var(--header); color: var(--headerText); padding: 1rem 1.5rem; font-weight: 600; }
-			main { max-width: 64rem; margin: 0 auto; padding: 2rem 1.5rem; }
-			a { color: var(--accent); }
-			footer { border-top: 1px solid #e4e4e7; padding: 1.5rem; font-size: 0.875rem; color: #52525b; }
-			@media (prefers-color-scheme: dark) { body { background: #0a0a0a; color: #fafafa; } footer { color: #a1a1aa; border-color: #2e2e33; } }
-		</style>
+		<title>{fullTitle}</title>
+		{description && <meta name="description" content={description} />}
+		{canonical && <link rel="canonical" href={canonical} />}
+		<meta property="og:site_name" content={site.orgName} />
+		<meta property="og:title" content={title ?? site.orgName} />
+		<meta property="og:type" content={type} />
+		{description && <meta property="og:description" content={description} />}
+		{canonical && <meta property="og:url" content={canonical} />}
+		{ogImage && <meta property="og:image" content={ogImage} />}
+		<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+		{site.logoLight && !site.logoLight.endsWith('.svg') ? <link rel="icon" href={url('/favicon.png')} /> : site.logoLight ? <link rel="icon" href={url(site.logoLight)} /> : null}
+		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+		<style is:inline set:html={`:root{--header:${site.headerColour};--header-text:${headerText};--accent:${site.accentColour};}`}></style>
+		<script is:inline>
+			try {
+				const t = localStorage.getItem('theme');
+				if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+			} catch {}
+		</script>
 	</head>
-	<body>
-		<header>{config.orgName}</header>
-		<main><slot /></main>
-		{config.footerText && <footer>{config.footerText}</footer>}
+	<body class:list={[`density-${site.gridDensity}`, `image-${site.imagePosition}`]}>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="site-header">
+			<div class="wrap header-inner">
+				<a class="brand" href={url('/')}>
+					{site.logoLight ? (
+						<>
+							<img class="logo logo-light" src={url(site.logoLight)} alt="" />
+							<img class="logo logo-dark" src={url(site.logoDark ?? site.logoLight)} alt="" />
+						</>
+					) : (
+						<span class="mark" aria-hidden="true">{site.initials}</span>
+					)}
+					<span class="org">{site.orgName}</span>
+				</a>
+				<nav aria-label="Main">
+					<ul>
+						{nav.map((n) => (
+							<li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+						))}
+					</ul>
+				</nav>
+				<button class="theme-toggle" type="button" aria-label="Change colour theme" title="Light, dark or follow your device">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" /></svg>
+				</button>
+			</div>
+		</header>
+		<main id="main" class="wrap">
+			<slot />
+		</main>
+		<footer class="site-footer">
+			<div class="wrap">
+				{site.footerText && <p class="footer-text">{site.footerText}</p>}
+				{site.textLicence && (
+					<p class="small">
+						Object descriptions are shared under {site.textLicence.url ? <a href={site.textLicence.url} rel="license">{licenceText(site.textLicence)}</a> : licenceText(site.textLicence)}. Image licences are shown with each image.
+					</p>
+				)}
+				<p class="small">© {site.orgName}</p>
+			</div>
+		</footer>
+		<script is:inline>
+			(() => {
+				const order = ['system', 'light', 'dark'];
+				const btn = document.querySelector('.theme-toggle');
+				const label = () => {
+					const cur = document.documentElement.dataset.theme || 'system';
+					btn.title = `Theme: ${cur === 'system' ? 'follow your device' : cur}. Press to change.`;
+				};
+				label();
+				btn.addEventListener('click', () => {
+					const cur = document.documentElement.dataset.theme || 'system';
+					const next = order[(order.indexOf(cur) + 1) % order.length];
+					if (next === 'system') delete document.documentElement.dataset.theme;
+					else document.documentElement.dataset.theme = next;
+					try {
+						next === 'system' ? localStorage.removeItem('theme') : localStorage.setItem('theme', next);
+					} catch {}
+					label();
+				});
+			})();
+		</script>
 	</body>
 </html>
