@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: Licences and rights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d6a85;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.lbl{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.inp{height:40px;border:1px solid #d4d4d8;border-radius:6px;padding:0 12px;background:#fff;color:#09090b;box-sizing:border-box;font-weight:400}
+.hint{font-size:13px;color:#52525b;font-weight:400}
+.btn{height:44px;padding:0 16px;border-radius:6px;border:0;background:#1d6a85;color:#fff;font-weight:500;cursor:pointer}
+.btn2{height:36px;padding:0 12px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;color:#09090b;font-weight:500;cursor:pointer}
+.help{width:32px;height:32px;border-radius:999px;border:1px solid #e4e4e7;background:#fff;color:#52525b;font-weight:600}
+th{text-align:left;font-weight:500;color:#52525b;font-size:13px;padding:10px 12px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #e4e4e7;vertical-align:middle}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f6f6f7; color: #09090b; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+<dc-import name="Header" hint-size="100%,64px"></dc-import>
+<div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+<div style="flex: 1 1 220px; max-width: 100%; background: #ffffff; border-right: 1px solid #e4e4e7"><dc-import name="Sidebar" active="Settings" hint-size="100%,620px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; flex: 1 1 auto">Settings</h1>
+<button type="button" class="help" aria-label="Help: Licences and rights">?</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 200px; max-width: 260px"><dc-import name="SettingsNav" active="Licences and rights" hint-size="100%,480px"></dc-import></div>
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card">
+<div><h2 style="margin: 0; font-size: 18px; font-weight: 600">Default licences</h2><p class="hint" style="margin: 4px 0 0">What people may do with your records and images. The website prints the licence and attribution under every image.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<label class="lbl">Licence for object descriptions<select class="inp"><option>CC BY 4.0</option><option>CC0 1.0</option></select><span class="hint">Applies site wide to text you write.</span></label>
+<label class="lbl">Default rights for new images<select class="inp"><option>Copyright undetermined</option><option>CC BY 4.0</option><option>All rights reserved</option></select><span class="hint">Staff can change it on each image.</span></label>
+<label class="lbl">Default rights holder<input class="inp" value="Riverbend Shire Council"></label>
+</div>
+</section>
+<section class="card">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+<div style="flex: 1 1 300px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">Rights statements</h2><p class="hint" style="margin: 4px 0 0">The list staff pick from when they add an image. Seeded with the Creative Commons licences and common statements.</p></div>
+<button type="button" class="btn">Add statement</button>
+</div>
+<div style="overflow-x: auto; border: 1px solid #e4e4e7; border-radius: 8px">
+<table style="width: 100%; border-collapse: collapse; min-width: 600px">
+<thead><tr><th>Statement</th><th>Code</th><th>Images</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 500">Attribution 4.0 International</td><td>CC BY 4.0</td><td>2,140</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+<tr><td style="font-weight: 500">Attribution NonCommercial 4.0</td><td>CC BY-NC 4.0</td><td>388</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+<tr><td style="font-weight: 500">No rights reserved</td><td>CC0 1.0</td><td>51</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+<tr><td style="font-weight: 500">Public Domain Mark</td><td>PDM 1.0</td><td>1,612</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+<tr><td style="font-weight: 500">All rights reserved</td><td>ARR</td><td>203</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+<tr><td style="font-weight: 500">Copyright undetermined</td><td>UND</td><td>1,512</td><td style="text-align: right"><button type="button" class="btn2">Edit</button></td></tr>
+</tbody>
+</table>
+</div>
+<p class="hint" style="margin: 0">Showing 6 of 10. The other Creative Commons licences are in the list but not yet used.</p>
+</section>
+<div style="display: flex; justify-content: flex-end"><button type="button" class="btn">Save licences</button></div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

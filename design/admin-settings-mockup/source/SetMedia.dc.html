@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: Media sizes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1d6a85;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.inp{height:40px;border:1px solid #d4d4d8;border-radius:6px;padding:0 12px;background:#fff;color:#09090b;box-sizing:border-box;font-weight:400}
+.hint{font-size:13px;color:#52525b;font-weight:400}
+.btn{height:44px;padding:0 16px;border-radius:6px;border:0;background:#1d6a85;color:#fff;font-weight:500;cursor:pointer}
+.btn2{height:44px;padding:0 16px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;color:#09090b;font-weight:500;cursor:pointer}
+.help{width:32px;height:32px;border-radius:999px;border:1px solid #e4e4e7;background:#fff;color:#52525b;font-weight:600}
+th{text-align:left;font-weight:500;color:#52525b;font-size:13px;padding:10px 12px;border-bottom:1px solid #e4e4e7;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #e4e4e7;vertical-align:middle}
+.chk{display:flex;gap:10px;align-items:flex-start}
+.chk input{width:18px;height:18px;margin-top:1px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f6f6f7; color: #09090b; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+<dc-import name="Header" hint-size="100%,64px"></dc-import>
+<div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+<div style="flex: 1 1 220px; max-width: 100%; background: #ffffff; border-right: 1px solid #e4e4e7"><dc-import name="Sidebar" active="Settings" hint-size="100%,620px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; flex: 1 1 auto">Settings</h1>
+<button type="button" class="help" aria-label="Help: Media sizes">?</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 1 1 200px; max-width: 260px"><dc-import name="SettingsNav" active="Media sizes" hint-size="100%,480px"></dc-import></div>
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card">
+<div><h2 style="margin: 0; font-size: 18px; font-weight: 600">Media sizes</h2><p class="hint" style="margin: 4px 0 0">When you upload an image, the original is kept untouched and these smaller copies are made in the background.</p></div>
+<div style="overflow-x: auto; border: 1px solid #e4e4e7; border-radius: 8px">
+<table style="width: 100%; border-collapse: collapse; min-width: 620px">
+<thead><tr><th>Size</th><th>Long edge</th><th>Format</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 500">Thumbnail</td><td><span style="display: flex; gap: 6px; align-items: center"><input class="inp" aria-label="Thumbnail long edge in pixels" value="200" style="width: 88px">px</span></td><td><select class="inp" aria-label="Thumbnail format"><option>WebP</option><option>JPEG</option></select></td><td>Lists and grids</td></tr>
+<tr><td style="font-weight: 500">Medium</td><td><span style="display: flex; gap: 6px; align-items: center"><input class="inp" aria-label="Medium long edge in pixels" value="800" style="width: 88px">px</span></td><td><select class="inp" aria-label="Medium format"><option>WebP</option><option>JPEG</option></select></td><td>Object record and website detail</td></tr>
+<tr><td style="font-weight: 500">Large</td><td><span style="display: flex; gap: 6px; align-items: center"><input class="inp" aria-label="Large long edge in pixels" value="2000" style="width: 88px">px</span></td><td><select class="inp" aria-label="Large format"><option>WebP</option><option>JPEG</option></select></td><td>Website zoom and download</td></tr>
+<tr><td style="font-weight: 500">Original</td><td class="hint">Unchanged</td><td class="hint">As uploaded</td><td>Staff download only</td></tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #e4e4e7; padding-top: 16px">
+<label class="chk"><input type="checkbox" checked><span>Remove location data (GPS) from public copies<br><span class="hint">Recommended. Photos taken on phones can reveal where they were taken.</span></span></label>
+<label class="chk"><input type="checkbox"><span>Allow the original file to be downloaded from the public website</span></label>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #f4f4f5; border-radius: 8px; padding: 12px">
+<span style="flex: 1 1 280px">Changed a size? Rebuild the copies for all <b>5,906</b> existing files. This runs in the background and can take a while.</span>
+<button type="button" class="btn2">Regenerate all</button>
+</div>
+<div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid #e4e4e7; padding-top: 16px"><button type="button" class="btn2">Cancel</button><button type="button" class="btn">Save media sizes</button></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

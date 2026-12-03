@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; font-size: 14px; color: #09090b; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{nav}}" as="item" hint-placeholder-count="9">
+<a href="{{item.href}}" style="{{item.style}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.icon}}"></path></svg>{{item.label}}</a>
+</sc-for>
+</nav>
+<div style="font-size: 12px; font-weight: 600; color: #52525b; padding: 20px 12px 6px; text-transform: uppercase; letter-spacing: 0.04em">Administration</div>
+<nav aria-label="Administration" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{adminNav}}" as="item" hint-placeholder-count="2">
+<a href="{{item.href}}" style="{{item.style}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.icon}}"></path></svg>{{item.label}}</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["Dashboard","Objects","Object entry","Accessioning","Collections","Locations","Media","Exits","Import CSV","Users","Settings"],"default":"Dashboard"},"$preview":{"width":240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'Dashboard';
+    const link = (on) => 'display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;border-radius:6px;text-decoration:none;font-weight:' + (on ? '600' : '500') + ';background:' + (on ? '#f1f1f3' : 'transparent') + ';color:' + (on ? '#09090b' : '#52525b');
+    const I = {
+      home: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+      box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+      inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z',
+      stamp: 'M9 12V7a3 3 0 0 1 6 0v5M4 15h16v4H4zM6 22h12',
+      layers: 'M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+      pin: 'M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+      image: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+      exit: 'M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5',
+      upload: 'M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+      users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+      cog: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1'
+    };
+    const mk = (arr) => arr.map(([label, icon, href]) => ({ label, icon: I[icon], href, style: link(label === active) }));
+    return {
+      nav: mk([['Dashboard','home','Main.dc.html'],['Objects','box','StageCatalogue.dc.html'],['Object entry','inbox','StageEntry.dc.html'],['Accessioning','stamp','StageAccession.dc.html'],['Collections','layers','#'],['Locations','pin','StageLocations.dc.html'],['Media','image','StageMedia.dc.html'],['Exits','exit','StageExit.dc.html'],['Import CSV','upload','#']]),
+      adminNav: mk([['Users','users','SetUsers.dc.html'],['Settings','cog','SetBranding.dc.html']])
+    };
+  }
+}
+</script>
+</body>
+</html>

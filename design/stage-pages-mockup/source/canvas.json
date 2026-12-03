@@ -1,0 +1,27 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-03T07:05:00Z"},"title":"Collection Manager Lite dashboard","launch":{"view":"canvas"},"pages":[{"id":"dashboard","name":"Dashboard"},{"id":"settings","name":"Admin settings"},{"id":"stages","name":"Stage pages"},{"id":"parts","name":"Shared parts"}],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1180,"title":"Dashboard, desktop (Admin)","expand":"fill","is_interactive":true,"page":"dashboard"},
+"Phone.dc.html":{"x":1520,"y":0,"w":390,"h":844,"title":"Dashboard, phone","page":"dashboard"},
+"SetBranding.dc.html":{"x":0,"y":0,"w":1440,"h":1000,"title":"Settings: Branding","expand":"fill","page":"settings"},
+"SetUsers.dc.html":{"x":1520,"y":0,"w":1440,"h":1000,"title":"Settings: Users","expand":"fill","page":"settings"},
+"SetEmail.dc.html":{"x":3040,"y":0,"w":1440,"h":1000,"title":"Settings: Email","expand":"fill","page":"settings"},
+"SetFeatures.dc.html":{"x":0,"y":1300,"w":1440,"h":1000,"title":"Settings: Features","expand":"fill","page":"settings"},
+"SetDefaults.dc.html":{"x":1520,"y":1300,"w":1440,"h":1000,"title":"Settings: Defaults and numbering","expand":"fill","page":"settings"},
+"SetMedia.dc.html":{"x":3040,"y":1300,"w":1440,"h":1000,"title":"Settings: Media sizes","expand":"fill","page":"settings"},
+"SetLists.dc.html":{"x":0,"y":2600,"w":1440,"h":1000,"title":"Settings: Pick lists and condition labels","expand":"fill","page":"settings"},
+"SetCustom.dc.html":{"x":1520,"y":2600,"w":1440,"h":1000,"title":"Settings: Custom fields","expand":"fill","page":"settings"},
+"SetLicences.dc.html":{"x":3040,"y":2600,"w":1440,"h":1000,"title":"Settings: Licences and rights","expand":"fill","page":"settings"},
+"StageEntry.dc.html":{"x":0,"y":0,"w":1440,"h":1000,"title":"Object entry","expand":"fill","page":"stages"},
+"StageAccession.dc.html":{"x":1520,"y":0,"w":1440,"h":1000,"title":"Acquisition and accessioning","expand":"fill","page":"stages"},
+"StageCatalogue.dc.html":{"x":3040,"y":0,"w":1440,"h":1000,"title":"Cataloguing (Objects)","expand":"fill","page":"stages"},
+"StageLocations.dc.html":{"x":0,"y":1300,"w":1440,"h":1000,"title":"Locations and movement","expand":"fill","page":"stages"},
+"StageMedia.dc.html":{"x":1520,"y":1300,"w":1440,"h":1000,"title":"Media and publishing","expand":"fill","page":"stages"},
+"StageExit.dc.html":{"x":3040,"y":1300,"w":1440,"h":1000,"title":"Object exit","expand":"fill","page":"stages"},
+"Header.dc.html":{"x":0,"y":0,"w":1440,"h":64,"title":"Header (shared)","page":"parts"},
+"Sidebar.dc.html":{"x":0,"y":184,"w":240,"h":620,"title":"Sidebar (shared)","page":"parts"},
+"SettingsNav.dc.html":{"x":320,"y":184,"w":220,"h":520,"title":"Settings menu (shared)","page":"parts"}
+},"order":["Main.dc.html","Phone.dc.html","SetBranding.dc.html","SetUsers.dc.html","SetEmail.dc.html","SetFeatures.dc.html","SetDefaults.dc.html","SetMedia.dc.html","SetLists.dc.html","SetCustom.dc.html","SetLicences.dc.html","StageEntry.dc.html","StageAccession.dc.html","StageCatalogue.dc.html","StageLocations.dc.html","StageMedia.dc.html","StageExit.dc.html","Header.dc.html","Sidebar.dc.html","SettingsNav.dc.html"],"notes":{"guesses":{"x":1520,"y":924,"w":390,"text":"Assumptions and guesses\n\n* Riverbend Shire Museum, all counts and names are invented sample data.\n* Cards follow the design plan stages: Object entry, Acquisition and accessioning, Cataloguing, Locations, Media and publishing, Exit.\n* Header colour and accent are branding settings (try the Tweaks panel).\n* Moon button and Tweaks switch light and dark; Role tweak hides Admin links for a User.\n* Tablet (guess): sidebar shrinks to an icon rail, cards go 2 across.\n* Phone: sidebar becomes a menu button, cards stack.","fill":"yellow","page":"dashboard"},
+"setTitle":{"x":0,"y":-300,"text":"Admin settings panels","kind":"title1","maxW":4480,"page":"settings"},
+"stageTitle":{"x":0,"y":-300,"text":"First level page behind each dashboard card","kind":"title1","maxW":4480,"page":"stages"},
+"stageNote":{"x":0,"y":2600,"w":420,"text":"Guesses on these pages\n\n* Light mode only; dark mode uses the same tokens as the dashboard.\n* Each page: title, ? help, primary action, filters, then a list that opens the object record.\n* Sample data is invented.\n* On a phone, tables become tappable card rows (per the plan).","fill":"yellow","page":"stages"},
+"setNote":{"x":0,"y":3900,"w":420,"text":"Guesses on these pages\n\n* Settings has its own left menu inside the main area.\n* Condition labels live inside Pick lists (the plan stores them as a list).\n* Backups and the website About page are not drawn yet.\n* Light mode only; values shown are the plan's defaults.","fill":"yellow","page":"settings"}
+},"designSystems":[]}
