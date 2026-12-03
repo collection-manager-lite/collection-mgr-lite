@@ -15,6 +15,6 @@ This card covers images and other files attached to objects, and your public web
 
 Nothing is public until you choose. Every new record is Private by default. New images, audio and video take the visibility of their object when uploaded (so photos of a Public object are Public straight away), and you can change each one afterwards. Attachments and stories always start Private. The website and open API are switched off until an Admin turns them on in [Features](help:settings-features).
 
-Upload images, audio and video on an object's Media tab. Smaller image sizes are made in the background; see [Media sizes](help:settings-media-sizes).
+Upload images, audio and video on an object's Media tab. Smaller image sizes are made in the background; see [Media sizes](help:settings-media-sizes). For each video the app also takes a poster frame (one second in) and makes the same sizes from it, so videos show a picture in lists and on the record. If the frame is a poor choice, the video file itself is unchanged; choose **Make poster again** after a fix, or upload a short trimmed copy. Audio and video files are kept exactly as uploaded.
 
-Press **Publish website** to build the public website from your Public objects; see [Publishing the website](help:website-publishing). Attachments such as PDFs and video poster frames follow in a later build.
+Press **Publish website** to build the public website from your Public objects; see [Publishing the website](help:website-publishing).

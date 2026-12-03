@@ -3,12 +3,15 @@
  * under a content hash path; the database keeps only the path, checksum and
  * details. Image sizes (thumb, medium, large) are made in the background with
  * sharp, following Settings, Media sizes. Sizes never carry location (GPS) or
- * other metadata.
+ * other metadata. Videos get a poster frame taken with ffmpeg, which goes
+ * through the same sizes; the video itself is kept as uploaded.
  */
 import { and, asc, count, desc, eq, ilike, inArray, isNull, max, ne, or, sql, type SQL } from 'drizzle-orm';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, normalize } from 'node:path';
+import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
@@ -17,6 +20,9 @@ import { enqueue, QUEUE_DERIVATIVES, registerHandler } from './jobs';
 import { getSetting } from './settings';
 
 const m = schema.media;
+const run = promisify(execFile);
+/** Media kinds that get image sizes: images, and videos (from a poster frame). */
+const SIZED = ['image', 'video'] as const;
 export class MediaRuleError extends Error {}
 
 export const SIZES = ['thumb', 'medium', 'large'] as const;
@@ -130,7 +136,7 @@ export async function uploadMedia(objectId: number, files: File[], userId: strin
 				// New media starts with the object's visibility (decided 2026-12-03); it can be changed per item.
 				visibility: obj.visibility,
 				restrictedReasonId: obj.visibility === 'restricted' ? obj.restrictedReasonId : null,
-				derivativeStatus: kind === 'image' ? 'pending' : 'none',
+				derivativeStatus: kind === 'audio' ? 'none' : 'pending',
 				createdBy: userId,
 				updatedBy: userId
 			})
@@ -138,25 +144,45 @@ export async function uploadMedia(objectId: number, files: File[], userId: strin
 		sort += 10;
 		created.push(row.id);
 		await audit({ userId, table: 'media', recordId: row.id, action: 'create', changes: diff(null, { objectId, filename: f.name, kind, isPrimary: makePrimary, visibility: obj.visibility }) });
-		if (kind === 'image') await queueDerivatives(row.id);
+		if (kind !== 'audio') await queueDerivatives(row.id);
 	}
 	return created;
 }
 
 /** Queue the image sizes for one media item, or make them now if the queue is not running. */
 export async function queueDerivatives(mediaId: number) {
+	const [row] = await db().select({ kind: m.kind }).from(m).where(eq(m.id, mediaId));
+	if (!row || row.kind === 'audio') return;
 	await db().update(m).set({ derivativeStatus: 'pending', derivativeError: null }).where(eq(m.id, mediaId));
 	const queued = await enqueue(QUEUE_DERIVATIVES, { mediaId }).catch(() => false);
 	if (!queued) void makeDerivatives(mediaId).catch(() => {});
 }
 
-/** Make the configured sizes for one image. Runs as a background job. */
+/**
+ * Take a poster frame from a video as a PNG: one second in, or the first frame
+ * for very short clips.
+ */
+export async function posterFrame(videoPath: string): Promise<Buffer> {
+	const args = (at: string) => ['-hide_banner', '-loglevel', 'error', '-ss', at, '-i', videoPath, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', 'pipe:1'];
+	for (const at of ['1', '0']) {
+		try {
+			const { stdout } = await run('ffmpeg', args(at), { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, timeout: 60_000 });
+			if (stdout.length) return stdout;
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === 'ENOENT') throw new Error('ffmpeg is not installed, so no poster frame could be made.');
+			if (at === '0') throw new Error(`No poster frame could be taken from this video: ${String((err as { stderr?: Buffer }).stderr ?? (err as Error).message).trim().slice(0, 300)}`);
+		}
+	}
+	throw new Error('No poster frame could be taken from this video.');
+}
+
+/** Make the configured sizes for one image, or for a video's poster frame. Runs as a background job. */
 export async function makeDerivatives(mediaId: number) {
 	const [row] = await db().select().from(m).where(eq(m.id, mediaId));
-	if (!row || row.kind !== 'image') return;
+	if (!row || (row.kind !== 'image' && row.kind !== 'video')) return;
 	const sizes = await getSetting('mediaSizes');
 	try {
-		const input = await readFile(mediaPath(row.originalPath));
+		const input = row.kind === 'video' ? await posterFrame(mediaPath(row.originalPath)) : await readFile(mediaPath(row.originalPath));
 		const out: Record<string, { path: string; width: number; height: number; format: string }> = {};
 		const dir = join('derived', String(row.id));
 		await mkdir(mediaPath(dir), { recursive: true });
@@ -176,7 +202,17 @@ export async function makeDerivatives(mediaId: number) {
 		for (const old of Object.values((row.derivatives ?? {}) as Record<string, { path: string }>)) {
 			if (old?.path && !Object.values(out).some((n) => n.path === old.path)) await rm(mediaPath(old.path), { force: true });
 		}
-		await db().update(m).set({ derivatives: out, derivativeStatus: 'ready', derivativeError: null }).where(eq(m.id, mediaId));
+		const poster = row.kind === 'video' && (!row.width || !row.height) ? await sharp(input).metadata().catch(() => null) : null;
+		await db()
+			.update(m)
+			.set({
+				derivatives: out,
+				derivativeStatus: 'ready',
+				derivativeError: null,
+				// Record a video's frame size so pages can reserve the right space.
+				...(poster?.width && poster?.height ? { width: poster.width, height: poster.height } : {})
+			})
+			.where(eq(m.id, mediaId));
 	} catch (err) {
 		await db()
 			.update(m)
@@ -193,17 +229,27 @@ export async function sweepPendingDerivatives() {
 	const rows = await db()
 		.select({ id: m.id })
 		.from(m)
-		.where(and(eq(m.kind, 'image'), eq(m.active, true), inArray(m.derivativeStatus, ['pending'])))
+		.where(
+			and(
+				inArray(m.kind, [...SIZED]),
+				eq(m.active, true),
+				// Videos uploaded before poster frames existed have no sizes yet ('none').
+				or(eq(m.derivativeStatus, 'pending'), and(eq(m.kind, 'video'), eq(m.derivativeStatus, 'none')))
+			)
+		)
 		.limit(5000);
-	for (const r of rows) await enqueue(QUEUE_DERIVATIVES, { mediaId: r.id }).catch(() => {});
+	for (const r of rows) {
+		await db().update(m).set({ derivativeStatus: 'pending' }).where(and(eq(m.id, r.id), eq(m.derivativeStatus, 'none')));
+		await enqueue(QUEUE_DERIVATIVES, { mediaId: r.id }).catch(() => {});
+	}
 	return rows.length;
 }
 
 /** "Make all sizes again" after the sizes change in Settings. */
 export async function regenerateAll(userId: string) {
-	const rows = await db().select({ id: m.id }).from(m).where(and(eq(m.kind, 'image'), eq(m.active, true)));
+	const rows = await db().select({ id: m.id }).from(m).where(and(inArray(m.kind, [...SIZED]), eq(m.active, true)));
 	for (const r of rows) await queueDerivatives(r.id);
-	await audit({ userId, table: 'media', recordId: 'all', action: 'regenerate', note: `${rows.length} images` });
+	await audit({ userId, table: 'media', recordId: 'all', action: 'regenerate', note: `${rows.length} images and videos` });
 	return rows.length;
 }
 

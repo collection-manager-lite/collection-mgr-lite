@@ -238,7 +238,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 
 - **Automatic HTTPS:** a built in Caddy web server obtains and renews free Let's Encrypt certificates once the organisation points its domain at the server. It can be switched off when the container sits behind an existing proxy, such as on a shared server.
 - **Search:** PostgreSQL full text search plus trigram matching (pg\_trgm) for partial numbers and misspellings. Nothing extra to install.
-- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents go into an object's Attachments rather than its media. PDFs get a first page thumbnail rendered with poppler (bundled in the container) and open in a built in pdf.js viewer on desktop, tablet and phone; other documents are stored as uploaded with a file icon. Videos will get a poster frame thumbnail extracted with ffmpeg, which then goes through the normal image sizes (not built yet). Audio and video files themselves are stored as uploaded, with no conversion.
+- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents go into an object's Attachments rather than its media. PDFs get a first page thumbnail rendered with poppler (bundled in the container) and open in a built in pdf.js viewer on desktop, tablet and phone; other documents are stored as uploaded with a file icon. Videos get a poster frame taken with ffmpeg one second in (the first frame for very short clips), which then goes through the normal image sizes and shows as the video's picture in the staff app. Audio and video files themselves are stored as uploaded, with no conversion.
 - **Upgrades:** pull the new image and restart. The app takes an automatic database backup before running migrations, and refuses to start a downgrade.
 - **Change history:** every create, edit and status change writes an `audit_log` row, shown on the record's History tab.
 
@@ -314,7 +314,7 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
 | 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
 
-**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, and backups and restore are built; the images zip in CSV import and video poster frames remain.
+**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, and video poster frames are built; the images zip in CSV import remains.
 
 **Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file.
 

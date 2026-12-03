@@ -97,6 +97,8 @@
 					<div class="flex aspect-[4/3] items-center justify-center bg-muted text-muted-foreground">
 						{#if m.kind === 'image'}
 							<img src="/admin/media/file/{m.id}/thumb" alt={m.altText ?? ''} loading="lazy" class="size-full object-cover" />
+						{:else if m.kind === 'video' && m.derivativeStatus === 'ready'}
+							<span class="relative size-full"><img src="/admin/media/file/{m.id}/thumb" alt="" loading="lazy" class="size-full object-cover" /><Video class="absolute right-2 bottom-2 size-5 rounded bg-black/60 p-0.5 text-white" /></span>
 						{:else if m.kind === 'video'}<Video class="size-8" />{:else}<Music class="size-8" />{/if}
 					</div>
 					<div class="grid gap-1 p-3 text-sm">

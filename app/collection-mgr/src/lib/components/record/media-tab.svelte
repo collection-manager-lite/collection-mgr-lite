@@ -22,7 +22,7 @@
 	type M = RecordData['media'][number];
 	let busy = $state(false);
 	let editOpen = $state(false);
-	let editing = $state<{ id: number; caption: string; altText: string; visibility: string; restrictedReasonId: string; rightsId: string; filename: string } | null>(null);
+	let editing = $state<{ id: number; caption: string; altText: string; visibility: string; restrictedReasonId: string; rightsId: string; filename: string; kind: string } | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let cameraInput = $state<HTMLInputElement | null>(null);
 	let uploadForm = $state<HTMLFormElement | null>(null);
@@ -35,7 +35,8 @@
 			visibility: m.visibility,
 			restrictedReasonId: m.restrictedReasonId ? String(m.restrictedReasonId) : '',
 			rightsId: m.rightsId ? String(m.rightsId) : '',
-			filename: m.originalFilename
+			filename: m.originalFilename,
+			kind: m.kind
 		};
 		editOpen = true;
 	}
@@ -81,7 +82,7 @@
 							<img src="/admin/media/file/{m.id}/medium?v={m.derivativeStatus}" alt={m.altText ?? ''} class="size-full object-contain" loading="lazy" />
 						{:else if m.kind === 'video'}
 							<!-- svelte-ignore a11y_media_has_caption -->
-							<video controls preload="metadata" src="/admin/media/file/{m.id}/original" class="size-full"></video>
+							<video controls preload="none" src="/admin/media/file/{m.id}/original" poster={m.derivativeStatus === 'ready' ? `/admin/media/file/${m.id}/medium` : undefined} class="size-full"></video>
 						{:else}
 							<div class="flex size-full items-center justify-center p-4"><audio controls preload="none" src="/admin/media/file/{m.id}/original" class="w-full"></audio></div>
 						{/if}
@@ -93,7 +94,7 @@
 							<VisibilityBadge value={m.visibility} />
 							{#if rightsLabel(m.rightsId)}<Badge variant="outline">{rightsLabel(m.rightsId)}</Badge>{:else}<Badge variant="warning">No rights</Badge>{/if}
 							{#if m.kind === 'image' && !m.altText}<Badge variant="warning">No alt text</Badge>{/if}
-							{#if m.derivativeStatus === 'pending'}<Badge variant="secondary">Making sizes</Badge>{/if}
+							{#if m.derivativeStatus === 'pending'}<Badge variant="secondary">{m.kind === 'video' ? 'Making poster' : 'Making sizes'}</Badge>{/if}
 							{#if m.derivativeStatus === 'failed'}<Badge variant="destructive" title={m.derivativeError ?? ''}>Sizes failed</Badge>{/if}
 							{#if !m.active}<Badge variant="outline">Retired</Badge>{/if}
 						</div>
@@ -172,7 +173,7 @@
 				<div class="flex flex-wrap justify-between gap-2 border-t pt-4">
 					<Button type="submit" variant="ghost" class="text-destructive" formaction="?/mediaRetire">Retire file</Button>
 					<div class="flex gap-2">
-						<Button type="submit" variant="outline" formaction="?/mediaRegenerate">Make sizes again</Button>
+						{#if editing.kind !== 'audio'}<Button type="submit" variant="outline" formaction="?/mediaRegenerate">{editing.kind === 'video' ? 'Make poster again' : 'Make sizes again'}</Button>{/if}
 						<Button type="submit">Save</Button>
 					</div>
 				</div>

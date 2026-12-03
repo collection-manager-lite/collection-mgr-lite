@@ -323,7 +323,7 @@ export const actions = {
 	mediaRegenerate: async (e) => {
 		const form = await e.request.formData();
 		const mid = await mediaOf(e, form);
-		return run(async () => (await queueDerivatives(mid), 'Making the image sizes again.'));
+		return run(async () => (await queueDerivatives(mid), 'Making the sizes again.'));
 	},
 	valuationAdd: async (e) => {
 		const form = await e.request.formData();
