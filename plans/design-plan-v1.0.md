@@ -222,7 +222,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 
 - **Automatic HTTPS:** a built in Caddy web server obtains and renews free Let's Encrypt certificates once the organisation points its domain at the server. It can be switched off when the container sits behind an existing proxy, such as on a shared server.
 - **Search:** PostgreSQL full text search plus trigram matching (pg\_trgm) for partial numbers and misspellings. Nothing extra to install.
-- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents get a first page thumbnail; audio and video are stored as uploaded.
+- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents such as PDFs are stored as uploaded and shown with a file icon; there are no PDF previews at this stage. Videos get a poster frame thumbnail extracted with ffmpeg (bundled in the container), which then goes through the normal image sizes. Audio and video files themselves are stored as uploaded, with no conversion.
 - **Upgrades:** pull the new image and restart. The app takes an automatic database backup before running migrations, and refuses to start a downgrade.
 - **Change history:** every create, edit and status change writes an `audit_log` row, shown on the record's History tab.
 
@@ -312,6 +312,7 @@ Every design question raised has been answered; the table records each decision,
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
+| Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; no PDF previews at this stage. |
 
 **Assumptions**
 
