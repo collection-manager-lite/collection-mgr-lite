@@ -44,5 +44,6 @@ The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md). Mo
 
 - Commit straight to `main` for now (no pull requests). This may change once the project has more contributors.
 - Write clear commit messages that say what changed and why.
+- **No co-author trailers.** Do not add `Co-Authored-By`, `Claude-Session` or any other Claude co-author or attribution lines to commits (Kevin, 2026-12-03).
 - Built together with Kevin as a project; no time estimates.
 - Units are metric and the project is based in Sydney, Australia.
