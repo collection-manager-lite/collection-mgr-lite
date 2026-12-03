@@ -5,7 +5,7 @@ section: Stages
 order: 1.5
 spectrum: Object entry
 ---
-Use CSV import to bring in a spreadsheet of objects, for example an old catalogue or a box of new arrivals. Open it from **Objects** or **Object entry** with **Import CSV**.
+Use CSV import to bring in a spreadsheet of objects, for example an old catalogue or a box of new arrivals. Open it from **Objects** with **Import**, then **Import CSV**, or from **Object entry** with **Import CSV**. CSV import only adds objects; to update objects you already have, use [JSON import](help:json-import).
 
 ## Steps
 
@@ -59,6 +59,8 @@ Undo does not remove images added by the import; they stay with the Deleted obje
 
 ## Export to CSV
 
-On **Objects**, press **Export CSV** to download every object that matches the filters you have chosen, including filters set in the column headings (all pages, not only the one on screen). With no filters it downloads the whole collection; choose **All** to include objects still in Object entry and objects that have left.
+On **Objects**, press **Export**, then **Export CSV**, to download every object that matches the filters you have chosen, including filters set in the column headings (all pages, not only the one on screen). With no filters it downloads the whole collection; choose **All** to include objects still in Object entry and objects that have left.
 
 Rows are in catalogue order (accession number, then object number) and there is no limit on how many are included; a large collection downloads as one file. The file has the same columns as the import template, plus object number, status and location name, so you can open it in a spreadsheet or bring it back in. Valuations are not included. Every export is recorded in the audit log.
+
+To download whole records (stories, valuations, image details and history) or to update existing objects from a file, use JSON instead; see [Exporting and importing JSON](help:json-import).

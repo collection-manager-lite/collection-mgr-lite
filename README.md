@@ -47,6 +47,7 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 
 - [Install with Docker](docs/install.md)
 - [Develop locally](docs/development.md)
+- [Objects JSON format](docs/object-json.md) (Export JSON and Import JSON)
 
 ## Licence
 

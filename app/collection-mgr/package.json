@@ -24,6 +24,7 @@
     "@tiptap/markdown": "^3.34.0",
     "@tiptap/pm": "^3.34.0",
     "@tiptap/starter-kit": "^3.34.0",
+    "ajv": "^8.20.0",
     "barcode-detector": "^3.2.5",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",

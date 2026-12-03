@@ -15,6 +15,6 @@ See [The object record](help:object-record) and [Editing an object](help:object-
 
 Sort the Objects list by any column and filter it from the column headings; see [Sorting and filtering tables](help:working-with-tables).
 
-To download the Objects list as a spreadsheet, press **Export CSV**; see [Importing and exporting CSV](help:csv-import).
+To download the Objects list, press **Export** and choose **Export CSV** for a spreadsheet or **Export JSON** for full records; see [Importing and exporting CSV](help:csv-import) and [Exporting and importing JSON](help:json-import).
 
 To print barcode labels, tick objects and choose **Print labels**, or press **Print labels** at the top for every object matching the filters; see [Barcode labels](help:object-labels).

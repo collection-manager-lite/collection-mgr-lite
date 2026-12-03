@@ -30,6 +30,7 @@ import { db, schema } from './db';
 import { config } from './env';
 import { enqueue, QUEUE_IMPORT, registerHandler } from './jobs';
 import { MediaRuleError, uploadMedia } from './media';
+import { applyPlan, changedCount, JsonImportError, MAX_JSON_MB, planFile, readObjectsFile, undoJsonImport, type UndoRecord } from './import-json';
 import { getSettings } from './settings';
 
 const ib = schema.importBatch;
@@ -165,6 +166,48 @@ export async function createBatch(file: File, mode: ImportMode, userId: string, 
 	return row.id;
 }
 
+/** Upload a JSON objects file (made by Export JSON). It is checked against the format straight away. */
+export async function createJsonBatch(file: File, userId: string): Promise<number> {
+	if (!file || file.size === 0) throw new ImportRuleError('Choose a JSON file.');
+	if (file.size > MAX_JSON_MB * 1024 * 1024) throw new ImportRuleError(`The file is larger than ${MAX_JSON_MB} MB. Filter the Objects list before exporting, or split the file.`);
+	if (!/\.json$/i.test(file.name) && !/json/.test(file.type)) throw new ImportRuleError('Choose a .json file made by Export JSON.');
+	let objects: Record<string, unknown>[];
+	try {
+		objects = readObjectsFile(await file.text());
+	} catch (e) {
+		if (e instanceof JsonImportError) throw new ImportRuleError(e.message);
+		throw e;
+	}
+	const [row] = await db()
+		.insert(ib)
+		.values({ filename: file.name.slice(0, 200), mode: 'json', rowCount: objects.length, mapping: {}, rows: { objects }, createdBy: userId })
+		.returning({ id: ib.id });
+	await audit({ userId, table: 'import_batch', recordId: row.id, action: 'create', note: `${file.name}, ${objects.length} objects (JSON)` });
+	return row.id;
+}
+
+type Batch = NonNullable<Awaited<ReturnType<typeof getBatch>>>;
+const jsonObjects = (batch: Batch) => ((batch.rows as { objects?: Record<string, unknown>[] } | null)?.objects ?? []);
+
+/** The dry run of a JSON import: what would be added and changed, and any problems. Nothing is saved. */
+export async function jsonDryRun(batch: Batch) {
+	const plan = await planFile(jsonObjects(batch));
+	return {
+		counts: plan.counts,
+		follows: plan.follows.length,
+		problems: plan.problems.slice(0, 500),
+		problemCount: plan.problems.length,
+		warnings: plan.warnings.slice(0, 100),
+		unknownLocations: plan.unknownLocations,
+		newValues: plan.newValues,
+		preview: plan.items
+			.filter((i) => i.action !== 'unchanged')
+			.slice(0, 100)
+			.map((i) => ({ row: i.row, action: i.action, number: i.number, title: i.title, changes: i.changes })),
+		ok: plan.problems.length === 0 && plan.unknownLocations.length === 0 && plan.counts.add + plan.counts.update > 0
+	};
+}
+
 export async function getBatch(id: number) {
 	const [row] = await db()
 		.select({
@@ -237,9 +280,9 @@ export async function saveMapping(id: number, mapping: Record<string, string>, m
 export async function startImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import has already run or was cancelled.');
-	const check = await dryRun(batch);
+	const check = batch.mode === 'json' ? await jsonDryRun(batch) : await dryRun(batch);
 	if (check.unknownLocations.length) throw new ImportRuleError('Some location codes do not exist, so nothing can be imported. Fix the file or ask an Admin to add the locations.');
-	if (!check.ok) throw new ImportRuleError('Fix the problems listed first.');
+	if (!check.ok) throw new ImportRuleError(check.problemCount ? 'Fix the problems listed first.' : 'Nothing in this file would change anything.');
 	await db().update(ib).set({ status: 'running', error: null }).where(and(eq(ib.id, id), eq(ib.status, 'checked')));
 	await audit({ userId, table: 'import_batch', recordId: id, action: 'import', note: `${batch.rowCount} rows` });
 	const queued = await enqueue(QUEUE_IMPORT, { batchId: id, userId }, `import:${id}`).catch(() => false);
@@ -252,6 +295,14 @@ export async function runImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'running') return;
 	try {
+		if (batch.mode === 'json') {
+			// Planned again here, so the import works from the records as they are now.
+			const plan = await planFile(jsonObjects(batch));
+			if (plan.problems.length || plan.unknownLocations.length) throw new Error('the file no longer passes the dry run; check it again');
+			const undo = await applyPlan(plan, batch, userId);
+			await db().update(ib).set({ status: 'imported', importedCount: changedCount(undo), importedAt: new Date(), rows: null, undo }).where(eq(ib.id, id));
+			return;
+		}
 		const ids = await importRows(batch, userId);
 		await db().update(ib).set({ status: 'imported', importedCount: ids.length, importedAt: new Date(), rows: null }).where(eq(ib.id, id));
 		if (hasImagesZip(id)) {
@@ -456,6 +507,18 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 export async function undoImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'imported') throw new ImportRuleError('Only a finished import can be undone.');
+	if (batch.mode === 'json') {
+		// Claim the batch first so pressing Undo twice cannot put things back twice.
+		const [claimed] = await db().update(ib).set({ status: 'undone', undoneAt: new Date(), undoneBy: userId }).where(and(eq(ib.id, id), eq(ib.status, 'imported'))).returning({ id: ib.id });
+		if (!claimed) throw new ImportRuleError('Only a finished import can be undone.');
+		try {
+			await undoJsonImport(id, batch.undo as UndoRecord, userId);
+		} catch (e) {
+			await db().update(ib).set({ status: 'imported', undoneAt: null, undoneBy: null }).where(eq(ib.id, id));
+			throw e;
+		}
+		return changedCount(batch.undo as UndoRecord);
+	}
 	const rows = await db().select({ id: o.id, status: o.status, accessionNumber: o.accessionNumber }).from(o).where(eq(o.importBatchId, id));
 	await db().transaction(async (tx) => {
 		for (const r of rows) {

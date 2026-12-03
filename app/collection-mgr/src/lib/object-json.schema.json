@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collection-mgr-lite/objects-v1.schema.json",
+  "title": "Collection Manager Lite objects file, version 1",
+  "description": "Objects exported with Export JSON on the Objects page, and the file read by Import JSON. Every export fills every key. An import may leave keys out: a missing key leaves that field as it is, and null (or an empty string) clears it. Keys marked read only are ignored on import. Dimensions are always millimetres and grams, and dates are YYYY-MM-DD, whatever the display settings.",
+  "type": "object",
+  "required": ["format", "version", "objects"],
+  "properties": {
+    "format": { "const": "collection-mgr-lite.objects", "description": "Marks the file as a Collection Manager Lite objects file." },
+    "version": { "const": 1, "description": "Version of this format. A new version is published if a change would break existing files." },
+    "exportedAt": { "type": "string", "format": "date-time", "description": "When the file was made. Read only." },
+    "collection": { "type": ["string", "null"], "description": "Organisation name from Settings, Branding. Read only." },
+    "customFieldLabels": {
+      "type": "object",
+      "description": "Labels of the custom fields at the time of export (only labelled fields). Read only.",
+      "properties": {
+        "text1": { "type": "string" },
+        "text2": { "type": "string" },
+        "text3": { "type": "string" },
+        "date1": { "type": "string" },
+        "date2": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "count": { "type": "integer", "minimum": 0, "description": "Number of objects in the file. Read only." },
+    "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+  },
+  "$defs": {
+    "text": { "type": ["string", "null"] },
+    "date": {
+      "description": "A date as YYYY-MM-DD, or null.",
+      "anyOf": [{ "type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$" }, { "type": "null" }]
+    },
+    "timestamp": { "description": "A date and time in ISO 8601, or null.", "type": ["string", "null"] },
+    "measure": { "type": ["number", "null"], "minimum": 0 },
+    "visibility": { "enum": ["public", "private", "restricted"] },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One object. On import it is matched by number, then by accession number. With no match it is added as a new object, which needs a title and a location code.",
+      "properties": {
+        "number": { "$ref": "#/$defs/text", "description": "Object number, for example OBJ-000123. Used to find the object. A number that is not in the collection is a problem; leave it out to add a new object." },
+        "accessionNumber": { "$ref": "#/$defs/text", "description": "Used to find the object when there is no number. A new object with an accession number comes in as Accessioned, without one as Received. Read only on existing objects." },
+        "status": { "enum": ["received", "under_review", "accessioned", "exited", "deleted"], "description": "Read only. Status changes only through the actions on the record page." },
+        "missing": { "type": "boolean", "description": "Marked Missing by a stocktake. Read only." },
+        "title": { "type": "string", "description": "Required for new objects and cannot be cleared." },
+        "description": { "$ref": "#/$defs/text" },
+        "objectType": { "$ref": "#/$defs/text", "description": "Object type pick list value, matched by name and added if missing." },
+        "materials": { "type": "array", "items": { "type": "string" }, "description": "Materials pick list values, matched by name and added if missing." },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Subject tags (free text)." },
+        "maker": { "$ref": "#/$defs/text" },
+        "dateMade": { "$ref": "#/$defs/text", "description": "Free text, for example about 1920s." },
+        "yearFrom": { "type": ["integer", "null"] },
+        "yearTo": { "type": ["integer", "null"] },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "heightMm": { "$ref": "#/$defs/measure" },
+            "widthMm": { "$ref": "#/$defs/measure" },
+            "depthMm": { "$ref": "#/$defs/measure" },
+            "weightG": { "$ref": "#/$defs/measure" },
+            "note": { "$ref": "#/$defs/text" }
+          }
+        },
+        "creditLine": { "$ref": "#/$defs/text" },
+        "inscription": { "$ref": "#/$defs/text" },
+        "notes": { "$ref": "#/$defs/text", "description": "Staff notes. Never public." },
+        "condition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": { "$ref": "#/$defs/text", "description": "Condition pick list value, matched by name and added if missing." },
+            "note": { "$ref": "#/$defs/text" },
+            "date": { "$ref": "#/$defs/date" }
+          }
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": { "type": "string", "description": "Location code. Must already exist and be active: imports never create locations, and one unknown code holds back the whole file. A change moves the object (and its parts) and is written to its location history." },
+            "name": { "type": ["string", "null"], "description": "Read only." },
+            "path": { "type": ["string", "null"], "description": "Full place, for example Main building > Store > Shelf 3. Read only." }
+          }
+        },
+        "collection": {
+          "description": "The collection the object belongs to, matched by name and added if missing, or null for none. Parts go with their whole.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name"],
+              "properties": {
+                "id": { "type": ["integer", "null"], "description": "Read only." },
+                "name": { "type": "string" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "parent": { "$ref": "#/$defs/text", "description": "Object number of the whole this object is a part of. Read only." },
+        "parts": { "type": "array", "items": { "type": "string" }, "description": "Object numbers of its parts. Read only." },
+        "visibility": { "$ref": "#/$defs/visibility" },
+        "restrictedReason": { "$ref": "#/$defs/text", "description": "Required when visibility is restricted. Restricted reasons pick list value, matched by name and added if missing." },
+        "restrictedNote": { "$ref": "#/$defs/text" },
+        "customFields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text1": { "$ref": "#/$defs/text" },
+            "text2": { "$ref": "#/$defs/text" },
+            "text3": { "$ref": "#/$defs/text" },
+            "date1": { "$ref": "#/$defs/date" },
+            "date2": { "$ref": "#/$defs/date" }
+          }
+        },
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "receiptNumber": { "$ref": "#/$defs/text", "description": "Read only." },
+            "date": { "$ref": "#/$defs/date", "description": "Used for new objects only." },
+            "reason": { "$ref": "#/$defs/text", "description": "Entry reasons pick list value." },
+            "source": { "$ref": "#/$defs/text", "description": "Contact name. Used for new objects only, matched by name and added if missing. Contact details are never exported." },
+            "note": { "$ref": "#/$defs/text" },
+            "decision": { "enum": ["approved", "declined", null], "description": "Read only." },
+            "decisionNote": { "$ref": "#/$defs/text", "description": "Read only." }
+          }
+        },
+        "acquisition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": { "$ref": "#/$defs/text", "description": "Acquisition methods pick list value." },
+            "source": { "$ref": "#/$defs/text", "description": "Contact name. Used for new objects only." },
+            "date": { "$ref": "#/$defs/date" },
+            "note": { "$ref": "#/$defs/text" },
+            "titleTransferred": { "type": "boolean" },
+            "accessionedAt": { "$ref": "#/$defs/timestamp", "description": "Read only." }
+          }
+        },
+        "exit": {
+          "description": "Object exit, or null. Read only.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "reason": { "$ref": "#/$defs/text" },
+                "recipient": { "$ref": "#/$defs/text" },
+                "date": { "$ref": "#/$defs/date" },
+                "authorisedBy": { "$ref": "#/$defs/text" },
+                "note": { "$ref": "#/$defs/text" },
+                "startedAt": { "$ref": "#/$defs/timestamp" },
+                "completedAt": { "$ref": "#/$defs/timestamp" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "media": {
+          "type": "array",
+          "description": "Images, audio and video. Read only: the files themselves are not in the file (use Settings, Backups for those).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "integer" },
+              "kind": { "enum": ["image", "audio", "video"] },
+              "filename": { "type": "string" },
+              "path": { "type": "string", "description": "Path of the original inside the media folder." },
+              "mime": { "type": "string" },
+              "size": { "type": "integer" },
+              "checksum": { "type": "string" },
+              "width": { "type": ["integer", "null"] },
+              "height": { "type": ["integer", "null"] },
+              "primary": { "type": "boolean" },
+              "caption": { "$ref": "#/$defs/text" },
+              "alt": { "$ref": "#/$defs/text" },
+              "visibility": { "$ref": "#/$defs/visibility" },
+              "rights": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "label": { "type": "string" },
+                      "code": { "$ref": "#/$defs/text" },
+                      "url": { "$ref": "#/$defs/text" },
+                      "holder": { "$ref": "#/$defs/text" }
+                    }
+                  },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Documents. Read only: the files themselves are not in the file.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "integer" },
+              "title": { "type": "string" },
+              "description": { "$ref": "#/$defs/text" },
+              "filename": { "type": "string" },
+              "path": { "type": "string" },
+              "mime": { "type": "string" },
+              "size": { "type": "integer" },
+              "checksum": { "type": "string" },
+              "pages": { "type": ["integer", "null"] },
+              "visibility": { "$ref": "#/$defs/visibility" }
+            }
+          }
+        },
+        "stories": {
+          "type": "array",
+          "description": "Stories. On import a story with an id updates that story; one without an id is added. Stories left out of the file are not changed or removed.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": ["integer", "null"] },
+              "title": { "type": "string", "description": "Required for a new story." },
+              "storyteller": { "$ref": "#/$defs/text" },
+              "sourceNote": { "$ref": "#/$defs/text" },
+              "markdown": { "type": ["string", "null"], "description": "The story text as Markdown." },
+              "visibility": { "$ref": "#/$defs/visibility" },
+              "restrictedReason": { "$ref": "#/$defs/text" },
+              "featuredMediaId": { "type": ["integer", "null"], "description": "Read only." },
+              "sortOrder": { "type": "integer" },
+              "createdAt": { "$ref": "#/$defs/timestamp", "description": "Read only." },
+              "updatedAt": { "$ref": "#/$defs/timestamp", "description": "Read only." }
+            }
+          }
+        },
+        "valuations": {
+          "type": "array",
+          "description": "Valuations (staff only, never public). On import a valuation with an id updates it; one without an id is added and needs amount and valuedOn. Valuations left out are not changed or removed.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": ["integer", "null"] },
+              "amount": { "type": "number", "minimum": 0 },
+              "currency": { "type": "string", "description": "Three letter code. New valuations default to the currency in Settings, Regional." },
+              "valuedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "type": { "enum": ["insurance", "market", "replacement", "other"] },
+              "valuer": { "$ref": "#/$defs/text" },
+              "notes": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "movements": {
+          "type": "array",
+          "description": "Location history, oldest first. Read only.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "at": { "$ref": "#/$defs/timestamp" },
+              "from": { "$ref": "#/$defs/text" },
+              "to": { "type": "string" },
+              "by": { "$ref": "#/$defs/text" },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "procedures": {
+          "type": "array",
+          "description": "Spectrum actions (entry, accession, exit, loans and so on), oldest first. Read only.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string" },
+              "at": { "$ref": "#/$defs/timestamp" },
+              "date": { "$ref": "#/$defs/date" },
+              "by": { "$ref": "#/$defs/text" },
+              "notes": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "createdAt": { "$ref": "#/$defs/timestamp", "description": "Read only." },
+        "updatedAt": { "$ref": "#/$defs/timestamp", "description": "Read only." }
+      }
+    }
+  }
+}

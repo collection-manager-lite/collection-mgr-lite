@@ -16,6 +16,26 @@
 	let { data } = $props();
 	const b = $derived(data.batch);
 	const c = $derived(data.check);
+	const j = $derived(data.jsonCheck);
+	const isJson = $derived(b.mode === 'json');
+	// Help topic for each kind of import (written out so the help check can see both).
+	const HELP = { json: { helpTopic: 'json-import' }, csv: { helpTopic: 'csv-import' } };
+	const ready = $derived(isJson ? !!j?.ok : !!c?.ok);
+	type JsonProblem = { i: number; row: number; field: string; message: string };
+	const jsonProblemRows = $derived<JsonProblem[]>((j?.problems ?? []).map((p, i) => ({ i, ...p })));
+	const jsonProblemColumns: DataColumn<JsonProblem>[] = [
+		{ id: 'row', header: 'Object', value: (p) => p.row, class: 'w-20' },
+		{ id: 'field', header: 'Field', value: (p) => p.field, filter: 'text', cellClass: 'font-mono' },
+		{ id: 'message', header: 'Problem', value: (p) => p.message, filter: 'text' }
+	];
+	type JsonPreview = { row: number; action: string; number: string | null; title: string; changes: string[] };
+	const jsonPreviewColumns: DataColumn<JsonPreview>[] = [
+		{ id: 'row', header: 'Object', value: (p) => p.row, class: 'w-20' },
+		{ id: 'action', header: 'Change', value: (p) => (p.action === 'add' ? 'Add' : 'Update'), filter: 'select' },
+		{ id: 'number', header: 'Number', value: (p) => p.number ?? 'New', filter: 'text', cellClass: 'font-mono whitespace-nowrap' },
+		{ id: 'title', header: 'Title', value: (p) => p.title, filter: 'text', cellClass: 'max-w-64 truncate' },
+		{ id: 'changes', header: 'What changes', value: (p) => (p.action === 'add' ? 'New object' : p.changes.join(', ')), filter: 'text' }
+	];
 	let busy = $state(false);
 	const fmt = (d: Date | string | null) => (d ? formatDateTime(d, data.display.dateFormat, data.display.timeZone) : '');
 	const mapping = $derived(b.mapping as Record<string, string>);
@@ -41,17 +61,21 @@
 	onDestroy(() => timer && clearInterval(timer));
 </script>
 
-<Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { href: '/admin/import', label: 'Import CSV' }, { label: b.filename }]} />
-<PageHeader title={b.filename} description="{b.mode === 'accessioned' ? 'Existing collection' : 'New arrivals'}, {b.rowCount} rows, uploaded {fmt(b.createdAt)}{b.createdByName ? ` by ${b.createdByName}` : ''}." helpTopic="csv-import">
+<Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, isJson ? { href: '/admin/import/json', label: 'Import JSON' } : { href: '/admin/import', label: 'Import CSV' }, { label: b.filename }]} />
+<PageHeader
+	title={b.filename}
+	description="{isJson ? `JSON file, ${b.rowCount} objects` : `${b.mode === 'accessioned' ? 'Existing collection' : 'New arrivals'}, ${b.rowCount} rows`}, uploaded {fmt(b.createdAt)}{b.createdByName ? ` by ${b.createdByName}` : ''}."
+	helpTopic={(isJson ? HELP.json : HELP.csv).helpTopic}
+>
 	{#snippet actions()}
 		{#if b.status === 'checked'}
 			<form method="POST" action="?/cancel" use:enhance={withToast()}><Button type="submit" variant="outline">Cancel</Button></form>
 			<form method="POST" action="?/import" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
-				<Button type="submit" disabled={!c?.ok || busy}>Import {b.rowCount} objects</Button>
+				<Button type="submit" disabled={!ready || busy}>{isJson && j ? `Import ${j.counts.add + j.counts.update} changes` : `Import ${b.rowCount} objects`}</Button>
 			</form>
 		{:else if b.status === 'imported'}
 			<form method="POST" action="?/undo" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
-				<Button type="submit" variant="outline" disabled={busy} onclick={(e) => { if (!confirm('Undo this whole import? Every object it added will be marked Deleted.')) e.preventDefault(); }}>Undo this import</Button>
+				<Button type="submit" variant="outline" disabled={busy} onclick={(e) => { if (!confirm(isJson ? 'Undo this whole import? Changed fields, locations, stories and valuations go back to how they were, and objects it added are marked Deleted.' : 'Undo this whole import? Every object it added will be marked Deleted.')) e.preventDefault(); }}>Undo this import</Button>
 			</form>
 		{/if}
 	{/snippet}
@@ -62,11 +86,70 @@
 {#if b.status === 'running'}
 	<Alert class="mb-4"><p>Importing {b.rowCount} objects. This page updates when it is done.</p></Alert>
 {:else if b.status === 'imported'}
-	<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects imported</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import marks them all Deleted so you can fix the file and import it again.</p></Alert>
+	{#if isJson}
+		<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects added or changed</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import puts every changed field back and marks added objects Deleted.</p></Alert>
+	{:else}
+		<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects imported</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import marks them all Deleted so you can fix the file and import it again.</p></Alert>
+	{/if}
 {:else if b.status === 'undone'}
-	<Alert class="mb-4"><p>This import was undone on {fmt(b.undoneAt)}. Its objects are marked Deleted and their accession numbers are free to use again.</p></Alert>
+	<Alert class="mb-4"><p>This import was undone on {fmt(b.undoneAt)}. {isJson ? 'Changed fields were put back and added objects are marked Deleted.' : 'Its objects are marked Deleted and their accession numbers are free to use again.'}</p></Alert>
 {:else if b.status === 'failed'}
 	<Alert class="mb-4"><p>This import was cancelled. Nothing was imported.</p></Alert>
+{/if}
+
+{#if j}
+	{#if j.unknownLocations.length}
+		<Alert variant="destructive" class="mb-4">
+			<TriangleAlert />
+			<div class="grid gap-2">
+				<p><strong>Nothing can be imported: {j.unknownLocations.length} {j.unknownLocations.length === 1 ? 'object names a location code' : 'objects name location codes'} that {j.unknownLocations.length === 1 ? 'does' : 'do'} not exist.</strong> Imports never create locations. Fix the codes in the file and upload it again, or ask an Admin to add the locations in Locations first.</p>
+				<ul class="list-disc pl-5 text-sm">
+					{#each j.unknownLocations.slice(0, 20) as u (u.row)}<li>Object {u.row}: <span class="font-mono">{u.code}</span>{u.retired ? ' (retired)' : ''}</li>{/each}
+					{#if j.unknownLocations.length > 20}<li>and {j.unknownLocations.length - 20} more</li>{/if}
+				</ul>
+			</div>
+		</Alert>
+	{:else if j.ok}
+		<Alert variant="success" class="mb-4">
+			<p>
+				<strong>Dry run passed.</strong>
+				{j.counts.update} {j.counts.update === 1 ? 'object' : 'objects'} will be updated and {j.counts.add} added{j.counts.unchanged ? `; ${j.counts.unchanged} ${j.counts.unchanged === 1 ? 'is' : 'are'} the same as now and will be left alone` : ''}.
+				{#if j.follows}{j.follows} {j.follows === 1 ? 'part' : 'parts'} will move or change collection with {j.follows === 1 ? 'its' : 'their'} whole.{/if}
+				Check the list below, then press Import.
+			</p>
+		</Alert>
+	{:else if !j.problemCount}
+		<Alert class="mb-4"><p>Every object in this file is the same as in the collection, so there is nothing to import.</p></Alert>
+	{/if}
+
+	{#if j.newValues.length}
+		<Alert class="mb-4"><p>These will be added: {j.newValues.join('; ')}.</p></Alert>
+	{/if}
+	{#if j.warnings.length}
+		<Alert class="mb-4">
+			<div class="grid gap-1">
+				<p><strong>Worth knowing</strong></p>
+				<ul class="list-disc pl-5 text-sm">{#each j.warnings as w, i (i)}<li>Object {w.row}: {w.message}</li>{/each}</ul>
+			</div>
+		</Alert>
+	{/if}
+
+	{#if j.problemCount}
+		<section class="mb-4 rounded-xl border bg-card shadow-xs">
+			<h2 class="border-b px-5 py-3 text-lg font-semibold">{j.problemCount} {j.problemCount === 1 ? 'problem' : 'problems'} to fix in the file</h2>
+			<DataTable id="json-import-problems" columns={jsonProblemColumns} rows={jsonProblemRows} rowKey={(p) => p.i} noun="problems" />
+			{#if j.problemCount > j.problems.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {j.problems.length}.</p>{/if}
+		</section>
+	{/if}
+
+	{#if j.preview.length}
+		<section class="mb-4 rounded-xl border bg-card shadow-xs">
+			<h2 class="border-b px-5 py-3 text-lg font-semibold">Changes{j.counts.add + j.counts.update > j.preview.length ? ` (first ${j.preview.length})` : ''}</h2>
+			<div class="overflow-x-auto">
+				<DataTable id="json-import-preview" columns={jsonPreviewColumns} rows={j.preview} rowKey={(r) => r.row} noun="objects" />
+			</div>
+		</section>
+	{/if}
 {/if}
 
 {#if c}
@@ -143,7 +226,7 @@
 
 {#if data.objects.length}
 	<section class="rounded-xl border bg-card shadow-xs">
-		<h2 class="border-b px-5 py-3 text-lg font-semibold">Objects from this import</h2>
+		<h2 class="border-b px-5 py-3 text-lg font-semibold">{isJson ? 'Objects added or changed' : 'Objects from this import'}</h2>
 		<ul class="divide-y">
 			{#each data.objects as ob (ob.objectNumber)}
 				<li class="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
@@ -153,7 +236,7 @@
 				</li>
 			{/each}
 		</ul>
-		{#if b.importedCount > data.objects.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {data.objects.length} of {b.importedCount}. <a class="underline" href="/admin/objects?q=import%20{b.id}">Find them all</a></p>{/if}
+		{#if b.importedCount > data.objects.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {data.objects.length} of {b.importedCount}.{#if !isJson} <a class="underline" href="/admin/objects?q=import%20{b.id}">Find them all</a>{/if}</p>{/if}
 	</section>
 {/if}
 

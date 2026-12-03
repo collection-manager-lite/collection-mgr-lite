@@ -1,0 +1,1 @@
+ALTER TABLE "import_batch" ADD COLUMN "undo" jsonb;

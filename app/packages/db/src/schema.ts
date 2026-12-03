@@ -591,14 +591,16 @@ export const importBatch = pgTable('import_batch', {
 	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
 	status: importStatusEnum('status').notNull().default('checked'),
 	filename: text('filename').notNull(),
-	/** received (new arrivals) or accessioned (existing collection being moved in). */
+	/** received (new arrivals) or accessioned (existing collection being moved in), or json (a JSON objects file: adds and updates). */
 	mode: text('mode').notNull(),
 	rowCount: integer('row_count').notNull().default(0),
 	importedCount: integer('imported_count').notNull().default(0),
 	/** { csvColumn: fieldKey } */
 	mapping: jsonb('mapping').notNull().default({}),
-	/** Parsed rows waiting to be imported (cleared once imported). */
+	/** Parsed rows waiting to be imported (cleared once imported). A JSON import keeps { objects: [...] } here. */
 	rows: jsonb('rows'),
+	/** JSON imports only: the values each change replaced, so Undo can put them back. */
+	undo: jsonb('undo'),
 	error: text('error'),
 	createdBy: text('created_by').references(() => user.id),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

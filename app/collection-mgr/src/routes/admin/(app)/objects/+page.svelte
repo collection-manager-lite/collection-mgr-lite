@@ -19,7 +19,13 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
 	import { cn } from '#lib/utils.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Download from '@lucide/svelte/icons/download';
+	import FileJson from '@lucide/svelte/icons/file-braces';
+	import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Upload from '@lucide/svelte/icons/upload';
 	import Tag from '@lucide/svelte/icons/tag';
 
 	let { data } = $props();
@@ -149,8 +155,33 @@
 <Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, { label: 'Stage 3' }]} />
 <PageHeader title="Objects" description={titles[data.status]} helpTopic="stage-cataloguing">
 	{#snippet actions()}
-		<Button variant="outline" href="/admin/objects/export{page.url.search}" data-sveltekit-reload title="Download every object matching the current filters">Export CSV</Button>
-		<Button variant="outline" href="/admin/import">Import CSV</Button>
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}<Button {...props} variant="outline" title="Download every object matching the current filters"><Download /> Export <ChevronDown /></Button>{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end" class="min-w-64">
+				<DropdownMenu.Label class="font-normal text-muted-foreground">Every object matching the filters</DropdownMenu.Label>
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a {...props} href="/admin/objects/export{page.url.search}" data-sveltekit-reload><FileSpreadsheet /> Export CSV <span class="ml-auto text-xs text-muted-foreground">spreadsheet</span></a>{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a {...props} href="/admin/objects/export/json{page.url.search}" data-sveltekit-reload><FileJson /> Export JSON <span class="ml-auto text-xs text-muted-foreground">full records</span></a>{/snippet}
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}<Button {...props} variant="outline"><Upload /> Import <ChevronDown /></Button>{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end" class="min-w-64">
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a {...props} href="/admin/import"><FileSpreadsheet /> Import CSV <span class="ml-auto text-xs text-muted-foreground">add objects</span></a>{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a {...props} href="/admin/import/json"><FileJson /> Import JSON <span class="ml-auto text-xs text-muted-foreground">add and update</span></a>{/snippet}
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
 		<Button variant="outline" href="/admin/labels{page.url.search}" title="Print barcode labels for every object matching the current filters"><Tag /> Print labels</Button>
 		<Button variant="outline" href="/admin/entry/new"><Plus /> Record a new entry</Button>
 	{/snippet}

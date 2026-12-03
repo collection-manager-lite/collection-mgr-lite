@@ -35,4 +35,4 @@ Press **Reset view** to go back to the usual order, with no filters, every colum
 
 ## Export and labels follow the filters
 
-On **Objects**, **Export CSV** and **Print labels** use the same filters as the table, including column filters, and include every matching object, not only the page on screen. See [Importing and exporting CSV](help:csv-import) and [Barcode labels](help:object-labels).
+On **Objects**, **Export** (CSV and JSON) and **Print labels** use the same filters as the table, including column filters, and include every matching object, not only the page on screen. See [Importing and exporting CSV](help:csv-import), [Exporting and importing JSON](help:json-import) and [Barcode labels](help:object-labels).

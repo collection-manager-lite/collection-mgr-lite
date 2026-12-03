@@ -4,7 +4,7 @@ import { fail, redirect } from '@sveltejs/kit';
 
 export async function load() {
 	const [batches, fields, display] = await Promise.all([recentBatches(), currentFields(), displaySettings()]);
-	return { batches, fields: fields.map((f) => ({ header: f.header, hint: f.hint, required: f.requiredFor ?? [] })), display, maxRows: MAX_ROWS, maxZipMb: MAX_ZIP_MB };
+	return { batches: batches.filter((b) => b.mode !== 'json'), fields: fields.map((f) => ({ header: f.header, hint: f.hint, required: f.requiredFor ?? [] })), display, maxRows: MAX_ROWS, maxZipMb: MAX_ZIP_MB };
 }
 
 export const actions = {
