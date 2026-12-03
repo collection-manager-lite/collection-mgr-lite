@@ -1,6 +1,6 @@
 <script lang="ts">
-	// First visit intro: shown until dismissed. "Show intro tips again" in the
-	// user menu clears all dismissals. Stored per browser.
+	// First visit intro: shown until dismissed. "Show intro tips again" in Settings,
+	// Features and the Help Centre clears all dismissals. Stored per browser.
 	import { browser } from '$app/env';
 	import Info from '@lucide/svelte/icons/info';
 	import X from '@lucide/svelte/icons/x';

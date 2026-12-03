@@ -8,6 +8,7 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { withToast } from '#lib/forms.ts';
+	import { resetIntros } from '#lib/intro.ts';
 
 	let { data } = $props();
 	// Local copy for editing; the $effect below resets it after each save.
@@ -53,3 +54,14 @@
 		<Button type="submit" disabled={busy}>Save features</Button>
 	</div>
 </form>
+
+<section class="mt-6 flex flex-wrap items-start gap-4 rounded-xl border bg-card p-5 shadow-xs">
+	<div class="grid flex-1 gap-1">
+		<h2 class="font-medium">Intro tips</h2>
+		<p class="text-sm text-muted-foreground">
+			Short tips show the first time you open each page, until you close them. This brings them all back for you in this browser. Other
+			staff can do the same from the Help Centre.
+		</p>
+	</div>
+	<Button variant="outline" onclick={resetIntros}>Show intro tips again</Button>
+</section>

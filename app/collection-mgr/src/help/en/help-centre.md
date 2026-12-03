@@ -8,4 +8,6 @@ Every page and dashboard card has a **?** button that opens help for that part o
 
 The Help Centre lists every topic. Type in the search box to find a topic by any word in it.
 
+**Show intro tips again** at the top brings back the short tips shown the first time you open each page, in this browser.
+
 If something in the app is not explained well, tell your Admin so the help can be improved.

@@ -3,6 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { allHelp } from '#lib/help.ts';
+	import { resetIntros } from '#lib/intro.ts';
 
 	let { data } = $props();
 	let q = $state('');
@@ -18,7 +19,7 @@
 </script>
 
 <PageHeader title="Help Centre" description="Plain language guides for every part of the app." helpTopic="help-centre">
-	{#snippet actions()}<Button variant="outline" href="/admin/about">About this app</Button>{/snippet}
+	{#snippet actions()}<Button variant="outline" onclick={resetIntros}>Show intro tips again</Button><Button variant="outline" href="/admin/about">About this app</Button>{/snippet}
 </PageHeader>
 
 <Input bind:value={q} placeholder="Search help" aria-label="Search help" class="mb-6 max-w-md" />

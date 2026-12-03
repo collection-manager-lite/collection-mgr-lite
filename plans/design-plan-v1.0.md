@@ -180,7 +180,7 @@ Touch targets are at least 44 px, and every screen is tested at 360, 768 and 128
 | Where | What it shows | Example |
 | --- | --- | --- |
 | "?" button on every card and page | A side panel with that topic: what it is for, the steps, tips, and the Spectrum procedure it maps to | Object entry: "Receiving an object" in five steps |
-| First visit intro | A short dismissible banner the first time a user opens a card; can be reshown from the user menu | "This is where new arrivals wait until you accept them into the collection." |
+| First visit intro | A short dismissible banner the first time a user opens a card; can be reshown with Show intro tips again in the Help Centre (everyone) or Settings, Features (Admins) | "This is where new arrivals wait until you accept them into the collection." |
 | Empty states | When a list is empty, a sentence on what goes here and the button to start | "No locations yet. Start with your building, then add rooms and shelves." |
 | Field hints | One line under or beside fields that need explaining | Accession number: "Year.Acquisition.Item, suggested for you" |
 

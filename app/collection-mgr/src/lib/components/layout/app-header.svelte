@@ -17,16 +17,6 @@
 	let menuOpen = $state(false);
 	const initials = $derived(`${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase());
 
-	function resetIntros() {
-		try {
-			Object.keys(localStorage)
-				.filter((k) => k.startsWith('cml-intro-'))
-				.forEach((k) => localStorage.removeItem(k));
-		} catch {
-			/* ignore */
-		}
-		location.reload();
-	}
 </script>
 
 <header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-brand-header px-3 text-brand-header-fg sm:px-6">
@@ -84,9 +74,6 @@
 				<span class="block text-xs opacity-85">{user.role === 'admin' ? 'Admin' : 'User'}</span>
 			</span>
 		</div>
-		<button onclick={resetIntros} class="hidden h-10 rounded-md px-2 text-xs opacity-85 hover:bg-white/10 xl:inline-flex xl:items-center"
-			>Show intro tips again</button
-		>
 		<form method="POST" action="/admin/signout" use:enhance>
 			<button class="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm hover:bg-white/10 sm:px-3" aria-label="Log out">
 				<LogOut class="size-[18px]" /> <span class="hidden sm:inline">Log out</span>

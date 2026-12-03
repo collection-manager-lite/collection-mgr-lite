@@ -31,7 +31,8 @@ Every object moves through up to six stages, and the dashboard has one card for 
 - **The menu** on the left (the menu button on a phone) opens the Dashboard, Objects, each stage, Collections, Website and Help. Admins also see Locations, Users and Settings. **About and licence** is at the foot of the menu.
 - **The search box** at the top (on wider screens) finds objects by number, title or maker. Typing or scanning an exact object number, such as OBJ-000123, opens that record straight away, so a barcode scanner works here; see [Barcode labels](help:object-labels).
 - **The moon and sun button** switches between light and dark mode.
-- **Show intro tips again** (on wide screens) brings back the short tips shown the first time you open each page.
 - **Log out** signs you out on this device.
+
+Short intro tips show the first time you open each page. Closed one too soon? Press **Show intro tips again** at the top of the [Help Centre](help:help-centre) to bring them all back in this browser (Admins also find it in Settings, Features).
 
 Press **?** on any page or card for help with that part of the app, and see [About](help:about) for the version and licence.
