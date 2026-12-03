@@ -197,7 +197,7 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 - **Image processing with sharp (libvips):** fast, low memory, handles JPEG, PNG, TIFF, WebP and AVIF.
 - **Auth:** Better Auth with its Email OTP plugin: users sign in with a one time code emailed to them, with no passwords to manage. Sessions live in PostgreSQL. No external identity provider required.
 
-**Repository and public site build.** The code is one repository with two apps sharing one data layer: `apps/admin` (the SvelteKit staff app and API) and `apps/site` (the Astro public site), plus `packages/db` (Drizzle schema and the public view queries) and `packages/ui` (shared Svelte components, which Astro can also render). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
+**Repository and public site build.** All code lives under the `/app` folder of one repository: `/app/collection-mgr` (the SvelteKit staff app and API) and `/app/website` (the Astro public site), with shared code in `/app/packages` (`db` for the Drizzle schema and public view queries, `ui` for shared Svelte components, which Astro can also render). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
 
 **Sign in and email.** Because sign in depends on email, SMTP settings are part of first run setup, not an afterthought.
 
