@@ -91,7 +91,7 @@ It adds five locations and 24 objects. Running it twice is safe. See `app/collec
 
 ## Settings you can pass to the container
 
-Only addresses and secrets are set this way. Everything else is configured by an Admin in the app's Settings.
+Only addresses, secrets and database memory are set this way, because they are needed before the app starts. Everything else is configured by an Admin in the app's Settings.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -102,6 +102,14 @@ Only addresses and secrets are set this way. Everything else is configured by an
 | `BETTER_AUTH_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_TOKEN` | generated into `data/secrets` | Override the generated secrets |
 | `SETUP_CODE` | generated | Choose your own setup code |
 | `EMAIL_DEV_LOG` | off | Set to `1` to write emails (including sign in codes) to the container log instead of sending them, while no mail server is set up. For testing only |
+| `PG_MEMORY_MB` | the container's memory limit, or the machine's memory | Memory the bundled database sizes itself for. Set it when the container shares a machine with other services |
+| `PG_SHARED_BUFFERS` | a quarter of `PG_MEMORY_MB` (128 MB to 8 GB) | PostgreSQL `shared_buffers` |
+| `PG_EFFECTIVE_CACHE_SIZE` | 60% of `PG_MEMORY_MB` | PostgreSQL `effective_cache_size` (a planner hint, not memory used) |
+| `PG_WORK_MEM` | `16MB` | PostgreSQL `work_mem`, memory for each sort |
+| `PG_MAINTENANCE_WORK_MEM` | `PG_MEMORY_MB` / 32 (64 MB to 1 GB) | PostgreSQL `maintenance_work_mem`, used by index builds and vacuum |
+| `PG_RANDOM_PAGE_COST` | `1.1` | PostgreSQL `random_page_cost`. `1.1` suits SSD storage; use `4` on spinning disks |
+
+The container log shows the memory values chosen at each start. For a 4 GB container they are 1 GB shared buffers, about 2.4 GB effective cache size, 16 MB work memory and 128 MB maintenance memory. The `PG_` settings apply to the bundled database only; an external database is tuned by whoever runs it.
 
 ## Trying it without a mail server
 

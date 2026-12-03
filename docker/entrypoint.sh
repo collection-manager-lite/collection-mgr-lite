@@ -49,9 +49,25 @@ if [ -z "${DATABASE_URL:-}" ]; then
 		log "Creating the database (first start)"
 		gosu postgres "$PG_BIN/initdb" -D "$DATA/db" -U postgres --auth-local=trust --auth-host=reject --encoding=UTF8 --locale=C.UTF-8 >/dev/null
 	fi
+	# Memory: sized from the container's memory limit (or the machine's memory when there is
+	# none), so a bigger container gets a faster database without editing files. Each value can
+	# be set in the environment instead; see docs/install.md.
+	mem_mb="${PG_MEMORY_MB:-}"
+	if [ -z "$mem_mb" ]; then
+		limit="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo max)"
+		host_kb="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+		if [[ "$limit" =~ ^[0-9]+$ ]] && [ "$((limit / 1024))" -lt "$host_kb" ]; then mem_mb=$((limit / 1048576)); else mem_mb=$((host_kb / 1024)); fi
+	fi
+	clamp() { local v=$1 lo=$2 hi=$3; [ "$v" -lt "$lo" ] && v=$lo; [ "$v" -gt "$hi" ] && v=$hi; echo "$v"; }
+	PG_SHARED_BUFFERS="${PG_SHARED_BUFFERS:-$(clamp $((mem_mb / 4)) 128 8192)MB}"
+	PG_EFFECTIVE_CACHE_SIZE="${PG_EFFECTIVE_CACHE_SIZE:-$(clamp $((mem_mb * 6 / 10)) 256 49152)MB}"
+	PG_WORK_MEM="${PG_WORK_MEM:-16MB}"
+	PG_MAINTENANCE_WORK_MEM="${PG_MAINTENANCE_WORK_MEM:-$(clamp $((mem_mb / 32)) 64 1024)MB}"
+	PG_RANDOM_PAGE_COST="${PG_RANDOM_PAGE_COST:-1.1}"
+	log "PostgreSQL memory for ${mem_mb} MB: shared_buffers $PG_SHARED_BUFFERS, effective_cache_size $PG_EFFECTIVE_CACHE_SIZE, work_mem $PG_WORK_MEM, maintenance_work_mem $PG_MAINTENANCE_WORK_MEM"
 	# Unix socket only: the database is never reachable from outside the container.
 	gosu postgres "$PG_BIN/pg_ctl" -D "$DATA/db" -w -t 60 -l "$DATA/db/postgres.log" \
-		-o "-c listen_addresses='' -k $SOCK" start >/dev/null
+		-o "-c listen_addresses='' -k $SOCK -c shared_buffers=$PG_SHARED_BUFFERS -c effective_cache_size=$PG_EFFECTIVE_CACHE_SIZE -c work_mem=$PG_WORK_MEM -c maintenance_work_mem=$PG_MAINTENANCE_WORK_MEM -c random_page_cost=$PG_RANDOM_PAGE_COST" start >/dev/null
 	log "PostgreSQL started"
 	psql_su -d postgres -c "SELECT 1 FROM pg_database WHERE datname='collection'" | grep -q 1 \
 		|| psql_su -d postgres -c "CREATE DATABASE collection"

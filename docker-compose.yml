@@ -11,6 +11,8 @@ services:
     container_name: collection-mgr
     restart: unless-stopped
     stop_grace_period: 30s
+    # PostgreSQL uses shared memory for parallel queries; Docker's 64 MB default is too small.
+    shm_size: 256mb
     ports:
       - "80:80"
       - "443:443"
