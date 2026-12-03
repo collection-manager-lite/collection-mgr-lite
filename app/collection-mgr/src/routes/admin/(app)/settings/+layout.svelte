@@ -4,21 +4,21 @@
 
 	let { children } = $props();
 
-	// Panels are added here as they are built.
+	// Panels are added here as they are built, kept in alphabetical order.
 	const panels = [
+		{ href: '/admin/settings/backups', label: 'Backups' },
 		{ href: '/admin/settings/branding', label: 'Branding' },
-		{ href: '/admin/settings/users', label: 'Users' },
+		{ href: '/admin/settings/custom-fields', label: 'Custom fields' },
+		{ href: '/admin/settings/defaults', label: 'Defaults and numbering' },
 		{ href: '/admin/settings/email', label: 'Email' },
 		{ href: '/admin/settings/features', label: 'Features' },
-		{ href: '/admin/settings/api', label: 'Open API' },
-		{ href: '/admin/settings/website', label: 'Website' },
-		{ href: '/admin/settings/defaults', label: 'Defaults and numbering' },
-		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
-		{ href: '/admin/settings/custom-fields', label: 'Custom fields' },
-		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
 		{ href: '/admin/settings/labels', label: 'Labels' },
 		{ href: '/admin/settings/licences', label: 'Licences and rights' },
-		{ href: '/admin/settings/backups', label: 'Backups' }
+		{ href: '/admin/settings/media-sizes', label: 'Media sizes' },
+		{ href: '/admin/settings/api', label: 'Open API' },
+		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
+		{ href: '/admin/settings/users', label: 'Users' },
+		{ href: '/admin/settings/website', label: 'Website' }
 	];
 </script>
 
