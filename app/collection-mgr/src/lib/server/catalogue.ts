@@ -150,7 +150,7 @@ const memberFields = {
 	decision: schema.object.decision,
 	visibility: schema.object.visibility,
 	parentId: schema.object.parentId,
-	parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${schema.object.id} AND c.status <> 'deleted')`,
+	parts: schema.object.partsCount,
 	primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = ${schema.object.id} AND m.is_primary AND m.active LIMIT 1)`
 };
 

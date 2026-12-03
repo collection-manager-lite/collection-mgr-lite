@@ -379,6 +379,11 @@ export const object = pgTable(
 			sql`object_search_text(object_number, accession_number, title, maker, description, receipt_number, entry_note, subject_tags)`
 		),
 
+		/** Parts (not Deleted) directly under this object. Kept by a database trigger; used to show and sort the Parts column. */
+		partsCount: integer('parts_count').notNull().default(0),
+		/** Whether the object has an active primary image. Kept by a database trigger on media; used by lists, counts and sorts. */
+		hasPrimaryImage: boolean('has_primary_image').notNull().default(false),
+
 		/** CSV import batch that created this object, so a batch can be undone together. */
 		importBatchId: integer('import_batch_id'),
 

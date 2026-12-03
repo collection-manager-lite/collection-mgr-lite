@@ -277,7 +277,7 @@ export async function loanCandidates(loanId: number, q: string, limit = 50) {
 			objectNumber: o.objectNumber,
 			accessionNumber: o.accessionNumber,
 			title: o.title,
-			parts: sql<number>`(SELECT count(*)::int FROM ${o} c WHERE c.parent_id = "object"."id" AND c.status <> 'deleted')`,
+			parts: o.partsCount,
 			primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = "object"."id" AND m.is_primary AND m.active LIMIT 1)`,
 			otherLoan: sql<string | null>`(SELECT l2.loan_number FROM "loan_object" lo2 JOIN "loan" l2 ON l2.id = lo2.loan_id WHERE lo2.object_id = "object"."id" AND lo2.active AND l2.id <> ${loanId} AND l2.status IN ('requested', 'agreed', 'active') LIMIT 1)`
 		})

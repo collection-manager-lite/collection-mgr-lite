@@ -682,7 +682,8 @@ export type ObjectSortKey = (typeof OBJECT_SORTS)[number];
 const OBJECT_STATUSES: ObjectStatus[] = ['received', 'under_review', 'accessioned', 'exited', 'deleted'];
 export const isObjectStatus = (v: string | null): v is ObjectStatus => !!v && (OBJECT_STATUSES as string[]).includes(v);
 
-const hasPrimaryImage = sql`EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`;
+/** Kept on the object row by a database trigger on media (migration 0012). */
+const hasPrimaryImage = sql`${o.hasPrimaryImage}`;
 /** Matches the "Incomplete" badge on the Objects list: no description, no type or no primary image. */
 const incompleteSql = sql`(${o.description} IS NULL OR ${o.description} = '' OR ${o.objectTypeId} IS NULL OR NOT ${hasPrimaryImage})`;
 /** A date range test for a date column, or a timestamp column read as a day in a time zone. */
@@ -747,11 +748,12 @@ export async function listObjects(f: ObjectFilters) {
 	const page = Math.max(f.page ?? 1, 1);
 	const where = filterWhere(f);
 	const typeL = alias(schema.lookup, 'type_l');
+	const sortLoc = alias(schema.location, 'sort_loc');
 	const sortExpr: Record<ObjectSortKey, (SQL | AnyColumn)[]> = {
 		number: [o.accessionSortKey, o.objectNumber],
 		title: [sql`lower(${o.title})`],
 		type: [sql`lower(${typeL.label})`],
-		location: [sql`(SELECT lower(l.name) FROM ${schema.location} l WHERE l.id = ${o.currentLocationId})`],
+		location: [sql`lower(${sortLoc.name})`],
 		visibility: [o.visibility],
 		status: [o.status],
 		record: [incompleteSql],
@@ -759,7 +761,7 @@ export async function listObjects(f: ObjectFilters) {
 		received: [o.entryDate],
 		decided: [o.decisionAt],
 		accessioned: [o.accessionedAt],
-		parts: [sql`(SELECT count(*) FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`]
+		parts: [o.partsCount]
 	};
 	const custom = f.orderBy ? [...sortExpr[f.orderBy.key].map((e) => ordered(e, f.orderBy!.dir)), asc(o.id)] : null;
 	const order = custom ?? {
@@ -792,13 +794,14 @@ export async function listObjects(f: ObjectFilters) {
 				partyName: schema.party.name,
 				primaryMediaId: primaryMedia.id,
 				primaryReady: sql<boolean>`${primaryMedia.derivativeStatus} = 'ready'`,
-				parts: sql<number>`(SELECT count(*)::int FROM ${schema.object} c WHERE c.parent_id = ${o.id} AND c.status <> 'deleted')`,
+				parts: o.partsCount,
 				loanNumber: currentLoanNumberSql(o.id),
 				loanDirection: currentLoanDirectionSql(o.id),
 				missingAt: o.missingAt
 			})
 			.from(o)
 			.leftJoin(typeL, eq(typeL.id, o.objectTypeId))
+			.leftJoin(sortLoc, eq(sortLoc.id, o.currentLocationId))
 			.leftJoin(schema.party, eq(schema.party.id, o.entryPartyId))
 			.leftJoin(primaryMedia, and(eq(primaryMedia.objectId, o.id), eq(primaryMedia.isPrimary, true), eq(primaryMedia.active, true)))
 			.where(where)
@@ -950,7 +953,7 @@ export async function dashboardCounts(waitingDays: number, year: number) {
 				accessioned: countIf(accessioned),
 				accessionedYear: countIf(and(accessioned, sql`extract(year from ${o.accessionedAt}) = ${year}`)),
 				missingCore: countIf(and(accessioned, or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, '')))),
-				noImage: countIf(and(accessioned, sql`NOT EXISTS (SELECT 1 FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active)`)),
+				noImage: countIf(and(accessioned, eq(o.hasPrimaryImage, false))),
 				publicCount: countIf(and(accessioned, eq(o.visibility, 'public'))),
 				inIntake: countIf(records.intakeLocationId ? and(eq(o.currentLocationId, records.intakeLocationId), ne(o.status, 'deleted'), ne(o.status, 'exited')) : sql`false`),
 				valuationOld: countIf(
