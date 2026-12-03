@@ -24,4 +24,4 @@ Tick entries and choose **Start review** while you decide, then **Approve or dec
 
 See [Recording a new entry](help:object-entry-new).
 
-To add many objects at once from a spreadsheet, use **Import CSV**; see [Importing objects from CSV](help:csv-import).
+To add many objects at once from a spreadsheet, use **Import CSV**; see [Importing and exporting CSV](help:csv-import).

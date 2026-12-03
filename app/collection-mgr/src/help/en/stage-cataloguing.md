@@ -12,3 +12,5 @@ The record shows a short set of core fields. Everything else sits behind **More 
 The card shows how many accessioned records are complete and how many are missing key details, such as a description, object type or primary image. Choose **Incomplete** in Objects to see them. It also counts objects whose latest valuation is older than the age set in [Defaults and numbering](help:settings-defaults).
 
 See [The object record](help:object-record) and [Editing an object](help:object-edit).
+
+To download the Objects list as a spreadsheet, press **Export CSV**; see [Importing and exporting CSV](help:csv-import).

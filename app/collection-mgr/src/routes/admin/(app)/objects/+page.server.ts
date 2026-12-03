@@ -5,48 +5,19 @@ import {
 	ObjectRuleError,
 	setCollectionGroup,
 	setVisibility,
-	type ObjectFilters,
-	type ObjectStatus
+	type ObjectFilters
 } from '#lib/server/objects.ts';
+import { filtersFromUrl, STATUS_SETS } from '#lib/server/object-filters.ts';
 import { formContext, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { fail } from '@sveltejs/kit';
 
-const STATUS_SETS: Record<string, ObjectStatus[]> = {
-	collection: ['accessioned'],
-	entry: ['received', 'under_review'],
-	all: ['received', 'under_review', 'accessioned', 'exited'],
-	deleted: ['deleted']
-};
-
 export async function load({ url, locals }) {
 	const ctx = await formContext(['object_type', 'restricted_reason']);
+	const { status, loc, base, attention } = filtersFromUrl(url.searchParams, ctx.locations, locals.user?.role === 'admin');
 	const sp = url.searchParams;
-	let status = sp.get('status') ?? 'collection';
-	if (!STATUS_SETS[status] || (status === 'deleted' && locals.user?.role !== 'admin')) status = 'collection';
-	const loc = Number(sp.get('location')) || null;
-	// A location includes everything inside it.
-	let locationIds: number[] | null = null;
-	if (loc) {
-		const all = new Set([loc]);
-		for (const l of ctx.locations) {
-			const parentPath = ctx.locations.find((x) => x.id === loc)?.path;
-			if (parentPath && l.path.startsWith(parentPath + ' > ')) all.add(l.id);
-		}
-		locationIds = [...all];
-	}
-	const vis = sp.get('visibility');
-	const attention = sp.get('attention');
-	const base: ObjectFilters = {
-		statuses: STATUS_SETS[status],
-		q: sp.get('q') ?? '',
-		objectTypeId: Number(sp.get('type')) || null,
-		locationIds,
-		visibility: vis === 'public' || vis === 'private' || vis === 'restricted' ? vis : null,
-		groupId: Number(sp.get('group')) || null
-	};
 	const filters: ObjectFilters = {
 		...base,
-		attention: attention === 'missing-core' || attention === 'no-image' ? attention : null,
+		attention,
 		sort: status === 'collection' ? 'accession' : 'newest',
 		page: Number(sp.get('page') ?? 1) || 1
 	};

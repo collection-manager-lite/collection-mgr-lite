@@ -1,6 +1,6 @@
 ---
-title: Importing objects from CSV
-summary: Adding many objects at once from a spreadsheet, with a dry run before anything is saved.
+title: Importing and exporting CSV
+summary: Adding many objects at once from a spreadsheet, with a dry run before anything is saved, and downloading your records as a spreadsheet.
 section: Stages
 order: 1.5
 spectrum: Object entry
@@ -45,3 +45,9 @@ Each row needs a `location_code`, such as `STORE-A`, from the codes in Locations
 If an import went wrong, open it from **Recent imports** and press **Undo this import**. Every object it added is marked **Deleted** (nothing is erased) and its accession numbers are freed, so you can fix the file and import it again.
 
 Images are not part of the CSV import yet; add them on each object's Media tab.
+
+## Export to CSV
+
+On **Objects**, press **Export CSV** to download every object that matches the filters you have chosen (all pages, not only the one on screen). With no filters it downloads the whole collection; choose **All** to include objects still in Object entry and objects that have left.
+
+The file has the same columns as the import template, plus object number, status and location name, so you can open it in a spreadsheet or bring it back in. Valuations are not included. Every export is recorded in the audit log.
