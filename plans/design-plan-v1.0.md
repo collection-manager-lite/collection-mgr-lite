@@ -350,7 +350,7 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 0. Foundations | Repo, licence, CI; Docker image, volumes; schema and migrations; login and roles; location tree | Installs with one command |
 | 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
-| 3. Extend (v1.1, v1.2) | Built: open API (opt in), static site export, IIIF, loans in and out, inventory stocktake. Backlog: Admin dashboard. Out of scope: aggregator exports | Order set by user requests |
+| 3. Extend (v1.1, v1.2) | Built: open API (opt in), static site export, IIIF, loans in and out, inventory stocktake. Backlog: Admin dashboard, object handling (hazard flag). Out of scope: aggregator exports | Order set by user requests |
 
 **Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, object exit, backups and restore, video poster frames and the images zip in CSV import are built, so Phase 2 is complete apart from the pilot website gate. In Phase 3 the open API, IIIF manifests, the static site export (Built site download) and loans in and out with Contacts are built, and stocktake followed (Kevin, 4 December 2026). The Admin dashboard stays on the backlog, and aggregator exports are out of scope (Kevin, 4 December 2026). Also built along the way: barcode and QR code labels, sortable and filterable tables with date range filters, the calendar date picker in the Regional date format, weekly reminder emails and the About page.
 
@@ -359,6 +359,8 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 Phase 0 also sets up the help framework and its build check, so every later feature ships with its help.
 
 **Admin dashboard (backlog).** A separate dashboard where an Admin sees a summary of activity statistics for their collection, such as objects received, accessioned and exited over time, recent changes by user, and publishing activity. Detail will be defined in version 2.
+
+**Object handling (backlog).** Staff can flag an object as hazardous, needing special handling (for example asbestos, radioactive material, sharp edges or heavy items), with a short handling note. Barcode labels for a flagged object show a hazard icon. Not built yet; detail to be added before building (Kevin, 4 December 2026).
 
 Each phase ends with a usable product, so a pilot can start in Phase 1 and give feedback before publishing is built. The project is built together without time estimates, so the gates, not dates, decide when a phase is done.
 
