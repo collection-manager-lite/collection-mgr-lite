@@ -40,8 +40,10 @@ export async function load() {
 	]);
 	// Show names, not ids, in Recent activity.
 	const userIds = recent.filter((r) => r.table === 'user').map((r) => r.recordId);
-	const locIds = recent.filter((r) => r.table === 'location').map((r) => Number(r.recordId));
-	const objIds = recent.filter((r) => r.table === 'object').map((r) => Number(r.recordId));
+	// Some entries are not about one record (a CSV export is logged as recordId "export"), so keep whole numbers only.
+	const numericIds = (table: string) => recent.filter((r) => r.table === table).map((r) => Number(r.recordId)).filter(Number.isInteger);
+	const locIds = numericIds('location');
+	const objIds = numericIds('object');
 	const [users, locations, objs] = await Promise.all([
 		userIds.length
 			? d.select({ id: schema.user.id, name: schema.user.name }).from(schema.user).where(inArray(schema.user.id, userIds))
