@@ -1,0 +1,161 @@
+# Collection Manager Lite: Data Model
+
+Matches the code as built through Phase 2 (migrations 0000 to 0006), 3 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
+
+## Summary
+
+The data model is seventeen application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
+
+1. **One object table carries the whole life of an item.** Object entry, the acquisition decision, accessioning, cataloguing, location and exit are all columns on `object`, and `status` says where it is in its life. History lives in `movement`, `procedure_event` and `audit_log`.
+2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Locations, collection groups, parties, pick lists and rights statements are shared reference tables.
+3. **The database enforces the hard rules.** One current location, at most one primary image, permanent object numbers, an accession number for every accessioned object, a reason for every Restricted record, and no physical deletes.
+4. **Visibility is one setting per record, and publishing reads only the public views.** `public_object`, `public_media`, `public_story`, `public_attachment`, `public_collection_group` and `public_location` hold the one rule for the website (and, later, the API).
+5. **Files never go in the database.** Originals, image sizes, attachment files and PDF previews are files under `/data/media`; rows keep only paths, checksums and details.
+
+The sections below give the detail.
+
+## 1. Hard rules the database enforces
+
+| Rule | How it is enforced |
+| --- | --- |
+| Every object has exactly one current location | `object.current_location_id` is NOT NULL with a foreign key to `location`. New objects go to the Intake location (`setting.records.intakeLocationId`), which is seeded and can be renamed. |
+| At most one primary media item per object | Partial unique index `media_one_primary_uq` on `media(object_id)` where `is_primary AND active`. |
+| Permanent, unique object numbers | `object.object_number` is unique and set once from `object_number_seq` (format from Settings, for example `OBJ-000123`). |
+| Accessioned objects have an accession number | Check `object_accessioned_has_number`; `accession_number` is unique when present. |
+| Restricted records give a reason | Checks `*_restricted_has_reason` on `object`, `media`, `story` and `attachment`: Restricted requires `restricted_reason_id`. |
+| No record is its own parent | Checks `object_not_own_parent` and `location_not_own_parent`. |
+| Location codes are unique | Unique index `location_code_uq` on `upper(code)`, so `store-a` and `STORE-A` clash. |
+| Nothing is physically deleted | The app's database role has SELECT, INSERT and UPDATE only (`sql/grants.sql`, applied after every migration). Only Better Auth's `session` and `verification` rows may be deleted. `audit_log` is insert only. Records retire through `status` or `active`. |
+
+## 2. Tables
+
+Column lists show the important fields; every table also has `id` (identity) and, where it is edited, `created_by`, `updated_by`, `created_at` and `updated_at`.
+
+### Collection records
+
+| Table | Purpose | Key fields | Relationships |
+| --- | --- | --- | --- |
+| `object` | One collection item or assembly, through its whole life | `object_number`, `accession_number`, `accession_sort_key`, `status`, `title`, `description`, `object_type_id`, `material_ids` (array), `subject_tags` (array), `maker`, `date_made` (free text) with `date_made_from` and `date_made_to` (years), `height_mm`, `width_mm`, `depth_mm`, `weight_g`, `dimensions_note`, `credit_line`, `inscription`, `condition_id`, `condition_note`, `condition_date`, `notes`, `visibility`, `restricted_reason_id`, `restricted_note`, `custom_text_1` to `3`, `custom_date_1` and `2` | `parent_id` to `object` (assemblies), `collection_group_id`, `current_location_id`, lookups for type, materials, condition and reasons |
+| | Object entry | `receipt_number`, `entry_date`, `entry_reason_id`, `entry_party_id`, `entry_note` | `party` |
+| | Acquisition decision and accessioning | `decision` (approved, declined), `decision_at`, `decision_by`, `decision_note`, `acquisition_method_id`, `acquisition_party_id`, `acquisition_date`, `acquisition_note`, `title_transferred`, `accessioned_at`, `accessioned_by` | `party`, `user` |
+| | Object exit | `exit_started_at`, `exit_started_by`, `exit_reason_id`, `exit_party_id`, `exit_date`, `exit_authorised_by`, `exit_note`, `exited_at`, `exited_by`, `status_before_exit` | `party`, `user`, `lookup` (exit reason) |
+| | Delete and import | `status_before_delete`, `import_batch_id` | `import_batch` |
+| `media` | Images, audio and video for an object | `kind` (image, audio, video), `original_path`, `original_filename`, `mime`, `size`, `checksum`, `width`, `height`, `is_primary`, `sort_order`, `caption`, `alt_text`, `visibility`, `restricted_reason_id`, `rights_id`, `derivatives` (JSON of sizes), `derivative_status`, `derivative_error`, `active` | `object`, `rights`, `lookup` |
+| `story` | Narratives about an object | `title`, `body` (Markdown), `storyteller` ("As told by"), `source_note` (staff only), `featured_media_id`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object`, `media` (featured image, must be an image of the same object), `lookup` |
+| `attachment` | Documents linked to an object | `title`, `description`, `original_filename`, `path`, `mime`, `size`, `checksum`, `preview_path`, `preview_status`, `page_count`, `sort_order`, `visibility`, `restricted_reason_id`, `active` | `object`, `lookup` |
+| `valuation` | Valuations, staff only | `amount`, `currency`, `valued_on`, `type` (insurance, market, replacement, other), `valuer`, `notes`, `active` | `object` |
+| `collection_group` | A collection received as a whole | `name`, `description`, `source_party_id`, `acquisition_reference`, `visibility`, `active` | `party` |
+
+### History
+
+| Table | Purpose | Key fields |
+| --- | --- | --- |
+| `movement` | Location history, one row per move, written automatically | `object_id`, `from_location_id`, `to_location_id`, `moved_at`, `moved_by`, `reason` |
+| `procedure_event` | Spectrum actions on an object | `object_id`, `type`, `at`, `event_date`, `user_id`, `notes`, `details` (JSON) |
+| `audit_log` | Every create, edit and status change, insert only | `at`, `user_id`, `table_name`, `record_id`, `action`, `changes` (field by field before and after), `note` |
+
+`procedure_event.type` is one of: entry, review, approve, decline, accession, accession_number_change, exit_start, exit_cancel, exit, exit_reverse, delete, restore, import, import_undo.
+
+The History tab on an object shows its procedure events plus audit rows for the object and for its stories and attachments. Audit rows on site related tables also count as "changes since the last publish".
+
+### Reference data
+
+| Table | Purpose | Key fields |
+| --- | --- | --- |
+| `location` | User defined tree of places | `parent_id`, `code` (short, unique ignoring case, used in CSV files and on labels), `name`, `kind` (site, building, room, display, storage, unit), `description`, `sort_order`, `is_public_display`, `active` |
+| `party` | People and organisations (donors, vendors, owners) | `name`, `kind` (person, organisation, unknown), `email`, `phone`, `address`, `notes` (all staff only), `active` |
+| `lookup` | Every Admin managed pick list | `list`, `label` (unique within a list), `sort_order`, `active` |
+| `rights` | Reusable rights statements | `label`, `licence_code`, `url`, `holder`, `notes`, `sort_order`, `active` |
+
+`lookup.list` is one of: object_type, material, condition, restricted_reason, exit_reason, acquisition_method, entry_reason. Retired values stay on old records.
+
+### People, settings and system
+
+| Table | Purpose | Key fields |
+| --- | --- | --- |
+| `user` | Staff | `first_name`, `last_name`, `email` (unique, used to sign in), `role` (admin, user), `active`, `last_sign_in_at`, `invited_at` |
+| `session`, `account`, `verification` | Better Auth's own tables for sessions and one time codes | managed by Better Auth |
+| `setting` | App configuration, one JSON value per group | `key`, `value`, `updated_by`, `updated_at` |
+| `site_build` | One row per "Publish website" run | `status` (queued, running, succeeded, failed), `trigger` (manual, auto, rollback), `folder`, `started_by`, `queued_at`, `started_at`, `finished_at`, `object_count`, `image_count`, `page_count`, `size_bytes`, `error`, `log` |
+| `import_batch` | One uploaded CSV file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned), `row_count`, `imported_count`, `mapping`, `rows`, `error`, `imported_at`, `undone_at`, `undone_by` |
+
+Setting groups (`setting.key`): branding, regional (units, date format, time zone, currency, upload limit), numbering (object and receipt prefixes and digits, accession format), features (website, API, built site download, reminders, auto publish), email (SMTP, password encrypted), mediaSizes, records (Intake location and record defaults), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+
+Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
+
+## 3. Object status and numbering
+
+| Status | Meaning | Reached by |
+| --- | --- | --- |
+| `received` | Recorded in Object entry, gets an object number and a receipt number | New entry or CSV import (received mode) |
+| `under_review` | Being considered for the collection | Start review |
+| `accessioned` | Part of the collection, has an accession number | Accession, or CSV import (accessioned mode) |
+| `exited` | Has left; read only, kept forever | Complete exit (an Admin can reverse it) |
+| `deleted` | Entered in error, hidden; only for never accessioned objects | Admin delete (restorable) or import undo |
+
+An exit in progress keeps the current status and sets `exit_started_at`. The acquisition decision (`decision`) is separate from status, so a declined object stays in Object entry until it is returned through Object exit.
+
+- **Object number:** permanent, from `object_number_seq`, for example `OBJ-000123`.
+- **Receipt number:** one per arrival, shared by the objects in it, from `receipt_number_seq`, for example `R-000045`.
+- **Accession number:** Year.Acquisition.Item (for example `2026.3.1`, parts `2026.3.1a`), unique, changed only by a logged Admin correction. `accession_sort_key` makes `2026.3.10` sort after `2026.3.9`. CSV import keeps legacy numbers as written; undoing an import frees them.
+
+## 4. Visibility
+
+Objects, media, stories, attachments and collection groups each have one `visibility`: `public`, `private` or `restricted` (staff only, with a reason).
+
+| Record | Starts as | Published when |
+| --- | --- | --- |
+| Object | The default in Settings (Private at install) | Accessioned and Public, and every parent up the assembly is Public |
+| Media | **The object's visibility at upload** (a Restricted object's reason is copied); can then be changed per item | Public, active, an image whose sizes are ready, on a published object |
+| Story | Private | Public and active, on a published object; its featured image shows only if that image is published |
+| Attachment | Private | Public and active, on a published object |
+| Collection group | Private | Public and active |
+| Location | Not a visibility setting | `is_public_display` and active, shown as "Currently on display at" when the website setting allows it |
+
+Never published, whatever the visibility: valuations, party contact details, entry, acquisition, condition and exit notes, story source notes, storage locations, and custom fields an Admin has not labelled and marked "Show on website".
+
+## 5. The public views
+
+The website build reads only these views (`site-data.ts`), never the base tables. The open API (Phase 3) will read the same views.
+
+| View | Migration | Contents |
+| --- | --- | --- |
+| `public_object` | 0004 | Published objects with public fields only, lookup labels, public collection group, public display location, and custom fields that are labelled and marked for the website |
+| `public_media` | 0004 | Published images: sizes, caption, alt text, rights statement |
+| `public_collection_group` | 0004 | Public, active groups |
+| `public_location` | 0004 | Active public display locations |
+| `public_story` | 0006 | Published stories: title, Markdown body, storyteller, featured image id only if that image is in `public_media` |
+| `public_attachment` | 0006 | Published attachments: title, description, file details, preview only when ready |
+
+## 6. Files on disk
+
+All state is under `/data`: `db` (PostgreSQL), `media`, `site`, `site-templates`, `caddy`, `secrets` and `backups`.
+
+| Path under `/data/media` | Holds |
+| --- | --- |
+| `originals/ab/cd/<sha256>.<ext>` | Media originals, untouched, named by content hash |
+| `derived/<media id>/<size>.<ext>` | Image sizes (thumb, medium, large) from Settings, Media sizes, with metadata stripped |
+| `attachments/ab/cd/<sha256>.<ext>` | Attachment files, untouched |
+| `attachment-previews/<attachment id>/page1.webp` | First page preview of a PDF attachment |
+
+A publish copies only published files into `/data/site/builds/<folder>` (`media/<id>/...`, `files/<id>/...`, `brand/...`), so private files never reach the site.
+
+## 7. Migrations
+
+Migrations run automatically when the container starts, after an automatic database backup when the version changes.
+
+| Migration | Adds |
+| --- | --- |
+| 0000_foundations | Users and Better Auth tables, `setting`, `location`, `lookup`, `audit_log` |
+| 0001_seed_defaults | Intake location, starting pick lists and the Intake setting |
+| 0002_core_records | `object`, `party`, `collection_group`, `movement`, `procedure_event`, `media`, `rights` (seeded with the Creative Commons and other statements), `valuation`; location codes; number sequences; trigram search indexes |
+| 0003_publish_exit_import | `site_build`, `import_batch`, object exit and import columns, new procedure types |
+| 0004_public_view | `public_object`, `public_media`, `public_collection_group`, `public_location` |
+| 0005_stories_attachments | `story`, `attachment` |
+| 0006_public_stories_attachments | `public_story`, `public_attachment` |
+
+## 8. Not built yet
+
+- Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
+- Video poster frames (ffmpeg), the images zip in CSV import, and backups and restore from the Admin screen.
+- Inventory (stocktake) and loans tables, planned for v2.

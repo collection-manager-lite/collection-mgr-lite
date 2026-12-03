@@ -29,9 +29,9 @@ Large commercial collection management systems are powerful but complex and cost
 
 ## Status
 
-**Phases 0 and 1 are built and Phase 2 (Publish) is in progress:** the static public website with Publish, preview, rollback, search and zip download is built.
+**Phases 0 and 1 are built and Phase 2 (Publish) is nearly done.** Built in Phase 2: the static public website (Publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and CSV export. Still to come in Phase 2: backups and restore from the Admin screen.
 
-Phase 0 (Foundations) It includes the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system. Phase 1 added object records, accessioning, moves and media. See the [design plan](plans/design-plan-v1.0.md) for the roadmap.
+Phase 0 (Foundations) It includes the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system. Phase 1 added object records, accessioning, moves and media. See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
 
 - [Install with Docker](docs/install.md)
 - [Develop locally](docs/development.md)

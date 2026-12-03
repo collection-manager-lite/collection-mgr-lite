@@ -11,7 +11,7 @@ Build Collection Manager Lite as one SvelteKit and PostgreSQL app in a single Do
 1. **Scope:** Object entry, Acquisition and accessioning, Location and movement control, Cataloguing and Object exit in v1. Inventory and loans follow in v2.
 2. **Data:** one Object record with a permanent object number and a separate accession number, a parent link for assemblies, an optional collection group, a mandatory location in a user defined tree, media with one primary item, any number of document attachments (with PDF preview) and stories, and one Public, Private or Restricted visibility setting. Nothing is ever physically deleted.
 3. **UX:** a branded, responsive dashboard of six cards, one per Spectrum stage (Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit), that drill down to a list, then a record, in light or dark mode, with help on every screen. Two roles: User and Admin.
-4. **Architecture:** one container running SvelteKit, an Astro site builder, PostgreSQL and automatic HTTPS, with all state on two volumes, passwordless email sign in through Better Auth, and image derivatives generated in the background.
+4. **Architecture:** one container running SvelteKit, an Astro site builder, PostgreSQL and automatic HTTPS, with all state in one `/data` folder, passwordless email sign in through Better Auth, and image derivatives generated in the background.
 5. **Outputs:** a static public website built with Astro on request and an optional read only API, both switched off at install and showing only Public records, plus CSV import and export.
 
 The sections below give the detail for each choice, then the roadmap and the decision log.
@@ -51,36 +51,41 @@ Version 1 covers the five procedures every small collection uses weekly; the oth
 
 A "Declined" decision at step 2 sends the object to Exit as a return to owner. Records are never physically deleted: Deleted is a status an Admin sets, which hides the object from lists, counts and searches, and an Admin can restore it. Accessioned objects can never be Deleted; they leave the collection only through Exit.
 
-## 2. Data model: fifteen tables, four hard rules
+## 2. Data model: seventeen tables, five hard rules
 
-The model stays small enough to explain on one page: fifteen tables, with four rules the database itself enforces.
+The model stays small enough to explain on one page: seventeen application tables built around `object`, with five rules the database itself enforces. The full specification, matching the code column by column (tables, relationships, statuses, visibility, public views, files on disk and migrations 0000 to 0006), is in [data-model.md](data-model.md).
 
 **Hard rules**
 
 1. Every object has exactly one current location (NOT NULL foreign key). New objects default to an "Intake" location the user can rename.
 2. An object has at most one primary media item (partial unique index on `object_id` where `is_primary`). The first upload becomes primary automatically.
 3. Every object gets a permanent object number at onboarding that never changes. A separate, unique accession number is added only when the object is accessioned, and Accessioned status requires one.
-4. Nothing is physically deleted. Objects, media, locations, parties, groups and users are retired by status or an active flag, and the app's database role has no DELETE permission on these tables.
+4. Nothing is physically deleted. Objects, media, stories, attachments, locations, parties, groups and users are retired by status or an active flag, and the app's database role has no DELETE permission on these tables.
+5. Every Restricted object, media item, story or attachment has a reason from the pick list (check constraint), and location codes are unique ignoring case.
 
 **Core tables**
 
 | Table | Purpose | Key fields |
 | --- | --- | --- |
-| `object` | One collection item or assembly | id, object\_number, accession\_number (nullable, unique), accession\_sort\_key, status, title, description, object type, materials, subject tags, maker, date\_made (free text plus sortable year range), dimensions (mm), credit\_line, condition, condition\_note, condition\_date, parent\_id, collection\_group\_id, current\_location\_id, visibility, custom\_text\_1 to 3, custom\_date\_1 to 2, created and updated by and at |
+| `object` | One collection item or assembly, through its whole life | id, object\_number, accession\_number (nullable, unique), accession\_sort\_key, status, title, description, object type, materials, subject tags, maker, date\_made (free text plus sortable year range), dimensions (mm) and weight (g), credit\_line, inscription, condition, condition\_note, condition\_date, parent\_id, collection\_group\_id, current\_location\_id, visibility and restricted reason, custom\_text\_1 to 3, custom\_date\_1 to 2; Object entry fields (receipt number, entry date, reason, source); decision and acquisition fields; exit fields; import batch; created and updated by and at |
 | `collection_group` | A collection received as a whole, such as a pottery collection | id, name, description, source party, acquisition reference, visibility, active |
 | `location` | User defined tree of places | id, parent\_id, code (short, unique, used in CSV files and on labels), name, kind (Site, Building, Room, Display, Storage, Unit), sort\_order, is\_public\_display, active |
 | `movement` | Location history, written automatically | object\_id, from\_location\_id, to\_location\_id, moved\_at, moved\_by, reason |
-| `procedure_event` | Spectrum actions | object\_id, type (entry, accession, exit, delete, restore), date, user, notes, attachment |
-| `party` | People and organisations | id, name, kind, contact details (staff only), role hints (donor, maker, vendor), active |
-| `media` | Files attached to objects | id, object\_id, kind (image, audio, video), original\_path, mime, checksum, is\_primary, sort\_order, caption, alt\_text, visibility, rights\_id, derivatives, active |
+| `procedure_event` | Spectrum actions | object\_id, type (entry, review, approve, decline, accession, accession number change, exit start, exit cancel, exit, exit reverse, delete, restore, import, import undo), date, user, notes, details |
+| `party` | People and organisations | id, name, kind (person, organisation, unknown), contact details (staff only), notes, active |
+| `media` | Images, audio and video for an object | id, object\_id, kind (image, audio, video), original\_path, mime, size, checksum, width, height, is\_primary, sort\_order, caption, alt\_text, visibility (inherited from the object at upload) and restricted reason, rights\_id, derivatives and their status, active |
 | `rights` | Reusable rights statements | id, label, licence\_code (for example CC BY 4.0), url, holder, notes |
-| `valuation` | Valuations per object, staff only | object\_id, amount, currency, date, type (insurance, market, replacement), valuer, notes, attachment |
-| `lookup` | All Admin managed pick lists | list (object type, material, condition, restricted reason, exit reason, acquisition method), label, sort\_order, active |
+| `valuation` | Valuations per object, staff only | object\_id, amount, currency, date, type (insurance, market, replacement, other), valuer, notes, active |
+| `lookup` | All Admin managed pick lists | list (object type, material, condition, restricted reason, exit reason, acquisition method, entry reason), label, sort\_order, active |
 | `audit_log` | Full change history | user, time, table, record id, action, changed fields (before and after) |
 | `user` | Staff | id, first\_name, last\_name, email (unique, used to sign in), role (Admin, User), active; Better Auth keeps sessions and codes in its own tables |
-| `setting` | App configuration | branding, feature switches, SMTP, numbering, media sizes, upload limit, default licence, custom field labels and website toggles |
-| `attachment` | Documents linked to an object (zero to many), separate from media | id, object\_id, title, description, original\_filename, path, mime, size, checksum, preview\_path, visibility, uploaded by and at, active |
-| `story` | Narratives about an object (zero to many), for engagement | id, object\_id, title, body (Markdown), storyteller or credit, source note, featured media\_id (optional), sort\_order, visibility, created and updated by and at, active |
+| `setting` | App configuration, one JSON value per group | branding, regional defaults and upload limit, numbering, feature switches, SMTP, media sizes, record defaults, custom field labels and website toggles, default licence, website text and layout, current and previous site build |
+| `attachment` | Documents linked to an object (zero to many), separate from media | id, object\_id, title, description, original\_filename, path, mime, size, checksum, preview\_path, preview\_status, page\_count, sort\_order, visibility and restricted reason, uploaded by and at, active |
+| `story` | Narratives about an object (zero to many), for engagement | id, object\_id, title, body (Markdown), storyteller or credit, source note (staff only), featured media\_id (optional), sort\_order, visibility and restricted reason, created and updated by and at, active |
+| `site_build` | One row per Publish website run | status, trigger (manual, auto, rollback), folder, who and when, object, image and page counts, size, error, log |
+| `import_batch` | One uploaded CSV file with its dry run and result | status, filename, mode (received or accessioned), row counts, column mapping, parsed rows, error, imported and undone by and at |
+
+Better Auth keeps sessions and one time codes in its own `session`, `account` and `verification` tables, and background jobs use pg-boss tables in a separate `pgboss` schema; neither holds collection data.
 
 **Numbering: two numbers, one permanent.** Status, not the number, shows where an object is in its life.
 
@@ -186,20 +191,20 @@ A Help Centre page lists every topic with search, and also covers getting starte
 4. All help text uses the same translation files as the UI labels, so it can be translated later.
 5. Each release's notes link to the help topics that changed, so users can see what is new.
 
-## 4. Architecture: one container, two volumes
+## 4. Architecture: one container, one data folder
 
-Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic HTTPS together, with all state on two mounted volumes (`/data/db` and `/data/media`), so a non technical host can install it with one command and back it up by copying two folders. A third folder, /data/site, holds the generated public website; it can always be rebuilt, so it needs no backup.
+Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic HTTPS together, with all state in one mounted `/data` folder, so a non technical host can install it with one command and back it up by copying one folder. Inside it, `/data/db` (the database) and `/data/media` (all files) are what matter for a backup; `/data/site` holds the generated public website and can always be rebuilt; `/data/site-templates` holds optional template overrides; `/data/caddy`, `/data/secrets` and `/data/backups` hold certificates, generated secrets and automatic pre upgrade backups.
 
 **Components inside the container**
 
-- **SvelteKit (Node adapter):** staff app, public website routes and API routes in one codebase. Server side rendering throughout, so the public site works without JavaScript and is search engine friendly.
-- **PostgreSQL:** started by a small process supervisor (for example s6-overlay) alongside Node. If `DATABASE_URL` points elsewhere, the bundled database stays off, which suits shared hosting with a managed database.
+- **SvelteKit (Node adapter):** the staff app under `/admin` and the API routes under `/api`. The public website is static files built by Astro and served by Caddy, so it works without JavaScript and is search engine friendly.
+- **PostgreSQL:** started by the container's entrypoint script alongside Node and Caddy. If `DATABASE_URL` points elsewhere, the bundled database stays off, which suits shared hosting with a managed database.
 - **Drizzle ORM and migrations:** schema in TypeScript, migrations run automatically at start up.
-- **Job queue in PostgreSQL:** a Postgres backed queue (for example pg-boss) runs image derivatives, CSV imports and site rebuilds in the background. No Redis needed.
+- **Job queue in PostgreSQL:** a Postgres backed queue (for example pg-boss) runs image derivatives, PDF attachment previews, CSV imports and site rebuilds in the background. No Redis needed.
 - **Image processing with sharp (libvips):** fast, low memory, handles JPEG, PNG, TIFF, WebP and AVIF.
 - **Auth:** Better Auth with its Email OTP plugin: users sign in with a one time code emailed to them, with no passwords to manage. Sessions live in PostgreSQL. No external identity provider required.
 
-**Repository and public site build.** All code lives under the `/app` folder of one repository: `/app/collection-mgr` (the SvelteKit staff app and API) and `/app/website` (the Astro public site), with shared code in `/app/packages` (`db` for the Drizzle schema and public view queries, `ui` for shared Svelte components, which Astro can also render). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
+**Repository and public site build.** All code lives under the `/app` folder of one repository: `/app/collection-mgr` (the SvelteKit staff app and API) and `/app/website` (the Astro public site), with shared code in `/app/packages` (`db` for the Drizzle schema, migrations, public views and settings registry; a `ui` package for shared Svelte components can be added when both apps need the same component). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
 
 **Sign in and email.** Because sign in depends on email, SMTP settings are part of first run setup, not an afterthought.
 
@@ -224,7 +229,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 **Operations**
 
 - Health check endpoint, structured logs to stdout.
-- Nightly `pg_dump` into the data volume, keeping 14 days, plus a one click "Download backup" (database dump and media as a zip) for admins.
+- Nightly `pg_dump` into the data volume, keeping 14 days, plus a one click "Download backup" (database dump and media as a zip) for admins (Phase 2, not built yet; the automatic backup before each upgrade is built).
 - Environment variables only for secrets and URLs. Every other default in this plan (units, date format, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
 - Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
 
@@ -232,7 +237,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 
 - **Automatic HTTPS:** a built in Caddy web server obtains and renews free Let's Encrypt certificates once the organisation points its domain at the server. It can be switched off when the container sits behind an existing proxy, such as on a shared server.
 - **Search:** PostgreSQL full text search plus trigram matching (pg\_trgm) for partial numbers and misspellings. Nothing extra to install.
-- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents go into an object's Attachments rather than its media. PDFs get a first page thumbnail rendered with poppler (bundled in the container) and open in a built in pdf.js viewer on desktop, tablet and phone; other documents are stored as uploaded with a file icon. Videos get a poster frame thumbnail extracted with ffmpeg (bundled in the container), which then goes through the normal image sizes. Audio and video files themselves are stored as uploaded, with no conversion.
+- **Uploads:** images, PDFs and other documents (such as deeds of gift), audio and video, up to a configurable limit (default 100 MB per file). Documents go into an object's Attachments rather than its media. PDFs get a first page thumbnail rendered with poppler (bundled in the container) and open in a built in pdf.js viewer on desktop, tablet and phone; other documents are stored as uploaded with a file icon. Videos will get a poster frame thumbnail extracted with ffmpeg, which then goes through the normal image sizes (not built yet). Audio and video files themselves are stored as uploaded, with no conversion.
 - **Upgrades:** pull the new image and restart. The app takes an automatic database backup before running migrations, and refuses to start a downgrade.
 - **Change history:** every create, edit and status change writes an `audit_log` row, shown on the record's History tab.
 
@@ -307,6 +312,8 @@ Version 1.0 ships once a pilot collection is live on its own website. The four p
 | 1. Core records | Receive and accession; catalogue record; move and history; media upload, primary; derivative jobs; dashboard cards | Pilot enters 100 real objects |
 | 2. Publish (v1.0) | Public website; visibility rules; stories and attachments (Stories and Attachments tabs on the object record, PDF preview, shown on the website when Public); CSV import and export; object exit; backups and restore | **Pilot website goes live** |
 | 3. Extend (v1.1, v2) | Open API (opt in); inventory stocktake; static site export; loans in and out; Admin dashboard; IIIF, aggregators | Order set by user requests |
+
+**Progress (3 December 2026).** Phases 0 and 1 are built. In Phase 2 the public website, visibility rules, stories, attachments, CSV import and export, and object exit are built; backups and restore, the images zip in CSV import and video poster frames remain.
 
 **Sample data.** A Hitchhiker's Guide to the Galaxy themed sample set (5 locations, 24 objects covering every Phase 1 stage, an assembly, a collection group, a restricted object and custom fields) lives in `app/collection-mgr/seed` and loads with `cml-seed hitchhiker`. It is for testing and demonstrations only and follows the import location rule: an unknown location code rejects the whole file. The real CSV import arrives in Phase 2.
 
