@@ -1,0 +1,53 @@
+---
+/** About: why the project exists, what it believes and who builds it. */
+import Page from "../layouts/Page.astro";
+import Button from "../components/ui/Button.astro";
+
+const principles = [
+  ["Free means free", "No paid edition, no feature held back, no user limit. The whole app is open source."],
+  ["Simple beats complete", "Five core procedures done well, plus loans and stocktake. Everything else stays out of the way."],
+  ["Public only means Public", "The website and API read through one public view, so private data, valuations and contacts never leak."],
+  ["Nothing is ever deleted", "Records change status instead of disappearing, and every change is kept in the history."],
+  ["Your settings, not ours", "Units, dates, currency, numbering and pick lists are starting values an Admin can change."],
+  ["Help ships with every feature", "Every screen has plain English help, written for volunteers as much as for registrars."],
+];
+---
+<Page title="About: Collection Manager Lite" description="Why Collection Manager Lite exists, what it stands for and who builds it.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">About</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Good records should not depend on a big budget</h1>
+    <p class="text-xl text-ink-secondary">Collection Manager Lite exists so that every collection, however small, can know what it holds, look after it and share it.</p>
+  </header>
+
+  <article class="legal-prose max-w-[760px] border-t border-line-soft pt-12">
+    <h2>Why we built it</h2>
+    <p>Small collections hold real cultural assets. Council heritage collections, local historical societies, regional galleries and private collectors have the same basic duties as a national museum: know what you hold, where it is, how you got it and what you may share.</p>
+    <p>The systems built for this are designed for large institutions. They are expensive, have hundreds of fields and assume trained registrars. So many small organisations fall back on spreadsheets, which lose provenance, location history and image rights, and cannot publish a website.</p>
+    <p>We asked a simple question: what is the smallest system that lets a volunteer or a one person team follow the core of Spectrum, keep good records and publish their collection online, without IT staff? Collection Manager Lite is our answer. It is free, open source and runs on one small server.</p>
+
+    <h2>Who builds it</h2>
+    <p>Collection Manager Lite is led by Kevin Read in Sydney, Australia, and built in the open with contributors. It is free software under the GNU AGPL v3, so it can never be taken private or put behind a paywall.</p>
+    <p>If you look after a collection, we would love to hear what works for you and what does not. Feedback from real collections decides what comes next.</p>
+  </article>
+
+  <section class="border-t border-line-soft py-12 mt-12">
+    <h2 class="page-heading font-display text-h3 text-ink">What we stand for</h2>
+    <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {principles.map(([title, text]) => (
+        <li class="flex flex-col gap-1 rounded-lg border border-line bg-surface p-5">
+          <h3 class="text-lg font-semibold text-ink">{title}</h3>
+          <p class="text-md text-ink-secondary">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="flex flex-col items-start gap-5 border-t border-line-soft pt-12">
+    <h2 class="page-heading font-display text-h3 text-ink">Tell us about your collection</h2>
+    <p class="max-w-[640px] text-lg text-ink-secondary">Questions, ideas or want to help? We read every message.</p>
+    <div class="flex flex-wrap gap-3">
+      <Button label="Get in touch" href="/contact/" />
+      <Button label="Read the licence" href="/licence/" variant="secondary" />
+    </div>
+  </section>
+</Page>

@@ -1,0 +1,142 @@
+---
+/** Features: the four parts of the product, each with its main capabilities and a screenshot. */
+import Page from "../layouts/Page.astro";
+import Button from "../components/ui/Button.astro";
+
+const groups = [
+  {
+    id: "collection-management",
+    tagline: "Collection management",
+    heading: "Know what you hold, where it is and how you got it",
+    text: "Collection Manager Lite follows a simplified Spectrum 5.1, so a volunteer or a one person team can keep records to a professional standard.",
+    image: "/screens/objects-list.webp",
+    alt: "The Objects list with column filters and attention chips",
+    items: [
+      ["Object entry", "Record what arrived, who brought it and why, with an automatic receipt number."],
+      ["Acquisition and accessioning", "Accept or decline, record the method and source, and assign accession numbers such as 2026.3.1."],
+      ["Cataloguing", "A short core record with type, materials, maker, dates, measurements and condition, plus custom fields."],
+      ["Locations and movement", "A location tree for buildings, rooms and shelves. Every move is kept in the object's history."],
+      ["Loans in and out", "Borrowers and lenders, due dates, insurance values, overdue reminders and a printable agreement."],
+      ["Stocktake", "Scan a room with a phone camera, offline first. Missing and misplaced objects are flagged for review."],
+      ["Barcode and QR labels", "Print labels on standard Avery sheets and scan them anywhere in the app."],
+      ["Assemblies and collections", "Objects with parts that move together, grouped by the collection they arrived in."],
+      ["Object exit", "Returns, transfers and deaccessioning, with the record kept for good."],
+      ["Change history", "Every create, edit and status change is recorded with who and when. Nothing is ever deleted."],
+    ],
+  },
+  {
+    id: "digital-assets",
+    tagline: "Digital asset management",
+    heading: "Images, video and documents on every record",
+    text: "Media lives as ordinary files on your server, never inside the database, so it is quick to back up and easy to move.",
+    image: "/screens/story-editor.webp",
+    alt: "The story editor beside an object's media",
+    items: [
+      ["Images in every size", "Upload once; thumbnail, medium and large sizes are made automatically in the background."],
+      ["Video and audio", "Videos get a poster frame automatically. Files are kept exactly as uploaded."],
+      ["Documents and PDFs", "Attach deeds of gift, reports and condition notes, with PDF previews on any device."],
+      ["Stories", "Rich text stories about an object, each with its own visibility, for staff or the public."],
+      ["Rights and licences", "Creative Commons and other rights on each image, shown on the website and in the API."],
+      ["Bulk import", "Import a spreadsheet and a zip of images, with a dry run before anything changes."],
+    ],
+  },
+  {
+    id: "public-website",
+    tagline: "Public website",
+    heading: "Share your collection online with one click",
+    text: "When you are ready, Collection Manager Lite builds a fast static website of your Public records. It is off until you switch it on.",
+    image: "/screens/website-home.webp",
+    alt: "A public collection website built by Collection Manager Lite",
+    items: [
+      ["Publish on demand", "Click Publish website to rebuild, or turn on a nightly publish. The previous build is kept for rollback."],
+      ["Fast and searchable", "Static pages with built in search load quickly on any phone, even at 100,000 objects."],
+      ["Your branding", "Your name, logo, colours and About page, in light or dark mode."],
+      ["Public only means Public", "Only records marked Public are published. Valuations, contacts and private notes never leave the app."],
+    ],
+  },
+  {
+    id: "open-api",
+    tagline: "Open API and IIIF",
+    heading: "Let others reuse your Public records",
+    text: "An optional read only API serves the same Public records as the website, for researchers, aggregators and partner sites.",
+    image: "/screens/open-api.webp",
+    alt: "The Open API settings page with keys and rate limits",
+    items: [
+      ["REST API", "Read only JSON under /api/v1, documented with an OpenAPI description. Off until you switch it on."],
+      ["IIIF Presentation 3.0", "Manifests for every Public object, so images open in any IIIF viewer."],
+      ["Keys and limits", "Optional API keys and per minute rate limits keep the server responsive."],
+      ["Data in and out", "CSV and JSON import and export of full records, for moving data or bulk edits."],
+    ],
+  },
+  {
+    id: "design",
+    tagline: "Design",
+    heading: "Clean, simple and usable on every device",
+    text: "The staff app is built for people who are not database experts. Every screen is responsive and comes with help written for real users.",
+    image: "/screens/dashboard-dark.webp",
+    alt: "The dashboard in dark mode",
+    items: [
+      ["Responsive everywhere", "Desktop, tablet and phone, with the same features on each."],
+      ["Six card dashboard", "One card per stage of an object's life, three clicks from any record."],
+      ["Help on every screen", "Plain English help panels, empty states and field hints throughout."],
+      ["Light and dark", "Follows the device, or choose. Branding colours apply to both."],
+      ["Passwordless sign in", "A one time code by email. No passwords to forget or leak."],
+      ["Your settings, not ours", "Units, date format, time zone, currency, numbering and pick lists are all set by an Admin."],
+    ],
+  },
+];
+---
+<Page title="Features: Collection Manager Lite" description="Collection management, digital asset management, a public website and an open API, in one free app.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-8">
+    <p class="page-tagline">Features</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Four tools in one free app</h1>
+    <p class="text-xl text-ink-secondary">Collection management, digital asset management, a public website and an open API, built to work together and simple enough for a volunteer team.</p>
+    <nav aria-label="Feature groups" class="flex flex-wrap gap-2 pt-2">
+      {groups.map((g) => <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href={`#${g.id}`}>{g.tagline}</a>)}
+    </nav>
+  </header>
+
+  {groups.map((g, i) => (
+    <section id={g.id} class="feature-group grid gap-10 border-t border-line-soft py-14 sm:py-20 lg:grid-cols-2 lg:items-start">
+      <div class:list={["flex flex-col gap-6", i % 2 === 1 && "lg:order-2"]}>
+        <div class="flex flex-col gap-4">
+          <p class="page-tagline">{g.tagline}</p>
+          <h2 class="page-heading font-display text-h2 text-ink">{g.heading}</h2>
+          <p class="text-lg text-ink-secondary">{g.text}</p>
+        </div>
+        <ul class="grid gap-5 sm:grid-cols-2">
+          {g.items.map(([title, text]) => (
+            <li class="flex flex-col gap-1">
+              <h3 class="text-lg font-semibold text-ink">{title}</h3>
+              <p class="text-md text-ink-secondary">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <figure class="feature-group__shot m-0 lg:sticky lg:top-24">
+        <img src={g.image} alt={g.alt} width="1600" height="1000" loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+      </figure>
+    </section>
+  ))}
+
+  <section class="flex flex-col items-start gap-5 border-t border-line-soft pt-14">
+    <h2 class="page-heading font-display text-h3 text-ink">Want the technical detail?</h2>
+    <p class="max-w-[640px] text-lg text-ink-secondary">System requirements, how it is built and how many objects one server handles.</p>
+    <div class="flex flex-wrap gap-3">
+      <Button label="Product info" href="/product/" />
+      <Button label="Get in touch" href="/contact/" variant="secondary" />
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  .feature-group__shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-main, rgba(0, 0, 0, 0.1));
+    border-radius: 16px;
+    box-shadow: 0 24px 60px -30px rgba(15, 42, 51, 0.4);
+  }
+  .feature-group { scroll-margin-top: 80px; }
+</style>

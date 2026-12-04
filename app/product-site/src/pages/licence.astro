@@ -1,0 +1,45 @@
+---
+/** Licence: the GNU AGPL v3 in plain English, and the licences of the parts this site uses. */
+import Page from "../layouts/Page.astro";
+---
+<Page title="Licence: Collection Manager Lite" description="Collection Manager Lite is free software under the GNU Affero General Public License v3. What that means for you, in plain English.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Licence</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Free to use, free to change, free forever</h1>
+    <p class="text-xl text-ink-secondary">Collection Manager Lite is free software under the GNU Affero General Public License, version 3 (AGPL-3.0-only). © 2026 Kevin Read and contributors.</p>
+  </header>
+
+  <div class="grid gap-6 border-t border-line-soft py-12 sm:grid-cols-2 lg:grid-cols-4">
+    {[
+      ["Use", "Run it for any purpose, for as many people and objects as you like, at no cost."],
+      ["Study", "Read every line of the code and see exactly how your data is handled."],
+      ["Change", "Adapt it to your organisation, or pay anyone you choose to do it for you."],
+      ["Share", "Give copies to other collections, changed or unchanged, under the same licence."],
+    ].map(([title, text]) => (
+      <div class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
+        <h2 class="text-lg font-semibold text-ink">{title}</h2>
+        <p class="text-md text-ink-secondary">{text}</p>
+      </div>
+    ))}
+  </div>
+
+  <article class="legal-prose max-w-[760px]">
+    <h2>What the AGPL means in practice</h2>
+    <p><strong>If you simply use Collection Manager Lite</strong>, whether on your own server or through a hosting provider, there is nothing to do and nothing to pay. Museums, councils, societies and private collectors can all use it freely.</p>
+    <p><strong>If you change the code and let other people use your changed version over a network</strong>, for example by hosting it for other organisations, you must offer those users the source code of your version under the same licence. This keeps improvements open, so every collection benefits from them.</p>
+    <p><strong>Your data is not covered by the licence.</strong> Your records, images and website content belong to you. The licence covers the software only.</p>
+    <p><strong>There is no warranty.</strong> The software is provided as is, as the licence explains. Keep the automatic backups switched on.</p>
+    <p>This summary is a guide, not legal advice. The licence text itself is what counts: read the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License v3</a> on gnu.org. The same text is in the LICENSE file of the source code.</p>
+
+    <h2>Spectrum</h2>
+    <p>Collection Manager Lite follows a simplified version of Spectrum 5.1 and uses its procedure names. Spectrum is the UK collections management standard published by <a href="https://collectionstrust.org.uk/spectrum/">Collections Trust</a>; it is not part of this software and its text is not reproduced here.</p>
+
+    <h2>Parts we build on</h2>
+    <p>Collection Manager Lite and this website use open source parts under licences compatible with the AGPL, including:</p>
+    <ul>
+      <li>This website's design is based on the <a href="https://github.com/shipthemes/smoketest">Smoketest</a> theme by ShipThemes, under the MIT licence.</li>
+      <li>Fonts are under the SIL Open Font License; icons are from Lucide under the ISC licence.</li>
+      <li>The app uses SvelteKit, PostgreSQL, Drizzle, Astro, Caddy, sharp, ffmpeg, poppler, pdf.js and other open source projects, each under its own licence.</li>
+    </ul>
+  </article>
+</Page>

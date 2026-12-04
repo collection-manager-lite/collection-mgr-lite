@@ -1,0 +1,14 @@
+---
+/**
+ * The site's navbar on every page: the library Navbar2 with the site's pages and a Contact
+ * button. The light/dark switch shows with brand.themeToggle.
+ */
+import Navbar2 from "../library/Navbar2.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { nav } from "../../data/nav";
+import { site } from "../../site.config";
+---
+<Navbar2 id="site-nav" logoLabel={site.product.name} logoHref="/" links={nav} dropdown={null} actions={[{ label: "Contact", href: "/contact/", variant: "primary" }]}>
+  {site.brand.themeToggle && <ThemeToggle slot="actions" variant="icon" />}
+  {site.brand.themeToggle && <ThemeToggle slot="menu" variant="row" />}
+</Navbar2>

@@ -1,0 +1,128 @@
+---
+/** Product info: what it is, what you need to run it, how it is built and how far it scales. */
+import Page from "../layouts/Page.astro";
+import Button from "../components/ui/Button.astro";
+import { capacity, n } from "../data/capacity";
+
+const facts = [
+  ["Price", "Free. No licence fees, subscriptions or paid modules."],
+  ["Licence", "GNU Affero General Public License v3 (AGPL-3.0-only)."],
+  ["Made for", "Small and medium museums, councils, historical societies, galleries, archives and private collections."],
+  ["Standard", "A simplified Spectrum 5.1: object entry, acquisition and accessioning, location and movement, cataloguing, object exit, loans and inventory."],
+  ["Runs on", "Any server or computer with Docker. One container, one data folder."],
+  ["Users", "Unlimited, in two roles: User and Admin. Passwordless sign in by emailed code."],
+  ["Devices", "Any modern browser on desktop, tablet or phone, in light or dark mode."],
+  ["Based in", "Sydney, Australia. Metric units and YYYY-MM-DD dates by default, all changeable in Settings."],
+];
+
+const needs = [
+  ["A small server", `Capacity was measured on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory, enough for most collections.`],
+  ["Disk for photos", `Allow roughly ${capacity.photoMbPerObject} MB per object for images in every size. The database itself stays small.`],
+  ["Docker", "Docker and Docker Compose. Install and upgrades are one command each."],
+  ["A domain name", "For a public address with automatic HTTPS. Not needed to try it on your own network."],
+  ["Email (SMTP)", "A mail server account, so the app can send sign in codes and reminders."],
+];
+
+const stack = [
+  ["Staff app", "SvelteKit with a clean, accessible component library."],
+  ["Database", "PostgreSQL inside the container, with background jobs and automatic backups."],
+  ["Media", "Files on the data folder, never in the database. Image sizes, video poster frames and PDF previews made in the background."],
+  ["Public website", "A static site built with Astro, with built in search. Served by the same container."],
+  ["Open API", "Read only REST under /api/v1 and IIIF Presentation 3.0 manifests. Off until switched on."],
+  ["Web server", "Caddy, with free HTTPS certificates obtained and renewed automatically."],
+];
+---
+<Page title="Product info: Collection Manager Lite" description="What Collection Manager Lite is, what it needs to run, how it is built and how many objects it handles.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Product info</p>
+    <h1 class="page-heading font-display text-h1 text-ink">The facts, in one place</h1>
+    <p class="text-xl text-ink-secondary">Collection Manager Lite is a complete, free collection management system that runs on one small server. Here is what it is, what it needs and how far it goes.</p>
+  </header>
+
+  <section class="border-t border-line-soft py-12">
+    <h2 class="page-heading font-display text-h3 text-ink">At a glance</h2>
+    <dl class="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      {facts.map(([term, detail]) => (
+        <div class="flex flex-col gap-1">
+          <dt class="text-md font-semibold text-ink">{term}</dt>
+          <dd class="m-0 text-md text-ink-secondary">{detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="capacity" class="border-t border-line-soft py-12">
+    <div class="flex max-w-[760px] flex-col gap-4">
+      <h2 class="page-heading font-display text-h3 text-ink">How many objects can it handle?</h2>
+      <p class="text-lg text-ink-secondary">
+        On a modest server with {capacity.server.cpus} vCPUs and {capacity.server.ramGb} GB of memory, Collection Manager Lite handles about <strong class="text-ink">{n(capacity.comfortableObjects)} objects</strong> with every staff page and API call under {capacity.fastSeconds} seconds. At <strong class="text-ink">{n(capacity.largeObjects)} objects</strong>, every staff list, count and sort is still under {capacity.fastSeconds} seconds. Photo storage, not the software, is usually the real limit.
+      </p>
+    </div>
+    <div class="capacity-table mt-8 overflow-x-auto rounded-lg border border-line">
+      <table class="w-full min-w-[720px] border-collapse text-left text-md">
+        <caption class="sr-only">Performance by collection size</caption>
+        <thead class="bg-surface-secondary text-ink">
+          <tr>
+            <th scope="col">Objects</th>
+            <th scope="col">Staff app</th>
+            <th scope="col">Public website</th>
+            <th scope="col">Open API</th>
+            <th scope="col">Photo storage (est.)</th>
+          </tr>
+        </thead>
+        <tbody class="text-ink-secondary">
+          {capacity.rows.map((row) => (
+            <tr>
+              <th scope="row" class="font-semibold text-ink">{n(row.objects)}</th>
+              <td>{row.staff}</td>
+              <td>{row.website}</td>
+              <td>{row.api}</td>
+              <td>{row.photos}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-sm text-ink-secondary">Measured {capacity.measured} on synthetic collections of 10,000 to 500,000 objects. Times are on the server; your network adds a little.</p>
+  </section>
+
+  <section class="border-t border-line-soft py-12">
+    <h2 class="page-heading font-display text-h3 text-ink">What you need to run it</h2>
+    <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {needs.map(([title, text]) => (
+        <li class="flex flex-col gap-1 rounded-lg border border-line bg-surface p-5">
+          <h3 class="text-lg font-semibold text-ink">{title}</h3>
+          <p class="text-md text-ink-secondary">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="border-t border-line-soft py-12">
+    <h2 class="page-heading font-display text-h3 text-ink">How it is built</h2>
+    <p class="mt-3 max-w-[760px] text-lg text-ink-secondary">Proven open source parts in one Docker image. Everything the app stores lives in one data folder, so a backup is a copy of that folder.</p>
+    <dl class="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      {stack.map(([term, detail]) => (
+        <div class="flex flex-col gap-1">
+          <dt class="text-md font-semibold text-ink">{term}</dt>
+          <dd class="m-0 text-md text-ink-secondary">{detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="flex flex-col items-start gap-5 border-t border-line-soft pt-12">
+    <h2 class="page-heading font-display text-h3 text-ink">Is it right for your collection?</h2>
+    <p class="max-w-[640px] text-lg text-ink-secondary">Tell us a little about your collection and we will help you decide.</p>
+    <div class="flex flex-wrap gap-3">
+      <Button label="Get in touch" href="/contact/" />
+      <Button label="See the features" href="/features/" variant="secondary" />
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  .capacity-table th, .capacity-table td { padding: 12px 16px; border-top: 1px solid var(--line-soft, rgba(0,0,0,0.08)); vertical-align: top; }
+  .capacity-table thead th { border-top: 0; font-weight: 600; }
+  #capacity { scroll-margin-top: 80px; }
+</style>

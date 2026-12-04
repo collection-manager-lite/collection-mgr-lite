@@ -1,0 +1,146 @@
+---
+/**
+ * The homepage: hero, the four parts of the product, capacity stats, the screenshot carousel,
+ * the phone carousel, why it costs nothing, questions and the closing call to action.
+ * Capacity figures come from src/data/capacity.ts and screenshots from src/data/screens.ts.
+ */
+import type { ComponentProps } from "astro/types";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/site/SiteHeader.astro";
+import SiteFooter from "../components/site/SiteFooter.astro";
+import Hero from "../components/sections/Hero.astro";
+import StatsSection2 from "../components/library/StatsSection2.astro";
+import Feature155 from "../components/library/Feature155.astro";
+import Faq2 from "../components/library/Faq2.astro";
+import CtaPanel from "../components/sections/CtaPanel.astro";
+import ScreenCarousel from "../components/sections/ScreenCarousel.astro";
+import { site } from "../site.config";
+import { siteUrl } from "../lib/url";
+import { capacity, n } from "../data/capacity";
+import { screens, phoneScreens } from "../data/screens";
+// Icons: Lucide (ISC), inlined at build time.
+import iconArchive from "lucide-static/icons/archive.svg?raw";
+import iconImages from "lucide-static/icons/images.svg?raw";
+import iconGlobe from "lucide-static/icons/globe.svg?raw";
+import iconBraces from "lucide-static/icons/braces.svg?raw";
+import iconPiggyBank from "lucide-static/icons/piggy-bank.svg?raw";
+import iconServer from "lucide-static/icons/server.svg?raw";
+import iconLockOpen from "lucide-static/icons/lock-open.svg?raw";
+import iconClipboardList from "lucide-static/icons/clipboard-list.svg?raw";
+
+const hero: ComponentProps<typeof Hero> = {
+  pill: "Free and open source, forever",
+  heading: "Professional collection management, at zero cost",
+  description: "Collection Manager Lite gives small and medium museums, councils, historical societies and private collectors a complete system for their objects, images and public website, without the price tag of a commercial suite.",
+  imageAlt: "An object record in Collection Manager Lite: core details, condition, location and a barcode label",
+  imageSrc: "/screens/object-record.webp",
+};
+
+const pillars: ComponentProps<typeof Feature155> = {
+  tagline: "One app, four jobs",
+  heading: "Everything a small collection needs, in one place",
+  description: "Most organisations piece together a spreadsheet, a photo folder and a website. Collection Manager Lite replaces all three, and keeps them in step.",
+  features: [
+    { icon: iconArchive, title: "Collection management", text: "Object entry, accessioning, cataloguing, locations, loans, stocktake and exits, following a simplified Spectrum 5.1." },
+    { icon: iconImages, title: "Digital asset management", text: "Images, video, PDF documents and stories on every record, with automatic image sizes, rights and visibility." },
+    { icon: iconGlobe, title: "Public website", text: "Publish a fast, searchable website of your Public records with one click. Private details never leave the app." },
+    { icon: iconBraces, title: "Open API and IIIF", text: "A read only REST API and IIIF manifests let researchers and partner sites reuse your Public records." },
+  ],
+  primaryLabel: "See every feature",
+  primaryHref: "/features/",
+  secondaryLabel: "Product info",
+  secondaryHref: "/product/",
+};
+
+const stats: ComponentProps<typeof StatsSection2> = {
+  variant: "card",
+  heading: "Small to run, big enough to grow",
+  description: `Measured on a modest server with ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory. Most small collections will never come close to the limits.`,
+  stats: [
+    { value: `${n(capacity.comfortableObjects)}`, label: "Objects, every page fast", description: `Every staff page and API call answers in under ${capacity.fastSeconds} seconds.` },
+    { value: `${n(capacity.largeObjects)}`, label: "Objects, still quick", description: `Every staff list, count and sort stays under ${capacity.fastSeconds} seconds at this size.` },
+    { value: `${capacity.openObjectMs} ms`, label: "To open a record", description: "Opening one object takes the same time at any collection size." },
+    { value: "$0", label: "Licence fees", description: "No subscription, no per user charges and no paid modules. Ever." },
+  ],
+};
+
+const why: ComponentProps<typeof Feature155> = {
+  surface: "tertiary",
+  tagline: "Why it is free",
+  heading: "For the collections commercial systems leave behind",
+  description: "Large collection management suites are built for national institutions, with licence fees, consultants and trained registrars to match. Collection Manager Lite is for everyone else.",
+  features: [
+    { icon: iconPiggyBank, title: "Zero cost to own", text: "Free to download, use, change and share under the GNU AGPL. Your only cost is a small server or hosting." },
+    { icon: iconClipboardList, title: "Simple by design", text: "Five core Spectrum procedures, plus loans and stocktake, without hundreds of fields. Volunteers learn it in an afternoon." },
+    { icon: iconServer, title: "One container", text: "One Docker image with the database, website builder and automatic HTTPS. Back up by copying one folder." },
+    { icon: iconLockOpen, title: "Your data stays yours", text: "Export everything to CSV and JSON at any time. No lock in, no vendor to outlive." },
+  ],
+  primaryLabel: "Read about the licence",
+  primaryHref: "/licence/",
+  secondaryLabel: "Why we built it",
+  secondaryHref: "/about/",
+};
+
+const faq: ComponentProps<typeof Faq2> = {
+  look: "card",
+  heading: "Questions",
+  description: "Straight answers about cost, hosting and what the app does.",
+  questions: [
+    { question: "Is it really free?", answer: "Yes. Collection Manager Lite is free and open source software under the GNU Affero General Public License v3. There is no paid edition, no subscription and no user limit.", open: true },
+    { question: "What does it cost to run?", answer: `Only your hosting. It runs in one Docker container on a small server; the capacity figures on this site were measured on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory. Photo storage is usually the largest cost, at roughly ${capacity.photoMbPerObject} MB per object.` },
+    { question: "Who is it for?", answer: "Small and medium collections: local and regional museums, council heritage collections, historical societies, galleries, archives, schools and private collectors who need proper records without a commercial suite." },
+    { question: "Does it follow Spectrum?", answer: "It follows a simplified version of Spectrum 5.1: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)." },
+    { question: "Can I use it on a phone or tablet?", answer: "Yes. Every screen is responsive and works on phones, tablets and desktops, in light or dark mode. Stocktake uses the phone camera to scan labels and keeps working offline." },
+    { question: "What stays private?", answer: "Each object, image, attachment and story is Public, Private or Restricted. The website and API only ever read Public records, so valuations, contact details and private notes never leak." },
+  ],
+  ctaLabel: "Ask a question",
+  ctaHref: "/contact/",
+};
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: (faq.questions ?? []).map((q) => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: q.answer } })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: site.product.name,
+    description: site.product.description,
+    ...(siteUrl && { url: siteUrl.toString() }),
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web, Docker",
+    license: "https://www.gnu.org/licenses/agpl-3.0.html",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "AUD" },
+  },
+];
+---
+<Base title={site.seo.title ?? site.product.name} jsonLd={jsonLd}>
+  <SiteHeader />
+  <div data-section="2" style="display: contents">
+    <Hero {...hero} />
+  </div>
+  <span id="features" aria-hidden="true"></span>
+  <Feature155 {...pillars} />
+  <div data-section="4" style="display: contents">
+    <span id="capacity" aria-hidden="true"></span>
+    <StatsSection2 {...stats} />
+  </div>
+  <ScreenCarousel id="screens" tagline="See it in action" heading="Sample screens" description="Real screens from the staff app and the public website it builds. Swipe, scroll or use the arrows." screens={screens} />
+  <ScreenCarousel id="devices" kind="phone" tagline="Responsive design" heading="Works on every device" description="The same app on a desktop, a tablet or a phone. Catalogue at your desk, check a loan in the store room and stocktake a shelf with your phone camera, even without signal." screens={phoneScreens} />
+  <Feature155 {...why} />
+  <div data-section="8" style="display: contents">
+    <span id="faq" aria-hidden="true"></span>
+    <Faq2 {...faq} />
+  </div>
+  <div data-section="9" style="display: contents">
+    <CtaPanel heading="Give your collection the system it deserves" description="Free to use, simple to run, and built for collections like yours. Tell us about yours, or explore what it can do." />
+  </div>
+  <SiteFooter />
+</Base>
+
+<style is:global>
+  body.craft [data-section="2"] .hero-header-82__image--shot { aspect-ratio: 16 / 10; }
+  @media (min-width: 640px) { body.craft [data-section="2"] .hero-header-82__image--shot { aspect-ratio: 16 / 10; } }
+</style>

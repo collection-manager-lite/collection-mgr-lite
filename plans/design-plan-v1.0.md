@@ -209,7 +209,7 @@ Ship one Docker image that runs the SvelteKit server, PostgreSQL and automatic H
 - **Image processing with sharp (libvips):** fast, low memory, handles JPEG, PNG, TIFF, WebP and AVIF. How many images are processed at once is set in Settings, Media sizes (Images made at the same time, 1 at install). Website builds hard link Public image sizes from the media folder instead of copying them, so a published build costs almost no extra disk (sizes are always written to a new file and renamed, never changed in place).
 - **Auth:** Better Auth with its Email OTP plugin: users sign in with a one time code emailed to them, with no passwords to manage. Sessions live in PostgreSQL. No external identity provider required.
 
-**Repository and public site build.** All code lives under the `/app` folder of one repository: `/app/collection-mgr` (the SvelteKit staff app and API) and `/app/website` (the Astro public site), with shared code in `/app/packages` (`db` for the Drizzle schema, migrations, public views and settings registry; a `ui` package for shared Svelte components can be added when both apps need the same component). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service.
+**Repository and public site build.** All code lives under the `/app` folder of one repository: `/app/collection-mgr` (the SvelteKit staff app and API) and `/app/website` (the Astro public site), with shared code in `/app/packages` (`db` for the Drizzle schema, migrations, public views and settings registry; a `ui` package for shared Svelte components can be added when both apps need the same component). Both run on the Node already in the container, and the Astro build runs as a background job with no extra service. A separate product website about the app itself lives in `/app/product-site`; it is hosted on its own and is not part of the container.
 
 **Sign in and email.** Because sign in depends on email, SMTP settings are part of first run setup, not an afterthought.
 
@@ -433,6 +433,7 @@ Every design question raised has been answered; the table records each decision,
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |
 | Stories | Zero to many stories per object, rich text edited in the UI, saved as Markdown, published as HTML when Public. |
 | Website templates and style | Astro templates for objects, groups, stories and pages; branding and layout options written into the Astro config at each build; optional template overrides for developers. |
+| Product website | A separate static Astro site in `/app/product-site` describes Collection Manager Lite itself (features, sample screens, capacity, licence, about, contact). Based on the MIT licensed Smoketest theme. Its contact form posts to one small server function that emails through SMTP settings held in the host's environment variables (Kevin, 4 December 2026). Not part of the Docker image. |
 
 **Assumptions**
 

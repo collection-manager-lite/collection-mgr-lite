@@ -1,0 +1,61 @@
+/**
+ * The product site's settings: product, look, calls to action, where the contact form sends,
+ * analytics, SEO and the details the privacy page names. Checked at build time against
+ * src/config/schema.ts; an invalid value fails with E_CONFIG.
+ * Values in {{DOUBLE_BRACES}} are placeholders to replace before launch.
+ *
+ * Words that change often live in src/data/: capacity figures (capacity.ts), the carousel
+ * screenshots (screens.ts) and the product facts (product.ts).
+ */
+import { loadConfig } from "./config/schema.js";
+
+export const site = loadConfig({
+  product: {
+    name: "Collection Manager Lite",
+    description: "Free, open source collection management for small and medium museums, councils and private collections.",
+    // The site's real address once it is hosted (canonical links, sitemap, social image).
+    url: "https://example.com",
+  },
+
+  // ocean is retuned to the staff app's teal blue (src/styles/presets.css).
+  brand: { preset: "ocean", theme: "system", themeToggle: true, fonts: "geometric" },
+
+  layout: "product",
+
+  cta: {
+    primary: { type: "link", label: "Explore the features", href: "/features/" },
+    secondary: { type: "link", label: "Get in touch", href: "/contact/" },
+  },
+
+  leads: {
+    // The contact form posts to the site's own function (server/contact.ts, served at
+    // /api/contact), which emails each message through the SMTP server named in the host's
+    // environment variables (see README.md). Until those are set it answers "not connected".
+    provider: { id: "smtp", endpoint: "/api/contact" },
+    consent: "notice",
+    consentText: "We only use your details to reply to you.",
+    successPath: "/thanks/",
+    doubleOptIn: false,
+    attribution: "url-only",
+    referrals: { enabled: false },
+    counter: { enabled: false },
+  },
+
+  pricing: { mode: "off" },
+
+  // Cookieless options: plausible, umami, fathom, cloudflare.
+  analytics: { provider: { id: "none" }, respectDoNotTrack: true },
+
+  seo: { title: "Collection Manager Lite: free collection management for small museums", ogImage: "/og-default.png", locale: "en-AU" },
+
+  // The site is built on the MIT licensed Smoketest theme by ShipThemes; the footer credits it.
+  credit: true,
+
+  legal: {
+    companyName: "Kevin Read and contributors",
+    contactEmail: "hello@example.com",
+    country: "Australia",
+    effectiveDate: "2026-12-04",
+    hosting: "other",
+  },
+});

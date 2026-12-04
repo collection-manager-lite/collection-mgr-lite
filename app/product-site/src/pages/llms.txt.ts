@@ -1,0 +1,24 @@
+/** /llms.txt: a plain summary for language models (llmstxt.org). */
+import type { APIRoute } from "astro";
+import { absolute as url } from "../lib/url";
+import { site } from "../site.config";
+import { capacity, n } from "../data/capacity";
+
+export const GET: APIRoute = () => {
+  const body = `# ${site.product.name}
+
+> ${site.product.description}
+
+Free and open source (GNU AGPL v3). Collection management following a simplified Spectrum 5.1, digital asset management, a static public website and a read only open API with IIIF. One Docker container. About ${n(capacity.comfortableObjects)} objects with every page under ${capacity.fastSeconds} s on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB (measured ${capacity.measured}).
+
+## Pages
+
+- [Home](${url("/")})
+- [Features](${url("/features/")})
+- [Product info](${url("/product/")})
+- [Licence](${url("/licence/")})
+- [About](${url("/about/")})
+- [Contact](${url("/contact/")})
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+};

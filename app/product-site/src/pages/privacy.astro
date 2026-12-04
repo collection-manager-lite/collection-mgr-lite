@@ -1,0 +1,26 @@
+---
+/** Privacy: what this website collects (only contact form messages) and what it does not. */
+import Page from "../layouts/Page.astro";
+import { site } from "../site.config";
+---
+<Page title="Privacy: Collection Manager Lite" description="What this website collects and what it does not.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Privacy</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Privacy on this website</h1>
+    <p class="text-lg text-ink-secondary">Last updated {site.legal.effectiveDate}.</p>
+  </header>
+  <article class="legal-prose max-w-[760px] border-t border-line-soft pt-12">
+    <h2>The short version</h2>
+    <p>This website has no tracking, no advertising and no analytics cookies. The only personal information it receives is what you choose to send through the contact form.</p>
+    <h2>The contact form</h2>
+    <p>When you send a message, your name, email address, message and any optional details (organisation and collection size) are emailed to the project team so we can reply. We use them only to answer you and do not add you to any mailing list. Messages are kept in our email for as long as they are useful and deleted on request.</p>
+    <h2>Stored in your browser</h2>
+    <p>If you use the light and dark switch, your choice is saved in your browser so the site remembers it. Nothing else is stored.</p>
+    <h2>Hosting</h2>
+    <p>Like any website, our hosting provider may keep short term server logs (such as IP addresses) to keep the site secure and running.</p>
+    <h2>The Collection Manager Lite app</h2>
+    <p>This page is about this website only. Each organisation that runs Collection Manager Lite hosts its own copy and controls its own data; nothing from your installation is sent to us.</p>
+    <h2>Questions</h2>
+    <p>Use the <a href="/contact/">contact form</a> to ask about your information or to have it deleted.</p>
+  </article>
+</Page>

@@ -26,7 +26,8 @@ AGPL-3.0-only, © 2026 Kevin Read and contributors. The full text is in [LICENSE
 
 ```
 /app/collection-mgr   SvelteKit staff app and API
-/app/website          Astro public site
+/app/website          Astro public site (per museum, built from Public records)
+/app/product-site     Astro product website about Collection Manager Lite itself (hosted separately)
 /app/packages         Shared code (db: Drizzle schema, migrations, public views and settings defaults)
 /plans                Design plan and data model (Markdown)
 /design               Mockups (PNG, static HTML, source)

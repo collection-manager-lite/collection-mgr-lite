@@ -1,0 +1,29 @@
+---
+/** Contact: the form, sent to the site's own contact function (server/contact.ts) and on by SMTP. */
+import Page from "../layouts/Page.astro";
+import LeadForm from "../components/cta/LeadForm.astro";
+import type { Question } from "../config/schema";
+
+const questions: Question[] = [
+  { id: "organisation", label: "Organisation", type: "text", required: false, placeholder: "For example, Riverbend Historical Society" },
+  { id: "collection_size", label: "Collection size", type: "select", required: false, placeholder: "Choose one (optional)", options: ["Under 1,000 objects", "1,000 to 10,000 objects", "10,000 to 100,000 objects", "Over 100,000 objects", "Not sure yet"] },
+];
+---
+<Page title="Contact: Collection Manager Lite" description="Questions about Collection Manager Lite, ideas, or want to help? Send us a message.">
+  <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+    <header class="flex flex-col gap-5">
+      <p class="page-tagline">Contact</p>
+      <h1 class="page-heading font-display text-h1 text-ink">Talk to us</h1>
+      <p class="text-xl text-ink-secondary">Thinking about Collection Manager Lite for your collection, have a question, or want to contribute? Send a message and we will reply by email.</p>
+      <ul class="mt-4 flex flex-col gap-4 text-md text-ink-secondary">
+        <li><strong class="text-ink">Choosing a system?</strong> Tell us roughly how many objects you hold and what you use today.</li>
+        <li><strong class="text-ink">Found a problem?</strong> Say what you were doing and what you expected to happen.</li>
+        <li><strong class="text-ink">Want to help?</strong> Developers, designers, writers and testers are all welcome.</li>
+      </ul>
+      <p class="text-sm text-ink-secondary">We are based in Sydney, Australia (AEST/AEDT).</p>
+    </header>
+    <div class="rounded-xl border border-line bg-surface p-6 sm:p-8">
+      <LeadForm id="contact-form" kind="contact" submitLabel="Send message" placeholder="you@example.org" questions={questions} />
+    </div>
+  </div>
+</Page>

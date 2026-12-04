@@ -1,0 +1,20 @@
+---
+/** Where the contact form lands after a message is sent (leads.successPath). */
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import { site } from "../site.config";
+---
+<Base title={`Message sent: ${site.product.name}`} noindex>
+  <main class="grid min-h-dvh place-items-center px-4 py-16">
+    <div class="flex w-full max-w-[560px] flex-col items-center gap-6 rounded-xl border border-line bg-surface px-6 py-12 text-center shadow-[0_30px_60px_-30px_var(--color-black-alpha-30)] sm:px-12">
+      <span class="grid size-14 place-items-center rounded-lg bg-accent-soft text-ink-accent" aria-hidden="true">
+        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
+      <div class="flex flex-col gap-3">
+        <h1 class="font-display text-h3 font-medium tracking-[-0.03em] text-balance text-ink">Thanks, your message is on its way</h1>
+        <p class="text-lg text-ink-secondary text-pretty">We read every message and will reply to the email address you gave.</p>
+      </div>
+      <Button label={`Back to ${site.product.name}`} href="/" variant="secondary" />
+    </div>
+  </main>
+</Base>
