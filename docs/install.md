@@ -67,6 +67,21 @@ git pull
 docker compose up -d --build
 ```
 
+### Using the published image instead of building
+
+Each release is also published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`, so you can skip the build. In `docker-compose.yml`, set the image and remove the `build: .` line:
+
+```
+    image: ghcr.io/kevinjread/collection-mgr-lite:1.2.3
+```
+
+Use a version number such as `1.2.3` rather than `latest`, so upgrades happen only when you choose. To upgrade, change the number and run:
+
+```
+docker compose pull
+docker compose up -d
+```
+
 On start the app backs up the database to `data/backups`, then updates the database. It refuses to start an older version against data from a newer one.
 
 ## Locked out?

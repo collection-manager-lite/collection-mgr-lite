@@ -94,3 +94,36 @@ docker run -p 8080:80 -v ./data:/data collection-mgr-lite
 ```
 
 See `docker/entrypoint.sh` for start up (database, migrations, setup code) and `docker/Caddyfile` for HTTPS and routing.
+
+## Releases
+
+Pushing a version tag on a commit that is on `main` builds the Docker image and publishes it to GitHub Container Registry as `ghcr.io/kevinjread/collection-mgr-lite`. The workflow is `.github/workflows/release.yml`.
+
+To cut a release:
+
+1. Make sure `main` is green in CI and you are on the commit you want to release:
+
+   ```
+   git checkout main
+   git pull
+   ```
+
+2. Tag it and push the tag:
+
+   ```
+   git tag -a v1.2.3 -m "Collection Manager Lite 1.2.3"
+   git push origin v1.2.3
+   ```
+
+3. Watch the **Release image** run under the repository's Actions tab. It checks the tag is on `main`, builds and health checks the image, then publishes it for amd64 and arm64 (arm64 is built under emulation, so it takes a while).
+
+What gets published:
+
+| Tag pushed | Image tags |
+| --- | --- |
+| `v1.2.3` | `1.2.3`, `1.2` and `latest` |
+| `v1.3.0-rc.1` (pre-release) | `1.3.0-rc.1` only |
+
+The version without the `v` is passed to the build as `APP_VERSION`, which Settings, About shows. A tag on a commit that is not on `main` fails the run and publishes nothing. To redo a failed release, fix the problem on `main`, then delete and recreate the tag on the new commit (`git tag -d v1.2.3`, `git push origin :refs/tags/v1.2.3`, then tag again).
+
+Packages from a private repository are private. Before others can pull the image without signing in, an owner sets the package to public under the repository's **Packages**, `collection-mgr-lite`, **Package settings**, **Change visibility**.
