@@ -139,3 +139,54 @@ export function clampHappenedAt(deviceTime: string | Date | null | undefined, st
 	if (t < startedAt) return startedAt;
 	return t;
 }
+
+// ---------------------------------------------------------------------------
+// Phones working offline
+// ---------------------------------------------------------------------------
+
+/**
+ * How far the phone's clock is from the server's, in milliseconds (positive: the phone is ahead).
+ * Uses the middle of the request, so the time the answer took to travel mostly cancels out.
+ */
+export function clockOffsetMs(sentAt: number, receivedAt: number, serverTime: string | number | Date): number | null {
+	const server = new Date(serverTime).getTime();
+	if (!Number.isFinite(server) || !Number.isFinite(sentAt) || !Number.isFinite(receivedAt) || receivedAt < sentAt) return null;
+	return Math.round((sentAt + receivedAt) / 2 - server);
+}
+
+/** The phone's time corrected by its known clock offset, as an ISO string. */
+export function correctedNow(offsetMs: number | null | undefined, now = Date.now()): string {
+	return new Date(now - (offsetMs ?? 0)).toISOString();
+}
+
+/** True when the clock offset is more than the warning limit (minutes; 0 turns the warning off). */
+export function clockIsOff(offsetMs: number | null | undefined, warnMinutes: number): boolean {
+	return warnMinutes > 0 && offsetMs != null && Math.abs(offsetMs) > warnMinutes * 60_000;
+}
+
+/** True when the oldest waiting scan is older than the warning limit (hours; 0 turns it off). */
+export function waitedTooLong(oldestWaitingAt: string | null | undefined, warnHours: number, now = Date.now()): boolean {
+	if (!oldestWaitingAt || warnHours <= 0) return false;
+	const t = new Date(oldestWaitingAt).getTime();
+	return Number.isFinite(t) && now - t > warnHours * 3_600_000;
+}
+
+export interface KeptStocktake {
+	id: number;
+	status: StocktakeStatus;
+	/** When the phone last heard from the server about it. */
+	fetchedAt: string;
+	/** Scans for it that have not been sent. */
+	waiting: number;
+}
+
+/**
+ * Stocktakes a phone can forget: closed for longer than keepDays (judged by when the phone last
+ * heard about them), with no scans still waiting. 0 keeps everything.
+ */
+export function stocktakesToForget(kept: KeptStocktake[], keepDays: number, now = Date.now()): number[] {
+	if (keepDays <= 0) return [];
+	return kept
+		.filter((k) => k.status !== 'open' && k.waiting === 0 && now - new Date(k.fetchedAt).getTime() > keepDays * 86_400_000)
+		.map((k) => k.id);
+}

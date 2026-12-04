@@ -924,9 +924,39 @@ export const stocktakeEvent = pgTable(
 		/** When it happened on the device (never later than when it arrived). */
 		happenedAt: timestamp('happened_at', { withTimezone: true }).notNull(),
 		receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
-		/** applied, ignored (older than the latest action), unknown (no object matched) or late (after it finished). */
+		/** applied, ignored (older than the latest action), unknown (no object matched) or late (arrived after it finished or was cancelled). */
 		outcome: text('outcome').notNull(),
 		device: text('device')
 	},
 	(t) => [index('stocktake_event_stocktake_idx').on(t.stocktakeId, t.id), index('stocktake_event_object_idx').on(t.objectId)]
+);
+
+/**
+ * Each phone (and person) working on a stocktake, as it last checked in: how many scans it still
+ * holds, the oldest of them, and how far its clock is from the server's. Lets the stocktake page
+ * warn before Finish while phones still hold scans. One row per stocktake, device and person,
+ * updated in place.
+ */
+export const stocktakeDevice = pgTable(
+	'stocktake_device',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		stocktakeId: integer('stocktake_id')
+			.notNull()
+			.references(() => stocktake.id),
+		/** A random code the phone makes once and keeps. */
+		deviceId: text('device_id').notNull(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		/** Scans still on the phone after its last check in. */
+		waiting: integer('waiting').notNull().default(0),
+		oldestWaitingAt: timestamp('oldest_waiting_at', { withTimezone: true }),
+		/** Phone clock minus server clock, in milliseconds. */
+		clockOffsetMs: integer('clock_offset_ms'),
+		userAgent: text('user_agent'),
+		firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
+		lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('stocktake_device_uq').on(t.stocktakeId, t.deviceId, t.userId)]
 );

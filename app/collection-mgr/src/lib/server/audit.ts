@@ -26,8 +26,8 @@ export async function audit(entry: {
 	action: string;
 	changes?: Changes | null;
 	note?: string | null;
-}) {
-	await db()
+}, exec: Pick<ReturnType<typeof db>, 'insert'> = db()) {
+	await exec
 		.insert(schema.auditLog)
 		.values({
 			userId: entry.userId,

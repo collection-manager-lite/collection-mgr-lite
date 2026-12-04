@@ -16,7 +16,8 @@
     "check:help": "node scripts/check-help.ts",
     "test": "vitest run",
     "mail:dev": "node scripts/dev-mail-server.ts",
-    "seed": "node scripts/seed.ts"
+    "seed": "node scripts/seed.ts",
+    "e2e:offline": "E2E=1 vitest run tests/stocktake-offline.e2e.test.ts"
   },
   "dependencies": {
     "@cml/db": "*",

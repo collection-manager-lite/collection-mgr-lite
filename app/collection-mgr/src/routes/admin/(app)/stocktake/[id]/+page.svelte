@@ -21,7 +21,8 @@
 	import { formatDateTime } from '#lib/format.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
-	import { METHOD_LABELS, progressPercent } from '#lib/stocktake.ts';
+	import { clockIsOff, METHOD_LABELS, progressPercent, waitedTooLong } from '#lib/stocktake.ts';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import Check from '@lucide/svelte/icons/check';
 	import Download from '@lucide/svelte/icons/download';
 	import Printer from '@lucide/svelte/icons/printer';
@@ -37,7 +38,7 @@
 	const when = (v: Date | string | null) => (v ? formatDateTime(v, data.display.dateFormat, data.display.timeZone) : '');
 
 	type Row = (typeof data.items)[number];
-	type Tab = 'pending' | 'found' | 'misplaced' | 'unknown' | 'all';
+	type Tab = 'pending' | 'found' | 'misplaced' | 'unknown' | 'late' | 'all';
 	let tab = $state<Tab>(
 		data.stocktake.status === 'open'
 			? 'pending'
@@ -68,6 +69,12 @@
 	let busy = $state(false);
 	let finishOpen = $state(false);
 	let cancelOpen = $state(false);
+	// Phones still holding scans: Finish warns about them, because scans sent afterwards are not counted.
+	const holding = $derived(data.devices.filter((d) => d.waiting > 0));
+	const ago = (v: Date | string) => {
+		const mins = Math.round((Date.now() - new Date(v).getTime()) / 60000);
+		return mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : mins < 48 * 60 ? `${Math.round(mins / 60)} h ago` : when(v);
+	};
 
 	// Everyone's progress: refresh while the stocktake is in progress and the page is visible.
 	onMount(() => {
@@ -184,7 +191,7 @@
 		{#if open}<Button href="/admin/stocktake/{s.id}/scan"><ScanLine /> Scan with phone</Button>{/if}
 		<Button variant="outline" href="/admin/stocktake/{s.id}/export" data-sveltekit-reload><Download /> CSV</Button>
 		<Button variant="outline" href="/admin/stocktake/{s.id}/print"><Printer /> Print or PDF</Button>
-		{#if open}<Button variant="outline" onclick={() => (finishOpen = true)}>Finish stocktake</Button>{/if}
+		{#if open}<Button variant="outline" onclick={() => invalidateAll().finally(() => (finishOpen = true))}>Finish stocktake</Button>{/if}
 	{/snippet}
 </PageHeader>
 
@@ -246,10 +253,11 @@
 					<Tabs.Trigger value="found">Found ({t.inPlace})</Tabs.Trigger>
 					<Tabs.Trigger value="misplaced">Misplaced ({t.misplaced})</Tabs.Trigger>
 					<Tabs.Trigger value="unknown">Unknown codes ({t.unknown})</Tabs.Trigger>
+					{#if data.late.length}<Tabs.Trigger value="late">Arrived late ({data.late.length})</Tabs.Trigger>{/if}
 					<Tabs.Trigger value="all">All ({listed.length})</Tabs.Trigger>
 				</Tabs.List>
 			</Tabs.Root>
-			{#if open && tab !== 'unknown'}
+			{#if open && tab !== 'unknown' && tab !== 'late'}
 				<div class="mb-2 flex items-center gap-2">
 					<Label for="foundIn" class="text-sm whitespace-nowrap text-muted-foreground">Found in</Label>
 					<NativeSelect id="foundIn" bind:value={foundIn} class="max-w-60">
@@ -259,7 +267,7 @@
 			{/if}
 		</div>
 
-		{#if sel.count > 0 && selectable && tab !== 'unknown'}
+		{#if sel.count > 0 && selectable && tab !== 'unknown' && tab !== 'late'}
 			<div class="flex flex-wrap items-center gap-2 border-b bg-accent/50 px-4 py-2.5 text-sm">
 				<span class="font-medium">{sel.count} selected</span>
 				{#if open}
@@ -292,7 +300,37 @@
 			</div>
 		{/if}
 
-		{#if tab === 'unknown'}
+		{#if tab === 'late'}
+			<ul class="divide-y text-sm">
+				{#each data.late as l (l.id)}
+					<li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+						<div class="min-w-0 flex-1">
+							{#if l.objectNumber}
+								<a href="/admin/objects/{l.objectNumber}" class="font-medium hover:underline">{l.title}</a>
+								<span class="font-mono text-xs text-muted-foreground">{l.objectNumber}</span>
+							{:else}
+								<span class="font-mono font-medium">{l.code}</span> <span class="text-muted-foreground">(no object has this code)</span>
+							{/if}
+							<p class="text-xs text-muted-foreground">
+								{l.action === 'not_found' ? 'Tick taken off' : 'Found'}{l.locationName ? ` in ${l.locationName}` : ''}, {when(l.happenedAt)}{l.name ? ` by ${l.name}` : ''}; arrived {when(l.receivedAt)}
+							</p>
+						</div>
+						{#if l.missingHere && l.objectId && l.action === 'found'}
+							<form method="POST" action="?/markFound" use:enhance={withToast({ setBusy: (b) => (busy = b) })}>
+								<input type="hidden" name="objectId" value={l.objectId} />
+								{#if l.locationId}<input type="hidden" name="locationId" value={l.locationId} />{/if}
+								<Button type="submit" size="sm" variant="outline" disabled={busy}><Check /> Mark as found{l.locationName ? ` in ${l.locationName}` : ''}</Button>
+							</form>
+						{:else if l.missingHere === false && l.objectId && l.action === 'found'}
+							<Badge variant="secondary">Not Missing</Badge>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			<p class="border-t px-4 py-3 text-xs text-muted-foreground">
+				These scans reached the server after the stocktake {finished ? 'finished' : 'was cancelled'}, usually from a phone that was offline, so they are not in the totals. If an object marked Missing was really there, press Mark as found to clear its Missing badge and move it to where it was scanned.
+			</p>
+		{:else if tab === 'unknown'}
 			{#if data.unknown.length}
 				<ul class="divide-y text-sm">
 					{#each data.unknown as u (u.code)}
@@ -330,6 +368,30 @@
 	</section>
 
 	<aside class="grid gap-6 lg:grid-cols-2 2xl:grid-cols-1">
+		{#if data.devices.length}
+			<section class="rounded-xl border bg-card shadow-xs">
+				<h2 class="border-b p-4 text-lg font-semibold">Phones</h2>
+				<ul class="divide-y text-sm">
+					{#each data.devices as d (d.deviceId + d.name)}
+						<li class="flex items-start gap-3 px-4 py-2.5">
+							<Smartphone class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+							<div class="min-w-0 flex-1">
+								<p class="flex flex-wrap justify-between gap-x-2"><span class="font-medium">{d.name}</span><span class="text-muted-foreground">{d.phone}</span></p>
+								<p class="text-xs text-muted-foreground">
+									Last seen {ago(d.lastSeenAt)}{#if clockIsOff(d.clockOffsetMs, data.clockWarnMinutes)}; clock {Math.round(Math.abs(d.clockOffsetMs ?? 0) / 60000)} min {(d.clockOffsetMs ?? 0) > 0 ? 'fast' : 'slow'}{/if}
+								</p>
+							</div>
+							{#if d.waiting}
+								<Badge variant={waitedTooLong(d.oldestWaitingAt ? new Date(d.oldestWaitingAt).toISOString() : null, data.waitingWarnHours) ? 'destructive' : 'warning'}>{d.waiting} waiting</Badge>
+							{:else}
+								<Badge variant="success">All sent</Badge>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+				<p class="border-t px-4 py-2.5 text-xs text-muted-foreground">Each phone checks in when it saves scans. Waiting scans are still on the phone, usually because it is offline.</p>
+			</section>
+		{/if}
 		{#if s.status !== 'cancelled'}
 			<section class="rounded-xl border bg-card p-4 shadow-xs">
 				<h2 class="mb-3 text-lg font-semibold">Details</h2>
@@ -369,6 +431,20 @@
 			<Dialog.Title>Finish stocktake {s.stocktakeNumber}?</Dialog.Title>
 			<Dialog.Description>Check that everyone has finished and their phones have sent their scans. After this the stocktake is read only, apart from reviewing misplaced objects.</Dialog.Description>
 		</Dialog.Header>
+		{#if holding.length}
+			<Alert variant="warning">
+				<TriangleAlert />
+				<div class="grid gap-1">
+					<p class="font-medium">{holding.length === 1 ? 'A phone still holds' : `${holding.length} phones still hold`} scans that have not been sent:</p>
+					<ul class="list-disc pl-5">
+						{#each holding as d (d.deviceId + d.name)}
+							<li>{d.name}'s {d.phone}: {d.waiting} waiting, last seen {ago(d.lastSeenAt)}</li>
+						{/each}
+					</ul>
+					<p>Ask them to connect and open the scan page first. Scans that arrive after you finish are not counted; they are listed under Arrived late.</p>
+				</div>
+			</Alert>
+		{/if}
 		<ul class="grid gap-1.5 text-sm">
 			<li><span class="font-semibold tabular-nums">{t.found} of {t.expected}</span> objects on the list found</li>
 			<li>
@@ -379,7 +455,7 @@
 		</ul>
 		<form method="POST" action="?/finish" use:enhance={withToast({ setBusy: (b) => (busy = b), onSuccess: () => (finishOpen = false) })} class="flex justify-end gap-2">
 			<Button variant="outline" type="button" onclick={() => (finishOpen = false)}>Not yet</Button>
-			<Button type="submit" disabled={busy}>Finish stocktake</Button>
+			<Button type="submit" disabled={busy}>{holding.length ? 'Finish anyway' : 'Finish stocktake'}</Button>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

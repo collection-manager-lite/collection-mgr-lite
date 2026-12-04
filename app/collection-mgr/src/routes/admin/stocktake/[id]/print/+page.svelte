@@ -115,6 +115,23 @@
 			</section>
 		{/if}
 
+		{#if data.late.length}
+			<section class="mt-6">
+				<h3 class="mb-1 text-sm font-semibold">Arrived late, not counted ({data.late.length})</h3>
+				<table class="w-full border-collapse text-left">
+					<tbody>
+						{#each data.late as l (l.id)}
+							<tr class="border-b border-black/10">
+								<td class="py-1 pr-2 font-mono">{l.objectNumber ?? l.code}</td>
+								<td class="py-1 pr-2">{l.title ?? ''}</td>
+								<td class="py-1">{l.action === 'not_found' ? 'Tick taken off' : 'Found'}{l.locationName ? ` in ${l.locationName}` : ''}, {when(l.happenedAt)}{l.name ? ` by ${l.name}` : ''}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</section>
+		{/if}
+
 		<p class="mt-8 border-t border-black/20 pt-2 text-[10px] text-black/50">Printed {when(new Date())} from {appPage.data.brand?.appName || 'Collection Mgr - Lite'}.</p>
 	</main>
 </div>

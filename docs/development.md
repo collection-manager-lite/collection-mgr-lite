@@ -39,7 +39,20 @@ npm run check:help -w collection-mgr   # help topics
 npm run build            # runs the help check first
 ```
 
-CI runs all of these, applies migrations to a fresh database, confirms the app role cannot delete collection data, and builds and starts the Docker image.
+CI runs all of these, applies migrations to a fresh database, confirms the app role cannot delete collection data, runs the database tests, and builds and starts the Docker image.
+
+Two more test sets need extra things, so a plain `npm test` skips them:
+
+```
+# Database tests (stocktake sync: resends, shared phones, check ins, late scans, Finish racing a sync).
+# Needs a migrated database; adds test rows tagged with a random code.
+TEST_DATABASE_URL=postgres://cml_app@localhost/collection?host=/var/run/postgresql npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts
+
+# Browser test of the stocktake scan page offline (Chromium through Playwright, which is not an app
+# dependency: install it with npx playwright install chromium). Starts the built app on port 4173
+# with sign in codes printed to its log, so run a build first and have .env loaded.
+npm run build -w collection-mgr && npm run e2e:offline -w collection-mgr
+```
 
 ## Database changes
 

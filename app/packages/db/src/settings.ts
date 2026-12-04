@@ -247,6 +247,12 @@ export interface StocktakeSettings {
 	/** Beep and vibrate on the phone scan page after each scan. */
 	beep: boolean;
 	vibrate: boolean;
+	/** Phones delete their copy of a stocktake (list and sent scans) this many days after it closes. */
+	phoneKeepDays: number;
+	/** The scan page warns when scans have waited on the phone longer than this many hours. */
+	waitingWarnHours: number;
+	/** The scan page warns when the phone's clock differs from the server's by more than this many minutes. */
+	clockWarnMinutes: number;
 }
 
 export interface SystemSettings {
@@ -423,7 +429,10 @@ export const settingDefaults: SettingsMap = {
 		updateCondition: true,
 		refreshSeconds: 15,
 		beep: true,
-		vibrate: true
+		vibrate: true,
+		phoneKeepDays: 30,
+		waitingWarnHours: 24,
+		clockWarnMinutes: 2
 	}
 };
 

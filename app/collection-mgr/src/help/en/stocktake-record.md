@@ -1,6 +1,6 @@
 ---
 title: A stocktake's page
-summary: Progress, the list of objects to find, ticking objects off, finishing, and reviewing misplaced objects.
+summary: Progress, the list of objects to find, ticking objects off, phones, finishing, scans that arrive late, and reviewing misplaced objects.
 section: Everyday tasks
 order: 8.1
 spectrum: Inventory
@@ -16,7 +16,7 @@ Each stocktake has one page that shows its progress while it is in progress and 
 
 ## The list
 
-Use the tabs to see **To find**, **Found**, **Misplaced**, **Unknown codes** or **All**. Each column can be sorted and filtered like any [table](help:working-with-tables).
+Use the tabs to see **To find**, **Found**, **Misplaced**, **Unknown codes**, **Arrived late** (only when there are some) or **All**. Each column can be sorted and filtered like any [table](help:working-with-tables).
 
 While the stocktake is in progress:
 
@@ -25,6 +25,18 @@ While the stocktake is in progress:
 - choose **Found in** first to record which shelf or box you are checking; it starts as the stocktake's own location
 
 An object marked **Not on list** was not recorded in this location when the stocktake started, but someone found it here.
+
+## Phones
+
+**Phones** lists each phone that has worked on the stocktake, who used it, when it last checked in and whether it still holds scans that have not been sent (**waiting**). A phone holding scans is usually offline: ask the person to connect and open the scan page. It turns red when its scans have waited longer than the limit in [Settings, Stocktake](help:settings-stocktake), and it notes a phone whose clock is out.
+
+## Finishing
+
+Press **Finish stocktake** when everyone is done. The dialog shows the totals and, if any phone still holds waiting scans, lists them, because scans that arrive after you finish are not counted. You can wait, or press **Finish anyway**.
+
+## Scans that arrive late
+
+A scan that reaches the server after the stocktake finished or was cancelled, usually from a phone that was offline, is kept but not counted. The **Arrived late** tab lists these with who made them, where and when. If an object marked Missing by this stocktake was really there, press **Mark as found** beside it: this clears its Missing badge and moves it to where it was scanned, with a note in its history. Late scans are also in the CSV and the printed report.
 
 ## Misplaced objects
 
@@ -39,7 +51,7 @@ You can review misplaced objects during the stocktake or after it finishes.
 
 ## Exports
 
-**CSV** downloads every object with its result, locations, who found it, condition and note, then the unknown codes. **Print or PDF** opens the [printable report](help:stocktake-report).
+**CSV** downloads every object with its result, locations, who found it, condition and note, then the unknown codes, then any scans that arrived late. **Print or PDF** opens the [printable report](help:stocktake-report).
 
 ## Details and history
 

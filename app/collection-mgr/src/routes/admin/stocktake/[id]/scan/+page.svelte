@@ -10,8 +10,41 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import type { CompactItem } from '#lib/server/stocktake.ts';
-	import { isMisplaced, matchCode, parseScanCode, progressPercent, type StocktakeAction, type StocktakeMethod, type StocktakeStatus } from '#lib/stocktake.ts';
-	import { eventsFor, loadSnapshot, newClientId, putEvent, saveSnapshot, storageWorks, type QueuedEvent } from '#lib/stocktake-offline.ts';
+	import {
+		clockIsOff,
+		clockOffsetMs as offsetFrom,
+		correctedNow,
+		isMisplaced,
+		matchCode,
+		parseScanCode,
+		progressPercent,
+		stocktakesToForget,
+		waitedTooLong,
+		type StocktakeAction,
+		type StocktakeMethod,
+		type StocktakeStatus
+	} from '#lib/stocktake.ts';
+	import {
+		deviceId,
+		eventsFor,
+		fetchJson,
+		forgetStocktake,
+		getMeta,
+		keepStorage,
+		keptStocktakes,
+		loadSnapshot,
+		newClientId,
+		putEvent,
+		putItems,
+		saveSnapshot,
+		saveSnapshotMeta,
+		sendableBy,
+		sendWaiting,
+		setMeta,
+		storageWorks,
+		type QueuedEvent,
+		type Reach
+	} from '#lib/stocktake-offline.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Camera from '@lucide/svelte/icons/camera';
 	import CameraOff from '@lucide/svelte/icons/camera-off';
@@ -28,9 +61,11 @@
 		parents: [number, number | null][];
 		items: CompactItem[];
 		conditions: { id: number; label: string }[];
-		settings: { partsWithWhole: boolean; refreshSeconds: number; beep: boolean; vibrate: boolean };
+		settings: { partsWithWhole: boolean; refreshSeconds: number; beep: boolean; vibrate: boolean; phoneKeepDays?: number; waitingWarnHours?: number; clockWarnMinutes?: number };
+		me?: { id: string; name: string };
 		cursor: number;
 		fetchedAt: string;
+		serverTime?: string;
 	}
 	type LastKind = 'found' | 'misplaced' | 'already' | 'unknown' | 'checking' | 'late' | 'undone' | 'notOnList';
 	interface Last {
@@ -47,12 +82,17 @@
 
 	let snap = $state<Snapshot | null>(null);
 	let events = $state<QueuedEvent[]>([]);
-	let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+	// Whether the server can be used: ok, offline (no connection), signin (signed out) or problem (the server refused).
+	let reach = $state<Reach>({ kind: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'ok' });
+	const online = $derived(reach.kind !== 'offline');
+	const needSignIn = $derived(reach.kind === 'signin');
 	let syncing = $state(false);
 	let lastSyncAt = $state<Date | null>(null);
-	let needSignIn = $state(false);
 	let loadError = $state<string | null>(null);
 	let storageOk = $state(true);
+	let storageKept = $state(true);
+	let device: string | null = null;
+	let clockOffset = $state<number | null>(null);
 	let locationId = $state<string>('');
 	let last = $state<Last | null>(null);
 	let conditionId = $state('');
@@ -84,7 +124,15 @@
 				return !q || i.n.toLowerCase().includes(q) || (i.a ?? '').toLowerCase().includes(q) || i.t.toLowerCase().includes(q);
 			})
 	);
-	const waiting = $derived(events.filter((e) => !e.sent).length);
+	const me = $derived(snap?.me ?? null);
+	const mine = $derived(events.filter((e) => sendableBy(e, me?.id)));
+	const waiting = $derived(mine.length);
+	const oldestWaiting = $derived(mine.length ? mine.reduce((a, e) => (e.happenedAt < a ? e.happenedAt : a), mine[0].happenedAt) : null);
+	// Scans another person made on this phone: they wait for that person to sign in here.
+	const othersWaiting = $derived(events.filter((e) => !e.sent && !sendableBy(e, me?.id)));
+	const othersNames = $derived([...new Set(othersWaiting.map((e) => e.userName || 'someone else'))].join(', '));
+	const waitedLong = $derived(waitedTooLong(oldestWaiting, snap?.settings.waitingWarnHours ?? 24));
+	const clockOff = $derived(clockIsOff(clockOffset, snap?.settings.clockWarnMinutes ?? 2));
 	const status = $derived(snap?.stocktake.status ?? 'open');
 	const closed = $derived(status !== 'open');
 	const locId = $derived(Number(locationId) || snap?.stocktake.locationId || null);
@@ -93,63 +141,80 @@
 	// Loading and syncing
 	// ---------------------------------------------------------------------
 
-	async function getJson(url: string, init?: RequestInit) {
-		const res = await fetch(url, { ...init, headers: { accept: 'application/json', ...(init?.body ? { 'content-type': 'application/json' } : {}) } });
-		if (res.status === 401 || res.redirected || !(res.headers.get('content-type') ?? '').includes('json')) {
-			needSignIn = true;
-			throw new Error('signin');
-		}
-		if (!res.ok) throw new Error(`HTTP ${res.status}`);
-		needSignIn = false;
-		return res.json();
+	function noteClock(sentAt: number, receivedAt: number, serverTime: string | undefined) {
+		if (!serverTime) return;
+		const off = offsetFrom(sentAt, receivedAt, serverTime);
+		if (off == null) return;
+		clockOffset = off;
+		if (storageOk) void setMeta('clockOffsetMs', off).catch(() => {});
 	}
 
 	async function fetchSnapshot() {
-		const fresh = (await getJson(`/admin/stocktake/${id}/data`)) as Snapshot;
+		const r = await fetchJson<Snapshot>(`/admin/stocktake/${id}/data`);
+		if (r.reach.kind !== 'ok' || !r.data) {
+			reach = r.reach;
+			return false;
+		}
+		const fresh = r.data;
+		noteClock(r.sentAt, r.receivedAt, fresh.serverTime);
+		delete fresh.serverTime;
 		snap = fresh;
-		if (storageOk) await saveSnapshot($state.snapshot(fresh)).catch(() => {});
+		if (storageOk) {
+			await saveSnapshot($state.snapshot(fresh)).catch(() => {});
+			// The service worker sends waiting scans in the background as this person.
+			if (fresh.me) await setMeta('currentUser', fresh.me).catch(() => {});
+		}
 		if (!locationId || !fresh.locations.some((l) => String(l.id) === locationId)) locationId = String(fresh.stocktake.locationId);
+		reach = { kind: 'ok' };
+		return true;
 	}
 
 	async function sync() {
 		if (syncing || !snap) return;
 		syncing = true;
 		try {
-			const pending = events.filter((e) => !e.sent).sort((a, b) => a.happenedAt.localeCompare(b.happenedAt));
-			for (let i = 0; i < pending.length; i += 100) {
-				const batch = pending.slice(i, i + 100);
-				const body = JSON.stringify({
-					events: batch.map((e) => ({
-						clientId: e.clientId,
-						action: e.action,
-						objectId: e.objectId,
-						code: e.code,
-						method: e.method,
-						locationId: e.locationId,
-						conditionId: e.conditionId,
-						note: e.note,
-						happenedAt: e.happenedAt
-					}))
-				});
-				const { results } = (await getJson(`/admin/stocktake/${id}/sync`, { method: 'POST', body })) as {
-					results: { clientId: string; outcome: string; message: string; objectId: number | null; objectNumber: string | null; title: string | null; result: string | null }[];
-				};
-				for (const r of results) {
-					const ev = events.find((e) => e.clientId === r.clientId);
-					if (!ev) continue;
-					ev.sent = true;
-					ev.outcome = r.outcome;
-					ev.message = r.message;
+			const out = await sendWaiting(id, mine, {
+				device,
+				save: async (ev) => {
 					if (storageOk) await putEvent($state.snapshot(ev)).catch(() => {});
-					if (last && last.clientId === r.clientId) {
-						const kind: LastKind =
-							r.outcome === 'unknown' ? 'unknown' : r.outcome === 'late' ? 'late' : r.result === 'misplaced' ? 'misplaced' : ev.action === 'not_found' ? 'undone' : last.kind === 'checking' || last.kind === 'notOnList' ? 'found' : last.kind;
-						last = { ...last, kind, objectId: r.objectId ?? last.objectId, number: r.objectNumber ?? last.number, title: r.title ?? last.title, message: r.message };
-					}
+				}
+			});
+			if (out.clockOffsetMs != null) {
+				clockOffset = out.clockOffsetMs;
+				if (storageOk) void setMeta('clockOffsetMs', out.clockOffsetMs).catch(() => {});
+			}
+			for (const r of out.results) {
+				if (last && last.clientId === r.clientId) {
+					const ev = events.find((e) => e.clientId === r.clientId);
+					const kind: LastKind =
+						r.outcome === 'unknown'
+							? 'unknown'
+							: r.outcome === 'late'
+								? 'late'
+								: r.outcome === 'failed' || r.outcome === 'other_person'
+									? last.kind
+									: r.result === 'misplaced'
+										? 'misplaced'
+										: ev?.action === 'not_found'
+											? 'undone'
+											: last.kind === 'checking' || last.kind === 'notOnList'
+												? 'found'
+												: last.kind;
+					last = { ...last, kind, objectId: r.objectId ?? last.objectId, number: r.objectNumber ?? last.number, title: r.title ?? last.title, message: r.message };
 				}
 			}
+			events = [...events];
+			if (out.reach.kind !== 'ok') {
+				reach = out.reach;
+				return;
+			}
 			// Everyone's progress since the last fetch.
-			const changes = (await getJson(`/admin/stocktake/${id}/data?since=${snap.cursor}`)) as { status: StocktakeStatus; items: CompactItem[]; cursor: number };
+			const r = await fetchJson<{ status: StocktakeStatus; items: CompactItem[]; cursor: number; serverTime?: string }>(`/admin/stocktake/${id}/data?since=${snap.cursor}`);
+			if (r.reach.kind !== 'ok' || !r.data) {
+				reach = r.reach;
+				return;
+			}
+			const changes = r.data;
 			if (snap) {
 				const list = [...snap.items];
 				const index = new Map(list.map((x, i) => [x.id, i]));
@@ -159,15 +224,26 @@
 					else list[at] = it;
 				}
 				snap = { ...snap, items: list, cursor: changes.cursor, stocktake: { ...snap.stocktake, status: changes.status }, fetchedAt: new Date().toISOString() };
-				if (storageOk) await saveSnapshot($state.snapshot(snap)).catch(() => {});
+				if (storageOk) {
+					// Only the objects that changed are written, so long lists stay quick.
+					await putItems(id, $state.snapshot(changes.items)).catch(() => {});
+					const { items: _items, ...meta } = $state.snapshot(snap);
+					await saveSnapshotMeta(meta).catch(() => {});
+				}
 			}
-			online = true;
+			reach = { kind: 'ok' };
 			lastSyncAt = new Date();
-		} catch (e) {
-			if ((e as Error).message !== 'signin') online = false;
 		} finally {
 			syncing = false;
 		}
+	}
+
+	/** Ask the service worker to send waiting scans when the connection returns, even if this page is closed (Chrome and Android). */
+	function sendLater() {
+		if (!storageOk || !('serviceWorker' in navigator)) return;
+		void navigator.serviceWorker.ready
+			.then((reg) => (reg as ServiceWorkerRegistration & { sync?: { register(tag: string): Promise<void> } }).sync?.register('cml-stocktake-send'))
+			.catch(() => {});
 	}
 
 	// ---------------------------------------------------------------------
@@ -205,12 +281,16 @@
 			locationId: locId,
 			conditionId: opts.conditionId ?? null,
 			note: opts.note ?? null,
-			happenedAt: new Date().toISOString(),
+			// Corrected by how far this phone's clock is out, so the latest action really wins.
+			happenedAt: correctedNow(clockOffset),
+			userId: me?.id ?? null,
+			userName: me?.name ?? null,
 			sent: false,
 			label: item ? `${item.a ?? item.n} ${item.t}` : (parseScanCode(opts.code ?? '') || '?')
 		};
 		events = [ev, ...events];
-		if (storageOk) await putEvent($state.snapshot(ev)).catch(() => (storageOk = false));
+		// Kept on the phone first of all, while the list below updates straight away.
+		const kept = storageOk ? putEvent($state.snapshot(ev)).catch(() => (storageOk = false)) : null;
 
 		if (item) {
 			const wasFound = item.f;
@@ -224,7 +304,10 @@
 				}
 				return i;
 			});
+			const changed = list.filter((x, n) => x !== snap!.items[n]);
 			snap = { ...snap, items: list };
+			// Kept on the phone too, so the list is still right if the page is reopened offline.
+			if (storageOk) void putItems(id, $state.snapshot(changed)).catch(() => {});
 			const misplaced = found && isMisplaced(item.l, locId, parents);
 			const kind: LastKind = !found ? 'undone' : opts.conditionId || opts.note ? (misplaced ? 'misplaced' : 'found') : wasFound ? 'already' : misplaced ? 'misplaced' : item.e ? 'found' : 'notOnList';
 			const where = snap.locations.find((l) => l.id === item.l)?.path;
@@ -253,7 +336,9 @@
 			last = { kind: 'checking', clientId: ev.clientId, objectId: null, number: ev.label, title: '', message: online ? 'Not on this list. Checking with the server.' : 'Not on this list. It will be checked when the phone is back online.' };
 			feedback(false);
 		}
-		void sync();
+		await kept;
+		await sync();
+		if (reach.kind === 'offline') sendLater();
 	}
 
 	function isPartOf(i: CompactItem, wholeId: number): boolean {
@@ -363,6 +448,18 @@
 
 	// ---------------------------------------------------------------------
 
+	/** Ask the service worker to keep this page and its start up data for offline use (also when opened from a link inside the app). */
+	function keepPageOffline() {
+		if (!('serviceWorker' in navigator)) return;
+		void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'keep-scan-page', path: location.pathname })).catch(() => {});
+	}
+
+	/** Forget stocktakes that closed long ago and have nothing waiting, so the phone does not fill up. */
+	async function tidyPhone(keepDays: number) {
+		const kept = await keptStocktakes().catch(() => []);
+		for (const old of stocktakesToForget(kept, keepDays)) if (old !== id) await forgetStocktake(old).catch(() => {});
+	}
+
 	onMount(() => {
 		const saved = localStorage.getItem(`cml-stocktake-location-${id}`);
 		if (saved) locationId = saved;
@@ -370,6 +467,9 @@
 		(async () => {
 			storageOk = await storageWorks();
 			if (storageOk) {
+				storageKept = await keepStorage();
+				device = await deviceId().catch(() => null);
+				clockOffset = await getMeta<number>('clockOffsetMs').catch(() => null);
 				const kept = await loadSnapshot<Snapshot>(id).catch(() => null);
 				if (kept) {
 					snap = kept;
@@ -377,12 +477,16 @@
 				}
 				events = await eventsFor(id).catch(() => []);
 			}
-			try {
-				await fetchSnapshot();
-				online = true;
-			} catch (e) {
-				if ((e as Error).message !== 'signin') online = false;
-				if (!snap && (e as Error).message !== 'signin') loadError = 'This stocktake has not been opened on this phone before, and the server cannot be reached. Open it once while online.';
+			const ok = await fetchSnapshot();
+			if (!ok && !snap && reach.kind !== 'signin') {
+				loadError =
+					reach.kind === 'problem'
+						? reach.message
+						: 'This stocktake has not been opened on this phone before, and the server cannot be reached. Open it once while online.';
+			}
+			if (ok) {
+				keepPageOffline();
+				if (storageOk) void tidyPhone(snap?.settings.phoneKeepDays ?? 30);
 			}
 			void sync();
 			interval = setInterval(() => {
@@ -390,17 +494,32 @@
 			}, Math.max(5, snap?.settings.refreshSeconds ?? 15) * 1000);
 		})();
 		const goOnline = () => {
-			online = true;
+			if (reach.kind === 'offline') reach = { kind: 'ok' };
 			void sync();
 		};
-		const goOffline = () => (online = false);
+		const goOffline = () => (reach = { kind: 'offline' });
+		// Warn before leaving while scans are still only on this phone.
+		const beforeUnload = (e: BeforeUnloadEvent) => {
+			if (!waiting) return;
+			sendLater();
+			e.preventDefault();
+			e.returnValue = '';
+		};
+		// The service worker may send scans in the background: show what it sent.
+		const fromWorker = (e: MessageEvent) => {
+			if (e.data?.type === 'stocktake-sent' && e.data.stocktakeId === id && storageOk) void eventsFor(id).then((list) => (events = list)).catch(() => {});
+		};
 		window.addEventListener('online', goOnline);
 		window.addEventListener('offline', goOffline);
+		window.addEventListener('beforeunload', beforeUnload);
+		navigator.serviceWorker?.addEventListener('message', fromWorker);
 		return () => {
 			if (interval) clearInterval(interval);
 			stopCamera();
 			window.removeEventListener('online', goOnline);
 			window.removeEventListener('offline', goOffline);
+			window.removeEventListener('beforeunload', beforeUnload);
+			navigator.serviceWorker?.removeEventListener('message', fromWorker);
 		};
 	});
 
@@ -444,7 +563,11 @@
 				<h1 class="truncate text-base leading-tight font-semibold">Scan {snap?.stocktake.number ?? ''}</h1>
 				<p class="truncate text-xs text-muted-foreground">{snap?.stocktake.locationPath ?? 'Loading'}</p>
 			</div>
-			{#if !online}
+			{#if reach.kind === 'problem'}
+				<Badge variant="destructive" class="gap-1"><TriangleAlert class="size-3" /> Not saving{waiting ? ` · ${waiting} waiting` : ''}</Badge>
+			{:else if reach.kind === 'signin'}
+				<Badge variant="destructive">Signed out{waiting ? ` · ${waiting} waiting` : ''}</Badge>
+			{:else if !online}
 				<Badge variant="warning" class="gap-1"><CloudOff class="size-3" /> Offline{waiting ? ` · ${waiting} waiting` : ''}</Badge>
 			{:else if syncing}
 				<Badge variant="secondary" class="gap-1"><RefreshCw class="size-3 animate-spin" /> Saving</Badge>
@@ -460,6 +583,31 @@
 	<main class="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4 px-3 py-4">
 		{#if needSignIn}
 			<Alert variant="destructive"><TriangleAlert /><p>You are signed out. Your scans are kept on this phone. <a href="/admin/signin?next=/admin/stocktake/{id}/scan" class="font-medium underline">Sign in again</a> to send them.</p></Alert>
+		{/if}
+		{#if reach.kind === 'problem'}
+			<Alert variant="destructive"><TriangleAlert /><p>{reach.message} Your scans are kept on this phone and will be tried again. <button class="font-medium underline" onclick={() => sync()}>Try now</button></p></Alert>
+		{/if}
+		{#if waitedLong}
+			<Alert variant="warning"
+				><TriangleAlert /><p>
+					{waiting} scan{waiting === 1 ? ' has' : 's have'} waited on this phone since {new Date(oldestWaiting!).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}. Connect to Wi-Fi or mobile data and keep this page open to send {waiting === 1 ? 'it' : 'them'}.
+				</p></Alert
+			>
+		{/if}
+		{#if othersWaiting.length}
+			<Alert
+				><TriangleAlert /><p>
+					{othersWaiting.length} scan{othersWaiting.length === 1 ? '' : 's'} made on this phone by {othersNames} {othersWaiting.length === 1 ? 'is' : 'are'} waiting for them to sign in here, so {othersWaiting.length === 1 ? 'it is' : 'they are'} recorded under their name.
+				</p></Alert
+			>
+		{/if}
+		{#if clockOff && clockOffset != null}
+			<Alert variant="warning"
+				><TriangleAlert /><p>
+					This phone's clock is {Math.round(Math.abs(clockOffset) / 60000)} minute{Math.round(Math.abs(clockOffset) / 60000) === 1 ? '' : 's'}
+					{clockOffset > 0 ? 'fast' : 'slow'}. Scans are corrected for it, but turn on automatic date and time in the phone's settings.
+				</p></Alert
+			>
 		{/if}
 		{#if !storageOk}
 			<Alert variant="warning"><TriangleAlert /><p>This browser will not let the page keep scans on the phone (private browsing can do this), so stay online while scanning.</p></Alert>
@@ -570,10 +718,12 @@
 									<p class="truncate">{e.action === 'not_found' ? 'Untick: ' : ''}{e.label}</p>
 									{#if e.message}<p class="text-xs text-muted-foreground">{e.message}</p>{/if}
 								</div>
-								{#if !e.sent}<Badge variant="warning">Waiting</Badge>
+								{#if !e.sent && e.outcome === 'other_person'}<Badge variant="secondary">Waiting for {e.userName ?? 'them'}</Badge>
+								{:else if !e.sent && e.outcome === 'failed'}<Badge variant="destructive">Retrying</Badge>
+								{:else if !e.sent}<Badge variant="warning">Waiting</Badge>
 								{:else if e.outcome === 'applied'}<Badge variant="success">Saved</Badge>
 								{:else if e.outcome === 'unknown'}<Badge variant="destructive">Unknown</Badge>
-								{:else if e.outcome === 'late'}<Badge variant="destructive">Not saved</Badge>
+								{:else if e.outcome === 'late'}<Badge variant="destructive">Arrived late</Badge>
 								{:else}<Badge variant="secondary">Saved</Badge>{/if}
 							</li>
 						{:else}
@@ -584,8 +734,9 @@
 			</section>
 
 			<p class="pb-6 text-center text-xs text-muted-foreground">
-				{#if lastSyncAt}Last saved {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.{/if}
-				{#if waiting}{waiting} scan{waiting === 1 ? '' : 's'} kept on this phone until the connection is back.{/if}
+				List from {time(snap.fetchedAt)}{#if lastSyncAt}, last saved {lastSyncAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{/if}.
+				{#if waiting}{waiting} scan{waiting === 1 ? '' : 's'} kept on this phone until {reach.kind === 'ok' ? 'sent' : reach.kind === 'signin' ? 'you sign in again' : 'the connection is back'}.{/if}
+				{#if !storageKept}This browser may clear kept scans if the phone runs short of space or this page is not opened for 7 days; adding the app to the Home Screen helps.{/if}
 				<button class="underline" onclick={() => sync()}>Send now</button>
 			</p>
 		{:else if !loadError}

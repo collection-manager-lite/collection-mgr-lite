@@ -362,11 +362,18 @@ export interface EventInput {
 	note?: string | null;
 	happenedAt?: string | null;
 	device?: string | null;
+	/** Who made the scan on the phone. Scans are only accepted from that person's own session. */
+	userId?: string | null;
 }
 
 export interface EventResult {
 	clientId: string;
-	outcome: 'applied' | 'ignored' | 'unknown' | 'late' | 'invalid';
+	/**
+	 * applied, ignored, unknown and late are stored. invalid could not be read. other_person and
+	 * failed are not stored: the phone keeps them and tries again (failed) or waits for the right
+	 * person to sign in (other_person).
+	 */
+	outcome: 'applied' | 'ignored' | 'unknown' | 'late' | 'invalid' | 'other_person' | 'failed';
 	objectId: number | null;
 	objectNumber: string | null;
 	title: string | null;
@@ -398,7 +405,8 @@ export function readEvent(raw: unknown): EventInput | null {
 		conditionId: int(r.conditionId),
 		note: str(r.note, 1000),
 		happenedAt: str(r.happenedAt, 40),
-		device: str(r.device, 100)
+		device: str(r.device, 100),
+		userId: str(r.userId, 100)
 	};
 }
 
@@ -449,7 +457,24 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 	const out: EventResult[] = [];
 
 	for (const e of events) {
-		const result = await db().transaction(async (tx): Promise<EventResult> => {
+		const base = { clientId: e.clientId, objectId: null, objectNumber: null, title: null, expected: null, result: null } as const;
+		// A scan made by someone else on a shared phone waits on the phone for them to sign in.
+		if (e.userId && e.userId !== userId) {
+			out.push({ ...base, outcome: 'other_person', message: 'Made by someone else on this phone. It is sent when they sign in.' });
+			continue;
+		}
+		try {
+			out.push(await recordOne(e));
+		} catch (err) {
+			// One scan the server cannot save must not hold up the others; the phone tries it again later.
+			console.error('[stocktake] could not save a scan', e.clientId, err);
+			out.push({ ...base, outcome: 'failed', message: 'The server could not save this scan. It will be tried again.' });
+		}
+	}
+	return out;
+
+	function recordOne(e: EventInput) {
+		return db().transaction(async (tx): Promise<EventResult> => {
 			const base = { clientId: e.clientId, objectId: null, objectNumber: null, title: null, expected: null, result: null } as const;
 			// Already stored (a resend): answer as before.
 			const [prev] = await tx.select({ outcome: se.outcome, objectId: se.objectId }).from(se).where(eq(se.clientId, e.clientId));
@@ -457,6 +482,10 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 				const obj = prev.objectId ? (await tx.select({ n: o.objectNumber, t: o.title }).from(o).where(eq(o.id, prev.objectId)))[0] : null;
 				return { ...base, outcome: prev.outcome as EventResult['outcome'], objectId: prev.objectId, objectNumber: obj?.n ?? null, title: obj?.t ?? null, message: 'Already saved.' };
 			}
+			// Shared lock on the stocktake: Finish and Cancel take it exclusively, so a scan either
+			// lands before the totals are counted or is answered as late, never in between.
+			const [cur] = await tx.select({ status: st.status }).from(st).where(eq(st.id, stocktakeId)).for('share');
+			const status = cur?.status ?? s.status;
 			const happenedAt = clampHappenedAt(e.happenedAt, s.startedAt);
 			const obj = await resolveObject(tx, e);
 			const locationId = e.locationId && scope.has(e.locationId) ? e.locationId : s.locationId;
@@ -464,7 +493,7 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 			const named = { ...base, objectId: obj?.id ?? null, objectNumber: obj?.objectNumber ?? null, title: obj?.title ?? null };
 
 			// Decide the outcome first: the event log is insert only.
-			let outcome: EventResult['outcome'] = s.status !== 'open' ? 'late' : !obj ? 'unknown' : 'applied';
+			let outcome: EventResult['outcome'] = status !== 'open' ? 'late' : !obj ? 'unknown' : 'applied';
 			let item: typeof si.$inferSelect | undefined;
 			if (outcome === 'applied' && obj) {
 				// Locked so people recording the same object at the same moment take turns.
@@ -492,7 +521,12 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 				.onConflictDoNothing({ target: se.clientId })
 				.returning({ id: se.id });
 			if (!ev) return { ...named, outcome: 'ignored', message: 'Already saved.' };
-			if (outcome === 'late') return { ...named, outcome, message: `Not saved: ${s.stocktakeNumber} was ${s.status === 'finished' ? 'finished' : 'cancelled'} before this arrived.` };
+			if (outcome === 'late')
+				return {
+					...named,
+					outcome,
+					message: `Not counted: ${s.stocktakeNumber} was ${status === 'finished' ? 'finished' : 'cancelled'} before this arrived. It is listed in the report under Arrived late.`
+				};
 			if (!obj) return { ...named, outcome, message: `No object has the number ${parseScanCode(e.code ?? '')}. It is listed under Unknown codes.` };
 			if (outcome === 'ignored') {
 				return item
@@ -548,7 +582,7 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 			}
 			const found = e.action === 'found';
 			const misplaced = found && isMisplaced(obj.currentLocationId, locationId, info.parents);
-			const res = itemResult({ expected: item.expected, found, misplaced, review: null }, s.status);
+			const res = itemResult({ expected: item.expected, found, misplaced, review: null }, status as StocktakeStatus);
 			const where = info.labels.get(obj.currentLocationId)?.path ?? 'another location';
 			const message = !found
 				? `${obj.objectNumber} is no longer marked as found.`
@@ -559,13 +593,11 @@ export async function recordEvents(stocktakeId: number, events: EventInput[], us
 						: `${obj.objectNumber} found. It was not on the list but is recorded inside this location.`;
 			return { ...named, outcome: 'applied', expected: item.expected, result: res, message };
 		});
-		out.push(result);
 	}
-	return out;
 }
 
 /** What a device needs to work offline: the list, the places, the condition pick list and the settings. */
-export async function deviceSnapshot(id: number) {
+export async function deviceSnapshot(id: number, me: { id: string; name: string }) {
 	const rec = await getStocktake(id);
 	if (!rec) throw new StocktakeRuleError('Stocktake not found.');
 	const s = rec.stocktake;
@@ -597,10 +629,117 @@ export async function deviceSnapshot(id: number) {
 		parents: [...info.parents.entries()],
 		items: items.map(compactItem),
 		conditions,
-		settings: { partsWithWhole: settings.partsWithWhole, refreshSeconds: settings.refreshSeconds, beep: settings.beep, vibrate: settings.vibrate },
+		settings: {
+			partsWithWhole: settings.partsWithWhole,
+			refreshSeconds: settings.refreshSeconds,
+			beep: settings.beep,
+			vibrate: settings.vibrate,
+			phoneKeepDays: settings.phoneKeepDays,
+			waitingWarnHours: settings.waitingWarnHours,
+			clockWarnMinutes: settings.clockWarnMinutes
+		},
+		/** Who the list was fetched for: new scans are marked with this person. */
+		me,
 		cursor,
 		fetchedAt: new Date().toISOString()
 	};
+}
+
+// ---------------------------------------------------------------------------
+// Phones: check ins and late scans
+// ---------------------------------------------------------------------------
+
+export interface DeviceCheckIn {
+	deviceId: string;
+	waiting: number;
+	oldestWaitingAt: string | null;
+	clockOffsetMs: number | null;
+	userAgent: string | null;
+}
+
+/** Read a phone's check in, refusing anything malformed. */
+export function readCheckIn(raw: unknown, userAgent: string | null): DeviceCheckIn | null {
+	if (!raw || typeof raw !== 'object') return null;
+	const r = raw as Record<string, unknown>;
+	const deviceId = typeof r.id === 'string' ? r.id.trim() : '';
+	if (!/^[A-Za-z0-9-]{8,64}$/.test(deviceId)) return null;
+	const waiting = typeof r.waiting === 'number' && Number.isInteger(r.waiting) && r.waiting >= 0 ? Math.min(r.waiting, 1_000_000) : 0;
+	const oldest = typeof r.oldestWaitingAt === 'string' && !Number.isNaN(Date.parse(r.oldestWaitingAt)) ? r.oldestWaitingAt : null;
+	const offset = typeof r.clockOffsetMs === 'number' && Number.isFinite(r.clockOffsetMs) ? Math.max(-2_000_000_000, Math.min(2_000_000_000, Math.round(r.clockOffsetMs))) : null;
+	return { deviceId, waiting, oldestWaitingAt: waiting ? oldest : null, clockOffsetMs: offset, userAgent: userAgent?.slice(0, 300) || null };
+}
+
+/** Record that a phone checked in, with how many scans it still holds. */
+export async function checkIn(stocktakeId: number, userId: string, c: DeviceCheckIn) {
+	const d = schema.stocktakeDevice;
+	const now = new Date();
+	const values = { waiting: c.waiting, oldestWaitingAt: c.oldestWaitingAt ? new Date(c.oldestWaitingAt) : null, clockOffsetMs: c.clockOffsetMs, userAgent: c.userAgent, lastSeenAt: now };
+	await db()
+		.insert(d)
+		.values({ stocktakeId, deviceId: c.deviceId, userId, ...values })
+		.onConflictDoUpdate({ target: [d.stocktakeId, d.deviceId, d.userId], set: values });
+}
+
+/** Phones that have worked on a stocktake, newest first, with who used them and what they still hold. */
+export async function stocktakeDevices(id: number) {
+	const d = schema.stocktakeDevice;
+	const rows = await db()
+		.select({
+			deviceId: d.deviceId,
+			name: sql<string>`${schema.user.firstName} || ' ' || ${schema.user.lastName}`,
+			waiting: d.waiting,
+			oldestWaitingAt: d.oldestWaitingAt,
+			clockOffsetMs: d.clockOffsetMs,
+			userAgent: d.userAgent,
+			lastSeenAt: d.lastSeenAt
+		})
+		.from(d)
+		.innerJoin(schema.user, eq(schema.user.id, d.userId))
+		.where(eq(d.stocktakeId, id))
+		.orderBy(desc(d.lastSeenAt));
+	return rows.map((r) => ({ ...r, phone: phoneName(r.userAgent) }));
+}
+
+/** A short, friendly name for a browser's user agent: iPhone, Android phone, and so on. */
+export function phoneName(ua: string | null): string {
+	if (!ua) return 'Device';
+	if (/iPhone/i.test(ua)) return 'iPhone';
+	if (/iPad/i.test(ua)) return 'iPad';
+	if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? 'Android phone' : 'Android tablet';
+	if (/Macintosh/i.test(ua)) return 'Mac';
+	if (/Windows/i.test(ua)) return 'Windows computer';
+	if (/Linux|CrOS/i.test(ua)) return 'Computer';
+	return 'Device';
+}
+
+/**
+ * Scans that arrived after the stocktake finished or was cancelled. They are kept in the log but
+ * not counted; staff can look at them in the report and mark an object found if it was really there.
+ */
+export async function lateScans(id: number) {
+	const loc = schema.location;
+	return db()
+		.select({
+			id: se.id,
+			action: se.action,
+			code: se.code,
+			objectId: se.objectId,
+			objectNumber: o.objectNumber,
+			title: o.title,
+			missingHere: sql<boolean>`coalesce(${o.missingStocktakeId} = ${id} AND ${o.missingAt} IS NOT NULL, false)`,
+			locationId: se.locationId,
+			locationName: loc.name,
+			happenedAt: se.happenedAt,
+			receivedAt: se.receivedAt,
+			name: sql<string | null>`${schema.user.firstName} || ' ' || ${schema.user.lastName}`
+		})
+		.from(se)
+		.leftJoin(o, eq(o.id, se.objectId))
+		.leftJoin(loc, eq(loc.id, se.locationId))
+		.leftJoin(schema.user, eq(schema.user.id, se.userId))
+		.where(and(eq(se.stocktakeId, id), eq(se.outcome, 'late')))
+		.orderBy(desc(se.happenedAt))
+		.limit(1000);
 }
 
 export function compactItem(i: ItemRow) {
@@ -634,9 +773,23 @@ export async function changesSince(id: number, since: number) {
 // Finish and cancel
 // ---------------------------------------------------------------------------
 
+/**
+ * Lock a stocktake for Finish or Cancel. Scans take a shared lock on the same row while they are
+ * saved, so this waits for scans already arriving, and scans that arrive after it are late.
+ */
+async function lockOpen(tx: Tx, id: number, message: string) {
+	const [row] = await tx.select().from(st).where(eq(st.id, id)).for('update');
+	if (!row) throw new StocktakeRuleError('Stocktake not found.');
+	if (row.status !== 'open') throw new StocktakeRuleError(message);
+	return row;
+}
+
 export async function finishStocktake(id: number, userId: string) {
-	const s = await stocktakeRow(id);
-	if (s.status !== 'open') throw new StocktakeRuleError('This stocktake is already finished or cancelled.');
+	return db().transaction((tx) => finishLocked(tx, id, userId));
+}
+
+async function finishLocked(tx: Tx, id: number, userId: string) {
+	const s = await lockOpen(tx, id, 'This stocktake is already finished or cancelled.');
 	const { stocktake: settings, regional } = await getSettings('stocktake', 'regional');
 	const items = await stocktakeItems(id);
 	const unknown = (await unknownCodes(id)).length;
@@ -654,24 +807,24 @@ export async function finishStocktake(id: number, userId: string) {
 			if (i.currentLocationId === onLoanLocationId) continue;
 			if (!settings.markMissing) continue;
 			if (!i.missingAt) {
-				await db().update(o).set({ missingAt: now, missingStocktakeId: id, updatedBy: userId }).where(eq(o.id, i.objectId));
-				await db().insert(schema.procedureEvent).values({ objectId: i.objectId, type: 'missing', userId, notes: `Not found in ${reason}.`, details: { stocktakeId: id, stocktakeNumber: s.stocktakeNumber } });
-				await audit({ userId, table: 'object', recordId: i.objectId, action: 'missing', changes: { missing: { before: false, after: true } }, note: reason });
+				await tx.update(o).set({ missingAt: now, missingStocktakeId: id, updatedBy: userId }).where(eq(o.id, i.objectId));
+				await tx.insert(schema.procedureEvent).values({ objectId: i.objectId, type: 'missing', userId, notes: `Not found in ${reason}.`, details: { stocktakeId: id, stocktakeNumber: s.stocktakeNumber } });
+				await audit({ userId, table: 'object', recordId: i.objectId, action: 'missing', changes: { missing: { before: false, after: true } }, note: reason }, tx);
 			}
 			missing++;
 		}
 		if (i.foundAt) {
 			if (i.missingAt) {
-				await db().update(o).set({ missingAt: null, missingStocktakeId: null, updatedBy: userId }).where(eq(o.id, i.objectId));
-				await db().insert(schema.procedureEvent).values({ objectId: i.objectId, type: 'found', userId, notes: `Found in ${reason}.`, details: { stocktakeId: id, stocktakeNumber: s.stocktakeNumber } });
-				await audit({ userId, table: 'object', recordId: i.objectId, action: 'found', changes: { missing: { before: true, after: false } }, note: reason });
+				await tx.update(o).set({ missingAt: null, missingStocktakeId: null, updatedBy: userId }).where(eq(o.id, i.objectId));
+				await tx.insert(schema.procedureEvent).values({ objectId: i.objectId, type: 'found', userId, notes: `Found in ${reason}.`, details: { stocktakeId: id, stocktakeNumber: s.stocktakeNumber } });
+				await audit({ userId, table: 'object', recordId: i.objectId, action: 'found', changes: { missing: { before: true, after: false } }, note: reason }, tx);
 				foundAgain++;
 			}
 			if (settings.updateCondition && i.conditionId) {
-				const [cur] = await db().select({ conditionId: o.conditionId, conditionDate: o.conditionDate }).from(o).where(eq(o.id, i.objectId));
+				const [cur] = await tx.select({ conditionId: o.conditionId, conditionDate: o.conditionDate }).from(o).where(eq(o.id, i.objectId));
 				const date = dayIn(i.foundAt, regional.timeZone);
 				if (cur && (cur.conditionId !== i.conditionId || cur.conditionDate !== date)) {
-					await db().update(o).set({ conditionId: i.conditionId, conditionDate: date, updatedBy: userId }).where(eq(o.id, i.objectId));
+					await tx.update(o).set({ conditionId: i.conditionId, conditionDate: date, updatedBy: userId }).where(eq(o.id, i.objectId));
 					await audit({
 						userId,
 						table: 'object',
@@ -679,14 +832,16 @@ export async function finishStocktake(id: number, userId: string) {
 						action: 'update',
 						changes: { conditionId: { before: cur.conditionId, after: i.conditionId }, conditionDate: { before: cur.conditionDate, after: date } },
 						note: reason
-					});
+					},
+					tx
+				);
 					conditions++;
 				}
 			}
 		}
 	}
 	const t = totalsOf(items, unknown);
-	await db()
+	await tx
 		.update(st)
 		.set({
 			status: 'finished',
@@ -707,15 +862,16 @@ export async function finishStocktake(id: number, userId: string) {
 		action: 'status',
 		changes: { status: { before: 'open', after: 'finished' } },
 		note: `${t.found} of ${t.expected} found, ${t.pending} missing, ${t.misplaced} misplaced`
-	});
+	}, tx);
 	return { ...t, missingMarked: missing, foundAgain, conditions };
 }
 
 export async function cancelStocktake(id: number, note: string | null, userId: string) {
-	const s = await stocktakeRow(id);
-	if (s.status !== 'open') throw new StocktakeRuleError('Only a stocktake in progress can be cancelled.');
-	await db().update(st).set({ status: 'cancelled', cancelledAt: new Date(), cancelledBy: userId, updatedBy: userId }).where(eq(st.id, id));
-	await audit({ userId, table: 'stocktake', recordId: id, action: 'status', changes: { status: { before: 'open', after: 'cancelled' } }, note: clean(note, 1000) });
+	await db().transaction(async (tx) => {
+		await lockOpen(tx, id, 'Only a stocktake in progress can be cancelled.');
+		await tx.update(st).set({ status: 'cancelled', cancelledAt: new Date(), cancelledBy: userId, updatedBy: userId }).where(eq(st.id, id));
+		await audit({ userId, table: 'stocktake', recordId: id, action: 'status', changes: { status: { before: 'open', after: 'cancelled' } }, note: clean(note, 1000) }, tx);
+	});
 }
 
 export async function updateStocktakeDetails(id: number, input: { name: string | null; notes: string | null }, userId: string) {

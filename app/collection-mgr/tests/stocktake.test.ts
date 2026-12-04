@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { settingDefaults } from '../../packages/db/src/settings.ts';
+import { phoneName } from '../src/lib/server/stocktake.ts';
 import {
 	clampHappenedAt,
+	clockIsOff,
+	clockOffsetMs,
+	correctedNow,
+	stocktakesToForget,
+	waitedTooLong,
 	isMisplaced,
 	isWithin,
 	itemResult,
@@ -90,5 +96,44 @@ describe('stocktake results', () => {
 	it('has configurable defaults', () => {
 		expect(settingDefaults.stocktake).toMatchObject({ includeSublocations: true, partsWithWhole: true, markMissing: true, updateCondition: true, refreshSeconds: 15 });
 		expect(settingDefaults.numbering.stocktakePrefix).toBe('ST-');
+		expect(settingDefaults.stocktake).toMatchObject({ phoneKeepDays: 30, waitingWarnHours: 24, clockWarnMinutes: 2 });
+	});
+});
+
+describe('stocktake phones offline', () => {
+	it('works out how far a phone clock is out, from the middle of the request', () => {
+		const server = Date.parse('2026-12-04T10:00:00Z');
+		// Phone 3 minutes fast; the request took 400 ms.
+		expect(clockOffsetMs(server + 180_000 - 200, server + 180_000 + 200, new Date(server).toISOString())).toBe(180_000);
+		expect(clockOffsetMs(10, 5, new Date().toISOString())).toBeNull();
+		expect(clockOffsetMs(0, 1, 'garbage')).toBeNull();
+		expect(correctedNow(180_000, server + 180_000)).toBe('2026-12-04T10:00:00.000Z');
+		expect(correctedNow(null, server)).toBe('2026-12-04T10:00:00.000Z');
+	});
+	it('warns only past the configured limits, and 0 turns warnings off', () => {
+		expect(clockIsOff(119_000, 2)).toBe(false);
+		expect(clockIsOff(-121_000, 2)).toBe(true);
+		expect(clockIsOff(10_000_000, 0)).toBe(false);
+		const now = Date.parse('2026-12-04T10:00:00Z');
+		expect(waitedTooLong('2026-12-03T09:00:00Z', 24, now)).toBe(true);
+		expect(waitedTooLong('2026-12-03T11:00:00Z', 24, now)).toBe(false);
+		expect(waitedTooLong('2026-12-01T00:00:00Z', 0, now)).toBe(false);
+		expect(waitedTooLong(null, 24, now)).toBe(false);
+	});
+	it('forgets only closed stocktakes with nothing waiting, after the keep period', () => {
+		const now = Date.parse('2026-12-31T00:00:00Z');
+		const kept = [
+			{ id: 1, status: 'finished' as const, fetchedAt: '2026-11-01T00:00:00Z', waiting: 0 },
+			{ id: 2, status: 'finished' as const, fetchedAt: '2026-11-01T00:00:00Z', waiting: 3 },
+			{ id: 3, status: 'open' as const, fetchedAt: '2026-10-01T00:00:00Z', waiting: 0 },
+			{ id: 4, status: 'cancelled' as const, fetchedAt: '2026-12-20T00:00:00Z', waiting: 0 }
+		];
+		expect(stocktakesToForget(kept, 30, now)).toEqual([1]);
+		expect(stocktakesToForget(kept, 0, now)).toEqual([]);
+	});
+	it('names phones in plain words for the stocktake page', () => {
+		expect(phoneName('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Mobile Safari/537.36')).toBe('Android phone');
+		expect(phoneName('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('iPhone');
+		expect(phoneName(null)).toBe('Device');
 	});
 });

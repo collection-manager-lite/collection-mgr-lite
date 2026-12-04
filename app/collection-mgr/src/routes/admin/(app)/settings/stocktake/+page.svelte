@@ -23,7 +23,12 @@
 		{ key: 'markMissing', group: 'Finishing', label: 'Mark objects not found as Missing', hint: 'When a stocktake finishes, objects on the list that were not found get a Missing badge on their record. Off: they are only listed as missing in the report.' },
 		{ key: 'updateCondition', group: 'Finishing', label: 'Update condition from the stocktake', hint: 'A condition picked while scanning becomes the object’s condition, dated the day it was found, when the stocktake finishes.' }
 	];
-	const groups = ['Starting a stocktake', 'Recording', 'Finishing'];
+	const groups = ['Starting a stocktake', 'Recording', 'Phones working offline', 'Finishing'];
+	const numbers: { key: 'phoneKeepDays' | 'waitingWarnHours' | 'clockWarnMinutes'; label: string; hint: string; max: number }[] = [
+		{ key: 'waitingWarnHours', label: 'Warn about waiting scans after (hours)', max: 720, hint: 'The scan page warns when scans have waited on the phone this long without being sent, and the stocktake page shows that phone in red. 0 turns the warning off.' },
+		{ key: 'clockWarnMinutes', label: 'Warn about a wrong phone clock after (minutes)', max: 1440, hint: 'Scans are corrected for a phone clock that is out, but the scan page asks the person to fix it when it is out by more than this. 0 turns the warning off.' },
+		{ key: 'phoneKeepDays', label: 'Keep finished stocktakes on phones for (days)', max: 3650, hint: 'After a stocktake finishes or is cancelled, phones delete their copy of its list and sent scans after this many days. Scans not yet sent are never deleted. 0 keeps them.' }
+	];
 </script>
 
 <PageHeader title="Stocktake" description="Starting values for stocktakes: sub-locations, parts, scanning feedback, and what happens when a stocktake finishes." helpTopic="settings-stocktake" />
@@ -41,6 +46,16 @@
 					</div>
 				</div>
 			{/each}
+			{#if g === 'Phones working offline'}
+				<p class="text-sm text-muted-foreground">The phone scan page keeps working without a connection and sends scans when it is back. These settings control its warnings and how long phones keep old stocktakes.</p>
+				{#each numbers as n (n.key)}
+					<div class="grid gap-2 sm:max-w-md">
+						<Label for={n.key}>{n.label}</Label>
+						<Input id={n.key} name={n.key} type="number" min={0} max={n.max} bind:value={f[n.key]} required class="sm:max-w-32" />
+						<p class="text-xs text-muted-foreground">{n.hint}</p>
+					</div>
+				{/each}
+			{/if}
 			{#if g === 'Recording'}
 				<div class="grid gap-2 sm:max-w-xs">
 					<Label for="refreshSeconds">Show everyone's progress every (seconds)</Label>

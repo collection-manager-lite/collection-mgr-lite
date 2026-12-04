@@ -1,6 +1,6 @@
 import { audit } from '#lib/server/audit.ts';
 import { getSettings } from '#lib/server/settings.ts';
-import { getStocktake, stocktakeItems, stocktakePeople, totalsOf, unknownCodes } from '#lib/server/stocktake.ts';
+import { getStocktake, lateScans, stocktakeItems, stocktakePeople, totalsOf, unknownCodes } from '#lib/server/stocktake.ts';
 import { error, redirect } from '@sveltejs/kit';
 
 /** A print ready stocktake report, for paper or Save as PDF. */
@@ -10,11 +10,12 @@ export async function load({ params, locals }) {
 	if (!Number.isInteger(id) || id < 1) error(404, 'Stocktake not found');
 	const rec = await getStocktake(id);
 	if (!rec) error(404, 'Stocktake not found');
-	const [items, unknown, people, { regional, branding }] = await Promise.all([stocktakeItems(id), unknownCodes(id), stocktakePeople(id), getSettings('regional', 'branding')]);
+	const [items, unknown, late, people, { regional, branding }] = await Promise.all([stocktakeItems(id), unknownCodes(id), lateScans(id), stocktakePeople(id), getSettings('regional', 'branding')]);
 	return {
 		...rec,
 		items: items.filter((i) => i.result),
 		unknown,
+		late,
 		people,
 		totals: totalsOf(items, unknown.length),
 		org: { name: branding.orgName, hasLogo: !!branding.logoLight },

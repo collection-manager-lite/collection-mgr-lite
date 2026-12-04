@@ -15,5 +15,6 @@ The report shows:
 - missing objects, with their recorded location
 - objects found in place, with any condition and note recorded
 - the unknown codes
+- scans that arrived after the stocktake finished, which are not counted
 
 You can print the report while a stocktake is in progress, for example as a checklist. For a spreadsheet, use **CSV** on the [stocktake's page](help:stocktake-record) instead. Each print is noted in the stocktake's history.

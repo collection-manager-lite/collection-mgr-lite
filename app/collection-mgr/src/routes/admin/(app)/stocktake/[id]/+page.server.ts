@@ -5,9 +5,12 @@ import {
 	cancelStocktake,
 	finishStocktake,
 	getStocktake,
+	lateScans,
 	locationInfo,
+	markFound,
 	recordEvents,
 	reviewMisplaced,
+	stocktakeDevices,
 	stocktakeItems,
 	stocktakePeople,
 	StocktakeRuleError,
@@ -30,7 +33,7 @@ export async function load({ params }) {
 	const rec = await getStocktake(id);
 	if (!rec) error(404, 'Stocktake not found');
 	const s = rec.stocktake;
-	const [items, unknown, people, display, settings, info, history] = await Promise.all([
+	const [items, unknown, people, display, settings, info, history, devices, late] = await Promise.all([
 		stocktakeItems(id),
 		unknownCodes(id),
 		stocktakePeople(id),
@@ -43,7 +46,9 @@ export async function load({ params }) {
 			.leftJoin(schema.user, eq(schema.user.id, schema.auditLog.userId))
 			.where(and(eq(schema.auditLog.tableName, 'stocktake'), eq(schema.auditLog.recordId, String(id))))
 			.orderBy(desc(schema.auditLog.at))
-			.limit(50)
+			.limit(50),
+		stocktakeDevices(id),
+		lateScans(id)
 	]);
 	const scope = locationScope(s.locationId, s.includeSublocations, info.parents)
 		.map((lid) => ({ id: lid, path: info.labels.get(lid)?.path ?? '' }))
@@ -57,6 +62,10 @@ export async function load({ params }) {
 		display,
 		refreshSeconds: settings.refreshSeconds,
 		markMissing: settings.markMissing,
+		waitingWarnHours: settings.waitingWarnHours,
+		clockWarnMinutes: settings.clockWarnMinutes,
+		devices,
+		late,
 		scope,
 		history: history.map((h) => ({ ...h, at: h.at }))
 	};
@@ -113,6 +122,18 @@ export const actions = {
 		return run(async () => {
 			const n = await reviewMisplaced(stocktakeId(params), ids(form), decision, locals.user!.id);
 			return decision === 'moved' ? `${plural(n)} moved to where ${n === 1 ? 'it was' : 'they were'} found.` : `${plural(n)} left as recorded.`;
+		});
+	},
+	/** An object marked Missing by this stocktake, whose late scan shows it was there after all. */
+	markFound: async ({ request, params, locals }) => {
+		const form = await request.formData();
+		const objectId = optInt(form, 'objectId');
+		if (!objectId) return fail(400, { error: 'Choose an object.' });
+		const id = stocktakeId(params);
+		return run(async () => {
+			const rec = await getStocktake(id);
+			await markFound(objectId, optInt(form, 'locationId'), `Found by a scan that arrived after ${rec?.stocktake.stocktakeNumber ?? 'the stocktake'} finished`, locals.user!.id);
+			return 'Marked as found.';
 		});
 	},
 	save: async ({ request, params, locals }) => {
