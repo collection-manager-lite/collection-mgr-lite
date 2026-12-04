@@ -2,6 +2,8 @@
 
 Collection Manager Lite runs as one Docker container that holds the app, its PostgreSQL database and a web server with automatic HTTPS. Everything it stores lives in one `data` folder, so backing up means copying that folder.
 
+New here? [Getting started](getting-started.md) walks through a clean install, the setup wizard and loading your first data in order. This page is the reference for container settings and less common setups.
+
 ## What you need
 
 - A computer or server with [Docker](https://docs.docker.com/get-docker/) and Docker Compose.

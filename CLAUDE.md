@@ -31,7 +31,7 @@ AGPL-3.0-only, © 2026 Kevin Read and contributors. The full text is in [LICENSE
 /app/packages         Shared code (db: Drizzle schema, migrations, public views and settings defaults)
 /plans                Design plan and data model (Markdown)
 /design               Mockups (PNG, static HTML, source)
-/docs                 Install and development guides
+/docs                 Getting started, install and development guides
 ```
 
 ## Standing rules
@@ -45,6 +45,7 @@ AGPL-3.0-only, © 2026 Kevin Read and contributors. The full text is in [LICENSE
 7. **Ask when unsure.** If you are less than 95% sure what is wanted, ask a clarifying question before proceeding. Above that, proceed and say what you assumed.
 8. **Logical deletes only.** Records are never physically deleted; status changes instead.
 9. **Public only means Public.** The website and API read through the single public view, so Private and Restricted data, valuations and contact details never leak.
+10. **Keep the getting started guide current.** [docs/getting-started.md](docs/getting-started.md) is the step by step guide to a clean install and bootstrapping data. Any change to installing, the container, the setup wizard, Admin settings used during setup, locations, users, imports (CSV, images zip, JSON), sample data, backups, upgrading or installing the app updates that guide (and [docs/install.md](docs/install.md) where it applies) in the same commit.
 
 ## Ways of working
 
