@@ -22,7 +22,9 @@ export const screens: Screen[] = [
 ];
 
 export const phoneScreens: Screen[] = [
-  { src: "/screens/phone-stocktake.webp", area: "Phone", title: "Stocktake on a phone", caption: "Scan labels with the camera, even offline." },
+  { src: "/screens/phone-stocktake.webp", area: "Phone", title: "Stocktake on a phone", caption: "Scan labels with the camera; misplaced objects are flagged." },
+  { src: "/screens/phone-offline.webp", area: "Phone", title: "Keeps working offline", caption: "Scans wait safely on the phone while there is no signal." },
+  { src: "/screens/phone-synced.webp", area: "Phone", title: "Synced when you are back", caption: "Waiting scans are sent automatically once the connection returns." },
   { src: "/screens/phone-loan.webp", area: "Phone", title: "Loans on a phone", caption: "Overdue loans stand out." },
   { src: "/screens/phone-filters.webp", area: "Phone", title: "Search on a phone", caption: "The same filters as the desktop." },
 ];

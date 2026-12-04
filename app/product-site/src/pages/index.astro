@@ -31,6 +31,10 @@ import iconKeyRound from "lucide-static/icons/key-round.svg?raw";
 import iconEyeOff from "lucide-static/icons/eye-off.svg?raw";
 import iconBotOff from "lucide-static/icons/bot-off.svg?raw";
 import iconLifeBuoy from "lucide-static/icons/life-buoy.svg?raw";
+import iconWifiOff from "lucide-static/icons/wifi-off.svg?raw";
+import iconSmartphone from "lucide-static/icons/smartphone.svg?raw";
+import iconCloudUpload from "lucide-static/icons/cloud-upload.svg?raw";
+import iconRefreshCw from "lucide-static/icons/refresh-cw.svg?raw";
 
 const hero: ComponentProps<typeof Hero> = {
   pill: "Free and open source, forever",
@@ -69,7 +73,6 @@ const stats: ComponentProps<typeof StatsSection2> = {
 };
 
 const why: ComponentProps<typeof Feature155> = {
-  surface: "tertiary",
   tagline: "Why it is free",
   heading: "For the collections commercial systems leave behind",
   description: "Large collection management suites are built for national institutions, with licence fees, consultants and trained registrars to match. Collection Manager Lite is for everyone else.",
@@ -83,6 +86,23 @@ const why: ComponentProps<typeof Feature155> = {
   primaryHref: "/licence/",
   secondaryLabel: "Why we built it",
   secondaryHref: "/about/",
+};
+
+const offline: ComponentProps<typeof Feature155> = {
+  surface: "tertiary",
+  tagline: "Works offline",
+  heading: "Stocktake where there is no signal",
+  description: "Basements, sheds and back store rooms rarely have good reception. The stocktake scan page keeps working without a connection, and you can install the app on a phone or computer like any other app.",
+  features: [
+    { icon: iconWifiOff, title: "Scan with no connection", text: "Open the scan page once and it keeps working offline. Scan labels with the phone camera or type numbers as usual." },
+    { icon: iconCloudUpload, title: "Saved on the phone, sent later", text: "Each scan is kept safely on the device and sent as soon as the connection is back, in the background where the phone allows it." },
+    { icon: iconRefreshCw, title: "Always know what is waiting", text: "A clear status shows Offline, Waiting or All saved, and the stocktake page shows which phones still hold scans before you finish." },
+    { icon: iconSmartphone, title: "Install it like an app", text: "Add the staff app to a phone home screen, or install it from Chrome or Edge on a computer, with your own name and logo." },
+  ],
+  primaryLabel: "See stocktake features",
+  primaryHref: "/features/#collection-management",
+  secondaryLabel: "Product info",
+  secondaryHref: "/product/",
 };
 
 const data: ComponentProps<typeof Feature155> = {
@@ -110,7 +130,7 @@ const faq: ComponentProps<typeof Faq2> = {
     { question: "What does it cost to run?", answer: `Only your hosting. It runs in one Docker container on a small server; the capacity figures on this site were measured on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory. Photo storage is usually the largest cost, at roughly ${capacity.photoMbPerObject} MB per object.` },
     { question: "Who is it for?", answer: "Small and medium collections: local and regional museums, council heritage collections, historical societies, galleries, archives, schools and private collectors who need proper records without a commercial suite." },
     { question: "Does it follow Spectrum?", answer: "It follows a simplified version of Spectrum 5.1: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)." },
-    { question: "Can I use it on a phone or tablet?", answer: "Yes. Every screen is responsive and works on phones, tablets and desktops, in light or dark mode. Stocktake uses the phone camera to scan labels and keeps working offline." },
+    { question: "Can I use it on a phone or tablet?", answer: "Yes. Every screen is responsive and works on phones, tablets and desktops, in light or dark mode. You can install the app on a phone or computer, and stocktake uses the phone camera to scan labels and keeps working offline." },
     { question: "Can I get my data out?", answer: "Yes, at any time. Export full object records as JSON or CSV, and download a full backup of the database with every image and document. A database backup also runs every night. Your data is never used by us or used to train AI models." },
     { question: "What stays private?", answer: "Each object, image, attachment and story is Public, Private or Restricted. The website and API only ever read Public records, so valuations, contact details and private notes never leak." },
   ],
@@ -150,6 +170,8 @@ const jsonLd: Record<string, unknown>[] = [
   </div>
   <ScreenCarousel id="screens" tagline="See it in action" heading="Sample screens" description="Real screens from the staff app and the public website it builds. Swipe, scroll or use the arrows." screens={screens} />
   <ScreenCarousel id="devices" kind="phone" tagline="Responsive design" heading="Works on every device" description="The same app on a desktop, a tablet or a phone. Catalogue at your desk, check a loan in the store room and stocktake a shelf with your phone camera, even without signal." screens={phoneScreens} />
+  <span id="offline" aria-hidden="true"></span>
+  <Feature155 {...offline} />
   <Feature155 {...why} />
   <span id="your-data" aria-hidden="true"></span>
   <Feature155 {...data} />
