@@ -113,6 +113,13 @@
       "when": 1796425123830,
       "tag": "0015_phone_check_ins",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796427618152,
+      "tag": "0016_stocktake_condition_notes",
+      "breakpoints": true
     }
   ]
 }

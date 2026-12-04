@@ -32,7 +32,7 @@ When everyone is done, and their phones show **All saved**, press **Finish stock
 
 - objects on the list that were not found are marked **Missing** on their records (an Admin can turn this off in [Stocktake settings](help:settings-stocktake))
 - objects that were Missing and have now been found are no longer Missing
-- conditions picked while scanning become each object's condition
+- conditions picked and notes written while scanning become each object's condition and condition notes
 
 The stocktake becomes read only, apart from reviewing misplaced objects. See [The stocktake report](help:stocktake-report).
 

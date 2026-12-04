@@ -5,6 +5,7 @@ import {
 	clampHappenedAt,
 	clockIsOff,
 	clockOffsetMs,
+	conditionChanges,
 	correctedNow,
 	stocktakesToForget,
 	waitedTooLong,
@@ -135,5 +136,20 @@ describe('stocktake phones offline', () => {
 		expect(phoneName('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Mobile Safari/537.36')).toBe('Android phone');
 		expect(phoneName('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('iPhone');
 		expect(phoneName(null)).toBe('Device');
+	});
+});
+
+describe('stocktake condition checks', () => {
+	const cur = { conditionId: 1, conditionNote: 'Old note', conditionDate: '2025-01-01' };
+	it('brings the condition, its note and the day found onto the object', () => {
+		expect(conditionChanges(cur, { conditionId: 2, note: ' Chip on rim ' }, '2026-12-05')).toEqual({ conditionId: 2, conditionNote: 'Chip on rim', conditionDate: '2026-12-05' });
+	});
+	it('updates the note and date from a note alone, and keeps the note when only a condition is picked', () => {
+		expect(conditionChanges(cur, { conditionId: null, note: 'Loose handle' }, '2026-12-05')).toEqual({ conditionNote: 'Loose handle', conditionDate: '2026-12-05' });
+		expect(conditionChanges(cur, { conditionId: 2, note: null }, '2026-12-05')).toEqual({ conditionId: 2, conditionDate: '2026-12-05' });
+	});
+	it('changes nothing when nothing was recorded or it already matches', () => {
+		expect(conditionChanges(cur, { conditionId: null, note: '  ' }, '2026-12-05')).toBeNull();
+		expect(conditionChanges(cur, { conditionId: 1, note: 'Old note' }, '2025-01-01')).toBeNull();
 	});
 });

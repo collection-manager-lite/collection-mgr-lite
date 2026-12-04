@@ -18,6 +18,7 @@ import { dayIn } from '#lib/format.ts';
 import {
 	clampHappenedAt,
 	codeKey,
+	conditionChanges,
 	isMisplaced,
 	itemResult,
 	locationScope,
@@ -820,21 +821,16 @@ async function finishLocked(tx: Tx, id: number, userId: string) {
 				await audit({ userId, table: 'object', recordId: i.objectId, action: 'found', changes: { missing: { before: true, after: false } }, note: reason }, tx);
 				foundAgain++;
 			}
-			if (settings.updateCondition && i.conditionId) {
-				const [cur] = await tx.select({ conditionId: o.conditionId, conditionDate: o.conditionDate }).from(o).where(eq(o.id, i.objectId));
-				const date = dayIn(i.foundAt, regional.timeZone);
-				if (cur && (cur.conditionId !== i.conditionId || cur.conditionDate !== date)) {
-					await tx.update(o).set({ conditionId: i.conditionId, conditionDate: date, updatedBy: userId }).where(eq(o.id, i.objectId));
-					await audit({
-						userId,
-						table: 'object',
-						recordId: i.objectId,
-						action: 'update',
-						changes: { conditionId: { before: cur.conditionId, after: i.conditionId }, conditionDate: { before: cur.conditionDate, after: date } },
-						note: reason
-					},
-					tx
-				);
+			if (settings.updateCondition) {
+				// The condition picked and the note written while scanning become the object's
+				// condition, condition note and condition date.
+				const [cur] = await tx.select({ conditionId: o.conditionId, conditionNote: o.conditionNote, conditionDate: o.conditionDate }).from(o).where(eq(o.id, i.objectId));
+				const changed = cur ? conditionChanges(cur, { conditionId: i.conditionId, note: i.note }, dayIn(i.foundAt, regional.timeZone)) : null;
+				if (cur && changed) {
+					await tx.update(o).set({ ...changed, updatedBy: userId }).where(eq(o.id, i.objectId));
+					const changes: Record<string, { before: unknown; after: unknown }> = {};
+					for (const [k, v] of Object.entries(changed)) changes[k] = { before: cur[k as keyof typeof cur], after: v };
+					await audit({ userId, table: 'object', recordId: i.objectId, action: 'update', changes, note: reason }, tx);
 					conditions++;
 				}
 			}

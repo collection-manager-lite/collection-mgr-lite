@@ -113,6 +113,19 @@ run('stocktake sync (database)', () => {
 		expect(found_count).toBe(1);
 	});
 
+	it('brings the condition and its note onto the object when the stocktake finishes', async () => {
+		const [{ id: conditionId }] = await sql<{ id: number }>(`SELECT id FROM lookup WHERE list = 'condition' AND active ORDER BY id LIMIT 1`);
+		const s = await st.startStocktake({ locationId, includeSublocations: true, name: `Condition ${tag}`, notes: null }, users[0]);
+		const id = s.id as number;
+		await st.recordEvents(id, [{ ...scan(`cond-${tag}-0001`, objectIds[2]), conditionId, note: 'Chip on rim' }], users[0]);
+		await st.finishStocktake(id, users[0]);
+		const [o] = await sql<{ condition_id: number; condition_note: string; condition_date: string | null }>(`SELECT condition_id, condition_note, condition_date::text FROM object WHERE id = $1`, [objectIds[2]]);
+		expect(o).toMatchObject({ condition_id: conditionId, condition_note: 'Chip on rim' });
+		expect(o.condition_date).not.toBeNull();
+		const [{ n }] = await sql<{ n: number }>(`SELECT count(*)::int AS n FROM audit_log WHERE table_name = 'object' AND record_id = $1 AND changes ? 'conditionNote'`, [String(objectIds[2])]);
+		expect(n).toBe(1);
+	});
+
 	it('never lets a scan land between Finish counting and closing', async () => {
 		for (let round = 0; round < 5; round++) {
 			const s = await st.startStocktake({ locationId, includeSublocations: true, name: `Race ${tag} ${round}`, notes: null }, users[0]);

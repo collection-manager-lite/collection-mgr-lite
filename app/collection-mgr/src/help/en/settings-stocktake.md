@@ -14,6 +14,6 @@ These settings shape [stocktakes](help:stocktake). Only Admins can see this page
 - **Warn about a wrong phone clock after (minutes):** scan times are corrected for a phone clock that is out, but the scan page asks the person to fix the clock when it is out by more than this. 2 at install; 0 turns the warning off.
 - **Keep finished stocktakes on phones for (days):** after a stocktake finishes or is cancelled, phones delete their copy of its list and sent scans after this many days. Scans not yet sent are never deleted. 30 at install; 0 keeps them.
 - **Mark objects not found as Missing:** when a stocktake finishes, objects on the list that were not found get a Missing badge on their record. On at install. When off, they are only listed in the report.
-- **Update condition from the stocktake:** a condition picked while scanning becomes the object's condition when the stocktake finishes. On at install.
+- **Update condition from the stocktake:** a condition picked and a note written while scanning become the object's condition and condition notes, dated the day it was found, when the stocktake finishes. A note on its own updates the condition notes; picking only a condition keeps the existing notes. On at install.
 
 Stocktake numbers (ST-000001 to start) are set in [Defaults and numbering](help:settings-defaults). Condition labels come from the Condition list in [Pick lists](help:settings-pick-lists).

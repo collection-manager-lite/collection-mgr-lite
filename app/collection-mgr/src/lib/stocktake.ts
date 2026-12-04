@@ -190,3 +190,29 @@ export function stocktakesToForget(kept: KeptStocktake[], keepDays: number, now 
 		.filter((k) => k.status !== 'open' && k.waiting === 0 && now - new Date(k.fetchedAt).getTime() > keepDays * 86_400_000)
 		.map((k) => k.id);
 }
+
+// ---------------------------------------------------------------------------
+// Condition recorded during a stocktake
+// ---------------------------------------------------------------------------
+
+export interface ObjectCondition {
+	conditionId: number | null;
+	conditionNote: string | null;
+	conditionDate: string | null;
+}
+
+/**
+ * What a stocktake's condition check changes on the object when it finishes: the condition picked
+ * (if any), the note written (if any) as the condition note, and the condition date (the day it
+ * was found). A note alone still updates the note and date; nothing picked and nothing written
+ * changes nothing. An existing condition note is kept when only a condition was picked.
+ * Returns only the fields that change, or null.
+ */
+export function conditionChanges(cur: ObjectCondition, found: { conditionId: number | null; note: string | null }, day: string): Partial<ObjectCondition> | null {
+	const note = found.note?.trim() || null;
+	if (!found.conditionId && !note) return null;
+	const next: ObjectCondition = { conditionId: found.conditionId ?? cur.conditionId, conditionNote: note ?? cur.conditionNote, conditionDate: day };
+	const out: Partial<ObjectCondition> = {};
+	for (const k of ['conditionId', 'conditionNote', 'conditionDate'] as const) if (next[k] !== cur[k]) (out as Record<string, unknown>)[k] = next[k];
+	return Object.keys(out).length ? out : null;
+}

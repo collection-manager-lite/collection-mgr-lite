@@ -16,7 +16,7 @@ Open a stocktake that is in progress and press **Scan with phone**, or open the 
    - **Misplaced**: it is recorded somewhere else. It is flagged for review on the stocktake page.
    - **Already found**: someone has already recorded it.
    - **Unknown code**: no object has that number.
-4. To note a problem, pick a **Condition** and add a **Note**, then press **Save condition and note**. **Undo** takes the tick off.
+4. To note a problem, pick a **Condition** and add a **Note**, then press **Save condition and note**. When the stocktake finishes they become the object's condition and condition notes (unless your Admin has turned this off). **Undo** takes the tick off.
 
 Other ways to record an object:
 

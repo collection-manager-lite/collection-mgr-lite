@@ -21,7 +21,7 @@
 		{ key: 'beep', group: 'Recording', label: 'Beep after each scan', hint: 'A short high beep when an object is found, a low one when something needs a look.' },
 		{ key: 'vibrate', group: 'Recording', label: 'Vibrate after each scan', hint: 'On phones that can vibrate (most Android phones; iPhones do not allow it in a browser).' },
 		{ key: 'markMissing', group: 'Finishing', label: 'Mark objects not found as Missing', hint: 'When a stocktake finishes, objects on the list that were not found get a Missing badge on their record. Off: they are only listed as missing in the report.' },
-		{ key: 'updateCondition', group: 'Finishing', label: 'Update condition from the stocktake', hint: 'A condition picked while scanning becomes the object’s condition, dated the day it was found, when the stocktake finishes.' }
+		{ key: 'updateCondition', group: 'Finishing', label: 'Update condition from the stocktake', hint: 'A condition picked and a note written while scanning become the object’s condition and condition notes, dated the day it was found, when the stocktake finishes.' }
 	];
 	const groups = ['Starting a stocktake', 'Recording', 'Phones working offline', 'Finishing'];
 	const numbers: { key: 'phoneKeepDays' | 'waitingWarnHours' | 'clockWarnMinutes'; label: string; hint: string; max: number }[] = [
