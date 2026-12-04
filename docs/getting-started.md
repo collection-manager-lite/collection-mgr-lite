@@ -31,7 +31,7 @@ Collection Manager Lite is one Docker container holding the app, its PostgreSQL 
 
 ### Option A: the published image (recommended)
 
-Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`. Find the latest version number under the repository's **Releases** (or **Packages**).
+Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`, tagged with its version number (for example `0.1.1`), the minor version (`0.1`) and `latest`. Find the newest version under the repository's **Packages**, `collection-mgr-lite`.
 
 1. Make a folder for the installation and go into it:
 
@@ -39,12 +39,12 @@ Each release is published as a ready built image for amd64 and arm64 at `ghcr.io
    mkdir collection-mgr && cd collection-mgr
    ```
 
-2. Create `docker-compose.yml` with this content, putting your version number in place of `1.2.3` and your domain in `SITE_ADDRESS`:
+2. Create `docker-compose.yml` with this content, using the newest version in place of `0.1.1` and your domain in `SITE_ADDRESS`:
 
    ```yaml
    services:
      collection-mgr:
-       image: ghcr.io/kevinjread/collection-mgr-lite:1.2.3
+       image: ghcr.io/kevinjread/collection-mgr-lite:0.1.1
        container_name: collection-mgr
        restart: unless-stopped
        stop_grace_period: 30s
@@ -66,7 +66,7 @@ Each release is published as a ready built image for amd64 and arm64 at `ghcr.io
    docker compose up -d
    ```
 
-If no release has been published yet, or the image asks you to sign in (packages stay private until the project owner makes them public), use Option B for now.
+**The image is private for now.** Until the project owner makes the package public, `docker compose up` stops with an "unauthorized" or "denied" error for anyone not signed in to GitHub with access to the repository. If that happens, either sign in first with `docker login ghcr.io` (your GitHub username and a personal access token with the `read:packages` scope), or use Option B.
 
 ### Option B: build from the source code
 
