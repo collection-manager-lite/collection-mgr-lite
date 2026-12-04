@@ -25,8 +25,12 @@ import iconGlobe from "lucide-static/icons/globe.svg?raw";
 import iconBraces from "lucide-static/icons/braces.svg?raw";
 import iconPiggyBank from "lucide-static/icons/piggy-bank.svg?raw";
 import iconServer from "lucide-static/icons/server.svg?raw";
-import iconLockOpen from "lucide-static/icons/lock-open.svg?raw";
 import iconClipboardList from "lucide-static/icons/clipboard-list.svg?raw";
+import iconFileJson from "lucide-static/icons/file-json.svg?raw";
+import iconKeyRound from "lucide-static/icons/key-round.svg?raw";
+import iconEyeOff from "lucide-static/icons/eye-off.svg?raw";
+import iconBotOff from "lucide-static/icons/bot-off.svg?raw";
+import iconLifeBuoy from "lucide-static/icons/life-buoy.svg?raw";
 
 const hero: ComponentProps<typeof Hero> = {
   pill: "Free and open source, forever",
@@ -73,12 +77,28 @@ const why: ComponentProps<typeof Feature155> = {
     { icon: iconPiggyBank, title: "Zero cost to own", text: "Free to download, use, change and share under the GNU AGPL. Your only cost is a small server or hosting." },
     { icon: iconClipboardList, title: "Simple by design", text: "Five core Spectrum procedures, plus loans and stocktake, without hundreds of fields. Volunteers learn it in an afternoon." },
     { icon: iconServer, title: "One container", text: "One Docker image with the database, website builder and automatic HTTPS. Back up by copying one folder." },
-    { icon: iconLockOpen, title: "Your data stays yours", text: "Export everything to CSV and JSON at any time. No lock in, no vendor to outlive." },
+    { icon: iconLifeBuoy, title: "Help on every screen", text: "Plain English help, empty states and field hints throughout, written for volunteers as much as registrars." },
   ],
   primaryLabel: "Read about the licence",
   primaryHref: "/licence/",
   secondaryLabel: "Why we built it",
   secondaryHref: "/about/",
+};
+
+const data: ComponentProps<typeof Feature155> = {
+  tagline: "Your data",
+  heading: "We won't hold your data hostage",
+  description: "Many systems make it easy to put records in and hard to get them out. Collection Manager Lite runs on your own server, so your catalogue, images and documents never leave your hands, and you can take a full copy whenever you like.",
+  features: [
+    { icon: iconFileJson, title: "Download it any time", text: "Export your full object records as JSON or CSV whenever you like. A database backup runs every night, and you can download a full backup with every image and document at any time." },
+    { icon: iconKeyRound, title: "It's your data, not ours", text: "Your records live on your server, in an open PostgreSQL database and ordinary files. If you ever move on, everything comes with you." },
+    { icon: iconEyeOff, title: "We never use or access it", text: "Collection Manager Lite sends nothing back to us. We cannot see your collection, and we never will." },
+    { icon: iconBotOff, title: "Never used to train AI", text: "Your records, images and stories will never be used to train AI models, by us or anyone we work with." },
+  ],
+  primaryLabel: "Product info",
+  primaryHref: "/product/",
+  secondaryLabel: "Read about the licence",
+  secondaryHref: "/licence/",
 };
 
 const faq: ComponentProps<typeof Faq2> = {
@@ -91,6 +111,7 @@ const faq: ComponentProps<typeof Faq2> = {
     { question: "Who is it for?", answer: "Small and medium collections: local and regional museums, council heritage collections, historical societies, galleries, archives, schools and private collectors who need proper records without a commercial suite." },
     { question: "Does it follow Spectrum?", answer: "It follows a simplified version of Spectrum 5.1: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)." },
     { question: "Can I use it on a phone or tablet?", answer: "Yes. Every screen is responsive and works on phones, tablets and desktops, in light or dark mode. Stocktake uses the phone camera to scan labels and keeps working offline." },
+    { question: "Can I get my data out?", answer: "Yes, at any time. Export full object records as JSON or CSV, and download a full backup of the database with every image and document. A database backup also runs every night. Your data is never used by us or used to train AI models." },
     { question: "What stays private?", answer: "Each object, image, attachment and story is Public, Private or Restricted. The website and API only ever read Public records, so valuations, contact details and private notes never leak." },
   ],
   ctaLabel: "Ask a question",
@@ -130,6 +151,8 @@ const jsonLd: Record<string, unknown>[] = [
   <ScreenCarousel id="screens" tagline="See it in action" heading="Sample screens" description="Real screens from the staff app and the public website it builds. Swipe, scroll or use the arrows." screens={screens} />
   <ScreenCarousel id="devices" kind="phone" tagline="Responsive design" heading="Works on every device" description="The same app on a desktop, a tablet or a phone. Catalogue at your desk, check a loan in the store room and stocktake a shelf with your phone camera, even without signal." screens={phoneScreens} />
   <Feature155 {...why} />
+  <span id="your-data" aria-hidden="true"></span>
+  <Feature155 {...data} />
   <div data-section="8" style="display: contents">
     <span id="faq" aria-hidden="true"></span>
     <Faq2 {...faq} />
