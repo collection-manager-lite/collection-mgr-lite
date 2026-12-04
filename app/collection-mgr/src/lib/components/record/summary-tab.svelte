@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CollapsibleCard from '#lib/components/records/collapsible-card.svelte';
 	import Thumb from '#lib/components/records/thumb.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -52,8 +53,7 @@
 
 <div class="grid gap-6 lg:grid-cols-[1fr_18rem]">
 	<div class="grid gap-6">
-		<section class="rounded-xl border bg-card p-5 shadow-xs">
-			<h2 class="mb-4 font-semibold">Core record</h2>
+		<CollapsibleCard id="object.core" title="Core record">
 			<dl class="grid gap-4 sm:grid-cols-2">
 				{@render field('Description', o.description, true)}
 				{@render field('Object type', lookup('object_type', o.objectTypeId))}
@@ -70,28 +70,25 @@
 				</div>
 				{@render field('Inscriptions and marks', o.inscription, true)}
 			</dl>
-		</section>
+		</CollapsibleCard>
 
-		<section class="rounded-xl border bg-card p-5 shadow-xs">
-			<h2 class="mb-4 font-semibold">Condition</h2>
+		<CollapsibleCard id="object.condition" title="Condition">
 			<dl class="grid gap-4 sm:grid-cols-2">
 				{@render field('Condition', lookup('condition', o.conditionId))}
 				{@render field('Checked on', formatDay(o.conditionDate, df))}
 				{@render field('Condition notes', o.conditionNote, true)}
 			</dl>
-		</section>
+		</CollapsibleCard>
 
 		{#if custom.length}
-			<section class="rounded-xl border bg-card p-5 shadow-xs">
-				<h2 class="mb-4 font-semibold">More fields</h2>
+			<CollapsibleCard id="object.custom" title="More fields">
 				<dl class="grid gap-4 sm:grid-cols-2">
 					{#each custom as c (c.label)}{@render field(c.label, c.value)}{/each}
 				</dl>
-			</section>
+			</CollapsibleCard>
 		{/if}
 
-		<section class="rounded-xl border bg-card p-5 shadow-xs">
-			<h2 class="mb-4 font-semibold">How it came in</h2>
+		<CollapsibleCard id="object.entry" title="How it came in">
 			<dl class="grid gap-4 sm:grid-cols-2">
 				{@render field('Brought in by', data.entryParty?.name)}
 				{@render field('Contact (staff only)', [data.entryParty?.email, data.entryParty?.phone].filter(Boolean).join(', '))}
@@ -108,13 +105,12 @@
 				{/if}
 				{#if o.decisionNote}{@render field('Decision note', o.decisionNote, true)}{/if}
 			</dl>
-		</section>
+		</CollapsibleCard>
 
 		{#if o.notes}
-			<section class="rounded-xl border bg-card p-5 shadow-xs">
-				<h2 class="mb-2 font-semibold">Staff notes</h2>
+			<CollapsibleCard id="object.notes" title="Staff notes">
 				<p class="text-sm whitespace-pre-line">{o.notes}</p>
-			</section>
+			</CollapsibleCard>
 		{/if}
 	</div>
 

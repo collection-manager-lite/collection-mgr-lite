@@ -2,7 +2,9 @@ import { redirect } from '@sveltejs/kit';
 import { getSettings } from '#lib/server/settings.ts';
 import type { DatePickerSettings } from '#lib/components/date-picker.svelte';
 
-export async function load({ locals }) {
+import { cardCookieName, parseCollapsed } from '#lib/collapsed-cards.ts';
+
+export async function load({ locals, cookies }) {
 	if (!locals.user) redirect(303, '/admin/signin');
 	const { regional, records } = await getSettings('regional', 'records');
 	// Every date picker takes these from the Regional defaults.
@@ -13,5 +15,8 @@ export async function load({ locals }) {
 		locale: 'en-AU'
 	};
 	// Tables start with this many rows until a person picks their own.
-	return { user: locals.user, dates, tablePageSize: records.pageSize };
+	// Cards a person has folded away (object record and similar). Read on the
+	// server so a folded card is already folded when the page first draws.
+	const collapsedCards = parseCollapsed(cookies.get(cardCookieName(locals.user.id)));
+	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards };
 }

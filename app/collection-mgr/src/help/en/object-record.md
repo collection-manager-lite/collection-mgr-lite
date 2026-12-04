@@ -10,6 +10,12 @@ Open any object from a list or the search box at the top to see its record. Typi
 ## Tabs
 
 - **Summary:** the core record, how it came in, and any custom fields.
+
+## Folding cards away
+
+On the **Summary** tab, each card (Core record, Condition, How it came in, More fields and Staff notes) can be folded away so you only see what you need. Press the card's title, or the arrow beside it, to fold it; press it again to open it. With a keyboard, Tab to the title and press Enter or Space.
+
+Cards start open. The app remembers which ones you folded, for you on this computer and browser, so they stay folded when you open another object or come back another day. **Print record** always prints every card in full.
 - **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
 - **Stories:** memories, oral history and research, written in a simple editor and shared on the website when Public. See [Stories](help:object-stories).
 - **Attachments:** documents such as deeds of gift and condition reports, with a built in PDF viewer. See [Attachments](help:object-attachments).

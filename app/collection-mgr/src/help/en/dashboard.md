@@ -12,6 +12,7 @@ The dashboard shows where every object in the collection sits today. Each card i
 - The **rows** below break it down. Numbers in amber need attention, for example objects waiting too long for a decision.
 - The **link** at the bottom opens the full list for that stage.
 - The **?** button explains the stage.
+- The **arrow** beside the **?** folds the card away. A folded card hides its rows and keeps the stage name, the big number and the link, so you can keep an eye on a stage without the detail. Press the arrow again to open it. Cards start open, and the app remembers which ones you folded, for you on this computer and browser.
 
 ## Recent activity
 

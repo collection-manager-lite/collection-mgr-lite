@@ -167,6 +167,8 @@ Colours are stored as theme tokens and injected as CSS variables at request time
 
 **Light and dark mode.** Both the staff app and the website follow the device setting by default, with a toggle (Light, Dark, System) remembered per user. The org's colours get a dark mode variant generated automatically, which an Admin can override. A second logo upload is used in dark mode when supplied.
 
+**Folding cards.** Each detail card on an object's Summary tab (Core record, Condition, More fields, How it came in, Staff notes) folds away when its title is pressed, and each dashboard stage card has an arrow that hides its rows while keeping the stage name, headline count and link. Cards start open; which ones a person folded is remembered per user in that browser (a long lived cookie, so a folded card is drawn folded straight away). Print record always prints every card in full.
+
 **Responsive layout, mobile first.** One codebase serves every screen size using Tailwind breakpoints:
 
 | Screen | Navigation | Dashboard | Lists | Editing |
