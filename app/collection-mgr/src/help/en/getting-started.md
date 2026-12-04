@@ -32,6 +32,7 @@ Every object moves through up to six stages, and the dashboard has one card for 
 - **The search box** at the top (on wider screens) finds objects by number, title or maker. Typing or scanning an exact object number, such as OBJ-000123, opens that record straight away, so a barcode scanner works here; see [Barcode labels](help:object-labels).
 - **The moon and sun button** switches between light and dark mode.
 - **Log out** signs you out on this device.
+- **Install it like an app** on your phone, tablet or computer so it opens from your home screen; see [Installing the app](help:installing-the-app).
 
 Short intro tips show the first time you open each page. Closed one too soon? Press **Show intro tips again** at the top of the [Help Centre](help:help-centre) to bring them all back in this browser (Admins also find it in Settings, Features).
 

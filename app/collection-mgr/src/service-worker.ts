@@ -1,9 +1,12 @@
 /**
- * Service worker: lets the stocktake phone scan page open and work without a connection.
+ * Service worker: lets the stocktake phone scan page open and work without a connection,
+ * and lets browsers offer to install the staff app (with the manifest from
+ * /admin/branding/manifest.webmanifest).
  *
  * It caches the app's own code files (they never change once built) and the scan page itself,
- * and leaves every other request alone, so staff pages and the public website always come
- * straight from the server. Scans are kept by the page in the phone's storage and sent later.
+ * and never caches staff pages or their data, so they always come straight from the server.
+ * When a staff page cannot be reached at all, it shows a short offline notice instead of the
+ * browser's error page. Scans are kept by the page in the phone's storage and sent later.
  * Browsers only run service workers on HTTPS addresses (or localhost).
  */
 import { version } from '$app/env';
@@ -79,5 +82,22 @@ self.addEventListener('fetch', (event) => {
 	}
 	if (SCAN_DATA.test(url.pathname)) {
 		event.respondWith(networkThenKept(req, url.pathname, SCAN_DATA, () => Response.error()));
+		return;
+	}
+
+	// Any other staff page: always from the server, never kept. If the server cannot be reached,
+	// say so plainly, which matters most when the app is installed and has no browser bar.
+	if (req.mode === 'navigate' && (url.pathname === '/admin' || url.pathname.startsWith('/admin/'))) {
+		event.respondWith(fetch(req).catch(() => offlinePage()));
 	}
 });
+
+function offlinePage() {
+	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline</title><style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#0a0a0a}
+@media (prefers-color-scheme:dark){body{background:#0a0a0a;color:#f5f5f5}}main{max-width:26rem;padding:1.5rem;text-align:center}
+button{font:inherit;padding:.5rem 1rem;border-radius:.5rem;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}</style></head>
+<body><main><h1 style="font-size:1.25rem">You are offline</h1><p>Collection records need a connection to the server. Check your Wi-Fi or mobile data, then try again.</p>
+<p>Stocktake scan pages opened before still work offline.</p><button onclick="location.reload()">Try again</button></main></body></html>`;
+	return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}

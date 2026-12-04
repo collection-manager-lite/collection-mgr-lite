@@ -177,6 +177,8 @@ Colours are stored as theme tokens and injected as CSS variables at request time
 
 Touch targets are at least 44 px, and every screen is tested at 360, 768 and 1280 px wide in both light and dark mode before release.
 
+**Installable as a web app.** The staff app can be installed on a phone, tablet or computer (Add to Home Screen, or Install in Chrome and Edge) and then opens in its own window with the organisation's icon. A web app manifest at `/admin/branding/manifest.webmanifest` is built from Settings, Branding: the organisation name under the icon, the organisation and app names in window titles, the header colour for the window, and icons made with sharp from the light mode logo on white (or the app's box symbol on the header colour until a logo is uploaded), including maskable and Apple touch sizes. The one service worker (also used by stocktake) makes the app installable, never caches staff pages or their data, and shows a short offline notice when the server cannot be reached. Installing needs a secure (HTTPS) address, which every production installation has (4 December 2026).
+
 **In app help: every card and screen explains itself, and help ships with the feature.** Help is written for the person doing the job, in plain language, and appears in four places:
 
 | Where | What it shows | Example |
@@ -428,6 +430,7 @@ Every design question raised has been answered; the table records each decision,
 | Aggregator exports | Out of scope, for example Trove feeds (Kevin, 4 December 2026). |
 | Loans (v1.1) | Loans out and in, available to all staff, with no approval step. Borrowers and lenders are reusable Contacts (the party list). One loan covers many objects and parts follow their whole. Loaned out objects move to a system On loan location and back to where they were; borrowed objects arrive in a location the person picks. Documents attach to the loan and the app prints a loan agreement. The weekly reminder lists loans due soon (30 days, configurable) and overdue. Optional insurance value per loan. Borrowed objects follow the normal visibility rules, with the lender's credit line (Kevin, 4 December 2026). |
 | Stocktake (v1.2) | Starts from a location and its sub-locations; scan labels with the phone camera (Code 128 and QR) or tick a list; misplaced objects flagged for review with a bulk Update location; missing objects shown in the report and marked Missing (a reversible flag, not a new status); quick condition and note; many people per stocktake and many stocktakes at once; offline first phone scanning; no reminders; on screen report with CSV and PDF export; both roles (Kevin, 4 December 2026). |
+| Installable app | The staff app installs as a web app on phones and computers. Name, colour and icon come from Settings, Branding; no extra setting. Records always come from the server, so the installed app needs a connection except on the stocktake scan page (Kevin asked, 4 December 2026). |
 | Media storage | Files kept outside the database in the /data/media folder (a mounted Docker volume); the database stores only paths, checksums and metadata. |
 | Media processing | sharp (libvips) for image sizes; ffmpeg for video poster frames; poppler for PDF thumbnails and pdf.js for PDF viewing. |
 | Attachments | Zero to many document attachments per object, separate from media; PDFs previewed in the app. |

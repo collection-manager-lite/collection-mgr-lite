@@ -154,3 +154,7 @@ The stocktake scan page uses the phone camera and works offline. Browsers only a
 A quicker option for Android only: in Chrome open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add `http://192.168.68.100`, enable it and relaunch Chrome. iPhones have no such option.
 
 Without HTTPS the scan page still works for testing: **Take photo of label**, typing a number and a USB or Bluetooth barcode scanner all record objects, but the live camera and opening the page with no connection do not.
+
+## Installing the staff app on phones and computers
+
+Staff can install the app from the browser (Add to Home Screen on iPhone and Android, the install icon in Chrome and Edge on a computer); it then opens in its own window with your logo. Browsers only offer this on a secure (HTTPS) address, or `http://localhost` on the same computer. A real installation with a domain name already qualifies. On a local network test, use the same HTTPS steps as for stocktake above, or the Android Chrome flag. The name, colour and icon come from Settings, Branding.

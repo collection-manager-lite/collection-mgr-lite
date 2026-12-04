@@ -54,7 +54,7 @@
 		<div class="grid gap-2">
 			<Label for="appName">App name in the browser tab</Label>
 			<Input id="appName" name="appName" bind:value={b.appName} maxlength={60} placeholder="Collection Mgr - Lite" />
-			<p class="text-xs text-muted-foreground">Shown in the browser tab after each page's name, and alone on the dashboard. Collection Mgr - Lite to start.</p>
+			<p class="text-xs text-muted-foreground">Shown in the browser tab after each page's name, alone on the dashboard, and with the organisation name when the app is installed on a phone or computer. Collection Mgr - Lite to start.</p>
 		</div>
 
 		<div class="grid gap-4 sm:grid-cols-2">
@@ -66,7 +66,7 @@
 						<label class="flex items-center gap-2 text-xs"><input type="checkbox" name="remove_{mode}" /> Remove this logo</label>
 					{/if}
 					<input id="logo_{mode}" name="logo_{mode}" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" class="text-sm file:mr-3 file:rounded-md file:border file:bg-card file:px-3 file:py-1.5 file:text-sm" />
-					<p class="text-xs text-muted-foreground">SVG or PNG, square works best, under 1 MB.</p>
+					<p class="text-xs text-muted-foreground">SVG or PNG, square works best, under 1 MB.{#if mode === 'light'} Also used for the icon when the app is installed.{/if}</p>
 				</div>
 			{/each}
 		</div>

@@ -15,4 +15,6 @@ One set of branding is used for the staff app and the public website.
 - **Use the same header colour on the public website** is on at first. Turn it off to choose a different **Website header colour**.
 - **Website footer text** shows only on the public website, for example an Acknowledgement of Country.
 
+When staff [install the app](help:installing-the-app) on a phone or computer, it is named after your organisation, its icon is your light mode logo on a white square (or a box symbol on your header colour until you upload a logo), and its window takes the header colour.
+
 The preview warns you if a colour is hard to read (below the WCAG AA contrast level). The staff app updates as soon as you save; the website updates the next time it is published.
