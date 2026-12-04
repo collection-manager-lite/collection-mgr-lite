@@ -64,10 +64,12 @@ if [ -z "${DATABASE_URL:-}" ]; then
 	PG_WORK_MEM="${PG_WORK_MEM:-16MB}"
 	PG_MAINTENANCE_WORK_MEM="${PG_MAINTENANCE_WORK_MEM:-$(clamp $((mem_mb / 32)) 64 1024)MB}"
 	PG_RANDOM_PAGE_COST="${PG_RANDOM_PAGE_COST:-4}"
+	# JIT compiling costs more than it saves on this app's short queries (10 to 30% slower in testing).
+	PG_JIT="${PG_JIT:-off}"
 	log "PostgreSQL memory for ${mem_mb} MB: shared_buffers $PG_SHARED_BUFFERS, effective_cache_size $PG_EFFECTIVE_CACHE_SIZE, work_mem $PG_WORK_MEM, maintenance_work_mem $PG_MAINTENANCE_WORK_MEM"
 	# Unix socket only: the database is never reachable from outside the container.
 	gosu postgres "$PG_BIN/pg_ctl" -D "$DATA/db" -w -t 60 -l "$DATA/db/postgres.log" \
-		-o "-c listen_addresses='' -k $SOCK -c shared_buffers=$PG_SHARED_BUFFERS -c effective_cache_size=$PG_EFFECTIVE_CACHE_SIZE -c work_mem=$PG_WORK_MEM -c maintenance_work_mem=$PG_MAINTENANCE_WORK_MEM -c random_page_cost=$PG_RANDOM_PAGE_COST" start >/dev/null
+		-o "-c listen_addresses='' -k $SOCK -c shared_buffers=$PG_SHARED_BUFFERS -c effective_cache_size=$PG_EFFECTIVE_CACHE_SIZE -c work_mem=$PG_WORK_MEM -c maintenance_work_mem=$PG_MAINTENANCE_WORK_MEM -c random_page_cost=$PG_RANDOM_PAGE_COST -c jit=$PG_JIT" start >/dev/null
 	log "PostgreSQL started"
 	psql_su -d postgres -c "SELECT 1 FROM pg_database WHERE datname='collection'" | grep -q 1 \
 		|| psql_su -d postgres -c "CREATE DATABASE collection"

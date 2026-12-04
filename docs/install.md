@@ -108,6 +108,7 @@ Only addresses, secrets and database memory are set this way, because they are n
 | `PG_WORK_MEM` | `16MB` | PostgreSQL `work_mem`, memory for each sort |
 | `PG_MAINTENANCE_WORK_MEM` | `PG_MEMORY_MB` / 32 (64 MB to 1 GB) | PostgreSQL `maintenance_work_mem`, used by index builds and vacuum |
 | `PG_RANDOM_PAGE_COST` | `4` | PostgreSQL `random_page_cost`. The PostgreSQL default; lower values such as `1.1` are often suggested for SSDs but made one or two letter searches about four times slower in testing |
+| `PG_JIT` | `off` | PostgreSQL `jit`. Off because compiling queries cost more than it saved on this app's short queries |
 
 The container log shows the memory values chosen at each start. For a 4 GB container they are 1 GB shared buffers, about 2.4 GB effective cache size, 16 MB work memory and 128 MB maintenance memory. The `PG_` settings apply to the bundled database only; an external database is tuned by whoever runs it.
 

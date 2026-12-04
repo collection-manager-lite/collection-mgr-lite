@@ -8,7 +8,7 @@ The dashboard shows where every object in the collection sits today. Each card i
 
 ## Reading a card
 
-- The **big number** is the headline count for that stage.
+- The **big number** is the headline count for that stage. Counts are refreshed at most once a minute, so a change you just made can take up to a minute to show here.
 - The **rows** below break it down. Numbers in amber need attention, for example objects waiting too long for a decision.
 - The **link** at the bottom opens the full list for that stage.
 - The **?** button explains the stage.

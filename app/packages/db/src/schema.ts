@@ -406,6 +406,17 @@ export const object = pgTable(
 		index('object_entry_party_idx').on(t.entryPartyId),
 		index('object_search_trgm_idx').using('gin', sql`${t.searchText} gin_trgm_ops`),
 		index('object_missing_idx').on(t.missingAt),
+		// Small partial indexes for the subsets the dashboard, Objects counts and work queues read,
+		// so those stay quick however large the collection grows.
+		index('object_no_image_idx').on(t.status).where(sql`NOT ${t.hasPrimaryImage}`),
+		index('object_missing_core_idx').on(t.status).where(sql`${t.objectTypeId} IS NULL OR ${t.description} IS NULL OR ${t.description} = ''`),
+		index('object_entry_queue_idx').on(t.entryDate, t.id).where(sql`${t.status} IN ('received', 'under_review')`),
+		index('object_exited_idx').on(t.exitedAt, t.id).where(sql`${t.status} = 'exited'`),
+		index('object_exit_progress_idx').on(t.exitDate, t.exitStartedAt).where(sql`${t.exitStartedAt} IS NOT NULL`),
+		index('object_title_sort_idx').on(sql`lower(${t.title})`, t.id),
+		// Open API keyword search finds objects by type or material name through these.
+		index('object_type_idx').on(t.objectTypeId),
+		index('object_materials_idx').using('gin', t.materialIds),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
 		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),
 		check('object_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)

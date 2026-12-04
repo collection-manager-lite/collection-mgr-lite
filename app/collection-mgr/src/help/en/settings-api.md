@@ -50,4 +50,4 @@ The images are the Large size from Media sizes; there is no zooming image server
 
 ## For developers
 
-The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser. Each object also links to its IIIF manifest.
+The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser. Records are always current; the `total` of a list and the object counts of collections and locations can be up to a minute behind. Each object also links to its IIIF manifest.

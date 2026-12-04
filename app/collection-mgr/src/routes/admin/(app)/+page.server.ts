@@ -5,6 +5,7 @@ import { mediaAttentionCounts } from '#lib/server/media.ts';
 import { todayIn } from '#lib/format.ts';
 import { changesSincePublish } from '#lib/server/site.ts';
 import { exitCounts } from '#lib/server/exits.ts';
+import { cached } from '#lib/server/cache.ts';
 import { and, count, desc, eq, inArray } from 'drizzle-orm';
 
 export async function load() {
@@ -32,12 +33,10 @@ export async function load() {
 		getSettings('features', 'regional', 'records')
 	]);
 	const year = Number(todayIn(settings.regional.timeZone).slice(0, 4));
-	const [objects, media, siteChanges, exits] = await Promise.all([
-		dashboardCounts(settings.records.waitingDays, year),
-		mediaAttentionCounts(),
-		changesSincePublish(),
-		exitCounts(year)
-	]);
+	// The counts read every record, so on a large collection they are kept for a minute.
+	const [objects, media, siteChanges, exits] = await cached(`dashboard:${settings.records.waitingDays}:${year}`, () =>
+		Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish(), exitCounts(year)])
+	);
 	// Show names, not ids, in Recent activity.
 	const userIds = recent.filter((r) => r.table === 'user').map((r) => r.recordId);
 	// Some entries are not about one record (a CSV export is logged as recordId "export"), so keep whole numbers only.

@@ -25,6 +25,7 @@ import { db, schema } from './db';
 import { mediaPath } from './media';
 import { publicMarkdown } from './markdown';
 import { getSettings } from './settings';
+import { cached } from './cache';
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
@@ -274,11 +275,43 @@ export function parseObjectQuery(url: URL): ObjectQuery | string {
 
 const like = (v: string) => `%${v.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
+/**
+ * Objects that might match a keyword: the search text, the object type or a material.
+ * Together these are a superset of the public matches, so the exact public test still runs
+ * after it. The pick lists are tiny, so their matching ids are found first and only the arms
+ * that can match are added, each with an index the planner can see. A phrase can run across
+ * two material names (they are joined with spaces), so then any object with a material
+ * containing its first word is also a candidate.
+ */
+async function searchCandidates(term: string): Promise<SQL> {
+	const q = like(term);
+	const first = term.trim().split(/\s+/)[0];
+	const l = schema.lookup;
+	const picks = await db()
+		.select({ id: l.id, list: l.list })
+		.from(l)
+		.where(
+			sql`(${l.list} = 'object_type' AND ${l.label} ILIKE ${q}) OR (${l.list} = 'material' AND (${l.label} ILIKE ${q} OR ${first !== term.trim()} AND ${l.label} ILIKE ${like(first)}))`
+		);
+	const ids = (list: string) => picks.filter((p) => p.list === list).map((p) => sql`${p.id}`);
+	const types = ids('object_type');
+	const materials = ids('material');
+	const arms = [sql`SELECT x.id FROM ${schema.object} x WHERE x.search_text ILIKE ${q}`];
+	if (types.length) arms.push(sql`SELECT x.id FROM ${schema.object} x WHERE x.object_type_id IN (${sql.join(types, sql`, `)})`);
+	if (materials.length) arms.push(sql`SELECT x.id FROM ${schema.object} x WHERE x.material_ids && ARRAY[${sql.join(materials, sql`, `)}]::integer[]`);
+	return sql`o.id = ANY (ARRAY(${sql.join(arms, sql` UNION `)}))`;
+}
+
 export async function listObjects(query: ObjectQuery, origin: string) {
 	const c = await context(origin);
 	const where: SQL[] = [sql`true`];
 	if (query.q) {
 		const q = like(query.q);
+		// Find candidates through the trigram index on object.search_text (and the type and
+		// material pick lists), then test only the public fields below. search_text also holds
+		// private fields, so it narrows the search but never decides a match on its own.
+		// Trigrams cannot narrow one or two letters, so short terms skip the candidate step.
+		if (query.q.trim().length >= 3) where.push(await searchCandidates(query.q));
 		where.push(
 			sql`(o.title ILIKE ${q} OR o.description ILIKE ${q} OR o.maker ILIKE ${q} OR o.accession_number ILIKE ${q} OR o.object_number ILIKE ${q} OR o.object_type ILIKE ${q} OR array_to_string(o.subject_tags, ' ') ILIKE ${q} OR array_to_string(o.materials, ' ') ILIKE ${q})`
 		);
@@ -293,7 +326,13 @@ export async function listObjects(query: ObjectQuery, origin: string) {
 		query.sort === 'updated' ? sql`o.updated_at DESC, o.object_number` : query.sort === 'title' ? sql`lower(o.title), o.object_number` : sql`o.accession_sort_key NULLS LAST, o.object_number`;
 	const pageSize = query.pageSize ?? 20;
 	const page = query.page ?? 1;
-	const [{ total }] = (await db().execute(sql`SELECT count(*)::int AS total FROM public_object o WHERE ${cond}`)) as unknown as { total: number }[];
+	// Counting every match is the slow part on a large collection, so totals are kept for a
+	// minute. The rows themselves are always read live.
+	const { page: _p, pageSize: _s, sort: _o, ...filters } = query;
+	const total = await cached(`api:objects:${JSON.stringify(filters)}`, async () => {
+		const [r] = (await db().execute(sql`SELECT count(*)::int AS total FROM public_object o WHERE ${cond}`)) as unknown as { total: number }[];
+		return r.total;
+	});
 	const rows = (await db().execute(sql`SELECT * FROM public_object o WHERE ${cond} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`)) as unknown as Row[];
 	const ids = rows.map((r) => Number(r.id));
 	const primaries = ids.length
@@ -382,15 +421,22 @@ export async function getObject(number: string, origin: string) {
 }
 
 export async function listCollections(origin: string) {
-	const rows = (await db().execute(
-		sql`SELECT g.id, g.name, g.description, g.updated_at, coalesce(c.n, 0) AS objects FROM public_collection_group g LEFT JOIN (SELECT collection_group_id, count(*)::int AS n FROM public_object WHERE collection_group_id IS NOT NULL GROUP BY collection_group_id) c ON c.collection_group_id = g.id ORDER BY g.name`
-	)) as unknown as Row[];
+	const [rows, counts] = await Promise.all([
+		db().execute(sql`SELECT g.id, g.name, g.description, g.updated_at FROM public_collection_group g ORDER BY g.name`) as unknown as Promise<Row[]>,
+		// Object counts per collection are kept for a minute; the list of collections is live.
+		cached('api:collection-counts', async () => {
+			const r = (await db().execute(
+				sql`SELECT collection_group_id AS id, count(*)::int AS n FROM public_object WHERE collection_group_id IS NOT NULL GROUP BY collection_group_id`
+			)) as unknown as Row[];
+			return Object.fromEntries(r.map((x) => [Number(x.id), Number(x.n)])) as Record<number, number>;
+		})
+	]);
 	return {
 		items: rows.map((g) => ({
 			id: Number(g.id),
 			name: String(g.name),
 			description: s(g.description),
-			objectCount: Number(g.objects),
+			objectCount: counts[Number(g.id)] ?? 0,
 			updatedAt: iso(g.updated_at),
 			links: { objects: `${origin}/api/v1/objects?collection=${Number(g.id)}` }
 		}))
@@ -398,10 +444,17 @@ export async function listCollections(origin: string) {
 }
 
 export async function listLocations() {
-	const rows = (await db().execute(
-		sql`SELECT l.id, l.name, l.kind, (SELECT count(*)::int FROM public_object o WHERE o.display_location_id = l.id) AS objects FROM public_location l ORDER BY l.name`
-	)) as unknown as Row[];
-	return { items: rows.map((l) => ({ id: Number(l.id), name: String(l.name), kind: s(l.kind), objectCount: Number(l.objects) })) };
+	const [rows, counts] = await Promise.all([
+		db().execute(sql`SELECT l.id, l.name, l.kind FROM public_location l ORDER BY l.name`) as unknown as Promise<Row[]>,
+		// One count over the public set (not one per location), kept for a minute.
+		cached('api:location-counts', async () => {
+			const r = (await db().execute(
+				sql`SELECT display_location_id AS id, count(*)::int AS n FROM public_object WHERE display_location_id IS NOT NULL GROUP BY display_location_id`
+			)) as unknown as Row[];
+			return Object.fromEntries(r.map((x) => [Number(x.id), Number(x.n)])) as Record<number, number>;
+		})
+	]);
+	return { items: rows.map((l) => ({ id: Number(l.id), name: String(l.name), kind: s(l.kind), objectCount: counts[Number(l.id)] ?? 0 })) };
 }
 
 // ---------------------------------------------------------------------------

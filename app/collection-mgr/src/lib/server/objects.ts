@@ -686,6 +686,8 @@ export const isObjectStatus = (v: string | null): v is ObjectStatus => !!v && (O
 const hasPrimaryImage = sql`${o.hasPrimaryImage}`;
 /** Matches the "Incomplete" badge on the Objects list: no description, no type or no primary image. */
 const incompleteSql = sql`(${o.description} IS NULL OR ${o.description} = '' OR ${o.objectTypeId} IS NULL OR NOT ${hasPrimaryImage})`;
+/** No type or no description. Written with literals so the planner can use object_missing_core_idx. */
+const missingCoreSql = sql`(${o.objectTypeId} IS NULL OR ${o.description} IS NULL OR ${o.description} = '')`;
 /** A date range test for a date column, or a timestamp column read as a day in a time zone. */
 export function dateRangeSql(col: SQL | AnyColumn, r: DateRange | null | undefined, timeZone?: string): SQL | undefined {
 	if (!r) return undefined;
@@ -711,7 +713,7 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	if (f.locationIds?.length) where.push(inArray(o.currentLocationId, f.locationIds));
 	if (f.visibility) where.push(eq(o.visibility, f.visibility));
 	if (f.groupId) where.push(eq(o.collectionGroupId, f.groupId));
-	if (f.attention === 'missing-core') where.push(or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, ''))!);
+	if (f.attention === 'missing-core') where.push(missingCoreSql);
 	if (f.attention === 'no-image') where.push(sql`NOT ${hasPrimaryImage}`);
 	if (f.numberLike?.trim()) where.push(or(ilike(o.objectNumber, likePattern(f.numberLike)), ilike(o.accessionNumber, likePattern(f.numberLike)))!);
 	if (f.titleLike?.trim()) where.push(ilike(o.title, likePattern(f.titleLike)));
@@ -941,8 +943,10 @@ export async function dashboardCounts(waitingDays: number, year: number) {
 	const records = await getSetting('records');
 	const valuationYears = records.valuationYears ?? 5;
 	const accessioned = eq(o.status, 'accessioned');
-	// Every number in one pass over the object table.
-	const [[c], last] = await Promise.all([
+	// Most numbers in one pass, read from object_dashboard_idx (an index only scan, so the wide
+	// object table is not read). Missing core and old valuations need other columns, so they are
+	// counted on their own through their own indexes.
+	const [[c], [core], [val], last] = await Promise.all([
 		db()
 			.select({
 				received: countIf(and(eq(o.status, 'received'), notBorrowedSql(o.id))),
@@ -952,19 +956,22 @@ export async function dashboardCounts(waitingDays: number, year: number) {
 				declined: countIf(and(inEntry, eq(o.decision, 'declined'))),
 				accessioned: countIf(accessioned),
 				accessionedYear: countIf(and(accessioned, sql`extract(year from ${o.accessionedAt}) = ${year}`)),
-				missingCore: countIf(and(accessioned, or(isNull(o.objectTypeId), isNull(o.description), eq(o.description, '')))),
-				noImage: countIf(and(accessioned, eq(o.hasPrimaryImage, false))),
+				noImage: countIf(and(accessioned, sql`NOT ${o.hasPrimaryImage}`)),
 				publicCount: countIf(and(accessioned, eq(o.visibility, 'public'))),
-				inIntake: countIf(records.intakeLocationId ? and(eq(o.currentLocationId, records.intakeLocationId), ne(o.status, 'deleted'), ne(o.status, 'exited')) : sql`false`),
-				valuationOld: countIf(
-					and(
-						accessioned,
-						sql`EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active)`,
-						sql`NOT EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active AND v.valued_on > current_date - make_interval(years => ${valuationYears}::int))`
-					)
-				)
+				inIntake: countIf(records.intakeLocationId ? and(eq(o.currentLocationId, records.intakeLocationId), ne(o.status, 'deleted'), ne(o.status, 'exited')) : sql`false`)
 			})
 			.from(o),
+		db().select({ n: count() }).from(o).where(and(accessioned, missingCoreSql)),
+		db()
+			.select({ n: count() })
+			.from(o)
+			.where(
+				and(
+					accessioned,
+					sql`EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active)`,
+					sql`NOT EXISTS (SELECT 1 FROM ${schema.valuation} v WHERE v.object_id = ${o.id} AND v.active AND v.valued_on > current_date - make_interval(years => ${valuationYears}::int))`
+				)
+			),
 		db()
 			.select({ a: o.accessionNumber })
 			.from(o)
@@ -972,7 +979,9 @@ export async function dashboardCounts(waitingDays: number, year: number) {
 			.orderBy(desc(o.accessionedAt), desc(o.accessionSortKey))
 			.limit(1)
 	]);
-	const { received, review, waiting, approved, declined, accessionedYear, missingCore, noImage, publicCount, inIntake, valuationOld } = c;
+	const missingCore = core.n;
+	const valuationOld = val.n;
+	const { received, review, waiting, approved, declined, accessionedYear, noImage, publicCount, inIntake } = c;
 	return {
 		received,
 		review,
