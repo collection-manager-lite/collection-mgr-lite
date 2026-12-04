@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
+	import Monitor from '@lucide/svelte/icons/monitor';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
-	import { toggleMode } from 'mode-watcher';
+	import { setMode, userPrefersMode } from 'mode-watcher';
 	import BrandMark from './brand-mark.svelte';
 	import SideNav from './side-nav.svelte';
 
@@ -16,6 +18,14 @@
 
 	let menuOpen = $state(false);
 	const initials = $derived(`${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase());
+	const fullName = $derived(`${user.firstName} ${user.lastName}`.trim());
+	let signOutForm = $state<HTMLFormElement | null>(null);
+
+	const themes = [
+		{ value: 'light', label: 'Light', icon: Sun },
+		{ value: 'dark', label: 'Dark', icon: Moon },
+		{ value: 'system', label: 'System', icon: Monitor }
+	] as const;
 
 </script>
 
@@ -54,30 +64,42 @@
 			/>
 		</label>
 	</form>
-	<div class="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
-		<a href="/admin/help" class="hidden h-10 items-center gap-1.5 rounded-md px-3 text-sm hover:bg-white/10 sm:inline-flex">
-			<CircleHelp class="size-[18px]" /> Help
-		</a>
-		<button
-			onclick={toggleMode}
-			class="inline-flex size-10 items-center justify-center rounded-md border border-white/25 hover:bg-white/10"
-			aria-label="Switch light or dark mode"
-			title="Switch light or dark mode"
-		>
-			<Moon class="size-[18px] dark:hidden" />
-			<Sun class="hidden size-[18px] dark:block" />
-		</button>
-		<div class="hidden items-center gap-2 pl-2 md:flex">
-			<span class="inline-flex size-8 items-center justify-center rounded-full bg-white/20 text-xs font-semibold">{initials}</span>
-			<span class="leading-tight">
-				<span class="block text-sm font-medium">{user.firstName} {user.lastName}</span>
-				<span class="block text-xs opacity-85">{user.role === 'admin' ? 'Admin' : 'User'}</span>
-			</span>
-		</div>
-		<form method="POST" action="/admin/signout" use:enhance>
-			<button class="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm hover:bg-white/10 sm:px-3" aria-label="Log out">
-				<LogOut class="size-[18px]" /> <span class="hidden sm:inline">Log out</span>
-			</button>
-		</form>
+	<div class="ml-auto flex items-center md:ml-0">
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger
+				class="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none data-[state=open]:bg-white/10"
+				aria-label="Account menu for {fullName}"
+				title="{fullName}, {user.role === 'admin' ? 'Admin' : 'User'}"
+			>
+				<span class="inline-flex size-9 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">{initials}</span>
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="end" class="min-w-56">
+				<DropdownMenu.Label class="flex items-center gap-2.5 py-1.5 font-normal">
+					<span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{initials}</span>
+					<span class="min-w-0 leading-tight">
+						<span class="block truncate text-sm font-medium text-foreground">{fullName}</span>
+						<span class="block truncate text-xs text-muted-foreground">{user.role === 'admin' ? 'Admin' : 'User'}</span>
+					</span>
+				</DropdownMenu.Label>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a href="/admin/help" {...props}><CircleHelp /> Help</a>{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Group>
+					<DropdownMenu.GroupHeading class="text-xs font-normal text-muted-foreground">Theme</DropdownMenu.GroupHeading>
+					<DropdownMenu.RadioGroup value={userPrefersMode.current} onValueChange={(v) => setMode(v as 'light' | 'dark' | 'system')}>
+						{#each themes as t (t.value)}
+							<DropdownMenu.RadioItem value={t.value}><t.icon /> {t.label}</DropdownMenu.RadioItem>
+						{/each}
+					</DropdownMenu.RadioGroup>
+				</DropdownMenu.Group>
+				<DropdownMenu.Separator />
+				<DropdownMenu.Item onSelect={() => signOutForm?.requestSubmit()}>
+					<LogOut /> Log out
+				</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+		<form bind:this={signOutForm} method="POST" action="/admin/signout" use:enhance class="hidden"></form>
 	</div>
 </header>
