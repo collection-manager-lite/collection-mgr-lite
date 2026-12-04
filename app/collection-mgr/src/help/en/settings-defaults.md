@@ -40,3 +40,4 @@ Accessioned objects also get an **accession number** in the form Year.Acquisitio
 ## Tables
 
 - **Rows per page in tables:** how many rows every table shows at first (10, 25, 50 or 100). Each person can choose their own number under any table, and the app remembers it for them. See [Sorting and filtering tables](help:working-with-tables).
+- **Refresh dashboard and API counts every:** how long, in seconds, the dashboard numbers and the open API totals (and its collection and location counts) are reused before being counted again. 60 at install. Counting a large collection takes time, so this keeps the dashboard quick; records themselves are always current. Set 0 to count every time.

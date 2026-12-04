@@ -33,9 +33,10 @@ export async function load() {
 		getSettings('features', 'regional', 'records')
 	]);
 	const year = Number(todayIn(settings.regional.timeZone).slice(0, 4));
-	// The counts read every record, so on a large collection they are kept for a minute.
+	// The counts read every record, so they are reused for the time set in Settings, Defaults.
 	const [objects, media, siteChanges, exits] = await cached(`dashboard:${settings.records.waitingDays}:${year}`, () =>
-		Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish(), exitCounts(year)])
+		Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish(), exitCounts(year)]),
+		settings.records.countCacheSeconds ?? 60
 	);
 	// Show names, not ids, in Recent activity.
 	const userIds = recent.filter((r) => r.table === 'user').map((r) => r.recordId);

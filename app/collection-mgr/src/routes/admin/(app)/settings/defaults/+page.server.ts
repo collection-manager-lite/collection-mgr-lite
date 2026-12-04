@@ -1,5 +1,6 @@
 import { PAGE_SIZES } from '#lib/table.ts';
 import { getSettings, saveSetting } from '#lib/server/settings.ts';
+import { clearCached } from '#lib/server/cache.ts';
 import { fail } from '@sveltejs/kit';
 
 const CURRENCIES = [
@@ -69,13 +70,17 @@ export const actions = {
 			return fail(400, { error: 'Valuation age must be between 1 and 50 years.' });
 		const pageSize = Number(form.get('pageSize'));
 		if (!(PAGE_SIZES as readonly number[]).includes(pageSize)) return fail(400, { error: 'Choose how many rows to show per page.' });
+		const countCacheSeconds = Number(form.get('countCacheSeconds'));
+		if (!Number.isInteger(countCacheSeconds) || countCacheSeconds < 0 || countCacheSeconds > 3600)
+			return fail(400, { error: 'Counts refresh time must be between 0 and 3600 seconds.' });
 		const vis = String(form.get('defaultVisibility'));
 		const defaultVisibility = vis === 'public' ? vis : 'private';
 
 		const id = locals.user!.id;
 		await saveSetting('regional', { units, dateFormat, weekStart, timeZone, currency, uploadLimitMb: Math.round(uploadLimitMb) }, id);
 		await saveSetting('numbering', { objectPrefix, objectDigits, receiptPrefix, receiptDigits, loanOutPrefix, loanInPrefix, loanDigits, stocktakePrefix, stocktakeDigits }, id);
-		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility, pageSize }, id);
+		await saveSetting('records', { waitingDays, valuationYears, defaultVisibility, pageSize, countCacheSeconds }, id);
+		clearCached();
 		return { ok: 'Defaults saved.' };
 	}
 };

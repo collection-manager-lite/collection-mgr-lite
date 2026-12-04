@@ -182,6 +182,11 @@
 				</NativeSelect>
 				<p class="text-xs text-muted-foreground">Where a table starts. Each person can pick their own number under any table, and it is remembered for them.</p>
 			</div>
+			<div class="grid gap-2">
+				<Label for="countCacheSeconds">Refresh dashboard and API counts every</Label>
+				<div class="flex items-center gap-2"><Input id="countCacheSeconds" name="countCacheSeconds" type="number" min={0} max={3600} bind:value={rec.countCacheSeconds} class="w-28" /> seconds</div>
+				<p class="text-xs text-muted-foreground">Counting a large collection takes time, so the dashboard numbers and the open API totals are reused for this long. Records themselves are always current. 0 counts every time.</p>
+			</div>
 		</div>
 	</section>
 

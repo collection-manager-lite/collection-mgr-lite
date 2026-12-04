@@ -25,7 +25,7 @@ import { db, schema } from './db';
 import { mediaPath } from './media';
 import { publicMarkdown } from './markdown';
 import { getSettings } from './settings';
-import { cached } from './cache';
+import { cached, countCacheSeconds } from './cache';
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
@@ -326,13 +326,13 @@ export async function listObjects(query: ObjectQuery, origin: string) {
 		query.sort === 'updated' ? sql`o.updated_at DESC, o.object_number` : query.sort === 'title' ? sql`lower(o.title), o.object_number` : sql`o.accession_sort_key NULLS LAST, o.object_number`;
 	const pageSize = query.pageSize ?? 20;
 	const page = query.page ?? 1;
-	// Counting every match is the slow part on a large collection, so totals are kept for a
-	// minute. The rows themselves are always read live.
+	// Counting every match is the slow part on a large collection, so totals are reused for
+	// the time set in Settings, Defaults (a minute at install). The rows themselves are always read live.
 	const { page: _p, pageSize: _s, sort: _o, ...filters } = query;
 	const total = await cached(`api:objects:${JSON.stringify(filters)}`, async () => {
 		const [r] = (await db().execute(sql`SELECT count(*)::int AS total FROM public_object o WHERE ${cond}`)) as unknown as { total: number }[];
 		return r.total;
-	});
+	}, await countCacheSeconds());
 	const rows = (await db().execute(sql`SELECT * FROM public_object o WHERE ${cond} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`)) as unknown as Row[];
 	const ids = rows.map((r) => Number(r.id));
 	const primaries = ids.length
@@ -423,13 +423,13 @@ export async function getObject(number: string, origin: string) {
 export async function listCollections(origin: string) {
 	const [rows, counts] = await Promise.all([
 		db().execute(sql`SELECT g.id, g.name, g.description, g.updated_at FROM public_collection_group g ORDER BY g.name`) as unknown as Promise<Row[]>,
-		// Object counts per collection are kept for a minute; the list of collections is live.
+		// Object counts per collection are reused for a while (Settings, Defaults); the list of collections is live.
 		cached('api:collection-counts', async () => {
 			const r = (await db().execute(
 				sql`SELECT collection_group_id AS id, count(*)::int AS n FROM public_object WHERE collection_group_id IS NOT NULL GROUP BY collection_group_id`
 			)) as unknown as Row[];
 			return Object.fromEntries(r.map((x) => [Number(x.id), Number(x.n)])) as Record<number, number>;
-		})
+		}, await countCacheSeconds())
 	]);
 	return {
 		items: rows.map((g) => ({
@@ -446,13 +446,13 @@ export async function listCollections(origin: string) {
 export async function listLocations() {
 	const [rows, counts] = await Promise.all([
 		db().execute(sql`SELECT l.id, l.name, l.kind FROM public_location l ORDER BY l.name`) as unknown as Promise<Row[]>,
-		// One count over the public set (not one per location), kept for a minute.
+		// One count over the public set (not one per location), reused like the totals.
 		cached('api:location-counts', async () => {
 			const r = (await db().execute(
 				sql`SELECT display_location_id AS id, count(*)::int AS n FROM public_object WHERE display_location_id IS NOT NULL GROUP BY display_location_id`
 			)) as unknown as Row[];
 			return Object.fromEntries(r.map((x) => [Number(x.id), Number(x.n)])) as Record<number, number>;
-		})
+		}, await countCacheSeconds())
 	]);
 	return { items: rows.map((l) => ({ id: Number(l.id), name: String(l.name), kind: s(l.kind), objectCount: counts[Number(l.id)] ?? 0 })) };
 }

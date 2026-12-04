@@ -4,8 +4,13 @@
  * Private must disappear from the API at once, and rows are always read live.
  */
 
-/** How long a cached count is reused, in seconds (agreed with Kevin, 2026-12-04). */
-export const COUNT_CACHE_SECONDS = 60;
+import { getSetting } from './settings';
+
+/** How long counts are reused, from Settings, Defaults (60 seconds at install; 0 counts every time). */
+export async function countCacheSeconds(): Promise<number> {
+	const s = (await getSetting('records')).countCacheSeconds;
+	return Number.isFinite(s) && s >= 0 ? s : 60;
+}
 
 const MAX_ENTRIES = 500;
 const store = new Map<string, { at: number; value: Promise<unknown> }>();
@@ -14,8 +19,9 @@ const store = new Map<string, { at: number; value: Promise<unknown> }>();
  * The value for `key` if it was worked out within `seconds`, otherwise run `fn` and keep
  * its result. Callers asking at the same moment share one run. A failed run is not kept.
  */
-export function cached<T>(key: string, fn: () => Promise<T>, seconds = COUNT_CACHE_SECONDS): Promise<T> {
+export function cached<T>(key: string, fn: () => Promise<T>, seconds: number): Promise<T> {
 	const now = Date.now();
+	if (seconds <= 0) return fn();
 	const hit = store.get(key);
 	if (hit && now - hit.at < seconds * 1000) return hit.value as Promise<T>;
 	const value = fn();

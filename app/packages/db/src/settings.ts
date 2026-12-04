@@ -104,6 +104,8 @@ export interface RecordDefaults {
 	valuationYears: number;
 	/** Rows per page in tables until a person picks their own. One of 10, 25, 50 or 100. */
 	pageSize: number;
+	/** Seconds the dashboard counts and open API totals are reused before being counted again (0 = every time). */
+	countCacheSeconds: number;
 }
 
 export interface CustomField {
@@ -343,7 +345,8 @@ export const settingDefaults: SettingsMap = {
 		waitingDays: 30,
 		intakeLocationId: null,
 		valuationYears: 5,
-		pageSize: 25
+		pageSize: 25,
+		countCacheSeconds: 60
 	},
 	customFields: {
 		text1: { label: '', showOnWebsite: false, hint: '' },
