@@ -16,7 +16,7 @@ Their status shows **Invited** until they first sign in. Use **Resend invite** i
 
 ## Change or deactivate a user
 
-Choose **Edit** to change a name or role, or to make someone inactive. Inactive users cannot sign in, but their name stays on everything they recorded. Users are never deleted.
+Choose **Edit** to change a name or role, or to make someone inactive. The same panel holds their profile: **profile picture**, **job role** and **bio**. Job role is only a description, such as *Volunteer guide*; it does not change permissions. Everyone can also edit their own profile from **Profile** in the menu under their picture (see [Your profile](help:your-profile)). Inactive users cannot sign in, but their name stays on everything they recorded. Users are never deleted.
 
 To protect against lockout, you cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be deactivated.
 

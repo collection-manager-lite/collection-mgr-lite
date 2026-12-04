@@ -8,6 +8,8 @@
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
 	import * as Sheet from '#lib/components/ui/sheet/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import ProfileFields from '#lib/components/profile-fields.svelte';
+	import UserAvatar from '#lib/components/user-avatar.svelte';
 	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import { formatDateTime } from '#lib/format.ts';
 	import { withToast } from '#lib/forms.ts';
@@ -27,13 +29,14 @@
 		data.users.filter(
 			(u) =>
 				(filter === 'all' || (filter === 'active' ? u.active : !u.active)) &&
-				`${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(q.trim().toLowerCase())
+				`${u.firstName} ${u.lastName} ${u.email} ${u.jobRole ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())
 		)
 	);
 	const hiddenInactive = $derived(filter === 'active' ? data.users.filter((u) => !u.active).length : 0);
 	const isMe = (u: U) => u.id === data.user.id;
 	const columns: DataColumn<U>[] = [
 		{ id: 'name', header: 'Name', value: (u) => `${u.firstName} ${u.lastName}`, filter: 'text', hideable: false },
+		{ id: 'jobRole', header: 'Job role', value: (u) => u.jobRole ?? '', filter: 'text', class: 'hidden 2xl:table-cell' },
 		{ id: 'email', header: 'Email', value: (u) => u.email, filter: 'text', class: 'hidden md:table-cell' },
 		{ id: 'role', header: 'Role', value: (u) => u.role, filter: 'select', options: [{ value: 'admin', label: 'Admin' }, { value: 'user', label: 'User' }] },
 		{
@@ -61,9 +64,16 @@
 
 {#snippet cell({ row: u, id }: { row: U; id: string })}
 	{#if id === 'name'}
-		{u.firstName} {u.lastName}
-		{#if isMe(u)}<span class="text-muted-foreground">(you)</span>{/if}
-		<span class="block text-xs text-muted-foreground md:hidden">{u.email}</span>
+		<span class="flex items-center gap-2.5">
+			<UserAvatar user={u} class="size-8 text-xs" />
+			<span class="min-w-0">
+				{u.firstName} {u.lastName}
+				{#if isMe(u)}<span class="text-muted-foreground">(you)</span>{/if}
+				{#if u.jobRole}<span class="block text-xs text-muted-foreground 2xl:hidden">{u.jobRole}</span>{/if}
+				<span class="block text-xs text-muted-foreground md:hidden">{u.email}</span>
+			</span>
+		</span>
+	{:else if id === 'jobRole'}{u.jobRole ?? ''}
 	{:else if id === 'email'}{u.email}
 	{:else if id === 'role'}<Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{u.role === 'admin' ? 'Admin' : 'User'}</Badge>
 	{:else if id === 'status'}{@const s = status(u)}<Badge variant={s.variant}>{s.label}</Badge>
@@ -87,7 +97,7 @@
 
 <div class="rounded-xl border bg-card p-5 shadow-xs">
 	<div class="flex flex-col gap-2 sm:flex-row">
-		<Input bind:value={q} placeholder="Search by name or email" aria-label="Search users" />
+		<Input bind:value={q} placeholder="Search by name, email or job role" aria-label="Search users" />
 		<NativeSelect bind:value={filter} class="w-full sm:w-44" aria-label="Show">
 			<option value="active">Active users</option>
 			<option value="inactive">Inactive users</option>
@@ -136,7 +146,7 @@
 	<Sheet.Content class="overflow-y-auto p-6">
 		{#if editing}
 			<Sheet.Title class="text-lg font-semibold">Edit {editing.firstName} {editing.lastName}</Sheet.Title>
-			<form method="POST" action="?/update" use:enhance={withToast({ onSuccess: () => (editOpen = false) })} class="grid gap-4">
+			<form method="POST" action="?/update" enctype="multipart/form-data" use:enhance={withToast({ onSuccess: () => (editOpen = false) })} class="grid gap-4">
 				<input type="hidden" name="id" value={editing.id} />
 				<div class="grid gap-2"><Label for="e-first">First name</Label><Input id="e-first" name="firstName" value={editing.firstName} required /></div>
 				<div class="grid gap-2"><Label for="e-last">Last name</Label><Input id="e-last" name="lastName" value={editing.lastName} required /></div>
@@ -155,6 +165,7 @@
 						<p class="text-xs text-muted-foreground">You cannot remove your own Admin role.</p>
 					{/if}
 				</div>
+				<ProfileFields profile={editing} idPrefix="e" maxUploadMb={data.maxUploadMb} />
 				<label class="flex items-start gap-3 text-sm">
 					<Switch name="active" bind:checked={editActive} disabled={isMe(editing)} class="mt-0.5" />
 					<span><span class="font-medium">Active</span><br /><span class="text-muted-foreground"

@@ -120,6 +120,13 @@
       "when": 1796427618152,
       "tag": "0016_stocktake_condition_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796428405360,
+      "tag": "0017_user_profiles",
+      "breakpoints": true
     }
   ]
 }

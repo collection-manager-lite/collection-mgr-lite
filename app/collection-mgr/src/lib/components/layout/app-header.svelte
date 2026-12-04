@@ -9,15 +9,17 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Search from '@lucide/svelte/icons/search';
 	import Sun from '@lucide/svelte/icons/sun';
+	import UserRound from '@lucide/svelte/icons/user-round';
+	import UserAvatar from '#lib/components/user-avatar.svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import BrandMark from './brand-mark.svelte';
 	import SideNav from './side-nav.svelte';
 
 	type Brand = { orgName: string; initials: string; hasLogoLight: boolean; hasLogoDark: boolean; version: string };
-	let { brand, user }: { brand: Brand; user: { firstName: string; lastName: string; role: string } } = $props();
+	type HeaderUser = { id: string; firstName: string; lastName: string; role: string; image: string | null; jobRole: string | null };
+	let { brand, user }: { brand: Brand; user: HeaderUser } = $props();
 
 	let menuOpen = $state(false);
-	const initials = $derived(`${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase());
 	const fullName = $derived(`${user.firstName} ${user.lastName}`.trim());
 	let signOutForm = $state<HTMLFormElement | null>(null);
 
@@ -71,17 +73,22 @@
 				aria-label="Account menu for {fullName}"
 				title="{fullName}, {user.role === 'admin' ? 'Admin' : 'User'}"
 			>
-				<span class="inline-flex size-9 items-center justify-center rounded-full bg-white/20 text-sm font-semibold">{initials}</span>
+				<UserAvatar {user} class="bg-white/20" />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end" class="min-w-56">
 				<DropdownMenu.Label class="flex items-center gap-2.5 py-1.5 font-normal">
-					<span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{initials}</span>
+					<UserAvatar {user} class="size-8 text-xs" />
 					<span class="min-w-0 leading-tight">
 						<span class="block truncate text-sm font-medium text-foreground">{fullName}</span>
-						<span class="block truncate text-xs text-muted-foreground">{user.role === 'admin' ? 'Admin' : 'User'}</span>
+						<span class="block truncate text-xs text-muted-foreground"
+							>{user.jobRole ? `${user.jobRole} · ` : ''}{user.role === 'admin' ? 'Admin' : 'User'}</span
+						>
 					</span>
 				</DropdownMenu.Label>
 				<DropdownMenu.Separator />
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a href="/admin/profile" {...props}><UserRound /> Profile</a>{/snippet}
+				</DropdownMenu.Item>
 				<DropdownMenu.Item>
 					{#snippet child({ props })}<a href="/admin/help" {...props}><CircleHelp /> Help</a>{/snippet}
 				</DropdownMenu.Item>

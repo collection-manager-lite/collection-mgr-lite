@@ -27,4 +27,4 @@ All three come from [Branding](help:settings-branding). After an Admin changes t
 
 - **A secure address is needed.** Phones and most browsers only offer to install from an HTTPS address. Every normal installation has one through automatic HTTPS; a test copy on a plain http address may not offer it.
 - **It needs a connection.** Records always come straight from the server, so the installed app works only while online and shows a short "You are offline" notice otherwise. The one exception is the [stocktake scan page](help:stocktake-scan), which keeps working offline once opened.
-- **Shared devices:** open the menu under your initials and choose **Log out** when you finish, just as in a browser.
+- **Shared devices:** open the menu under your picture or initials and choose **Log out** when you finish, just as in a browser.

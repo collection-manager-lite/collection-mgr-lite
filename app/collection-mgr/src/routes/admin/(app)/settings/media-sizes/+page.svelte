@@ -42,6 +42,19 @@
 			<Switch name="allowPublicOriginal" checked={data.sizes.allowPublicOriginal} class="mt-0.5" />
 			<span><span class="font-medium">Allow the public to download originals</span><br /><span class="text-muted-foreground">Off by default. Originals may contain location data.</span></span>
 		</label>
+		<div class="grid gap-3 border-t pt-4 md:grid-cols-[10rem_1fr_1fr] md:items-start">
+			<div><p class="font-medium">Profile pictures</p><p class="text-xs text-muted-foreground">Staff pictures in the header and Users</p></div>
+			<div class="grid gap-2">
+				<Label for="avatar-size">Square size (pixels)</Label>
+				<Input id="avatar-size" name="avatar-size" type="number" min={64} max={1024} value={data.sizes.avatar.size} />
+				<p class="text-xs text-muted-foreground">256 at install. Applies to pictures uploaded after you save.</p>
+			</div>
+			<div class="grid gap-2">
+				<Label for="avatar-max">Largest upload (MB)</Label>
+				<Input id="avatar-max" name="avatar-max" type="number" min={1} max={50} value={data.sizes.avatar.maxUploadMb} />
+				<p class="text-xs text-muted-foreground">10 at install. Phone photos are usually 2 to 6 MB.</p>
+			</div>
+		</div>
 		<div class="grid gap-2 md:max-w-xs">
 			<Label for="workers">Images made at the same time</Label>
 			<Input id="workers" name="workers" type="number" min={1} max={8} value={data.sizes.workers} />

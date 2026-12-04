@@ -59,7 +59,12 @@ export const user = pgTable('user', {
 	lastName: text('last_name').notNull(),
 	email: text('email').notNull().unique(),
 	emailVerified: boolean('email_verified').notNull().default(false),
+	/** Profile picture: path under the media volume (avatars/...), a small square made by sharp. Null shows initials. */
 	image: text('image'),
+	/** Profile: what the person does here, such as "Volunteer guide". Not the same as role, which sets permissions. */
+	jobRole: text('job_role'),
+	/** Profile: a few sentences about the person, plain text. */
+	bio: text('bio'),
 	role: roleEnum('role').notNull().default('user'),
 	active: boolean('active').notNull().default(true),
 	lastSignInAt: timestamp('last_sign_in_at', { withTimezone: true }),

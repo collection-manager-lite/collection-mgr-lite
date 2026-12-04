@@ -18,6 +18,9 @@ export interface SessionUser {
 	lastName: string;
 	role: 'admin' | 'user';
 	active: boolean;
+	/** Profile picture path on the media volume, or null for initials. */
+	image: string | null;
+	jobRole: string | null;
 }
 
 async function findActiveUserByEmail(email: string) {
@@ -52,7 +55,8 @@ function createAuth() {
 				firstName: { type: 'string', required: true, input: false },
 				lastName: { type: 'string', required: true, input: false },
 				role: { type: 'string', required: true, defaultValue: 'user', input: false },
-				active: { type: 'boolean', required: true, defaultValue: true, input: false }
+				active: { type: 'boolean', required: true, defaultValue: true, input: false },
+				jobRole: { type: 'string', required: false, input: false }
 			}
 		},
 		session: {

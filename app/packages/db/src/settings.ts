@@ -92,6 +92,8 @@ export interface MediaSizeSettings {
 	allowPublicOriginal: boolean;
 	/** How many images are made into sizes at the same time (1 to 8). More is faster on servers with more processors. */
 	workers: number;
+	/** Profile pictures: cropped to a square of this many pixels, and the largest upload accepted. */
+	avatar: { size: number; maxUploadMb: number };
 }
 
 export interface RecordDefaults {
@@ -344,7 +346,8 @@ export const settingDefaults: SettingsMap = {
 		large: { longEdge: 2000, format: 'webp' },
 		stripGps: true,
 		allowPublicOriginal: false,
-		workers: 1
+		workers: 1,
+		avatar: { size: 256, maxUploadMb: 10 }
 	},
 	records: {
 		defaultVisibility: 'private',

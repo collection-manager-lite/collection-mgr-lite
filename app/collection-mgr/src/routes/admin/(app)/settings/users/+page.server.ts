@@ -1,11 +1,12 @@
 import { invitationEmail, sendMail } from '#lib/server/email.ts';
 import { getSetting } from '#lib/server/settings.ts';
+import { profileFromForm, updateProfile } from '#lib/server/profiles.ts';
 import { createUser, getUser, listUsers, markInvited, updateUser, UserRuleError } from '#lib/server/users.ts';
 import { validateNewUser, type Role } from '#lib/server/user-rules.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load() {
-	const [users, regional] = await Promise.all([listUsers(), getSetting('regional')]);
+	const [users, regional, sizes] = await Promise.all([listUsers(), getSetting('regional'), getSetting('mediaSizes')]);
 	return {
 		users: users.map((u) => ({
 			id: u.id,
@@ -14,10 +15,14 @@ export async function load() {
 			email: u.email,
 			role: u.role,
 			active: u.active,
+			image: u.image,
+			jobRole: u.jobRole,
+			bio: u.bio,
 			lastSignInAt: u.lastSignInAt?.toISOString() ?? null
 		})),
 		timeZone: regional.timeZone,
-		dateFormat: regional.dateFormat
+		dateFormat: regional.dateFormat,
+		maxUploadMb: sizes.avatar.maxUploadMb
 	};
 }
 
@@ -55,9 +60,10 @@ export const actions = {
 	update: async ({ request, locals }) => {
 		const form = await request.formData();
 		const role = form.get('role') === 'admin' ? 'admin' : 'user';
+		const id = String(form.get('id'));
 		try {
 			await updateUser(
-				String(form.get('id')),
+				id,
 				{
 					firstName: String(form.get('firstName') ?? ''),
 					lastName: String(form.get('lastName') ?? ''),
@@ -66,6 +72,7 @@ export const actions = {
 				},
 				locals.user!.id
 			);
+			await updateProfile(id, profileFromForm(form, { names: false }), locals.user!.id);
 			return { ok: 'User saved.' };
 		} catch (err) {
 			if (err instanceof UserRuleError) return fail(400, { error: err.message });

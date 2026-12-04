@@ -29,7 +29,9 @@ const session: Handle = async ({ event, resolve }) => {
 				firstName: u.firstName,
 				lastName: u.lastName,
 				role: u.role === 'admin' ? 'admin' : 'user',
-				active: true
+				active: true,
+				image: typeof u.image === 'string' ? u.image : null,
+				jobRole: typeof u.jobRole === 'string' ? u.jobRole : null
 			};
 			event.locals.sessionId = s.session.id;
 		}

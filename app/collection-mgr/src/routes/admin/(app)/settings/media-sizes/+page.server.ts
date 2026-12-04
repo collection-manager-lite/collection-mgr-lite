@@ -25,10 +25,13 @@ export const actions = {
 		}
 		const workers = Number(form.get('workers'));
 		if (!Number.isInteger(workers) || workers < 1 || workers > 8) return fail(400, { error: 'Images made at the same time must be a whole number from 1 to 8.' });
+		const avatar = { size: Number(form.get('avatar-size')), maxUploadMb: Number(form.get('avatar-max')) };
+		if (!Number.isInteger(avatar.size) || avatar.size < 64 || avatar.size > 1024) return fail(400, { error: 'Profile picture size must be a whole number from 64 to 1024 pixels.' });
+		if (!Number.isInteger(avatar.maxUploadMb) || avatar.maxUploadMb < 1 || avatar.maxUploadMb > 50) return fail(400, { error: 'Largest profile picture upload must be a whole number from 1 to 50 MB.' });
 		if (!(thumb.longEdge <= medium.longEdge && medium.longEdge <= large.longEdge)) return fail(400, { error: 'Thumbnail must be the smallest and large the biggest.' });
 		await saveSetting(
 			'mediaSizes',
-			{ thumb, medium, large, stripGps: true, allowPublicOriginal: form.get('allowPublicOriginal') === 'on', workers },
+			{ thumb, medium, large, stripGps: true, allowPublicOriginal: form.get('allowPublicOriginal') === 'on', workers, avatar },
 			locals.user!.id
 		);
 		await setDerivativeWorkers(workers);
