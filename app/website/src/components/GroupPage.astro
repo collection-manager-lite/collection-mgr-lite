@@ -1,7 +1,8 @@
 ---
 import ObjectCard from './ObjectCard.astro';
 import Pager from './Pager.astro';
-import { groupUrl, objectByNumber, pagesOf, paragraphs, perPage, url, type SiteGroup, type SiteObject } from '../lib/data';
+import ViewList from './ViewList.astro';
+import { OBJECT_COLS, OBJECT_HEADS, groupUrl, objectByNumber, pagesOf, paragraphs, perPage, url, type SiteGroup, type SiteObject } from '../lib/data';
 interface Props {
 	group: SiteGroup;
 	page: number;
@@ -17,8 +18,10 @@ const first = (page - 1) * perPage + 1;
 	<h1>{g.name}</h1>
 	{page === 1 && g.description && <div class="prose" set:html={paragraphs(g.description)} />}
 </div>
-<p class="result-count">
+<ViewList kind="objects" cols={OBJECT_COLS} heads={OBJECT_HEADS}>
+<p class="result-count" slot="count">
 	{pages.length > 1 ? `${first} to ${first + shown.length - 1} of ${objects.length} objects` : `${objects.length} ${objects.length === 1 ? 'object' : 'objects'}`}
 </p>
 <ul class="grid">{shown.map((o) => <ObjectCard object={o} />)}</ul>
 <Pager first={groupUrl(g.id)} page={page} pages={pages.length} />
+</ViewList>

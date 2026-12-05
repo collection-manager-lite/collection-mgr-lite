@@ -94,7 +94,7 @@ export interface SiteSettings {
 	featuredCount: number;
 	/** Objects per page on the Objects list and collection pages (older snapshots lack it). */
 	objectsPerPage?: number;
-	gridDensity: 'comfortable' | 'compact';
+	gridDensity: 'comfortable' | 'compact' | 'table';
 	imagePosition: 'left' | 'top';
 	textLicence: Licence | null;
 }
@@ -219,3 +219,7 @@ export function pagesOf<T>(list: T[]): T[][] {
 export function pageUrl(first: string, n: number): string {
 	return n <= 1 ? first : `${first.replace(/\/$/, '')}/page/${n}/`;
 }
+
+/** Table view columns for object lists (after the picture), shared by the Objects list and collection pages. */
+export const OBJECT_COLS = 'minmax(0, 2fr) minmax(7rem, 0.8fr) minmax(0, 1fr) minmax(0, 1.4fr)';
+export const OBJECT_HEADS = ['Title', 'Number', 'x:Type', 'x:Maker and date'];

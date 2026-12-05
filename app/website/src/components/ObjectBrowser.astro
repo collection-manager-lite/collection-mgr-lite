@@ -8,7 +8,9 @@
  */
 import ObjectCard from './ObjectCard.astro';
 import Pager from './Pager.astro';
-import { data, pagesOf, perPage, uniqueSorted, url } from '../lib/data';
+import FilterPanel from './FilterPanel.astro';
+import ViewList from './ViewList.astro';
+import { data, OBJECT_COLS, OBJECT_HEADS, pagesOf, perPage, uniqueSorted, url } from '../lib/data';
 interface Props {
 	page: number;
 }
@@ -24,6 +26,7 @@ const total = data.objects.length;
 const first = (page - 1) * perPage + 1;
 ---
 <h1>Objects</h1>
+<FilterPanel id="objects">
 <form class="filters" id="filters" role="search" aria-label="Filter objects" data-base={url('/')} data-per-page={perPage}>
 	<label>Search<input type="search" name="q" placeholder="Title, number or maker" /></label>
 	{types.length > 0 && (
@@ -47,7 +50,9 @@ const first = (page - 1) * perPage + 1;
 		<label>On display<select name="display"><option value="">All objects</option><option value="1">On display now</option></select></label>
 	)}
 </form>
-<p class="result-count" id="count" aria-live="polite">
+</FilterPanel>
+<ViewList kind="objects" cols={OBJECT_COLS} heads={OBJECT_HEADS}>
+<p class="result-count" id="count" aria-live="polite" slot="count">
 	{total === 0 ? '0 objects' : pages.length > 1 ? `${first} to ${first + objects.length - 1} of ${total} objects` : `${total} ${total === 1 ? 'object' : 'objects'}`}
 </p>
 <div id="browse">
@@ -58,6 +63,7 @@ const first = (page - 1) * perPage + 1;
 	<ul class="grid" id="found-list"></ul>
 	<div class="more" id="more" hidden><button type="button">Show more</button></div>
 </div>
+</ViewList>
 <script is:inline>
 	(() => {
 		const form = document.getElementById('filters');
@@ -81,7 +87,7 @@ const first = (page - 1) * perPage + 1;
 		const card = (d) => {
 			const m = d.meta || {};
 			const img = m.thumb ? `<img src="${esc(base + m.thumb.replace(/^\//, ''))}" alt="${esc(m.alt)}" loading="lazy" />` : '<span>No image yet</span>';
-			return `<li class="card"><a href="${esc(base + d.url.replace(/^\//, ''))}"><div class="thumb">${img}</div><div class="card-body"><span class="card-title">${esc(m.title)}</span><span class="card-meta">${esc(m.line)}</span></div></a></li>`;
+			return `<li class="card"><a href="${esc(base + d.url.replace(/^\//, ''))}"><div class="thumb">${img}</div><div class="card-body"><span class="card-title">${esc(m.title)}</span><span class="card-meta g">${esc(m.line)}</span><span class="t">${esc(m.number)}</span><span class="t x">${esc(m.type)}</span><span class="t x">${esc(m.made)}</span></div></a></li>`;
 		};
 		const showMore = async () => {
 			const mine = run;

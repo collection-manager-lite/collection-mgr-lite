@@ -1,0 +1,16 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StoryBrowser from '../../../components/StoryBrowser.astro';
+import { allStories, perPage } from '../../../lib/data';
+
+// Page 1 is /stories/; these are pages 2 onwards.
+export function getStaticPaths() {
+	const pages = Math.ceil(allStories.length / perPage);
+	return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+const page = Number(Astro.params.page);
+---
+<Base title={`Stories, page ${page}`} description="Memories, oral history and research about objects in the collection.">
+	<StoryBrowser page={page} />
+	<noscript><p class="small">Search needs JavaScript. Use the page links to read every story.</p></noscript>
+</Base>

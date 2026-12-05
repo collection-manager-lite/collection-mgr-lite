@@ -1,0 +1,70 @@
+---
+/**
+ * Wraps a list (objects, stories or collections) so the visitor can show it
+ * as a comfortable grid, a compact grid or a table. The site's starting view
+ * comes from Settings, Website; the visitor's choice is remembered in this
+ * browser for each kind of list. Items mark their parts with classes:
+ * .g shows only in the grids, .t only in the table, .x is a table column that
+ * phones leave out. `cols` sets the table columns after the picture.
+ */
+import { site } from '../lib/data';
+interface Props {
+	/** Remembers the choice per kind of list, for example "objects". */
+	kind: string;
+	/** CSS grid columns for the table, after the picture column. */
+	cols: string;
+	/** Table headings, after the picture column. Prefix with "x:" to leave a column out on phones. */
+	heads: string[];
+}
+const { kind, cols, heads } = Astro.props;
+const views = [
+	{ id: 'comfortable', label: 'Comfortable grid', icon: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' },
+	{ id: 'compact', label: 'Compact grid', icon: 'M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z' },
+	{ id: 'table', label: 'Table', icon: 'M3 4h18v3H3zM3 10.5h18v3H3zM3 17h18v3H3z' }
+];
+---
+<div class="view-list" data-view-kind={kind} data-view={site.gridDensity} style={`--cols:${cols}`}>
+	<script is:inline>
+		(() => {
+			const el = document.currentScript.parentElement;
+			try {
+				const v = localStorage.getItem('cml.site.view.' + el.dataset.viewKind);
+				if (v === 'comfortable' || v === 'compact' || v === 'table') el.dataset.view = v;
+			} catch {}
+		})();
+	</script>
+	<div class="view-bar">
+		<slot name="count" />
+		<div class="view-switch" role="group" aria-label="View">
+			{views.map((v) => (
+				<button type="button" data-set-view={v.id} aria-label={v.label} title={v.label}>
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={v.icon} fill="currentColor" /></svg>
+				</button>
+			))}
+		</div>
+	</div>
+	<div class="table-head" aria-hidden="true">
+		<span></span>
+		{heads.map((h) => (h.startsWith('x:') ? <span class="x">{h.slice(2)}</span> : <span>{h}</span>))}
+	</div>
+	<slot />
+</div>
+<script is:inline>
+	(() => {
+		const lists = document.querySelectorAll('.view-list');
+		const el = lists[lists.length - 1];
+		const sync = () => {
+			for (const b of el.querySelectorAll('[data-set-view]')) b.setAttribute('aria-pressed', String(b.dataset.setView === el.dataset.view));
+		};
+		el.querySelector('.view-switch').addEventListener('click', (e) => {
+			const b = e.target.closest('[data-set-view]');
+			if (!b) return;
+			el.dataset.view = b.dataset.setView;
+			try {
+				localStorage.setItem('cml.site.view.' + el.dataset.viewKind, el.dataset.view);
+			} catch {}
+			sync();
+		});
+		sync();
+	})();
+</script>

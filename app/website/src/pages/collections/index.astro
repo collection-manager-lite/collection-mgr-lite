@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ViewList from '../../components/ViewList.astro';
 import { data, groupUrl, objectByNumber, summary, url } from '../../lib/data';
 ---
 <Base title="Collections" description="Collections received as a whole and kept together.">
@@ -7,6 +8,8 @@ import { data, groupUrl, objectByNumber, summary, url } from '../../lib/data';
 	{data.groups.length === 0 ? (
 		<p>There are no collections to show yet. <a href={url('/objects/')}>Browse all objects</a>.</p>
 	) : (
+		<ViewList kind="collections" cols="minmax(0, 1.5fr) minmax(6rem, 0.6fr) minmax(0, 3fr)" heads={['Collection', 'Objects', 'x:About']}>
+		<p class="result-count" slot="count">{data.groups.length} {data.groups.length === 1 ? 'collection' : 'collections'}</p>
 		<ul class="grid">
 			{data.groups.map((g) => {
 				const cover = g.objects.map((n) => objectByNumber.get(n)).find((o) => o?.images.length);
@@ -17,12 +20,13 @@ import { data, groupUrl, objectByNumber, summary, url } from '../../lib/data';
 							<div class="card-body">
 								<span class="card-title">{g.name}</span>
 								<span class="card-meta">{g.objects.length} {g.objects.length === 1 ? 'object' : 'objects'}</span>
-								{g.description && <span class="card-meta">{summary(g.description, 120)}</span>}
+								<span class="card-meta x">{summary(g.description ?? '', 120)}</span>
 							</div>
 						</a>
 					</li>
 				);
 			})}
 		</ul>
+		</ViewList>
 	)}
 </Base>

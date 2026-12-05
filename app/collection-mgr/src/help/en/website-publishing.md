@@ -55,9 +55,17 @@ If your council or host wants plain web files, an Admin can switch on **Built si
 
 ## Search on the website
 
-Visitors can search and filter objects. The search index is made at each publish, so it always matches what is published.
+Visitors can search and filter objects and stories. The search indexes are made at each publish, so they always match what is published.
 
 The Objects list and each collection page show one page of objects at a time (set **Objects per page** in [Settings, Website](help:settings-website)). Searching or filtering on the Objects list looks through every Public object, not only the page on screen, and shows matches a page at a time with **Show more**. This keeps the website quick on phones even for collections with tens of thousands of objects.
+
+The **Stories** page works the same way: visitors search the words of Public stories, their titles and storytellers, and can narrow the list by object type or collection. Each match links to the story on its object's page.
+
+The search and filter box on the Objects and Stories lists folds away with its heading, **Search and filters**. When it is folded, the heading says how many filters are in use. The visitor's browser remembers whether it was open.
+
+## List views on the website
+
+Visitors can show the Objects, Stories and Collections lists (and the objects on each collection page) as a **comfortable grid** with larger pictures, a **compact grid** with more per row, or a **table** with one row each (title, number, type and maker for objects; story, object and storyteller for stories). The three buttons sit beside the count above each list. The visitor's browser remembers the choice for each kind of list. **Starting list view** in [Settings, Website](help:settings-website) sets the view a first time visitor sees.
 
 ## Words, colours and logos
 

@@ -1,0 +1,151 @@
+---
+/**
+ * One page of the Stories list. Pages are plain static HTML (perPage stories
+ * each), like the Objects list. When a visitor searches or filters, the script
+ * asks the stories index (/pagefind-stories/, built at publish from the same
+ * snapshot) for matching stories and shows them a page at a time.
+ */
+import FilterPanel from './FilterPanel.astro';
+import Pager from './Pager.astro';
+import ViewList from './ViewList.astro';
+import { allStories, data, objectUrl, perPage, plainText, storyImage, summary, uniqueSorted, url } from '../lib/data';
+interface Props {
+	page: number;
+}
+const { page } = Astro.props;
+const pages: (typeof allStories)[] = [];
+for (let i = 0; i < allStories.length; i += perPage) pages.push(allStories.slice(i, i + perPage));
+if (!pages.length) pages.push([]);
+const stories = pages[page - 1] ?? [];
+const withStories = new Set(allStories.map((s) => s.object.number));
+const objectsWithStories = data.objects.filter((o) => withStories.has(o.number));
+const types = uniqueSorted(objectsWithStories.map((o) => o.objectType));
+const groupIds = new Set(objectsWithStories.map((o) => o.group));
+const groups = data.groups.filter((g) => groupIds.has(g.id));
+const total = allStories.length;
+const first = (page - 1) * perPage + 1;
+---
+<h1>Stories</h1>
+<p class="lead">Memories, oral history and research about objects in the collection.</p>
+{total === 0 ? (
+	<p>There are no stories to show yet. <a href={url('/objects/')}>Browse all objects</a>.</p>
+) : (
+	<>
+		<FilterPanel id="stories">
+			<form class="filters" id="story-filters" role="search" aria-label="Search stories" data-base={url('/')} data-per-page={perPage}>
+				<label>Search stories<input type="search" name="q" placeholder="Words in the story, title or storyteller" /></label>
+				{types.length > 0 && (
+					<label>Object type<select name="type"><option value="">Any type</option>{types.map((t) => <option>{t}</option>)}</select></label>
+				)}
+				{groups.length > 0 && (
+					<label>Collection<select name="group"><option value="">Any collection</option>{groups.map((g) => <option value={g.id}>{g.name}</option>)}</select></label>
+				)}
+			</form>
+		</FilterPanel>
+		<ViewList kind="stories" cols="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr)" heads={['Story', 'About', 'x:Storyteller']}>
+		<p class="result-count" id="story-count" aria-live="polite" slot="count">
+			{pages.length > 1 ? `${first} to ${first + stories.length - 1} of ${total} stories` : `${total} ${total === 1 ? 'story' : 'stories'}`}
+		</p>
+		<div id="story-browse">
+			<ul class="story-list">
+				{stories.map(({ story, object }) => {
+					const img = storyImage(object, story);
+					return (
+						<li class="story-card">
+							<a href={`${objectUrl(object.number)}#story-${story.id}`}>
+								<div class="thumb">{img ? <img src={url(img.thumb)} alt="" loading="lazy" /> : <span>{object.title}</span>}</div>
+								<div class="card-body">
+									<span class="card-title">{story.title}</span>
+									<span class="card-meta g">About {object.title}</span>
+									<span class="t">{object.title}</span>
+									<span class="card-meta x">{story.storyteller}</span>
+									<span class="story-excerpt g">{summary(plainText(story.body), 200)}</span>
+								</div>
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+			<Pager first={url('/stories/')} page={page} pages={pages.length} />
+		</div>
+		<div id="story-found" hidden>
+			<ul class="story-list" id="story-found-list"></ul>
+			<div class="more" id="story-more" hidden><button type="button">Show more</button></div>
+		</div>
+		</ViewList>
+	</>
+)}
+<script is:inline>
+	(() => {
+		const form = document.getElementById('story-filters');
+		if (!form) return;
+		const base = form.dataset.base.replace(/\/?$/, '/');
+		const size = Number(form.dataset.perPage) || 48;
+		const count = document.getElementById('story-count');
+		const browse = document.getElementById('story-browse');
+		const found = document.getElementById('story-found');
+		const list = document.getElementById('story-found-list');
+		const more = document.getElementById('story-more');
+		const staticCount = count.textContent;
+		const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+		const params = new URLSearchParams(location.search);
+		for (const [k, v] of params) if (form.elements[k]) form.elements[k].value = v;
+		let pf = null;
+		let results = [];
+		let shown = 0;
+		let run = 0;
+		const index = () => (pf ??= import(base + 'pagefind-stories/pagefind.js').then(async (m) => (await m.options({ baseUrl: base }), m)));
+		const card = (d) => {
+			const m = d.meta || {};
+			const img = m.thumb ? `<img src="${esc(base + m.thumb.replace(/^\//, ''))}" alt="" loading="lazy" />` : `<span>${esc(m.about)}</span>`;
+			return `<li class="story-card"><a href="${esc(base + d.url.replace(/^\//, ''))}"><div class="thumb">${img}</div><div class="card-body"><span class="card-title">${esc(m.title)}</span><span class="card-meta g">About ${esc(m.about)}</span><span class="t">${esc(m.about)}</span><span class="card-meta x">${esc(m.teller)}</span><span class="story-excerpt g">${esc(m.excerpt)}</span></div></a></li>`;
+		};
+		const showMore = async () => {
+			const mine = run;
+			const next = await Promise.all(results.slice(shown, shown + size).map((r) => r.data()));
+			if (mine !== run) return;
+			list.insertAdjacentHTML('beforeend', next.map(card).join(''));
+			shown += next.length;
+			more.hidden = shown >= results.length;
+		};
+		more.querySelector('button').addEventListener('click', showMore);
+		const apply = async () => {
+			const f = Object.fromEntries(new FormData(form));
+			const p = new URLSearchParams();
+			for (const [k, v] of Object.entries(f)) if (v) p.set(k, v);
+			history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+			const mine = ++run;
+			if (!p.toString()) {
+				found.hidden = true;
+				browse.hidden = false;
+				count.textContent = staticCount;
+				return;
+			}
+			const filters = {};
+			if (f.type) filters.type = f.type;
+			if (f.group) filters.collection = f.group;
+			count.textContent = 'Searching...';
+			try {
+				const m = await index();
+				const q = (f.q || '').trim();
+				const r = await m.search(q || null, q ? { filters } : { filters, sort: { order: 'asc' } });
+				if (mine !== run) return;
+				results = r?.results ?? [];
+			} catch {
+				if (mine !== run) return;
+				count.textContent = 'Search is not available right now.';
+				return;
+			}
+			shown = 0;
+			list.innerHTML = '';
+			browse.hidden = true;
+			found.hidden = false;
+			count.textContent = `${results.length} ${results.length === 1 ? 'story' : 'stories'}`;
+			await showMore();
+		};
+		let timer;
+		form.addEventListener('input', () => (clearTimeout(timer), (timer = setTimeout(apply, 250))));
+		form.addEventListener('submit', (e) => (e.preventDefault(), apply()));
+		if (params.toString()) apply();
+	})();
+</script>

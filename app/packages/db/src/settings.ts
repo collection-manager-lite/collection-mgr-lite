@@ -153,7 +153,7 @@ export interface WebsiteSettings {
 	featuredCount: number;
 	/** How many objects each page of the website's Objects list and collection pages shows. */
 	objectsPerPage: number;
-	gridDensity: 'comfortable' | 'compact';
+	gridDensity: 'comfortable' | 'compact' | 'table';
 	imagePosition: 'left' | 'top';
 	/** Show "On display at" for objects in public display locations. */
 	showDisplayLocation: boolean;

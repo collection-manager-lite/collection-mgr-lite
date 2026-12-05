@@ -297,6 +297,12 @@ export async function runBuild(buildId: number) {
 		if (!browse) throw new Error('The objects index could not be created.');
 		for (const r of browseRecords(snapshot)) await browse.addCustomRecord(r);
 		await browse.writeFiles({ outputPath: join(out, 'pagefind-objects') });
+		// A third for searching and filtering the Stories list.
+		log.push('Indexing stories for browsing');
+		const { index: tales } = await pagefind.createIndex({});
+		if (!tales) throw new Error('The stories index could not be created.');
+		for (const r of storyRecords(snapshot)) await tales.addCustomRecord(r);
+		await tales.writeFiles({ outputPath: join(out, 'pagefind-stories') });
 		await pagefind.close();
 
 		// 5. Switch over.
@@ -350,7 +356,10 @@ export function browseRecords(snapshot: SiteSnapshot) {
 		if (o.onDisplayAt) filters.display = ['1'];
 		const meta: Record<string, string> = {
 			title: o.title,
-			line: [o.maker, o.dateMade].filter(Boolean).join(', ') || o.objectType || o.accessionNumber || o.number
+			line: [o.maker, o.dateMade].filter(Boolean).join(', ') || o.objectType || o.accessionNumber || o.number,
+			number: o.number,
+			type: o.objectType ?? '',
+			made: [o.maker, o.dateMade].filter(Boolean).join(', ')
 		};
 		if (img) (meta.thumb = img.thumb), (meta.alt = img.alt);
 		return {
@@ -360,6 +369,49 @@ export function browseRecords(snapshot: SiteSnapshot) {
 			meta,
 			filters,
 			sort: { order: o.sortKey }
+		};
+	});
+}
+
+/** Markdown to plain text, for search and summaries. */
+export function storyPlainText(md: string) {
+	return md
+		.replace(/^#+\s*/gm, '')
+		.replace(/^>\s?/gm, '')
+		.replace(/^\s*([-*+]|\d+\.)\s+/gm, '')
+		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/[*_`]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/**
+ * Records for the Stories browse index: one per published story, in the order
+ * the Stories pages list them (the objects' catalogue order, as in the site's allStories), so
+ * a search with no words can list them a page at a time.
+ */
+export function storyRecords(snapshot: SiteSnapshot) {
+	const all = snapshot.objects.flatMap((o) => o.stories.map((st) => ({ o, st })));
+	return all.map(({ o, st }, i) => {
+		const img = (st.imageId ? o.images.find((x) => x.id === st.imageId) : null) ?? o.images[0] ?? null;
+		const text = storyPlainText(st.body);
+		const filters: Record<string, string[]> = {};
+		if (o.objectType) filters.type = [o.objectType];
+		if (o.group) filters.collection = [String(o.group)];
+		const meta: Record<string, string> = {
+			title: st.title,
+			about: o.title,
+			teller: st.storyteller ?? '',
+			excerpt: text.length > 200 ? `${text.slice(0, 199).replace(/\s+\S*$/, '')}...` : text
+		};
+		if (img) meta.thumb = img.thumb;
+		return {
+			url: `/objects/${encodeURIComponent(o.number)}/#story-${st.id}`,
+			language: 'en',
+			content: [st.title, st.storyteller, o.title, o.number, o.accessionNumber, text].filter(Boolean).join(' '),
+			meta,
+			filters,
+			sort: { order: String(i).padStart(7, '0') }
 		};
 	});
 }

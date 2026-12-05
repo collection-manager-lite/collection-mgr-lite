@@ -108,7 +108,7 @@ export interface SiteSnapshot {
 		logoDark: string | null;
 		featuredCount: number;
 		objectsPerPage: number;
-		gridDensity: 'comfortable' | 'compact';
+		gridDensity: 'comfortable' | 'compact' | 'table';
 		imagePosition: 'left' | 'top';
 		textLicence: { label: string; code: string | null; url: string | null } | null;
 	};

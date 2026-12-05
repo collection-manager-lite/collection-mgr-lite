@@ -127,11 +127,13 @@
 				<p class="text-xs text-muted-foreground">How many objects each page of the Objects list and collection pages shows (12 to 200). Smaller pages load faster on phones.</p>
 			</div>
 			<div class="grid gap-2">
-				<Label for="gridDensity">Object grid</Label>
+				<Label for="gridDensity">Starting list view</Label>
 				<NativeSelect class="w-full" id="gridDensity" name="gridDensity" bind:value={w.gridDensity}>
-					<option value="comfortable">Comfortable (larger pictures)</option>
-					<option value="compact">Compact (more per row)</option>
+					<option value="comfortable">Comfortable grid (larger pictures)</option>
+					<option value="compact">Compact grid (more per row)</option>
+					<option value="table">Table (one row each)</option>
 				</NativeSelect>
+				<p class="text-xs text-muted-foreground">How the Objects, Stories and Collections lists look at first. Visitors can switch view on each list, and their browser remembers the choice.</p>
 			</div>
 			<div class="grid gap-2">
 				<Label for="imagePosition">Image on object pages</Label>

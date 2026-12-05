@@ -36,7 +36,7 @@ export const actions = {
 				aboutText: text('aboutText', 20000),
 				featuredCount,
 				objectsPerPage,
-				gridDensity: form.get('gridDensity') === 'compact' ? 'compact' : 'comfortable',
+				gridDensity: (['compact', 'table'] as const).find((v) => v === form.get('gridDensity')) ?? 'comfortable',
 				imagePosition: form.get('imagePosition') === 'top' ? 'top' : 'left',
 				showDisplayLocation: form.get('showDisplayLocation') === 'on'
 			},

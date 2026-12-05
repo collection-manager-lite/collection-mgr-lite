@@ -1,0 +1,45 @@
+---
+/**
+ * Folds the search and filter controls of a list away, and opens them again.
+ * Open at first; the visitor's choice is remembered in this browser for each
+ * list (objects or stories). When folded, the heading says how many filters
+ * are in use, so a filtered list is never mistaken for the whole collection.
+ */
+interface Props {
+	/** Remembers the choice per list, for example "objects". */
+	id: string;
+	label?: string;
+}
+const { id, label = 'Search and filters' } = Astro.props;
+---
+<details class="filter-panel" open data-panel={id}>
+	<summary><span class="filter-panel-label">{label}</span> <span class="filter-panel-active" hidden></span></summary>
+	<slot />
+</details>
+<script is:inline define:vars={{ id }}>
+	(() => {
+		const panel = document.querySelector(`details[data-panel="${id}"]`);
+		if (!panel) return;
+		const key = `cml.site.filters.${id}`;
+		try {
+			if (localStorage.getItem(key) === 'closed') panel.open = false;
+		} catch {}
+		const badge = panel.querySelector('.filter-panel-active');
+		const form = panel.querySelector('form');
+		const update = () => {
+			if (!form) return;
+			const n = [...new FormData(form).values()].filter((v) => String(v).trim()).length;
+			badge.hidden = n === 0;
+			badge.textContent = n === 1 ? '1 in use' : `${n} in use`;
+		};
+		panel.addEventListener('toggle', () => {
+			try {
+				localStorage.setItem(key, panel.open ? 'open' : 'closed');
+			} catch {}
+		});
+		form?.addEventListener('input', update);
+		// Filters filled from the address are set after this runs, so check again once the page has settled.
+		setTimeout(update, 0);
+		addEventListener('load', update);
+	})();
+</script>

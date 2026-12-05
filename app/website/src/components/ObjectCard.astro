@@ -27,7 +27,10 @@ const attrs = filters
 		</div>
 		<div class="card-body">
 			<span class="card-title">{o.title}</span>
-			<span class="card-meta">{[o.maker, o.dateMade].filter(Boolean).join(', ') || o.objectType || o.accessionNumber || o.number}</span>
+			<span class="card-meta g">{[o.maker, o.dateMade].filter(Boolean).join(', ') || o.objectType || o.accessionNumber || o.number}</span>
+			<span class="t">{o.number}</span>
+			<span class="t x">{o.objectType}</span>
+			<span class="t x">{[o.maker, o.dateMade].filter(Boolean).join(', ')}</span>
 		</div>
 	</a>
 </li>

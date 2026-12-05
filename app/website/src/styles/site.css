@@ -33,10 +33,6 @@
 	--soft: #1c1c1f;
 	color-scheme: dark;
 }
-.density-compact {
-	--gap: 1rem;
-	--card-min: 160px;
-}
 @media (max-width: 599px) {
 	body { --card-min: 140px; --gap: 0.75rem; }
 }
@@ -177,3 +173,57 @@ main.wrap { padding-top: 2rem; padding-bottom: 3rem; min-height: 60vh; }
 .more[hidden] { display: none; }
 .more { display: flex; justify-content: center; margin: 2rem 0 0; }
 .more button { font: inherit; min-height: 44px; padding: 0 1.25rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.filter-panel { margin: 0 0 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.filter-panel > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 1rem; font-weight: 600; }
+.filter-panel > summary::-webkit-details-marker { display: none; }
+.filter-panel > summary::before { content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; margin-right: 0.25rem; }
+.filter-panel[open] > summary::before { transform: rotate(45deg); }
+.filter-panel-active { font-weight: 400; font-size: 0.85rem; color: var(--accent); }
+.filter-panel-active[hidden] { display: none; }
+.filter-panel .filters { margin: 0; padding: 0 1rem 1rem; }
+
+/* List views: comfortable grid, compact grid and table (ViewList.astro).
+   .g shows only in the grids, .t only in the table, .x is a table column
+   that phones leave out. */
+.view-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.view-bar .result-count { margin: 0; }
+.view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.view-switch button { display: grid; place-items: center; width: 44px; height: 40px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.view-switch button + button { border-left: 1px solid var(--line); }
+.view-switch button:hover { color: var(--fg); }
+.view-switch button[aria-pressed='true'] { background: var(--accent); color: var(--accent-text); }
+.view-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.view-list .t, .view-list .table-head { display: none; }
+.view-list .card-meta:empty { display: none; }
+
+.view-list[data-view='compact'] { --gap: 0.75rem; --card-min: 140px; }
+.view-list[data-view='compact'] .card-body { padding: 0.5rem 0.6rem 0.65rem; }
+.view-list[data-view='compact'] .card-title { font-size: 0.9rem; line-height: 1.3; }
+.view-list[data-view='compact'] .card-meta, .view-list[data-view='compact'] .story-excerpt { display: none; }
+.view-list[data-view='compact'] .story-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); }
+.view-list[data-view='compact'] .story-card a { grid-template-columns: 1fr; }
+.view-list[data-view='compact'] .story-card .thumb { aspect-ratio: 4 / 3; min-height: 0; }
+
+.view-list[data-view='table'] .table-head,
+.view-list[data-view='table'] :is(.card, .story-card) a { display: grid; grid-template-columns: 56px var(--cols); gap: 0 1rem; align-items: center; }
+.view-list[data-view='table'] .table-head { padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--soft); }
+.view-list[data-view='table'] :is(.grid, .story-list) { display: block; border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; background: var(--card); }
+.view-list[data-view='table'] :is(.card, .story-card) { border: 0; border-radius: 0; height: auto; }
+.view-list[data-view='table'] :is(.card, .story-card) + :is(.card, .story-card) { border-top: 1px solid var(--line); }
+.view-list[data-view='table'] :is(.card, .story-card) a { padding: 0.4rem 0.75rem; min-height: 44px; }
+.view-list[data-view='table'] :is(.card, .story-card) a:hover { background: var(--soft); }
+.view-list[data-view='table'] :is(.card, .story-card) .thumb { width: 56px; height: 42px; aspect-ratio: auto; min-height: 0; border-radius: 6px; overflow: hidden; font-size: 0; }
+.view-list[data-view='table'] .card-body { display: contents; }
+.view-list[data-view='table'] .g { display: none; }
+.view-list[data-view='table'] .t, .view-list[data-view='table'] .card-meta:empty { display: block; }
+.view-list[data-view='table'] .card-body > * { font-size: 0.9rem; min-width: 0; overflow-wrap: anywhere; }
+.view-list[data-view='table'] .card-body > .card-meta { color: var(--muted); }
+.view-list[data-view='table'] .table-head ~ .more, .view-list[data-view='table'] .pager { margin-top: 1rem; }
+@media (max-width: 599px) {
+	.view-list[data-view='table'] .x { display: none !important; }
+	.view-list[data-view='table'] { --cols: minmax(0, 1.6fr) minmax(0, 1fr) !important; }
+	.view-list[data-view='table'] :is(.table-head, :is(.card, .story-card) a) { gap: 0 0.6rem; }
+	.view-list[data-view='table'] :is(.card, .story-card) .thumb { width: 44px; height: 33px; }
+	.view-list[data-view='table'] :is(.table-head, :is(.card, .story-card) a) { grid-template-columns: 44px var(--cols); }
+}
+.view-list[data-view='compact'] .thumb > span { font-size: 0.75rem; padding: 0.4rem; text-align: center; }
