@@ -2,7 +2,7 @@ import { building } from '$app/env';
 import { auth, type SessionUser } from '#lib/server/auth.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { error, redirect } from '@sveltejs/kit';
-import { startJobs } from '#lib/server/jobs.ts';
+import { startJobs, stopJobs } from '#lib/server/jobs.ts';
 import { sweepPendingDerivatives } from '#lib/server/media.ts';
 import { sweepPendingPreviews } from '#lib/server/attachments.ts';
 import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
@@ -47,6 +47,23 @@ const session: Handle = async ({ event, resolve }) => {
 	return svelteKitHandler({ event, resolve, auth: auth(), building });
 };
 
+/**
+ * Requests from people who are not signed in (sign in, setup, the open API) never need a big
+ * body, so anything over 1 MB is refused before it is read. Large uploads stay possible for
+ * signed in staff, up to BODY_SIZE_LIMIT (security review M3, the Team, 5 December 2026).
+ */
+const ANON_BODY_LIMIT = 1024 * 1024;
+const bodyLimit: Handle = async ({ event, resolve }) => {
+	const m = event.request.method;
+	if (!event.locals.user && m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS') {
+		const len = event.request.headers.get('content-length');
+		// Without a length the body would be streamed with no early stop, so ask for one.
+		if (len === null && event.request.body) return new Response('Length required', { status: 411 });
+		if (len !== null && !(Number(len) <= ANON_BODY_LIMIT)) return new Response('Request too large. Sign in first.', { status: 413 });
+	}
+	return resolve(event);
+};
+
 /** First run setup, sign in and Admin only areas. */
 const guard: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
@@ -89,15 +106,27 @@ const guard: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+/**
+ * The light and dark mode helper (mode-watcher) writes a small script into the page head before
+ * the page shows, so it does not flash. It cannot know the page's CSP nonce, so give it the
+ * nonce SvelteKit put on its own script, but only for that exact script (security review M5).
+ */
+const MODE_SCRIPT = '<script>(function setInitialMode(';
+function nonceModeScript(html: string): string {
+	if (!html.includes(MODE_SCRIPT)) return html;
+	const nonce = /<script nonce="([A-Za-z0-9+/=]+)">/.exec(html)?.[1];
+	return nonce ? html.replace(MODE_SCRIPT, `<script nonce="${nonce}">(function setInitialMode(`) : html;
+}
+
 const headers: Handle = async ({ event, resolve }) => {
-	const res = await resolve(event);
+	const res = await resolve(event, { transformPageChunk: ({ html }) => nonceModeScript(html) });
 	res.headers.set('X-Content-Type-Options', 'nosniff');
 	res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 	if (event.url.pathname.startsWith('/admin')) res.headers.set('X-Frame-Options', 'DENY');
 	return res;
 };
 
-export const handle = sequence(headers, session, guard);
+export const handle = sequence(headers, session, bodyLimit, guard);
 
 export const handleError: HandleServerError = ({ error: err, kind }) => {
 	if (kind === 'app') return err as App.Error;
@@ -110,6 +139,15 @@ export const handleError: HandleServerError = ({ error: err, kind }) => {
 /** Start the background queue (image sizes, publishing, imports), nightly backups, weekly reminders and auto publish with the server. */
 export const init: ServerInit = async () => {
 	if (building) return;
+	// On SIGTERM (docker stop, or a restore asked for in Settings, Backups) the Node adapter closes
+	// the web server, then emits this. Stop the job queue and leave, because open database
+	// connections and timers would otherwise keep the process alive and the restore would never run.
+	process.once('sveltekit:shutdown', () => {
+		setTimeout(() => process.exit(0), 5000).unref();
+		void stopJobs()
+			.catch((e) => console.error('[shutdown]', e))
+			.finally(() => process.exit(0));
+	});
 	startNightlyBackups();
 	startReminders();
 	startRoster();

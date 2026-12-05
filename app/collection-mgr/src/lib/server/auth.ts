@@ -96,11 +96,11 @@ function createAuth() {
 					if (type !== 'sign-in') return;
 					// Say nothing to unknown or inactive addresses.
 					if (!(await findActiveUserByEmail(email))) return;
-					try {
-						await sendMail(await signInCodeEmail(email, otp, OTP_MINUTES));
-					} catch (err) {
-						console.error('[auth] could not send sign in code:', (err as Error).message);
-					}
+					// Sent without waiting, so a real address answers as fast as an unknown one
+					// (security review L2, the Team, 5 December 2026).
+					void signInCodeEmail(email, otp, OTP_MINUTES)
+						.then((msg) => sendMail(msg))
+						.catch((err) => console.error('[auth] could not send sign in code:', (err as Error).message));
 				},
 				rateLimit: { window: 60, max: 5 }
 			}),

@@ -16,10 +16,12 @@ const { id, label = 'Search and filters' } = Astro.props;
 	<summary><span class="filter-panel-label">{label}</span> <span class="filter-panel-active" hidden></span></summary>
 	<slot />
 </details>
-<script is:inline define:vars={{ id }}>
+<!-- No define:vars: the script must be the same on every page so the CSP can list its hash. -->
+<script is:inline>
 	(() => {
-		const panel = document.querySelector(`details[data-panel="${id}"]`);
-		if (!panel) return;
+		const panel = document.currentScript.previousElementSibling;
+		if (!panel || !panel.matches('details[data-panel]')) return;
+		const id = panel.dataset.panel;
 		const key = `cml.site.filters.${id}`;
 		try {
 			if (localStorage.getItem(key) === 'closed') panel.open = false;

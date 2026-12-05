@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Read only token: CI never needs to write to the repository (security review L5).
+permissions:
+  contents: read
+
 jobs:
   app:
     name: Check, test and build
@@ -69,4 +73,33 @@ jobs:
           curl -fs http://localhost:8080/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/admin)" = "303"
           docker logs cml 2>&1 | grep -q "setup code"
-          docker stop cml
+      - name: Image vulnerabilities (Trivy, report only for now)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --scanners vuln --severity HIGH,CRITICAL --exit-code 0 collection-mgr-lite:ci
+      - name: Web scan of the running container (OWASP ZAP baseline, report only for now)
+        run: docker run --rm --network host ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:8080/admin/signin -I || true
+      - name: Stop
+        run: docker stop cml
+
+  security:
+    name: Security checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Known vulnerabilities in packages the app runs (fails on high or critical)
+        working-directory: app
+        run: npm audit --omit=dev --audit-level=high
+      - name: Secrets in the git history (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --redact
+      - name: Code patterns (Semgrep, report only for now)
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --metrics=off \
+            --config p/javascript --config p/typescript --config p/secrets \
+            app/collection-mgr/src app/packages app/website/src || true

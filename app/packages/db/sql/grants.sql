@@ -8,8 +8,9 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM :app_role;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO :app_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :app_role;
 
--- Sessions and one time codes expire and are removed by Better Auth.
-GRANT DELETE ON TABLE "session", "verification" TO :app_role;
+-- Sessions and one time codes expire and are removed by Better Auth; old sign in
+-- limit counters are tidied by the app.
+GRANT DELETE ON TABLE "session", "verification", "sign_in_limit" TO :app_role;
 
 -- The audit log and the stocktake scan log are append only.
 REVOKE UPDATE ON TABLE "audit_log" FROM :app_role;

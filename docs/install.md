@@ -117,6 +117,9 @@ Only addresses, secrets and database memory are set this way, because they are n
 | `SITE_ADDRESS` | `:80` | Your domain for automatic HTTPS, or `:80` for plain HTTP behind another proxy |
 | `ORIGIN` | from `SITE_ADDRESS` | Public address, for example `https://collection.example.org`. Set this when another proxy handles HTTPS |
 | `TRUSTED_PROXIES` | `private_ranges` | Proxies allowed to pass the original address and protocol |
+| `HSTS_MAX_AGE` | `31536000` (one year) | Over HTTPS, browsers are told to use only HTTPS for this address for this many seconds. Set `0` while testing an address you may later serve over plain HTTP |
+| `BODY_SIZE_LIMIT` | `512M` | Largest upload a signed in person can send (backups, images zips). Requests from people who are not signed in are always limited to 1 MB |
+| `CADDY_AS_ROOT` | off | Caddy runs as the unprivileged `cml` user when the system allows ordinary users to open ports 80 and 443 (Docker does by default). Set to `1` only if Caddy cannot start |
 | `DATABASE_URL` | bundled database | Use an external PostgreSQL instead of the bundled one (advanced) |
 | `BETTER_AUTH_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_TOKEN` | generated into `data/secrets` | Override the generated secrets |
 | `SETUP_CODE` | generated | Choose your own setup code |

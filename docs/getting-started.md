@@ -132,7 +132,7 @@ Everything here is in **Settings** (Admins only) and can be changed at any time.
 5. **Licences and rights:** the default rights statement for new images, which imported images take too, and the licence for public object descriptions.
 6. **Media sizes:** the thumbnail, medium and large sizes made from each image. Before a big images zip import, raise **Images made at the same time** to the number of processors on your server.
 7. **Features:** the weekly reminder email to Admins about waiting objects (on to start).
-8. Optional, when you need them: **Labels** (barcode label sheets), **Loans**, **Stocktake**. The **Website** and **Open API** settings come later, in [Going public](#going-public).
+8. Optional, when you need them: **Labels** (barcode label sheets), **Loans**, **Stocktake**, and **Sign in security** (limits on sign in codes; the starting values suit most collections, but raise **Codes for one device address** if many staff sign in from one office connection). The **Website** and **Open API** settings come later, in [Going public](#going-public).
 
 ## 4. Build the location tree
 
@@ -236,7 +236,7 @@ The public website and the open API are both **off** when the app is installed, 
 
 Nightly database backups are on from the start and go to `data/backups`; they hold records only. In **Settings, Backups**, an Admin can also **Back up database now** (do this before a big import) and **Download full backup**, one zip with the database and every file. Download a full backup regularly, for example monthly and before every upgrade, and keep it away from the server.
 
-A backup does not include `data/secrets`. After restoring onto a different server, re-enter the mail password in **Settings, Email** (sign in with `cml-recover` first). Restore steps are in [The data folder](install.md#the-data-folder) and in the app's help for Backups.
+A restore loads the database with limited permissions, and website template overrides come back only from a backup made by the same installation (copy others into `data/site-templates` by hand). A backup does not include `data/secrets`. After restoring onto a different server, re-enter the mail password in **Settings, Email** (sign in with `cml-recover` first). Restore steps are in [The data folder](install.md#the-data-folder) and in the app's help for Backups.
 
 ### Upgrading
 

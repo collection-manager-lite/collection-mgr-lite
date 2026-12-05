@@ -35,12 +35,33 @@ function readEmail(form: FormData): { settings: EmailSettings; password: string 
 	};
 }
 
-function codeOk(given: string) {
+// Wrong setup codes: after Settings, Sign in security's limit the wizard waits a minute
+// (security review L4, the Team, 5 December 2026). Kept in memory: setup lasts minutes.
+let wrongCodes = 0;
+let pausedUntil = 0;
+
+function matches(given: string) {
 	const expected = config.setupCode;
 	if (!expected) return true;
 	const a = Buffer.from(given.trim().toUpperCase());
 	const b = Buffer.from(expected.trim().toUpperCase());
 	return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** null when the code is right, otherwise the message to show. */
+async function checkCode(given: string): Promise<string | null> {
+	if (Date.now() < pausedUntil) return 'Too many wrong setup codes. Wait a minute and try again.';
+	if (matches(given)) {
+		wrongCodes = 0;
+		return null;
+	}
+	const { setupCodeAttempts } = await getSetting('security');
+	if (++wrongCodes >= setupCodeAttempts) {
+		wrongCodes = 0;
+		pausedUntil = Date.now() + 60_000;
+		return 'Too many wrong setup codes. Wait a minute and try again.';
+	}
+	return 'The setup code is not right.';
 }
 
 async function stillOpen() {
@@ -52,7 +73,8 @@ export const actions = {
 	test: async ({ request }) => {
 		if (!(await stillOpen())) redirect(303, '/admin/signin');
 		const form = await request.formData();
-		if (!codeOk(String(form.get('setupCode') ?? ''))) return fail(403, { action: 'test', error: 'The setup code is not right.' });
+		const testCodeError = await checkCode(String(form.get('setupCode') ?? ''));
+		if (testCodeError) return fail(403, { action: 'test', error: testCodeError });
 		const to = String(form.get('email') ?? '').trim();
 		const { settings, password } = readEmail(form);
 		if (!settings.host || !isValidEmail(settings.fromAddress) || !isValidEmail(to)) {
@@ -69,7 +91,8 @@ export const actions = {
 	finish: async ({ request }) => {
 		if (!(await stillOpen())) redirect(303, '/admin/signin');
 		const form = await request.formData();
-		if (!codeOk(String(form.get('setupCode') ?? ''))) return fail(403, { action: 'finish', error: 'The setup code is not right.' });
+		const finishCodeError = await checkCode(String(form.get('setupCode') ?? ''));
+		if (finishCodeError) return fail(403, { action: 'finish', error: finishCodeError });
 		const orgName = String(form.get('orgName') ?? '').trim();
 		const admin = {
 			firstName: String(form.get('firstName') ?? ''),

@@ -44,5 +44,5 @@ Without a key you can make ${api.perMinute} requests a minute from one address; 
 <p>Respect the rights statement on each object and image when you reuse them. To harvest changes, use <code>sort=updated</code> with <code>updatedSince</code>.</p>
 <p class="muted">Made with Collection Manager Lite. <a href="${o}/api/v1/openapi.json">OpenAPI description</a></p>
 </main></body></html>`;
-		return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+		return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', Vary: 'Host, X-Forwarded-Host' } });
 	});

@@ -187,7 +187,11 @@ registerHandler(QUEUE_PUBLISH, ({ buildId }: { buildId: number }) => runBuild(bu
 
 function run(cmd: string, args: string[], opts: { cwd: string; env: Record<string, string> }, log: string[]): Promise<void> {
 	return new Promise((ok, fail) => {
-		const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, stdio: ['ignore', 'pipe', 'pipe'] });
+		// Only what the builder needs: template overrides are code, so they never see the app's
+		// secrets (security review L7, the Team, 5 December 2026).
+		const keep = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'TMPDIR', 'NODE_EXTRA_CA_CERTS', 'NODE_OPTIONS'];
+		const base = Object.fromEntries(keep.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]!]));
+		const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...base, ...opts.env }, stdio: ['ignore', 'pipe', 'pipe'] });
 		const add = (d: Buffer) => {
 			for (const line of d.toString().split('\n')) if (line.trim()) log.push(line.replace(/\x1b\[[0-9;]*m/g, ''));
 			if (log.length > 400) log.splice(0, log.length - 400);

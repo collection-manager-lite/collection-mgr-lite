@@ -17,7 +17,7 @@ log() { echo "[collection-mgr] $*"; }
 mkdir -p "$DATA"/{db,media,site,site-templates,caddy,secrets,backups} "$SOCK"
 chown postgres:postgres "$DATA/db" "$SOCK"
 chmod 700 "$DATA/db" "$DATA/secrets"
-chown -R cml:cml "$DATA/media" "$DATA/site" "$DATA/site-templates"
+chown -R cml:cml "$DATA/media" "$DATA/site" "$DATA/site-templates" "$DATA/caddy"
 chown cml:cml "$DATA/backups"
 
 # --- Secrets: use the environment if given, otherwise generate once and keep.
@@ -37,6 +37,10 @@ secret internal_token INTERNAL_TOKEN
 # --- Public address
 if [ -z "${ORIGIN:-}" ] && [ -n "${SITE_ADDRESS:-}" ] && [[ "$SITE_ADDRESS" != :* ]] && [[ "$SITE_ADDRESS" != http://* ]]; then
 	export ORIGIN="https://${SITE_ADDRESS#https://}"
+fi
+
+if [ -z "${ORIGIN:-}" ]; then
+	log "ORIGIN is not set, so links are built from each request's address. Set SITE_ADDRESS to your domain, or ORIGIN when another proxy handles HTTPS (see docs/install.md)."
 fi
 
 # --- Database
@@ -154,7 +158,16 @@ gosu cml env HOST=127.0.0.1 PORT="$PORT" PROTOCOL_HEADER=x-forwarded-proto HOST_
 APP_PID=$!
 
 export SITE_ADDRESS="${SITE_ADDRESS:-:80}"
-caddy run --config /opt/cml/docker/Caddyfile --adapter caddyfile &
+# Caddy runs as the cml user when the container lets ordinary users open ports 80 and 443
+# (Docker does by default), so a fault in it cannot reach root (security review L5, the Team).
+port_floor="$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start 2>/dev/null || echo 1024)"
+if [ "${CADDY_AS_ROOT:-0}" != 1 ] && [ "$port_floor" -le 80 ]; then
+	gosu cml env HOME=/data/caddy XDG_CONFIG_HOME=/data/caddy/config XDG_DATA_HOME=/data/caddy/data \
+		caddy run --config /opt/cml/docker/Caddyfile --adapter caddyfile &
+else
+	log "Caddy runs as root because this system does not let ordinary users open port 80."
+	caddy run --config /opt/cml/docker/Caddyfile --adapter caddyfile &
+fi
 CADDY_PID=$!
 log "Started (address: $SITE_ADDRESS)"
 
@@ -165,6 +178,9 @@ status=$?
 if [ "$STOPPING" = 0 ] && [ -f "$DATA/backups/restore-request.json" ]; then
 	log "Restarting to restore a backup"
 	shutdown
+	# Start again as if new: drop the database addresses this script set itself, so the
+	# bundled PostgreSQL is started again and the restore runs before anything else.
+	if [ "$BUNDLED" = 1 ]; then exec env -u DATABASE_URL -u BACKUP_DATABASE_URL -u CML_RESTORE "$0" "$@"; fi
 	exec "$0" "$@"
 fi
 log "A process exited (status $status)"

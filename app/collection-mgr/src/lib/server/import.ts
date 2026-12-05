@@ -80,17 +80,37 @@ export async function zipEntries(path: string): Promise<string[]> {
 	}
 }
 
-/** Read the named entries of a zip into memory, one callback per entry. */
-async function readZipEntries(path: string, wanted: Set<string>, each: (name: string, data: Buffer) => Promise<void>) {
+/**
+ * Read the named entries of a zip into memory, one callback per entry. An entry larger than
+ * maxBytes once unpacked is skipped (and reported) without reading it, so a small zip that
+ * unpacks to gigabytes cannot exhaust memory (security review M4, the Team, 5 December 2026).
+ */
+export async function readZipEntries(
+	path: string,
+	wanted: Set<string>,
+	each: (name: string, data: Buffer) => Promise<void>,
+	maxBytes: number,
+	tooBig: (name: string) => void = () => {}
+) {
 	const zip = await openZip(path);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			zip.on('entry', (e: import('yauzl').Entry) => {
 				if (!wanted.has(e.fileName)) return zip.readEntry();
+				if (e.uncompressedSize > maxBytes) {
+					tooBig(e.fileName);
+					return zip.readEntry();
+				}
 				zip.openReadStream(e, (err, s) => {
 					if (err || !s) return reject(err);
 					const chunks: Buffer[] = [];
-					s.on('data', (c: Buffer) => chunks.push(c));
+					let total = 0;
+					s.on('data', (c: Buffer) => {
+						total += c.length;
+						// yauzl checks the real size against the header too; this is a second guard.
+						if (total > maxBytes) return s.destroy(new Error(`${e.fileName} is larger than its zip entry says`));
+						chunks.push(c);
+					});
 					s.on('error', reject);
 					s.on('end', () => {
 						each(e.fileName, Buffer.concat(chunks))
@@ -399,10 +419,24 @@ async function addImages(batch: NonNullable<Awaited<ReturnType<typeof getBatch>>
 		// Free memory for files no other row still needs.
 		for (const f of files) if (![...pending.values()].some((p) => p.includes(f))) data.delete(f);
 	};
-	await readZipEntries(path, wanted, async (name, buf) => {
-		data.set(name, buf);
-		for (const [i, files] of [...pending.entries()]) if (files.includes(name)) await flush(i);
-	});
+	const { uploadLimitMb } = (await getSettings('regional')).regional;
+	const skipped = new Set<string>();
+	await readZipEntries(
+		path,
+		wanted,
+		async (name, buf) => {
+			data.set(name, buf);
+			for (const [i, files] of [...pending.entries()]) if (files.includes(name)) await flush(i);
+		},
+		uploadLimitMb * 1024 * 1024,
+		(name) => {
+			skipped.add(name);
+			failed.push(`${name} is larger than the ${uploadLimitMb} MB limit set in Settings`);
+		}
+	);
+	for (const [i, files] of [...pending.entries()]) if (files.some((f) => skipped.has(f))) pending.set(i, files.filter((f) => !skipped.has(f)));
+	for (const [i, files] of [...pending.entries()]) if (files.length && files.every((f) => data.has(f))) await flush(i);
+	for (const [i, files] of [...pending.entries()]) if (!files.length) pending.delete(i);
 	for (const [, files] of pending) failed.push(...files.map((f) => `${f} could not be read from the zip`));
 	await audit({ userId, table: 'import_batch', recordId: batch.id, action: 'images', note: `${added} images added${failed.length ? `, ${failed.length} failed` : ''}` });
 	return failed;

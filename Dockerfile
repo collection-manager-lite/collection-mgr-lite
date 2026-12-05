@@ -3,7 +3,9 @@
 #
 #   docker compose up -d        (see docker-compose.yml and docs/install.md)
 
-ARG NODE_IMAGE=node:22-bookworm-slim
+# Base images are pinned by digest so a build always uses the images that were tested;
+# Dependabot (.github/dependabot.yml) proposes updates (security review L5, the Team).
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
 # ---- Build -----------------------------------------------------------------
 FROM ${NODE_IMAGE} AS build
@@ -19,11 +21,11 @@ COPY app/ ./
 RUN npm run build -w collection-mgr && npm run build -w website && rm -rf website/dist website/.astro
 RUN npm prune --omit=dev --no-audit --no-fund
 
-FROM caddy:2 AS caddy
+FROM caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b AS caddy
 FROM ${NODE_IMAGE} AS node
 
 # ---- Runtime ---------------------------------------------------------------
-FROM postgres:16-bookworm
+FROM postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
 ARG APP_VERSION=0.1.0
 ENV APP_VERSION=${APP_VERSION} \
     NODE_ENV=production \

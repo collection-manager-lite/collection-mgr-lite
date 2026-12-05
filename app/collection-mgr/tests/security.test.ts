@@ -49,3 +49,27 @@ describe('H2: the sign in library web endpoints stay closed', () => {
 		expect(isAuthPath('/api/roster-feed/abc.ics')).toBe(false);
 	});
 });
+
+describe('M1: sign in code limits', async () => {
+	const { decide } = await import('../src/lib/server/sign-in-limits.ts');
+	const now = new Date('2026-12-05T10:00:00Z');
+	const min = (n: number) => new Date(now.getTime() - n * 60_000);
+	it('allows the first code and counts it', () => {
+		const d = decide(undefined, 5, 15, now);
+		expect(d.result.ok).toBe(true);
+		expect(d.codes).toBe(1);
+	});
+	it('refuses once the limit is passed inside the window', () => {
+		const d = decide({ windowStart: min(5), codes: 5, lockedUntil: null }, 5, 15, now);
+		expect(d.result).toEqual({ ok: false, reason: 'too-many', minutes: 10 });
+	});
+	it('starts a new window when the old one has passed', () => {
+		const d = decide({ windowStart: min(16), codes: 50, lockedUntil: null }, 5, 15, now);
+		expect(d.result.ok).toBe(true);
+		expect(d.codes).toBe(1);
+	});
+	it('refuses while the address is paused', () => {
+		const d = decide({ windowStart: min(1), codes: 0, lockedUntil: new Date(now.getTime() + 30 * 60_000) }, 5, 15, now);
+		expect(d.result).toEqual({ ok: false, reason: 'locked', minutes: 30 });
+	});
+});

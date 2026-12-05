@@ -282,6 +282,22 @@ export interface RosterSettings {
 	calendarFeeds: boolean;
 }
 
+/** Sign in limits (Settings, Sign in security). Security review M1, the Team, 5 December 2026. */
+export interface SecuritySettings {
+	/** Codes one email address can ask for in each window. */
+	codesPerEmail: number;
+	/** Codes one device address can ask for in each window, across all email addresses. */
+	codesPerAddress: number;
+	/** Length of the window, in minutes. */
+	windowMinutes: number;
+	/** Wrong codes in a row before the email address is locked. */
+	wrongCodesBeforeLock: number;
+	/** How long a lock lasts, in minutes. */
+	lockMinutes: number;
+	/** Wrong setup codes before the setup wizard pauses for a minute. */
+	setupCodeAttempts: number;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -306,6 +322,7 @@ export interface SettingsMap {
 	loans: LoanSettings;
 	stocktake: StocktakeSettings;
 	roster: RosterSettings;
+	security: SecuritySettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -475,6 +492,14 @@ export const settingDefaults: SettingsMap = {
 		digestDay: 1,
 		reminderHour: 17,
 		calendarFeeds: true
+	},
+	security: {
+		codesPerEmail: 5,
+		codesPerAddress: 20,
+		windowMinutes: 15,
+		wrongCodesBeforeLock: 10,
+		lockMinutes: 60,
+		setupCodeAttempts: 5
 	}
 };
 

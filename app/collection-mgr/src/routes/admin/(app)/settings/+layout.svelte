@@ -20,6 +20,7 @@
 		{ href: '/admin/settings/api', label: 'Open API' },
 		{ href: '/admin/settings/pick-lists', label: 'Pick lists' },
 		{ href: '/admin/settings/roster', label: 'Roster' },
+		{ href: '/admin/settings/security', label: 'Sign in security' },
 		{ href: '/admin/settings/stocktake', label: 'Stocktake' },
 		{ href: '/admin/settings/users', label: 'Users' },
 		{ href: '/admin/settings/website', label: 'Website' }

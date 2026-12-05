@@ -12,6 +12,7 @@
  *   using the database, after taking a safety dump of the current data.
  */
 import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { mkdir, open, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
@@ -169,6 +170,16 @@ async function addFolder(zip: import('yazl').ZipFile, root: string, prefix: stri
 	return n;
 }
 
+/**
+ * Marks full backups made by this installation. A restore puts back site template overrides
+ * (which are code run at each publish) only from a backup with this mark, so an uploaded zip
+ * from elsewhere cannot bring in code (security review M2, the Team, 5 December 2026).
+ * docker/cml-restore works out the same value from the same secret.
+ */
+export function backupInstallId(secret = config.authSecret): string {
+	return createHmac('sha256', secret).update('cml-backup-install').digest('hex').slice(0, 32);
+}
+
 export async function fullBackupStream(userId: string): Promise<{ stream: ReadableStream; filename: string }> {
 	const { ZipFile } = await import('yazl');
 	const zip = new ZipFile();
@@ -182,6 +193,7 @@ export async function fullBackupStream(userId: string): Promise<{ stream: Readab
 		app: 'Collection Manager Lite',
 		appVersion: config.appVersion,
 		createdAt: new Date().toISOString(),
+		installId: backupInstallId(),
 		contents: { database: 'database.sql.gz', mediaFiles, templateFiles }
 	};
 	zip.addBuffer(Buffer.from(JSON.stringify(manifest, null, 2)), 'manifest.json');

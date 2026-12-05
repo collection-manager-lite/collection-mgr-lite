@@ -4,14 +4,44 @@ Review of the design (`plans/`) and the code at commit `dc44559`, with hands on 
 
 ## The answer
 
-**Fix two High issues before the first public release; the rest can follow in normal work.** The foundations are sound: the role guard, the public only data views, the open API and the sign in code storage all held up under testing. But two gaps let an ordinary signed in person do real harm:
+**All 14 findings are now fixed and were checked again against a rebuilt container (the Team, 5 December 2026).** The two High issues are closed: script in a record can no longer run on the public website, and nobody can delete media files through the sign in library. The five Medium and seven Low issues are fixed too, with tests and settings an Admin can change. Two older bugs found during the retest are also fixed: an in-app restore never restarted the app, and the offline stocktake service worker was missing while the public website was live.
 
-1. **H1. Stored cross site scripting on the public website.** Any User can put script in an object title. It runs for anyone who opens the object's public page or the staff preview, and because the website and the staff app share one address, it can act as a signed in Admin. Confirmed end to end.
-2. **H2. Any signed in person, Staff included, can delete any file in the media folder** (collection images, documents) through a sign in library endpoint the app never meant to expose. Confirmed end to end.
+What is left is small and listed under [Remaining risks](#remaining-risks). The next step is to watch the new CI security checks and turn the report only ones into blocking checks once they run clean.
 
-Five Medium issues follow: sign in codes have no request limit on the real sign in form (the design plan says they do), an Admin restoring a crafted backup gets code execution in the container, a single anonymous request can use over a gigabyte of memory, an images zip can expand without limit, and there is no Content Security Policy or HSTS.
+The original findings follow unchanged below the fix table, as the record of what was found.
 
-The recommended order is: H1 and H2 now (both are small changes), then M1 to M5, then add the automated tools in [Tooling](#recommended-tooling-and-mcps) so these classes of bug are caught in CI.
+## Fix status
+
+Commits on `main`: `ededf76` (H1, H2) and the commit that adds this section (everything else).
+
+| ID | Fix | Checked by |
+|----|-----|------------|
+| H1 | `app/website/src/lib/json-ld.ts` escapes `<`, `>`, `&` and line separators in the JSON-LD block; website pages also get a CSP (M5) | Same payload as before: the title now shows as text, page title not changed; unit tests |
+| H2 | Every `/api/auth/*` address answers 404 (deny by default list in `app/collection-mgr/src/lib/server/auth-paths.ts`, checked in `hooks.server.ts`); pictures are read or deleted only when the path is `avatars/<own id>-<hash>.webp` (`isOwnAvatarPath` in `src/lib/avatar.ts`) | `update-user` (any letter case) 404; a planted bad path in the database no longer deletes the canary file; unit tests |
+| M1 | Sign in form limits kept in PostgreSQL (table `sign_in_limit`, migration 0019): codes per email and per device address in a counting period, and a pause after too many wrong codes in a row. New page **Settings, Sign in security** with the limits and a **Lift pause** button; help topic `settings-security` | 5th code request for one email refused; 10th wrong code paused the address; pause lifted from Settings; unit tests |
+| M2 | `docker/cml-restore` loads dumps as a role with no special powers (`cml_restore`), leaves out ownership lines, then hands ownership back; refuses zips with links or special files; restores template overrides only from backups made by this installation (`installId` in the manifest) | A dump with `COPY ... TO PROGRAM` was refused ("permission denied"), nothing ran, and the data was put back; a real backup restored and the app could still read, write and not delete |
+| M3 | Requests from people who are not signed in may carry at most 1 MB (`hooks.server.ts`, and `request_body` in the Caddyfile for everything outside `/admin`) | A 5 MB anonymous post to sign in and to the API got 413 at once |
+| M4 | `readZipEntries` skips any entry larger than the upload limit before reading it, and stops a stream that grows past it | A 3 MB zip holding a 3 GB image was refused with a clear message; memory stayed flat |
+| M5 | Staff app CSP with a nonce per page (`vite.config.ts`); website CSP from Astro's `security.csp` plus hashes of the templates' own inline scripts (`astro.config.mjs`); Caddy adds HSTS over HTTPS (`HSTS_MAX_AGE`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options` | 17 staff and website pages opened in a browser with no CSP errors, search and filters working |
+| L1 | API answers carry `Vary: Host, X-Forwarded-Host`; the container log warns when `ORIGIN` is not set | Header seen |
+| L2 | Sign in emails are sent without waiting, so real and unknown addresses answer at the same speed | Code |
+| L3 | API keys are read from the `X-API-Key` header only | `?api_key=` refused with 401, header accepted |
+| L4 | Setup wizard pauses for a minute after 5 wrong setup codes (configurable) | 5th wrong code paused the wizard |
+| L5 | Caddy runs as `cml` when the system allows it (`CADDY_AS_ROOT=1` to override); base images pinned by digest; CI has `permissions: contents: read`; `.github/dependabot.yml` for npm, Docker and Actions; CI now runs `npm audit` (blocking on high), gitleaks, Semgrep, Trivy and a ZAP baseline (the last three report only) | Process list in the container; YAML checked |
+| L6 | `overrides` in `app/package.json` stop `runed` pulling in old SvelteKit; `npm audit --omit=dev` now reports only the `drizzle-kit` dev tool | `npm audit` |
+| L7 | The site builder gets only `PATH`, `HOME`, locale and CA variables plus its own settings, never the app's secrets | Code |
+| Found in retest | The app now exits on SIGTERM (stops the job queue), and the entrypoint restarts the bundled database before running a requested restore | In-app restore ran end to end without a manual restart |
+| Found in retest | `/service-worker.js` always goes to the app, so offline stocktake works while the public website is live | No service worker error in the browser |
+
+### Remaining risks
+
+- **Inline styles are still allowed** in both CSPs (`style-src 'unsafe-inline'`), for Svelte, the branding colours and the website's layout attributes. Style injection is far less harmful than script.
+- **`TRUSTED_PROXIES` still defaults to private ranges**, because installs behind another proxy rely on it. The app's own limits use the address Caddy adds, so a forged `X-Forwarded-For` does not get round them.
+- **An Admin who holds a genuine backup can change its template overrides** before restoring it. Template overrides are trusted code by design.
+- **The public website and staff app still share one address.** The CSPs now block the H1 class of bug, but a separate host name for the website remains a good later step.
+- **Semgrep, Trivy and ZAP run in CI as report only** until their first results are reviewed.
+
+## Original findings
 
 ## How the review was done
 

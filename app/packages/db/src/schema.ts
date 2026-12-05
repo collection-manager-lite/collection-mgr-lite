@@ -134,6 +134,21 @@ export const verification = pgTable(
 	(t) => [index('verification_identifier_idx').on(t.identifier)]
 );
 
+/**
+ * Sign in limits (security review M1, the Team, 5 December 2026). One row per email address
+ * ("email:<address>") and per client address ("ip:<address>"): how many codes were asked for in
+ * the current window, how many wrong codes were tried, and a lock time. Rows are
+ * counters for expiring auth data, so the app may delete old ones (like session rows).
+ */
+export const signInLimit = pgTable('sign_in_limit', {
+	key: text('key').primaryKey(),
+	windowStart: timestamp('window_start', { withTimezone: true }).notNull().defaultNow(),
+	codes: integer('codes').notNull().default(0),
+	wrongGuesses: integer('wrong_guesses').notNull().default(0),
+	lockedUntil: timestamp('locked_until', { withTimezone: true }),
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+});
+
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------

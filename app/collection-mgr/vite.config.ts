@@ -15,7 +15,28 @@ export default defineConfig({
 			adapter: adapter({ out: 'build' }),
 			// Notice a new deploy within a minute, so open tabs reload instead of
 			// asking for old code files that no longer exist.
-			version: { pollInterval: 60_000 }
+			version: { pollInterval: 60_000 },
+			// Content Security Policy for the staff app (security review M5, the Team, 5 December 2026).
+			// Scripts only from this app, with a fresh nonce on each page; WebAssembly for the barcode
+			// reader; workers for the PDF viewer. Styles stay inline for Svelte and the branding colours.
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self', 'wasm-unsafe-eval'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'media-src': ['self', 'blob:'],
+					'font-src': ['self', 'data:'],
+					'connect-src': ['self'],
+					'worker-src': ['self', 'blob:'],
+					'frame-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			}
 		})
 	],
 	test: {

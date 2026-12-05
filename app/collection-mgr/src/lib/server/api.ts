@@ -47,7 +47,9 @@ const CORS = {
 export function apiJson(data: unknown, status = 200, extra: Record<string, string> = {}) {
 	return new Response(JSON.stringify(data, null, 2), {
 		status,
-		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=60' : 'no-store', ...CORS, ...extra }
+		// Links in the answer use the address the request came to, so a shared cache must keep
+		// one copy per address (security review L1, the Team, 5 December 2026).
+		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=60' : 'no-store', Vary: 'Host, X-Forwarded-Host', ...CORS, ...extra }
 	});
 }
 
@@ -117,7 +119,8 @@ export function takeToken(id: string, limit: number, now = Date.now()) {
 export async function apiGate(event: RequestEvent): Promise<{ response: Response } | { headers: Record<string, string> }> {
 	const { features, api } = await getSettings('features', 'api');
 	if (!features.openApi) return { response: apiError(404, 'Not found') };
-	const key = event.request.headers.get('x-api-key') || event.url.searchParams.get('api_key');
+	// Header only: a key in the address would end up in logs and browser history (security review L3).
+	const key = event.request.headers.get('x-api-key');
 	let bucket: string;
 	let limit: number;
 	if (key) {

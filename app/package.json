@@ -18,5 +18,10 @@
     "test": "npm run test -w collection-mgr",
     "db:generate": "npm run generate -w @cml/db",
     "db:migrate": "npm run migrate -w @cml/db"
+  },
+  "overrides": {
+    "runed": {
+      "@sveltejs/kit": "^3.4.1"
+    }
   }
 }

@@ -2,6 +2,17 @@ import { auth, findActiveUserByEmail, OTP_MINUTES } from '#lib/server/auth.ts';
 import { isValidEmail } from '#lib/server/user-rules.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
+import { allowCodeRequest, lockedFor, recordSignIn, recordWrongCode } from '#lib/server/sign-in-limits.ts';
+
+function clientAddress(getClientAddress: () => string) {
+	try {
+		return getClientAddress();
+	} catch {
+		return 'unknown';
+	}
+}
+
+const waitText = (minutes: number) => `${minutes} minute${minutes === 1 ? '' : 's'}`;
 
 function safeNext(next: string | null) {
 	return next && next.startsWith('/admin') && !next.startsWith('//') ? next : '/admin';
@@ -18,10 +29,22 @@ export function load({ url }) {
 }
 
 export const actions = {
-	send: async ({ request }) => {
+	send: async ({ request, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '').trim().toLowerCase();
 		if (!isValidEmail(email)) return fail(400, { step: 'email' as const, email, error: 'Enter a valid email address.' });
+		// Limits first, for every address typed, so they say nothing about who has an account.
+		const limit = await allowCodeRequest(email, clientAddress(getClientAddress));
+		if (!limit.ok) {
+			return fail(429, {
+				step: 'email' as const,
+				email,
+				error:
+					limit.reason === 'locked'
+						? `Signing in with this email is paused after too many wrong codes. Try again in ${waitText(limit.minutes)}, or ask an Admin.`
+						: `Too many codes requested. Wait ${waitText(limit.minutes)} and try again.`
+			});
+		}
 		// Only send to active users. The reply is the same either way, so the
 		// form does not reveal who has an account.
 		if (await findActiveUserByEmail(email)) {
@@ -42,18 +65,26 @@ export const actions = {
 		const email = String(form.get('email') ?? '').trim().toLowerCase();
 		const otp = String(form.get('code') ?? '').replace(/\s/g, '');
 		if (!/^\d{6}$/.test(otp)) return fail(400, { step: 'code' as const, email, error: 'Enter the 6 digit code from the email.' });
+		const locked = await lockedFor(email);
+		if (locked) {
+			return fail(429, { step: 'code' as const, email, error: `Signing in with this email is paused after too many wrong codes. Try again in ${waitText(locked)}, or ask an Admin.` });
+		}
 		try {
 			await auth().api.signInEmailOTP({ body: { email, otp }, headers: request.headers });
 		} catch (err) {
 			const tooMany = err instanceof APIError && err.status === 'TOO_MANY_REQUESTS';
+			const nowLocked = await recordWrongCode(email);
 			return fail(400, {
 				step: 'code' as const,
 				email,
-				error: tooMany
-					? 'Too many attempts. Wait a minute, then ask for a new code.'
-					: 'That code is not right or has expired. Check the email or ask for a new code.'
+				error: nowLocked
+					? `That code is not right. Signing in with this email is now paused for ${waitText(nowLocked)}.`
+					: tooMany
+						? 'Too many attempts. Wait a minute, then ask for a new code.'
+						: 'That code is not right or has expired. Check the email or ask for a new code.'
 			});
 		}
+		await recordSignIn(email);
 		redirect(303, safeNext(url.searchParams.get('next')));
 	}
 };

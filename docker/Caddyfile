@@ -20,13 +20,35 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
+	# Security headers for everything, including the static public website (security review M5,
+	# the Team, 5 December 2026). Pages carry their own Content Security Policy: the staff app
+	# sends it as a header, and each website page has it in a <meta> tag listing its scripts.
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+		?X-Frame-Options SAMEORIGIN
+		-Server
+	}
+	# HTTPS only: tell browsers to always use HTTPS for this address. HSTS_MAX_AGE is in seconds
+	# (one year by default); set it to 0 to switch this off, for example while testing.
+	@https protocol https
+	header @https ?Strict-Transport-Security "max-age={$HSTS_MAX_AGE:31536000}"
+
+	# Requests that are not for the staff app never need a large body (security review M3).
+	@smallbody not path /admin /admin/*
+	request_body @smallbody {
+		max_size 1MB
+	}
+
 	# Recovery and other internal routes are only reachable inside the container.
 	@internal path /internal /internal/*
 	respond @internal 404
 
 	# The staff app (and its code files under /_app), API and health check
 	# always go to the app, even while the public website is live.
-	@app path /admin /admin/* /_app/* /api /api/* /healthz
+	# The service worker (offline stocktake) must come from the app even while the website is live.
+	@app path /admin /admin/* /_app/* /api /api/* /healthz /service-worker.js
 	handle @app {
 		reverse_proxy 127.0.0.1:3000
 	}

@@ -24,6 +24,8 @@ The app also saves a database copy automatically before each upgrade, and before
 
 Restoring a database backup replaces the records but leaves images and documents as they are. Restoring a full backup replaces the images and documents too; the previous media folder is kept in the backups folder until the next full restore.
 
+For safety, a restore loads the database with limited permissions, so a damaged or tampered backup cannot run programs on the server; if it tries, the restore stops and your data is put back. Website template overrides in a full backup are restored only when the backup was made by this installation, because templates are code. To use templates from another installation, copy them into the `data/site-templates` folder by hand.
+
 When the app is back, this page shows whether the restore finished. If it failed, the app puts the data back as it was and shows why. After restoring, publish the website again so it matches.
 
 A backup made by a newer version of the app cannot be restored into an older one. Upgrade first.
