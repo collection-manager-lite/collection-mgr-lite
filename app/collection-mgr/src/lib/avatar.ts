@@ -12,3 +12,14 @@ export function initialsOf(u: { firstName: string; lastName: string }): string {
 /** Longest job role and bio a profile keeps. */
 export const JOB_ROLE_MAX = 80;
 export const BIO_MAX = 1000;
+
+/**
+ * True only for a picture this app made for this person: avatars/<their id>-<hash>.webp.
+ * The user row's image is never trusted on its own, so a bad value can never read or
+ * delete another file on the media volume (security review H2, the Team, 5 December 2026).
+ */
+export function isOwnAvatarPath(userId: string, rel: string | null | undefined): rel is string {
+	if (!rel) return false;
+	const safeId = userId.replace(/[^A-Za-z0-9_-]/g, '');
+	return new RegExp(`^avatars/${safeId}-[0-9a-f]{12}\\.webp$`).test(rel);
+}

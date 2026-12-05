@@ -6,6 +6,7 @@
  */
 import '../styles/site.css';
 import { allStories, readableOn, site, url, licenceText } from '../lib/data';
+import { jsonForScript } from '../lib/json-ld';
 
 interface Props {
 	title?: string;
@@ -45,7 +46,7 @@ const nav = [
 		{ogImage && <meta property="og:image" content={ogImage} />}
 		<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 		{site.logoLight && !site.logoLight.endsWith('.svg') ? <link rel="icon" href={url('/favicon.png')} /> : site.logoLight ? <link rel="icon" href={url(site.logoLight)} /> : null}
-		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+		{jsonLd && <script type="application/ld+json" set:html={jsonForScript(jsonLd)} />}
 		<style is:inline set:html={`:root{--header:${site.headerColour};--header-text:${headerText};--accent:${site.accentColour};--accent-text:${accentText};}`}></style>
 		<script is:inline>
 			try {

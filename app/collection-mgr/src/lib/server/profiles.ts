@@ -11,7 +11,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { eq } from 'drizzle-orm';
-import { BIO_MAX, JOB_ROLE_MAX } from '#lib/avatar.ts';
+import { BIO_MAX, isOwnAvatarPath, JOB_ROLE_MAX } from '#lib/avatar.ts';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { mediaPath } from './media';
@@ -87,13 +87,13 @@ export async function updateProfile(targetId: string, patch: ProfilePatch, actor
 		.where(eq(schema.user.id, targetId));
 	await audit({ userId: actorId, table: 'user', recordId: targetId, action: 'update', changes, note: 'Profile' });
 	// A replaced or removed picture is a personal photo, not a collection record, so its file goes.
-	if (target.image && target.image !== image) await rm(mediaPath(target.image), { force: true }).catch(() => {});
+	if (target.image && target.image !== image && isOwnAvatarPath(target.id, target.image)) await rm(mediaPath(target.image), { force: true }).catch(() => {});
 	return { ...target, firstName, lastName, jobRole, bio, image };
 }
 
-/** Read a profile picture file for the avatar route. */
-export async function readAvatar(rel: string) {
-	if (!rel.startsWith('avatars/') || rel.includes('..')) throw new Error('Bad path');
+/** Read a person's profile picture file for the avatar route. */
+export async function readAvatar(userId: string, rel: string) {
+	if (!isOwnAvatarPath(userId, rel)) throw new Error('Bad path');
 	return readFile(mediaPath(rel));
 }
 

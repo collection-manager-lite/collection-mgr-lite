@@ -12,11 +12,16 @@ import { startRoster } from '#lib/server/roster-jobs.ts';
 import { isMessagesPath, isRosterPath, staffHome, staffMayOpen } from '#lib/server/staff-access.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
+import { authHttpAllowed, isAuthPath } from '#lib/server/auth-paths.ts';
 
 const PUBLIC_ADMIN = ['/admin/signin', '/admin/setup', '/admin/branding/'];
 
 /** Load the signed in user (if any) into event.locals. */
 const session: Handle = async ({ event, resolve }) => {
+	// The sign in library's web endpoints are closed unless listed (see auth-paths.ts).
+	if (isAuthPath(event.url.pathname) && !authHttpAllowed(event.url.pathname)) {
+		return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+	}
 	event.locals.user = null;
 	event.locals.sessionId = null;
 	// The open API (/api/v1) is anonymous or keyed, so it never looks up a staff session.

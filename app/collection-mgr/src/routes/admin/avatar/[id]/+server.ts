@@ -8,7 +8,7 @@ export async function GET({ params, locals, url }) {
 	const u = await getUser(params.id);
 	if (!u?.image) error(404, 'No picture');
 	try {
-		const bytes = await readAvatar(u.image);
+		const bytes = await readAvatar(u.id, u.image);
 		return new Response(new Uint8Array(bytes), {
 			headers: {
 				'Content-Type': 'image/webp',
