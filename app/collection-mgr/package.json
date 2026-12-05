@@ -48,7 +48,7 @@
     "@sveltejs/kit": "^3.4.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/table-core": "^8.21.3",
+    "@tanstack/table-core": "^9.3.1",
     "@types/node": "^22.10.0",
     "@types/nodemailer": "^6.4.17",
     "@types/yauzl": "^3.4.0",
