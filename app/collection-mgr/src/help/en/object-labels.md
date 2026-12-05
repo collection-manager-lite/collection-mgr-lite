@@ -26,6 +26,8 @@ Each label shows the title, the barcode and the object number, with the accessio
 - **Copies of each:** print more than one label for every object, for example one for the object and one for its box.
 - **Title**, **Accession number** and **QR code** switches choose what goes on the labels this time. QR codes are left off labels under 18 mm high (such as L7656) because phones cannot read them that small.
 
+![The Print labels page, with QR and barcode labels on an Avery sheet](screen:labels)
+
 If the labels include QR codes that will not open yet, the page tells you how many and why (the website is off, or some objects are not Public or not accessioned). You can still print them.
 
 Choose **Print**, then in your browser's print window set the scale to **100%** (also called actual size) and margins to **none**. Turn off headers and footers. Print one sheet on plain paper first and hold it against a label sheet to check it lines up.

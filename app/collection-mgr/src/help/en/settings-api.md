@@ -23,6 +23,8 @@ It never shares valuations, people's contact details, staff notes, sources or an
 
 The API is off when the app is installed. An Admin turns it on with the **Open API** switch at the top of this page, then presses Save. While it is off, every API address answers "not found". The data is live: a change to a Public record shows in the API straight away, without publishing.
 
+![The Open API settings page](screen:open-api)
+
 When it is on, this page shows the API address and links to the **Guide for developers** (a short page you can send to whoever will use it) and the **OpenAPI description**, a standard file that programmers' tools understand.
 
 ## Limits

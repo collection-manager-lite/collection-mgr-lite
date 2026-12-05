@@ -7,6 +7,8 @@ spectrum: Cataloguing
 ---
 A story adds the human side to a record: how an object was used, who it belonged to, a memory from the donor or the results of research. An object can have as many stories as you like. Open the object and choose the **Stories** tab.
 
+![The Stories tab of an object, with one Public story](screen:object-stories)
+
 ## Add a story
 
 1. Press **Add story**.

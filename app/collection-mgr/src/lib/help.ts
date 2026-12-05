@@ -32,7 +32,15 @@ export function allHelp(): HelpTopic[] {
 
 /** Help files are written by the project, so their Markdown is trusted. */
 export function renderHelp(topic: HelpTopic): string {
-	// Links between topics are written as (help:topic-id).
-	const body = topic.body.replace(/\]\(help:([a-z0-9-]+)\)/g, '](/admin/help/$1)');
-	return marked.parse(body, { async: false }) as string;
+	// Links between topics are written as (help:topic-id) and screenshots as
+	// ![Alt text](screen:name), for static/admin/help-images/name.webp.
+	const body = topic.body
+		.replace(/\]\(help:([a-z0-9-]+)\)/g, '](/admin/help/$1)')
+		.replace(/\]\(screen:([a-z0-9-]+)\)/g, '](/admin/help-images/$1.webp)');
+	const html = marked.parse(body, { async: false }) as string;
+	// Screenshots load lazily and open full size in a new tab when pressed.
+	return html.replace(
+		/<img src="(\/admin\/help-images\/[a-z0-9-]+\.webp)"([^>]*)>/g,
+		'<a href="$1" target="_blank" rel="noopener" class="help-screen"><img src="$1"$2 loading="lazy"></a>'
+	);
 }

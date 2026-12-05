@@ -70,6 +70,8 @@ Every default an Admin might want to change lives in `app/packages/db/src/settin
 
 Every page declares a help topic with `helpTopic="topic-id"` (usually on its `PageHeader`), and dashboard cards do the same. Topics are Markdown files in `app/collection-mgr/src/help/en/<topic-id>.md` with a `title:` in their front matter. The build fails when a page has no topic, a topic file is missing, or a topic is not used anywhere (mark general topics `standalone: true`). Link between topics with `[text](help:topic-id)`.
 
+Show a screenshot with `![Alt text](screen:name)`. Screenshots are taken from the sample data into [docs/screenshots](screenshots/README.md) and copied into the app (and the product website) with `npm run screenshots:sync`; the build also fails when a topic shows a missing screenshot or a screenshot is not shown anywhere.
+
 ## UI components
 
 Components in `app/collection-mgr/src/lib/components/ui/` come from the [shadcn-svelte CLI](https://www.shadcn-svelte.com/docs/cli). `components.json` points the CLI at the `#lib` aliases, so add a component from `app/collection-mgr` with:

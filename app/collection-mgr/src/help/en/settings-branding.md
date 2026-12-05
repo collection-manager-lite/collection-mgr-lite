@@ -6,6 +6,10 @@ order: 30
 ---
 One set of branding is used for the staff app and the public website.
 
+![Branding settings, with the live preview](screen:settings-branding)
+
+![The dashboard in dark mode](screen:dashboard-dark)
+
 - **Organisation name** shows in the header.
 - **App name in the browser tab** follows each page's name in the browser tab, and shows alone on the dashboard. It is Collection Mgr - Lite to start.
 - **Initials** show in place of a logo until you upload one.

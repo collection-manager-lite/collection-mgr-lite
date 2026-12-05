@@ -34,6 +34,10 @@ Every object moves through up to six stages, and the dashboard has one card for 
 - **Your initials** (or your picture, once you add one) at the top right open your account menu. It shows your name, job role and role, and has **Profile** (see [Your profile](help:your-profile)), **Help**, the **Theme** (Light, Dark, or System to follow your device) and **Log out**, which signs you out on this device.
 - **Install it like an app** on your phone, tablet or computer so it opens from your home screen; see [Installing the app](help:installing-the-app).
 
+![The menu on a phone](screen:phone-menu)
+
+![An object record on a phone in dark mode](screen:phone-object-dark)
+
 Short intro tips show the first time you open each page. Closed one too soon? Press **Show intro tips again** at the top of the [Help Centre](help:help-centre) to bring them all back in this browser (Admins also find it in Settings, Features).
 
 Press **?** on any page or card for help with that part of the app, and see [About](help:about) for the version and licence.

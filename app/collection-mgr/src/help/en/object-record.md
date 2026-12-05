@@ -7,15 +7,11 @@ spectrum: Cataloguing
 ---
 Open any object from a list or the search box at the top to see its record. Typing or scanning an exact object number into the search box opens the record straight away. The header shows its object number, accession number, status, visibility and current location.
 
+![The Summary tab of an object record](screen:object-record)
+
 ## Tabs
 
 - **Summary:** the core record, how it came in, and any custom fields.
-
-## Folding cards away
-
-On the **Summary** tab, each card (Core record, Condition, How it came in, More fields and Staff notes) can be folded away so you only see what you need. Press the card's title, or the arrow beside it, to fold it; press it again to open it. With a keyboard, Tab to the title and press Enter or Space.
-
-Cards start open. The app remembers which ones you folded, for you on this computer and browser, so they stay folded when you open another object or come back another day. **Print record** always prints every card in full.
 - **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
 - **Stories:** memories, oral history and research, written in a simple editor and shared on the website when Public. See [Stories](help:object-stories).
 - **Attachments:** documents such as deeds of gift and condition reports, with a built in PDF viewer. See [Attachments](help:object-attachments).
@@ -23,6 +19,20 @@ Cards start open. The app remembers which ones you folded, for you on this compu
 - **Parts:** the parts that make up this object, if it is an assembly.
 - **Valuations:** staff only, never shown publicly. Older valuations stay in the list when a new one is added.
 - **History:** procedures (entry, review, decision, accession) and the change log of every field edit, story and attachment change, with who made it.
+
+![The Media tab, with the primary image](screen:object-media)
+
+![The Location tab, with the current location and its history](screen:object-location)
+
+![The History tab, with the Spectrum procedures and the change log](screen:object-history)
+
+## Folding cards away
+
+On the **Summary** tab, each card (Core record, Condition, How it came in, More fields and Staff notes) can be folded away so you only see what you need. Press the card's title, or the arrow beside it, to fold it; press it again to open it. With a keyboard, Tab to the title and press Enter or Space.
+
+Cards start open. The app remembers which ones you folded, for you on this computer and browser, so they stay folded when you open another object or come back another day. **Print record** always prints every card in full.
+
+![An object record on a phone](screen:phone-object)
 
 ## Actions
 

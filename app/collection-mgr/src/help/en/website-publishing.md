@@ -7,6 +7,8 @@ spectrum: Cataloguing (sharing your collection)
 ---
 The public website is a separate, fast copy of your collection made from objects marked **Public**. Visitors never touch your records or the database.
 
+![The Website page, with the live website, the earlier version and the publishing history](screen:website-publish)
+
 ## Publish the website
 
 1. Make sure the objects you want to share are **Accessioned** and marked **Public**, and their images are marked Public too.
@@ -18,6 +20,12 @@ The website you already have stays online while the new copy is built. When the 
 ## What goes on the website
 
 Only records that are safe to share:
+
+![The home page of a published website](screen:website-home)
+
+![An object page on the published website](screen:website-object)
+
+![An object page on the published website, on a phone](screen:phone-website-object)
 
 - Objects that are **Accessioned** and **Public**. Parts of an assembly only show when the whole object is Public too.
 - Images that are **Public** on a Public object, in the sizes from [Media sizes](help:settings-media-sizes). Originals only when Media sizes allows it.

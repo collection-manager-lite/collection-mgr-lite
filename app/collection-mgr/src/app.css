@@ -168,3 +168,13 @@
 .prose-help strong {
 	@apply font-semibold;
 }
+.prose-help a.help-screen {
+	@apply my-3 block no-underline;
+}
+.prose-help a.help-screen img {
+	@apply w-full rounded-md border shadow-xs;
+}
+/* Phone screenshots are tall, so keep them narrow. */
+.prose-help a.help-screen img[src*='/phone-'] {
+	@apply mx-auto max-w-60;
+}

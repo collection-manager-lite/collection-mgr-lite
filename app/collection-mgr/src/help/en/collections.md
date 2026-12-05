@@ -6,6 +6,8 @@ order: 6
 ---
 A collection group gathers objects that belong together, usually because they were received together, such as a family's donation or a society's archive. An object can be in one group.
 
+![A collection group, with its details and the objects in it](screen:collection)
+
 ## Add a group
 
 Open **Collections**, choose **Add collection** and fill in the name, a description, where it **came from**, any **acquisition reference** and its visibility. When you save, the new group opens so you can add its objects. Groups can also be created while accessioning.

@@ -7,8 +7,10 @@
  *  - a topic file is not used anywhere (orphaned), unless its front matter
  *    says `standalone: true` (for general topics such as the glossary)
  *  - a topic file has no title
+ *  - a topic shows a screenshot, ![...](screen:name), that is not in
+ *    static/admin/help-images/, or an image there is not shown by any topic
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +25,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const TOPIC_RE = /helpTopic(?:=|:\s*)["']([a-z0-9-]+)["']/g;
 const LINK_RE = /\]\(help:([a-z0-9-]+)\)/g;
+const SCREEN_RE = /\]\(screen:([a-z0-9-]+)\)/g;
 
 export function checkHelp(appRoot: string): string[] {
 	const problems: string[] = [];
@@ -54,6 +57,22 @@ export function checkHelp(appRoot: string): string[] {
 		for (const m of text.matchAll(LINK_RE)) {
 			if (!helpFiles.has(m[1])) problems.push(`src/help/en/${id}.md: links to missing topic "${m[1]}"`);
 		}
+	}
+
+	// Screenshots shown in help must exist, and every screenshot must be shown.
+	const imageDir = join(appRoot, 'static', 'admin', 'help-images');
+	const images = new Set(
+		existsSync(imageDir) ? readdirSync(imageDir).filter((f) => f.endsWith('.webp')).map((f) => f.replace(/\.webp$/, '')) : []
+	);
+	const shown = new Set<string>();
+	for (const [id, text] of helpFiles) {
+		for (const m of text.matchAll(SCREEN_RE)) {
+			shown.add(m[1]);
+			if (!images.has(m[1])) problems.push(`src/help/en/${id}.md: shows missing screenshot static/admin/help-images/${m[1]}.webp`);
+		}
+	}
+	for (const name of images) {
+		if (!shown.has(name)) problems.push(`static/admin/help-images/${name}.webp: not shown by any help topic`);
 	}
 
 	for (const [id, text] of helpFiles) {

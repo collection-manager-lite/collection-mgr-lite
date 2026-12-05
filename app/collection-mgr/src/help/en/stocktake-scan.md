@@ -7,6 +7,8 @@ spectrum: Inventory
 ---
 Open a stocktake that is in progress and press **Scan with phone**, or open the same page on your phone. The page is made for phones but works on any device.
 
+![The scan page on a phone](screen:phone-scan)
+
 ## Scan
 
 1. Choose **Checking in**: the stocktake's location, or the shelf or box you are working on. The phone remembers your choice.

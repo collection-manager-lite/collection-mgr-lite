@@ -14,6 +14,7 @@
     "start": "node build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:help": "node scripts/check-help.ts",
+    "screenshots:sync": "node scripts/sync-screenshots.ts",
     "test": "vitest run",
     "mail:dev": "node scripts/dev-mail-server.ts",
     "seed": "node scripts/seed.ts",

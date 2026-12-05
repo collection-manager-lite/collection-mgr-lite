@@ -7,6 +7,8 @@ spectrum: Inventory
 ---
 A **stocktake** checks one location, such as a store room, a cabinet or a display case, against what the records say is there. You record each object you find, then the report shows what was found, what is missing and what is in the wrong place. Every User and Admin can run stocktakes from **Stocktake** in the menu.
 
+![The Stocktake page, with totals and the list of stocktakes](screen:stocktake-list)
+
 ## Start a stocktake
 
 1. Open **Stocktake** and press **New stocktake**.

@@ -7,6 +7,8 @@ spectrum: Inventory
 ---
 Open a stocktake and press **Print or PDF**, check the page, then press **Print**. To keep or email it, choose **Save as PDF** in the print window.
 
+![The printable stocktake report](screen:stocktake-print)
+
 The report shows:
 
 - the stocktake number, name, location, who started and finished it and when, and who recorded objects

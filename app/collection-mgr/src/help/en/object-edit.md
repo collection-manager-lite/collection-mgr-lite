@@ -7,6 +7,8 @@ spectrum: Cataloguing
 ---
 Choose **Edit** on a record to change it. The **core record** holds the fields most objects need: title, object type, description, maker, date made, materials, size, condition and current visibility. Open **More detail** for subject tags, inscriptions and marks, credit line, staff notes, entry and acquisition details and the custom fields an Admin has turned on.
 
+![Editing the core record of an object](screen:object-edit)
+
 ## Tips
 
 - **Dates** such as Checked on open a calendar when you click them; see [Choosing a date](help:settings-defaults).

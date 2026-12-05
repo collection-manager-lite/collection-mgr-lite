@@ -7,6 +7,8 @@ spectrum: Inventory
 ---
 Each stocktake has one page that shows its progress while it is in progress and becomes its report when it finishes.
 
+![A finished stocktake, with its totals and the list of objects found](screen:stocktake)
+
 ## The totals
 
 - **Found:** how many objects on the list have been found, with a progress bar.
@@ -29,6 +31,8 @@ An object marked **Not on list** was not recorded in this location when the stoc
 ## Phones
 
 **Phones** lists each phone that has worked on the stocktake, who used it, when it last checked in and whether it still holds scans that have not been sent (**waiting**). A phone holding scans is usually offline: ask the person to connect and open the scan page. It turns red when its scans have waited longer than the limit in [Settings, Stocktake](help:settings-stocktake), and it notes a phone whose clock is out.
+
+![A stocktake on a phone](screen:phone-stocktake)
 
 ## Finishing
 
