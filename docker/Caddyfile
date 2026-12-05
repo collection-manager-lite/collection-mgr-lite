@@ -5,6 +5,10 @@
 #                           certificate (ports 80 and 443 must reach it).
 #   :80 (default)           plain HTTP, for use behind an existing proxy or
 #                           on a local network.
+#
+# TODO(debt): the public website and the staff app share one address. An optional second host
+# name for the website would stop a website bug ever reaching the staff app
+# (docs/SECURITY-REVIEW.md, Technical debt 4).
 {
 	admin off
 	storage file_system /data/caddy

@@ -1,3 +1,7 @@
+/**
+ * Settings, Branding: organisation name, colours (checked for contrast) and logos.
+ */
+
 import { isHexColour } from '#lib/branding.ts';
 import { saveLogo } from '#lib/server/branding-files.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';

@@ -1,3 +1,7 @@
+/**
+ * Printable stocktake report (save as PDF from the browser). Action `printed` records the print.
+ */
+
 import { audit } from '#lib/server/audit.ts';
 import { getSettings } from '#lib/server/settings.ts';
 import { getStocktake, lateScans, stocktakeItems, stocktakePeople, totalsOf, unknownCodes } from '#lib/server/stocktake.ts';

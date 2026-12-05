@@ -1,3 +1,7 @@
+/**
+ * Printable loan agreement. Action `printed` records the print in the change history.
+ */
+
 import { audit } from '#lib/server/audit.ts';
 import { getLoan } from '#lib/server/loans.ts';
 import { publicMarkdown } from '#lib/server/markdown.ts';

@@ -1,3 +1,7 @@
+/**
+ * New loan form (out or in, from the `direction` parameter).
+ */
+
 import { contactOptions } from '#lib/server/contacts.ts';
 import { createLoan, LoanRuleError, type LoanDirection } from '#lib/server/loans.ts';
 import { displaySettings } from '#lib/server/page-data.ts';

@@ -1,10 +1,15 @@
 /** Where the browser loads a person's profile picture. The file name's hash keeps caches fresh after a change. */
+
+/**
+ * The address of a person's profile picture, or null when they have none. The `v` parameter changes with the picture so browsers fetch the new one.
+ */
 export function avatarUrl(u: { id: string; image?: string | null }): string | null {
 	if (!u.image) return null;
 	const v = u.image.match(/-([0-9a-f]+)\.\w+$/)?.[1] ?? '';
 	return `/admin/avatar/${encodeURIComponent(u.id)}${v ? `?v=${v}` : ''}`;
 }
 
+/** Two letter initials shown when a person has no picture. */
 export function initialsOf(u: { firstName: string; lastName: string }): string {
 	return `${u.firstName[0] ?? ''}${u.lastName[0] ?? ''}`.toUpperCase();
 }

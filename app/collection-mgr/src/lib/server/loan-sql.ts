@@ -20,6 +20,7 @@ export function isBorrowedSql(objectId: SQL | AnyColumn): SQL {
 	return sql`EXISTS (SELECT 1 FROM "loan_object" lo JOIN "loan" l ON l.id = lo.loan_id WHERE lo.object_id = ${ref(objectId)} AND lo.active AND l.direction = 'in' AND l.status <> 'cancelled')`;
 }
 
+/** SQL condition: the object is not currently borrowed on an open loan in. */
 export function notBorrowedSql(objectId: SQL | AnyColumn): SQL {
 	return sql`NOT ${isBorrowedSql(objectId)}`;
 }

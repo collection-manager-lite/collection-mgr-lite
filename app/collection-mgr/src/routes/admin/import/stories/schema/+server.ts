@@ -1,3 +1,7 @@
+/**
+ * Downloads the JSON Schema for stories import files.
+ */
+
 import schema from "#lib/stories-json.schema.json";
 import { redirect } from "@sveltejs/kit";
 

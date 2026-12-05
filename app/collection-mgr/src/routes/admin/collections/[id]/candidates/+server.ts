@@ -1,3 +1,7 @@
+/**
+ * JSON search of objects that can be added to a collection group (the Add objects dialog).
+ */
+
 import { groupCandidates } from '#lib/server/catalogue.ts';
 import { error, json } from '@sveltejs/kit';
 

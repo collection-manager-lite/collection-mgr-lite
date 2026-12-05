@@ -27,6 +27,9 @@ const TOPIC_RE = /helpTopic(?:=|:\s*)["']([a-z0-9-]+)["']/g;
 const LINK_RE = /\]\(help:([a-z0-9-]+)\)/g;
 const SCREEN_RE = /\]\(screen:([a-z0-9-]+)\)/g;
 
+/**
+ * Check every page and card's help topic, every topic file and every screenshot. Returns the problems found, empty when all is well.
+ */
 export function checkHelp(appRoot: string): string[] {
 	const problems: string[] = [];
 	const src = join(appRoot, 'src');

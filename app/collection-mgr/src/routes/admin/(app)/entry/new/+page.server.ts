@@ -1,3 +1,7 @@
+/**
+ * New object entry form: records one arrival (one receipt number) with one or more objects.
+ */
+
 import { ObjectRuleError, partyNames, recordEntry } from '#lib/server/objects.ts';
 import { formContext, optDate, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { todayIn } from '#lib/format.ts';

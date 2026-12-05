@@ -12,6 +12,8 @@
  * Misplaced objects (found away from their recorded location) are reviewed: moved to where
  * they were found, or left as recorded. Nothing is ever deleted; a stocktake that should not
  * count is cancelled and kept.
+ *
+ * TODO(debt): This module is large and getting hard to review; split it by concern when next touched (docs/SECURITY-REVIEW.md, Technical debt 6).
  */
 import { formatSequenceNumber } from '#lib/numbering.ts';
 import { dayIn } from '#lib/format.ts';
@@ -42,6 +44,7 @@ const si = schema.stocktakeItem;
 const se = schema.stocktakeEvent;
 const o = schema.object;
 
+/** Thrown when a stocktake change breaks a rule; routes show its message to the person. */
 export class StocktakeRuleError extends Error {}
 
 const LIVE_STATUSES = ['received', 'under_review', 'accessioned'] as const;
@@ -112,6 +115,7 @@ export async function overlappingStocktakes(locationId: number, includeSublocati
 	return open.filter((x) => locationScope(x.locationId, x.inc, info.parents).some((id) => mine.has(id))).map((x) => ({ id: x.id, number: x.number }));
 }
 
+/** Start a stocktake of a location and its sub-locations, listing the objects expected there. */
 export async function startStocktake(input: StartInput, userId: string) {
 	if (!input.locationId) throw new StocktakeRuleError('Choose the location to check.');
 	const [loc] = await db().select({ id: schema.location.id, active: schema.location.active, name: schema.location.name }).from(schema.location).where(eq(schema.location.id, input.locationId));
@@ -162,6 +166,7 @@ export async function startStocktake(input: StartInput, userId: string) {
 const starter = alias(schema.user, 'starter');
 const finisher = alias(schema.user, 'finisher');
 
+/** One stocktake with its location, items and totals, or null. */
 export async function getStocktake(id: number) {
 	const [row] = await db()
 		.select({
@@ -278,6 +283,7 @@ export interface Totals {
 	unknown: number;
 }
 
+/** Count the expected, found, misplaced, to review and pending items. */
 export function totalsOf(items: ItemRow[], unknown: number): Totals {
 	const t: Totals = { expected: 0, found: 0, inPlace: 0, misplaced: 0, toReview: 0, pending: 0, unknown };
 	for (const i of items) {
@@ -317,6 +323,7 @@ async function latestEventId(id: number): Promise<number> {
 	return Number(n);
 }
 
+/** Every stocktake, newest first, with totals. */
 export async function listStocktakes() {
 	const rows = await db()
 		.select({
@@ -343,6 +350,7 @@ export async function listStocktakes() {
 	return rows.map((r) => ({ ...r, locationPath: info.labels.get(r.locationId)?.path ?? r.locationName }));
 }
 
+/** How many stocktakes are open. */
 export async function openStocktakeCount(): Promise<number> {
 	const [{ n }] = (await db().execute(sql`SELECT count(*)::int AS n FROM "stocktake" WHERE status = 'open'`)) as unknown as { n: number }[];
 	return n;
@@ -743,6 +751,7 @@ export async function lateScans(id: number) {
 		.limit(1000);
 }
 
+/** The short form of a stocktake item sent to phones for offline use. */
 export function compactItem(i: ItemRow) {
 	return {
 		id: i.objectId,
@@ -785,6 +794,7 @@ async function lockOpen(tx: Tx, id: number, message: string) {
 	return row;
 }
 
+/** Finish a stocktake (locked so it cannot race a phone sync): mark missing objects and close it. */
 export async function finishStocktake(id: number, userId: string) {
 	return db().transaction((tx) => finishLocked(tx, id, userId));
 }
@@ -862,6 +872,7 @@ async function finishLocked(tx: Tx, id: number, userId: string) {
 	return { ...t, missingMarked: missing, foundAgain, conditions };
 }
 
+/** Cancel a stocktake in progress. */
 export async function cancelStocktake(id: number, note: string | null, userId: string) {
 	await db().transaction(async (tx) => {
 		await lockOpen(tx, id, 'Only a stocktake in progress can be cancelled.');
@@ -870,6 +881,7 @@ export async function cancelStocktake(id: number, note: string | null, userId: s
 	});
 }
 
+/** Change a stocktake's name and notes. Cancelled stocktakes are read only. */
 export async function updateStocktakeDetails(id: number, input: { name: string | null; notes: string | null }, userId: string) {
 	const s = await stocktakeRow(id);
 	if (s.status === 'cancelled') throw new StocktakeRuleError('A cancelled stocktake is read only.');

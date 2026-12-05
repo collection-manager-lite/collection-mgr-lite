@@ -1,3 +1,8 @@
+/**
+ * One collection group: its details and members. Actions save, retire or restore the group and
+ * add or remove member objects (parts move with their whole).
+ */
+
 import { addToGroup, CatalogueRuleError, getGroup, groupMembers, MEMBER_SORTS, removeFromGroup, saveGroup, setGroupActive } from '#lib/server/catalogue.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { tableQuery } from '#lib/table.ts';

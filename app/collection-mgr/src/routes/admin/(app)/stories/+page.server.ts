@@ -1,3 +1,8 @@
+/**
+ * Stories page: stories across all objects, with bulk visibility, retire and restore, and a
+ * story editor (save, retire, restore).
+ */
+
 import { getLookups } from '#lib/server/lookups.ts';
 import { displaySettings, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { addStory, listStories, setStoriesActive, setStoriesVisibility, setStoryActive, STORY_SORTS, storyCounts, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';

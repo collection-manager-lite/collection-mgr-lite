@@ -1,3 +1,8 @@
+/**
+ * Private iCalendar feed of one person's roster entries. The token in the address is the only
+ * key, so only its hash is stored (roster-feed.ts).
+ */
+
 import { buildIcs } from '#lib/server/ical.ts';
 import { feedEvents, userForFeed } from '#lib/server/roster-feed.ts';
 import { getSettings } from '#lib/server/settings.ts';

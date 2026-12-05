@@ -1,3 +1,8 @@
+/**
+ * Pick lists (object type, materials, condition and the various reasons) that Admins manage in
+ * Settings, Pick lists. Items are retired, never deleted, so old records keep their values.
+ */
+
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
@@ -39,8 +44,10 @@ export async function getLookups(lists: LookupList[]): Promise<Record<LookupList
 	return out;
 }
 
+/** Thrown when a pick list change breaks a rule; routes show its message to the person. */
 export class LookupRuleError extends Error {}
 
+/** Add an item to the end of a pick list. Duplicates are refused. */
 export async function addLookup(list: LookupList, label: string, userId: string) {
 	const l = label.trim();
 	if (!l) throw new LookupRuleError('Enter a value.');
@@ -58,6 +65,7 @@ export async function addLookup(list: LookupList, label: string, userId: string)
 	return row;
 }
 
+/** Rename a pick list item; records that use it show the new name. */
 export async function renameLookup(id: number, label: string, userId: string) {
 	const l = label.trim();
 	if (!l) throw new LookupRuleError('Enter a value.');
@@ -73,11 +81,13 @@ export async function renameLookup(id: number, label: string, userId: string) {
 	await audit({ userId, table: 'lookup', recordId: id, action: 'update', changes: diff({ label: cur.label }, { label: l }) });
 }
 
+/** Retire or restore a pick list item (logical delete). */
 export async function setLookupActive(id: number, active: boolean, userId: string) {
 	await db().update(schema.lookup).set({ active }).where(eq(schema.lookup.id, id));
 	await audit({ userId, table: 'lookup', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
 }
 
+/** Move a pick list item up or down one place. */
 export async function moveLookup(id: number, direction: 'up' | 'down', userId: string) {
 	const [cur] = await db().select().from(schema.lookup).where(eq(schema.lookup.id, id));
 	if (!cur) return;

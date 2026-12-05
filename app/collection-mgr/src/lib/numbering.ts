@@ -6,6 +6,7 @@
  * example 2026.3.1, with parts of an assembly adding a letter (2026.3.1a).
  */
 
+/** An object, receipt or loan number from its prefix, digit count and sequence, for example OBJ-000123. */
 export function formatSequenceNumber(prefix: string, digits: number, n: number): string {
 	return `${prefix}${String(n).padStart(Math.max(1, digits), '0')}`;
 }
@@ -38,6 +39,7 @@ export function parseAccession(value: string): AccessionParts | null {
 	return { year: Number(m[1]), acquisition: Number(m[2]), item: Number(m[3]), part: m[4].toLowerCase() };
 }
 
+/** An accession number in the form Year.Acquisition.Item with an optional part letter, for example 2026.3.1a. */
 export function formatAccession(year: number, acquisition: number, item: number, part = ''): string {
 	return `${year}.${acquisition}.${item}${part}`;
 }
@@ -87,6 +89,7 @@ export function normaliseLocationCode(value: string): string {
 	return value.trim().toUpperCase().replace(/\s+/g, '-');
 }
 
+/** Check a location code and return a plain language problem, or null when it is fine. */
 export function validLocationCode(value: string): string | null {
 	const v = normaliseLocationCode(value);
 	if (!v) return 'Enter a short code, for example STORE-A.';

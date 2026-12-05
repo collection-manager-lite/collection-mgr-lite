@@ -1,3 +1,8 @@
+/**
+ * Settings, Media sizes: image size widths, images made at the same time, profile picture limits,
+ * and Regenerate all.
+ */
+
 import { setDerivativeWorkers } from '#lib/server/jobs.ts';
 import { regenerateAll } from '#lib/server/media.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';

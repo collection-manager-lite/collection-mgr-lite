@@ -1,7 +1,10 @@
+/**
+ * Site root inside the app. Caddy serves the published website at `/`; when it is not published
+ * or switched on, requests fall through to here and go to the staff app.
+ */
+
 import { redirect } from '@sveltejs/kit';
 
-// The public website (Phase 2) is a static site served by Caddy. Until it is
-// published and switched on, the site address goes to the staff sign in page.
 export function load() {
 	redirect(307, '/admin');
 }

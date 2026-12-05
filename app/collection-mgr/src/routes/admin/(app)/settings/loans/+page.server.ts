@@ -1,3 +1,7 @@
+/**
+ * Settings, Loans: due soon days and the loan agreement wording.
+ */
+
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import { fail } from '@sveltejs/kit';
 

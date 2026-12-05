@@ -1,3 +1,8 @@
+/**
+ * Edit the catalogue fields of one object. Measurements are typed in the chosen units and
+ * stored in millimetres and grams; "part of" accepts an object or accession number.
+ */
+
 import { getObjectByNumber, ObjectRuleError, updateObject, type ObjectPatch } from '#lib/server/objects.ts';
 import { formContext, optDate, optInt, optNum, optStr, str } from '#lib/server/page-data.ts';
 import { db, schema } from '#lib/server/db.ts';

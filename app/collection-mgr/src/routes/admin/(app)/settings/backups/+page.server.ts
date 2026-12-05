@@ -1,3 +1,8 @@
+/**
+ * Settings, Backups: nightly backup hour and days kept, back up now, upload a backup, ask for a
+ * restore (runs at the next restart, see docker/cml-restore) and delete backup files.
+ */
+
 import { BackupError, databaseBackup, deleteBackup, lastRestoreResult, listBackups, pendingRestore, requestRestore, saveUpload } from '#lib/server/backups.ts';
 import { config } from '#lib/server/env.ts';
 import { displaySettings } from '#lib/server/page-data.ts';

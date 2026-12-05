@@ -1,3 +1,8 @@
+/**
+ * SQL helpers for counting several things in one pass over a table (capacity work, the Team,
+ * 4 December 2026).
+ */
+
 import { sql, type SQL } from "drizzle-orm";
 
 /**

@@ -1,3 +1,9 @@
+/**
+ * The location hierarchy (Admin only). Every object has a location; locations have a unique
+ * short code that CSV imports use, are never deleted (only retired), and cannot be moved under
+ * their own children. The tree maths is in location-tree.ts so it can be unit tested.
+ */
+
 import { normaliseLocationCode, validLocationCode } from '#lib/numbering.ts';
 import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
 import { audit, diff } from './audit';
@@ -5,8 +11,10 @@ import { db, schema } from './db';
 import { buildTree, wouldCreateCycle, type LocationRow } from './location-tree';
 import { getSetting } from './settings';
 
+/** Thrown when a location change breaks a rule; routes show its message to the person. */
 export class LocationRuleError extends Error {}
 
+/** Every location as flat rows, in saved order. */
 export async function allLocations(): Promise<LocationRow[]> {
 	return db()
 		.select({
@@ -24,6 +32,7 @@ export async function allLocations(): Promise<LocationRow[]> {
 		.orderBy(asc(schema.location.sortOrder), asc(schema.location.name));
 }
 
+/** The location tree; retired locations only when asked. */
 export async function locationTree(includeInactive = false) {
 	const rows = await allLocations();
 	return buildTree(includeInactive ? rows : rows.filter((r) => r.active));
@@ -57,6 +66,7 @@ async function checkCode(raw: string, exceptId: number | null): Promise<string> 
 	return code;
 }
 
+/** Create a location with a unique code. */
 export async function createLocation(input: LocationInput, userId: string) {
 	const name = input.name.trim();
 	if (!name) throw new LocationRuleError('Enter a name.');
@@ -90,6 +100,7 @@ export async function createLocation(input: LocationInput, userId: string) {
 	return created;
 }
 
+/** Change a location's name, code or parent. A location cannot move under itself. */
 export async function updateLocation(id: number, input: LocationInput, userId: string) {
 	const rows = await allLocations();
 	const current = rows.find((r) => r.id === id);

@@ -141,6 +141,7 @@ export async function putItems(stocktakeId: number, items: { id: number }[]) {
 	await finished(tx);
 }
 
+/** The stocktake snapshot kept on the phone, with its items, or null when it was never saved. */
 export async function loadSnapshot<T>(id: number): Promise<T | null> {
 	const row = (await done((await store('snapshots', 'readonly')).get(id))) as { snap: Record<string, unknown> } | undefined;
 	if (!row) return null;
@@ -152,6 +153,7 @@ export async function loadSnapshot<T>(id: number): Promise<T | null> {
 // Scans
 // ---------------------------------------------------------------------------
 
+/** Save one queued scan or tick to the phone's outbox. */
 export async function putEvent(e: QueuedEvent) {
 	await done((await store('events', 'readwrite')).put(e));
 }
@@ -192,11 +194,13 @@ export async function deviceId(): Promise<string> {
 	return value;
 }
 
+/** A value from the phone's small key and value store, or null. */
 export async function getMeta<T>(key: string): Promise<T | null> {
 	const row = (await done((await store('meta', 'readonly')).get(key))) as { value: T } | undefined;
 	return row?.value ?? null;
 }
 
+/** Save a value in the phone's small key and value store. */
 export async function setMeta(key: string, value: unknown) {
 	await done((await store('meta', 'readwrite')).put({ key, value }));
 }

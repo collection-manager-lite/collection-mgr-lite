@@ -1,3 +1,8 @@
+/**
+ * Settings, Labels: which label sheets show, the default sheet, printer adjustment and one
+ * custom sheet.
+ */
+
 import { checkSheet, CUSTOM_SHEET_ID, LABEL_SHEETS } from '#lib/labels.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import type { LabelSheetSpec } from '@cml/db';

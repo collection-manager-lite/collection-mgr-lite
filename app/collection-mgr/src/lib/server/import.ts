@@ -36,6 +36,7 @@ import { getSettings } from './settings';
 
 const ib = schema.importBatch;
 const o = schema.object;
+/** Thrown when an import cannot go ahead; routes show its message to the person. */
 export class ImportRuleError extends Error {}
 
 export const MAX_ROWS = 5000;
@@ -47,6 +48,7 @@ function zipPath(batchId: number) {
 	return join(config.mediaDir, 'import-zips', `${batchId}.zip`);
 }
 
+/** True when an import batch came with an images zip. */
 export function hasImagesZip(batchId: number) {
 	return existsSync(zipPath(batchId));
 }
@@ -149,6 +151,7 @@ export async function currentFields(): Promise<ImportField[]> {
 	return importFields({ length: lengthUnit(u), weight: weightUnit(u) }, custom);
 }
 
+/** Save an uploaded CSV (or JSON) file, and optional images zip, as a new import batch, ready for column mapping and the dry run. */
 export async function createBatch(file: File, mode: ImportMode, userId: string, images?: File | null): Promise<number> {
 	const zip = images && images.size > 0 ? images : null;
 	if (zip) {
@@ -267,6 +270,7 @@ export async function storiesDryRun(batch: Batch) {
 	};
 }
 
+/** One import batch with who made it, or null. */
 export async function getBatch(id: number) {
 	const [row] = await db()
 		.select({
@@ -320,6 +324,7 @@ export async function dryRun(batch: NonNullable<Awaited<ReturnType<typeof getBat
 	};
 }
 
+/** Save the column mapping and mode for a checked batch. */
 export async function saveMapping(id: number, mapping: Record<string, string>, mode: ImportMode) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import can no longer be changed.');
@@ -336,6 +341,7 @@ export async function saveMapping(id: number, mapping: Record<string, string>, m
 	await db().update(ib).set({ mapping: clean, mode }).where(eq(ib.id, id));
 }
 
+/** Run the dry run again and, if it passes, queue the import to run in the background. */
 export async function startImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import has already run or was cancelled.');
@@ -350,6 +356,7 @@ export async function startImport(id: number, userId: string) {
 
 registerHandler(QUEUE_IMPORT, ({ batchId, userId }: { batchId: number; userId: string }) => runImport(batchId, userId));
 
+/** Run a queued import (the job handler). Writes the undo record so the whole batch can be undone. */
 export async function runImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'running') return;

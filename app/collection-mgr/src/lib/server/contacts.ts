@@ -9,6 +9,7 @@ import { audit, diff } from './audit';
 import { db, schema } from './db';
 
 const p = schema.party;
+/** Thrown when a contact change breaks a rule; routes show its message to the person. */
 export class ContactRuleError extends Error {}
 
 export type ContactKind = (typeof schema.partyKindEnum.enumValues)[number];
@@ -53,6 +54,7 @@ async function nameTaken(name: string, exceptId: number | null) {
 	return rows.length > 0;
 }
 
+/** Every contact with how many objects and loans it is linked to. */
 export async function listContacts() {
 	return db()
 		.select({
@@ -79,6 +81,7 @@ export async function contactOptions() {
 		.limit(5000);
 }
 
+/** One contact with the objects and loans linked to it, or null. */
 export async function getContact(id: number) {
 	const [row] = await db().select().from(p).where(eq(p.id, id));
 	if (!row) return null;
@@ -96,6 +99,7 @@ export async function getContact(id: number) {
 	return { contact: row, objects };
 }
 
+/** Create a contact. Names must be unique so the same person is not entered twice. */
 export async function createContact(input: ContactInput, userId: string) {
 	const v = validate(input);
 	if (await nameTaken(v.name, null)) throw new ContactRuleError(`There is already a contact called ${v.name}.`);
@@ -107,6 +111,7 @@ export async function createContact(input: ContactInput, userId: string) {
 	return row.id;
 }
 
+/** Change a contact and record the change history. */
 export async function updateContact(id: number, input: ContactInput, userId: string) {
 	const [row] = await db().select().from(p).where(eq(p.id, id));
 	if (!row) throw new ContactRuleError('Contact not found.');
@@ -123,6 +128,7 @@ export async function updateContact(id: number, input: ContactInput, userId: str
 	return true;
 }
 
+/** Retire or restore a contact (logical delete). A contact on an unfinished loan cannot be retired. */
 export async function setContactActive(id: number, active: boolean, userId: string) {
 	const [row] = await db().select({ name: p.name }).from(p).where(eq(p.id, id));
 	if (!row) throw new ContactRuleError('Contact not found.');

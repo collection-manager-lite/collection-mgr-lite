@@ -1,3 +1,8 @@
+/**
+ * Settings, Website: the public website switch (moves the live link), site address, auto publish
+ * and layout options written into the Astro config at the next build.
+ */
+
 import { getSettings, saveSetting } from '#lib/server/settings.ts';
 import { syncLiveLink } from '#lib/server/site.ts';
 import { fail } from '@sveltejs/kit';

@@ -1,3 +1,8 @@
+/**
+ * Object entry stage page: objects received and under review. Bulk actions start review,
+ * approve or decline the selected objects.
+ */
+
 import { countObjects, decide, listObjects, OBJECT_SORTS, ObjectRuleError, startReview, type ObjectFilters } from '#lib/server/objects.ts';
 import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { displaySettings, ids, optStr } from '#lib/server/page-data.ts';

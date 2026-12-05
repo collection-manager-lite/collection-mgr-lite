@@ -27,6 +27,7 @@ import { getSettings } from './settings';
 const e = schema.rosterEntry;
 const u = schema.user;
 
+/** Thrown when a roster change breaks a rule; routes show its message to the person. */
 export class RosterError extends Error {}
 
 export interface Viewer {
@@ -39,11 +40,13 @@ export interface Viewer {
 // Duties
 // ---------------------------------------------------------------------------
 
+/** Roster duties by name; retired ones only when asked. */
 export async function listDuties(includeRetired = false) {
 	const rows = await db().select().from(schema.rosterDuty).orderBy(asc(schema.rosterDuty.name));
 	return includeRetired ? rows : rows.filter((d) => d.active);
 }
 
+/** Add a roster duty. Names must be unique. */
 export async function addDuty(name: string, actorId: string) {
 	const clean = name.trim().slice(0, 80);
 	if (!clean) throw new RosterError('Enter a name for the duty.');
@@ -54,6 +57,7 @@ export async function addDuty(name: string, actorId: string) {
 	return row;
 }
 
+/** Rename, retire or restore a roster duty. */
 export async function updateDuty(id: number, patch: { name?: string; active?: boolean }, actorId: string) {
 	const [before] = await db().select().from(schema.rosterDuty).where(eq(schema.rosterDuty.id, id));
 	if (!before) throw new RosterError('Duty not found.');
@@ -267,6 +271,7 @@ export interface EntryInput {
 	until: string | null;
 }
 
+/** Read a roster entry form into an EntryInput (repeat, until date, times, person and duty). */
 export function parseEntryForm(form: FormData): EntryInput {
 	const repeat = String(form.get('repeat') ?? 'none');
 	const until = String(form.get('until') ?? '').trim();
@@ -320,6 +325,7 @@ export async function findClashes(userId: string, slots: { day: string; startsAt
 	return out;
 }
 
+/** Thrown when a roster entry clashes with unavailability or another duty, so the page can ask "save anyway?". */
 export class ClashWarning extends Error {
 	constructor(public clashes: Clash[]) {
 		super('clash');

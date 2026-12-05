@@ -1,3 +1,9 @@
+/**
+ * Reading and saving Admin settings (ADR 0010). Defaults and types live in @cml/db
+ * (packages/db/src/settings.ts); saved values are merged over them, so a new setting needs no
+ * data migration.
+ */
+
 import { mergeSetting, settingDefaults, type SettingsKey, type SettingsMap } from '@cml/db';
 import { eq } from 'drizzle-orm';
 import { audit, diff } from './audit';
@@ -22,6 +28,7 @@ async function loadAll(): Promise<Partial<SettingsMap>> {
 	return out;
 }
 
+/** One settings group, saved values merged over the defaults. Cached for 30 seconds. */
 export async function getSetting<K extends SettingsKey>(key: K): Promise<SettingsMap[K]> {
 	if (!cache || Date.now() - loadedAt > CACHE_MS) {
 		cache = await loadAll();
@@ -30,6 +37,7 @@ export async function getSetting<K extends SettingsKey>(key: K): Promise<Setting
 	return structuredClone(cache[key] as SettingsMap[K]);
 }
 
+/** Several settings groups at once. */
 export async function getSettings<K extends SettingsKey>(...keys: K[]): Promise<Pick<SettingsMap, K>> {
 	const out = {} as Pick<SettingsMap, K>;
 	for (const k of keys) out[k] = await getSetting(k);
@@ -62,10 +70,12 @@ export async function saveSetting<K extends SettingsKey>(
 	return value;
 }
 
+/** Forget the cached settings so the next read loads them again. */
 export function clearSettingsCache() {
 	cache = null;
 }
 
+/** True when a settings group has ever been saved (used by setup). */
 export async function settingRowExists(key: SettingsKey) {
 	const rows = await db().select({ key: schema.setting.key }).from(schema.setting).where(eq(schema.setting.key, key));
 	return rows.length > 0;

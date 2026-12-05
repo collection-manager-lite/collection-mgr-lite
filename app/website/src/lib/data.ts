@@ -125,6 +125,7 @@ export function url(path: string): string {
 
 /** Object page address: stable, based on the permanent object number. */
 export const objectUrl = (number: string) => url(`/objects/${encodeURIComponent(number)}/`);
+/** The site address of a collection group's page. */
 export const groupUrl = (id: number) => url(`/collections/${id}/`);
 
 /** Markdown from Settings (intro, About). Raw HTML is shown as text, never run. */
@@ -136,6 +137,7 @@ md.use({
 		}
 	}
 });
+/** Markdown from Settings to HTML, with raw HTML shown as text and only web, mail and site links kept. */
 export function markdown(text: string | null | undefined): string {
 	if (!text) return '';
 	const html = md.parse(text, { async: false }) as string;
@@ -173,8 +175,10 @@ export function summary(text: string | null | undefined, max = 160): string {
 	return t.length > max ? `${t.slice(0, max - 1).replace(/\s+\S*$/, '')}...` : t;
 }
 
+/** An object's primary image (the first one), or null. */
 export const primaryImage = (o: SiteObject) => o.images[0] ?? null;
 
+/** A licence as shown under images, for example "Attribution 4.0 (CC BY 4.0)". */
 export function licenceText(l: Licence | null): string {
 	if (!l) return '';
 	return l.code && l.code !== l.label ? `${l.label} (${l.code})` : l.label;

@@ -1,3 +1,7 @@
+/**
+ * Open API: search and page through Public objects.
+ */
+
 import { apiError, apiJson, apiOptions, apiRoute, listObjects, parseObjectQuery } from '#lib/server/api.ts';
 
 /** Public objects, paged, searchable and filterable. */

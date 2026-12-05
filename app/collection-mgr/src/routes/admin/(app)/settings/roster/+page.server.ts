@@ -1,3 +1,8 @@
+/**
+ * Settings, Roster: the roster switch, calendar hours, weeks of repeats, email notice times and
+ * roster duties.
+ */
+
 import { addDuty, listDuties, RosterError, updateDuty } from '#lib/server/roster.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import { fail } from '@sveltejs/kit';

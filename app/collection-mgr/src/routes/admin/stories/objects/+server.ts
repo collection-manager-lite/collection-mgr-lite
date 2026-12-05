@@ -1,3 +1,7 @@
+/**
+ * JSON search of objects for the story editor's object picker.
+ */
+
 import { storyObjectSearch } from '#lib/server/stories.ts';
 import { error, json } from '@sveltejs/kit';
 

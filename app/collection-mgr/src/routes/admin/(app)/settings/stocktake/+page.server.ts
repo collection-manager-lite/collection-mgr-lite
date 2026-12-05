@@ -1,3 +1,8 @@
+/**
+ * Settings, Stocktake: refresh interval and the offline warnings (waiting scans, phone clock,
+ * days phones keep finished stocktakes).
+ */
+
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import { fail } from '@sveltejs/kit';
 

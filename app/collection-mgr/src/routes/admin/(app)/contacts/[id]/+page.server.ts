@@ -1,3 +1,7 @@
+/**
+ * One contact with the objects and loans linked to it. Actions save, retire and restore.
+ */
+
 import { CONTACT_KINDS, ContactRuleError, getContact, setContactActive, updateContact, type ContactKind } from '#lib/server/contacts.ts';
 import { loansForParty } from '#lib/server/loans.ts';
 import { displaySettings, optStr, str } from '#lib/server/page-data.ts';

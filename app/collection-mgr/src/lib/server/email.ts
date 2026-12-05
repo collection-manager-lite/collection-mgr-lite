@@ -1,3 +1,9 @@
+/**
+ * Email through the SMTP settings in Settings, Email (nodemailer). Builds the sign in code,
+ * invitation and test emails. In development, emails can be printed to the console when no mail
+ * server is set up (EMAIL_DEV_LOG).
+ */
+
 import type { EmailSettings } from '@cml/db';
 import nodemailer from 'nodemailer';
 import { decryptSecret } from './crypto';
@@ -11,6 +17,7 @@ export interface Message {
 	html?: string;
 }
 
+/** Thrown when an email is needed but no mail server is set up yet. */
 export class EmailNotConfiguredError extends Error {
 	constructor() {
 		super('Email is not set up yet. An Admin can add mail server details in Settings, Email.');
@@ -69,6 +76,7 @@ function layout(orgName: string, body: string) {
 <p style="color:#71717a;font-size:12px;margin-top:32px">Sent by Collection Manager Lite.</p></body></html>`;
 }
 
+/** The email that carries a sign in code. */
 export async function signInCodeEmail(to: string, code: string, minutes: number) {
 	const { orgName } = await getSetting('branding');
 	return {
@@ -83,6 +91,7 @@ export async function signInCodeEmail(to: string, code: string, minutes: number)
 	};
 }
 
+/** The email that invites a new person to sign in. */
 export async function invitationEmail(to: string, firstName: string, invitedBy: string, signInUrl: string) {
 	const { orgName } = await getSetting('branding');
 	return {
@@ -98,6 +107,7 @@ export async function invitationEmail(to: string, firstName: string, invitedBy: 
 	};
 }
 
+/** The email sent by Send test email in setup and Settings, Email. */
 export async function testEmail(to: string) {
 	const { orgName } = await getSetting('branding');
 	return {

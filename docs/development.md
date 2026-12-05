@@ -1,5 +1,7 @@
 # Developing Collection Manager Lite
 
+New here? Read [ARCHITECTURE.md](../ARCHITECTURE.md) for the map, [CONTRIBUTING.md](../CONTRIBUTING.md) for the rules and the code documentation standard, and the [Architecture Decision Records](adr/README.md) for why things are the way they are.
+
 All code lives under `/app`, as npm workspaces:
 
 | Folder | What it is |
@@ -33,6 +35,7 @@ Open http://localhost:5173/admin. In the setup wizard use mail server `localhost
 ## Checks
 
 ```
+npm run lint             # code documentation: module headers and TSDoc (see CONTRIBUTING.md)
 npm run check            # svelte-check type check
 npm test                 # unit tests (vitest)
 npm run check:help -w collection-mgr   # help topics

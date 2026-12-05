@@ -1,4 +1,5 @@
 /** Parse a help topic file: simple `key: value` front matter, then Markdown. */
+
 export interface HelpTopic {
 	id: string;
 	title: string;
@@ -10,6 +11,7 @@ export interface HelpTopic {
 	body: string;
 }
 
+/** Split a help file into its front matter (title, section, order, standalone) and Markdown body. */
 export function parseHelp(id: string, raw: string): HelpTopic {
 	const meta: Record<string, string> = {};
 	let body = raw;

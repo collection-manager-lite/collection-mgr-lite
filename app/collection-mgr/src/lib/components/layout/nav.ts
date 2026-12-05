@@ -1,3 +1,8 @@
+/**
+ * The staff app side menu: which links show, their icons and which role or feature switch each
+ * needs. Stage pages are reached from the dashboard cards, not the menu (the Team, 5 December 2026).
+ */
+
 import Box from '@lucide/svelte/icons/box';
 import House from '@lucide/svelte/icons/house';
 import Image from '@lucide/svelte/icons/image';

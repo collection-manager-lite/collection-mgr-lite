@@ -1,3 +1,9 @@
+/**
+ * Sign in with an emailed code (ADR 0005). Action `send` emails a code to an active user, within
+ * the limits in Settings, Sign in security; `verify` checks the code and starts the session.
+ * Unknown emails get the same answer as known ones, so the form does not reveal who has an account.
+ */
+
 import { auth, findActiveUserByEmail, OTP_MINUTES } from '#lib/server/auth.ts';
 import { isValidEmail } from '#lib/server/user-rules.ts';
 import { fail, redirect } from '@sveltejs/kit';

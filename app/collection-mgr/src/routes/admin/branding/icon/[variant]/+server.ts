@@ -1,3 +1,7 @@
+/**
+ * Serves an installable app icon in one size (public, so the manifest works before sign in).
+ */
+
 import { appIcon, isIconVariant } from '#lib/server/app-icon.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { error } from '@sveltejs/kit';

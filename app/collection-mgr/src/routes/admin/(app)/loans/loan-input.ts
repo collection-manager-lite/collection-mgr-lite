@@ -1,3 +1,7 @@
+/**
+ * Reads the loan form shared by the new loan page and the loan page.
+ */
+
 import type { LoanInput } from '#lib/server/loans.ts';
 import { optDate, optInt, optNum, optStr } from '#lib/server/page-data.ts';
 

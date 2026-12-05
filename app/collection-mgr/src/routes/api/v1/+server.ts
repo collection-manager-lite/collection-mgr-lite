@@ -1,3 +1,7 @@
+/**
+ * Open API root (ADR 0011): version and links to the other endpoints.
+ */
+
 import { API_VERSION, apiJson, apiOptions, apiRoute } from '#lib/server/api.ts';
 import { getSetting } from '#lib/server/settings.ts';
 

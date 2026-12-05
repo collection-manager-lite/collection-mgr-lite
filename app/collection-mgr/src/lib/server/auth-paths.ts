@@ -8,6 +8,7 @@
  * (security review H2, the Team, 5 December 2026). Add a path here only when a browser
  * feature really needs it, and add a test for it.
  */
+
 const ALLOWED: readonly string[] = [];
 
 /** Any address under /api/auth, whatever its letter case or encoding (no other route starts this way). */
@@ -15,6 +16,7 @@ export function isAuthPath(path: string): boolean {
 	return path.toLowerCase().startsWith('/api/auth');
 }
 
+/** True when one of the sign in library's own web addresses may answer (none do today). */
 export function authHttpAllowed(path: string): boolean {
 	return ALLOWED.includes(path);
 }

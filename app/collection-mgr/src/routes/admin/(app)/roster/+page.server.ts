@@ -1,3 +1,8 @@
+/**
+ * Staff roster calendar (month, week, day, agenda). Roster managers create, update and cancel
+ * entries; a clash with unavailability or another duty asks to confirm first.
+ */
+
 import { canManageRoster, isDay, stepDay, viewRange, viewTitle, zoned, type RosterView } from '#lib/roster.ts';
 import { ClashWarning, RosterError, cancelEntry, createEntry, listDuties, loadRange, parseEntryForm, rosterPeople, updateEntry, type Show } from '#lib/server/roster.ts';
 import { getSettings } from '#lib/server/settings.ts';

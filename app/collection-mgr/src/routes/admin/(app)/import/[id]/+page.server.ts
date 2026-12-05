@@ -1,3 +1,8 @@
+/**
+ * One import batch (CSV, JSON or stories): the dry run result, column mapping, and actions to
+ * run, undo or cancel it. Runs happen in the background job queue.
+ */
+
 import { batchObjects, cancelBatch, dryRun, getBatch, ImportRuleError, jsonDryRun, saveMapping, startImport, storiesDryRun, undoImport } from '#lib/server/import.ts';
 import { storiesBatchList } from '#lib/server/import-stories.ts';
 import { jsonBatchObjects, type UndoRecord } from '#lib/server/import-json.ts';

@@ -1,11 +1,11 @@
-import qrcode from 'qrcode-generator';
-
 /**
  * QR codes, drawn as SVG. Labels use them to link to an object's page on the
  * public website, so a visitor or volunteer can scan with a phone camera.
  * Error correction level M survives small scuffs and is the usual choice
  * for printed labels.
  */
+
+import qrcode from 'qrcode-generator';
 
 /** Quiet zone each side, in modules. The QR standard asks for 4. */
 export const QR_QUIET = 4;

@@ -1,3 +1,7 @@
+/**
+ * Settings, Features: staff only switches such as the weekly reminder email.
+ */
+
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 
 export async function load() {

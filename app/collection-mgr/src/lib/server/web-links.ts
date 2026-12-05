@@ -1,3 +1,7 @@
+/**
+ * Website addresses for QR codes on labels.
+ */
+
 import { config } from './env';
 import { db } from './db';
 import { getSettings } from './settings';

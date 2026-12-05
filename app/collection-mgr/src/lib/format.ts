@@ -2,6 +2,7 @@
  * Date formatting that follows the Admin's Regional defaults (date format and
  * time zone). Stored values are always ISO timestamps; only display changes.
  */
+
 export type DateFormat = 'YYYY-MM-DD' | 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'D MMM YYYY';
 
 function parts(d: Date, timeZone: string) {
@@ -20,6 +21,7 @@ function parts(d: Date, timeZone: string) {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** Format a date in the Admin's chosen date format and time zone. */
 export function formatDate(value: Date | string, format: DateFormat, timeZone: string) {
 	const d = typeof value === 'string' ? new Date(value) : value;
 	const p = parts(d, timeZone);
@@ -35,6 +37,7 @@ export function formatDate(value: Date | string, format: DateFormat, timeZone: s
 	}
 }
 
+/** Format a date and time in the Admin's chosen date format and time zone, with a 12 hour clock. */
 export function formatDateTime(value: Date | string, format: DateFormat, timeZone: string) {
 	const d = typeof value === 'string' ? new Date(value) : value;
 	const p = parts(d, timeZone);
@@ -65,6 +68,7 @@ export function dayIn(value: Date | string, timeZone: string): string {
 	return `${p.year}-${p.month}-${p.day}`;
 }
 
+/** Today's date (YYYY-MM-DD) in the given time zone, not the server's. */
 export function todayIn(timeZone: string): string {
 	const p = parts(new Date(), timeZone);
 	return `${p.year}-${p.month}-${p.day}`;
@@ -78,6 +82,7 @@ export function daysSince(value: string | null | undefined, timeZone: string): n
 	return Math.round((b - a) / 86_400_000);
 }
 
+/** Format an amount with its currency code, falling back to plain text for an unknown code. */
 export function formatMoney(amount: number, currency: string): string {
 	try {
 		return new Intl.NumberFormat('en-AU', { style: 'currency', currency, currencyDisplay: 'code' }).format(amount);

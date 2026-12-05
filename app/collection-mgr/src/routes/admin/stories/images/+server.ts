@@ -1,3 +1,7 @@
+/**
+ * JSON list of an object's images for choosing a story's featured image.
+ */
+
 import { storyImages } from '#lib/server/stories.ts';
 import { error, json } from '@sveltejs/kit';
 

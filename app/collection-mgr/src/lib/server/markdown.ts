@@ -1,3 +1,7 @@
+/**
+ * Safe Markdown rendering for public output (stories in the open API).
+ */
+
 import { Marked } from 'marked';
 
 /**
@@ -14,6 +18,7 @@ md.use({
 	}
 });
 
+/** Markdown to HTML with raw HTML escaped and only web, mail and site links kept; anything else becomes `#`. */
 export function publicMarkdown(text: string | null | undefined): string {
 	if (!text) return '';
 	const html = md.parse(text, { async: false }) as string;

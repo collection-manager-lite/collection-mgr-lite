@@ -13,6 +13,7 @@ const errors = {
 	'429': { description: 'Too many requests. Wait for the number of seconds in Retry-After.', content: json(errorRef) }
 };
 
+/** The OpenAPI 3.1 description of the open API, with this installation's address and name. */
 export function openApiDocument(origin: string, orgName: string) {
 	return {
 		openapi: '3.1.0',

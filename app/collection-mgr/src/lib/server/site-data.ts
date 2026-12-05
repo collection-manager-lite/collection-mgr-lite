@@ -146,6 +146,7 @@ function humanSize(bytes: number) {
 const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
+/** Read the public views into the snapshot the Astro website is built from, plus the media files to copy in. */
 export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: SiteFile[] }> {
 	const { branding, website, regional, customFields, licensing, mediaSizes } = await getSettings(
 		'branding',

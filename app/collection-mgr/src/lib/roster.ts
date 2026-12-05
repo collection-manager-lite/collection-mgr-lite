@@ -17,16 +17,19 @@ const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th'];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/** True for a real calendar day written YYYY-MM-DD. */
 export function isDay(s: unknown): s is string {
 	if (typeof s !== 'string' || !DAY_RE.test(s)) return false;
 	const d = new Date(`${s}T00:00:00Z`);
 	return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
+/** True for a time written HH:MM (24 hour). */
 export function isTime(s: unknown): s is string {
 	return typeof s === 'string' && TIME_RE.test(s);
 }
 
+/** The role name shown to people. */
 export function roleLabel(role: string): string {
 	return role === 'admin' ? 'Admin' : role === 'staff' ? 'Staff' : 'User';
 }
@@ -43,12 +46,14 @@ export function canManageRoster(user: { role: string; canManageRoster?: boolean 
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
+/** The day `n` days after `day` (negative goes back), in YYYY-MM-DD. */
 export function addDays(day: string, n: number): string {
 	const d = utc(day);
 	d.setUTCDate(d.getUTCDate() + n);
 	return iso(d);
 }
 
+/** The same day of the month `n` months later, clamped to the month's last day. */
 export function addMonths(day: string, n: number): string {
 	const d = utc(day);
 	const want = d.getUTCDate();
@@ -64,6 +69,7 @@ export function weekdayOf(day: string): number {
 	return utc(day).getUTCDay();
 }
 
+/** Whole days from `from` to `to` (negative when `to` is earlier). */
 export function daysBetween(from: string, to: string): number {
 	return Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
 }
@@ -73,6 +79,7 @@ export function startOfWeek(day: string, weekStart: number): string {
 	return addDays(day, -((weekdayOf(day) - weekStart + 7) % 7));
 }
 
+/** Every day from `from` to `to`, both included. */
 export function eachDay(from: string, to: string): string[] {
 	const out: string[] = [];
 	for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
@@ -137,11 +144,13 @@ export function zonedToUtc(day: string, time: string, tz: string): Date {
 	return new Date(t);
 }
 
+/** Minutes since midnight for an HH:MM time. */
 export function minutesOf(time: string): number {
 	const [h, m] = time.split(':').map(Number);
 	return h * 60 + m;
 }
 
+/** Hours between two times, rounded to two decimals (for the hours CSV). */
 export function hoursBetween(start: Date, end: Date): number {
 	return Math.round(((end.getTime() - start.getTime()) / 3_600_000) * 100) / 100;
 }
@@ -181,6 +190,7 @@ export function seriesDays(s: SeriesPattern, from: string, to: string): string[]
 	return out;
 }
 
+/** Plain words for a repeat, for example "Every second Tuesday". */
 export function frequencyLabel(frequency: Frequency, startsOn: string): string {
 	const wd = WEEKDAYS[weekdayOf(startsOn)];
 	if (frequency === 'weekly') return `Every ${wd}`;
@@ -233,6 +243,7 @@ export function unavailableIntervals(rule: UnavailableRule, from: string, to: st
 	return out;
 }
 
+/** True when two time intervals overlap (touching ends do not count). */
 export function overlaps(a: Interval, b: Interval): boolean {
 	return a.start < b.end && b.start < a.end;
 }

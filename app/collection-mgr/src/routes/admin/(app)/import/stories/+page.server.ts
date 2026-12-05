@@ -1,3 +1,7 @@
+/**
+ * JSON stories import start page: upload a stories file to create an import batch.
+ */
+
 import { createStoriesBatch, ImportRuleError, recentBatches } from '#lib/server/import.ts';
 import { MAX_STORIES, MAX_STORIES_MB } from '#lib/server/import-stories.ts';
 import { displaySettings } from '#lib/server/page-data.ts';

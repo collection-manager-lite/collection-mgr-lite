@@ -1,3 +1,7 @@
+/**
+ * Downloads one stored backup file to an Admin; recorded in the change history.
+ */
+
 import { audit } from '#lib/server/audit.ts';
 import { backupPath, readBackup } from '#lib/server/backups.ts';
 import { error } from '@sveltejs/kit';

@@ -1,3 +1,7 @@
+/**
+ * Stocktake list: open and finished stocktakes, and how many objects are marked Missing.
+ */
+
 import { displaySettings } from '#lib/server/page-data.ts';
 import { listStocktakes, missingCount } from '#lib/server/stocktake.ts';
 

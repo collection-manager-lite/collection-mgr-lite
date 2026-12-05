@@ -35,6 +35,8 @@ jobs:
       - run: npm ci
       - name: Help topics (fails on missing or orphaned topics)
         run: npm run check:help -w collection-mgr
+      - name: Code documentation (module headers and TSDoc, see CONTRIBUTING.md)
+        run: npm run lint
       - name: Type check
         run: npm run check
       - name: Unit tests

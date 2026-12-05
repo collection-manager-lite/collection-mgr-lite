@@ -1,3 +1,7 @@
+/**
+ * Serves an attachment's file or first page preview to signed in staff.
+ */
+
 import { attachmentFile } from '#lib/server/attachments.ts';
 import { error } from '@sveltejs/kit';
 import { createReadStream } from 'node:fs';

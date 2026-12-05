@@ -1,3 +1,8 @@
+/**
+ * Logo files for Settings, Branding. Logos live on the media volume under a content hash name,
+ * never in the database (ADR 0008).
+ */
+
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -12,6 +17,7 @@ export const LOGO_TYPES: Record<string, string> = {
 };
 export const LOGO_MAX_BYTES = 1024 * 1024;
 
+/** Check and save an uploaded logo, returning its path relative to the media folder. */
 export async function saveLogo(file: File, mode: 'light' | 'dark'): Promise<string> {
 	const ext = LOGO_TYPES[file.type];
 	if (!ext) throw new Error('Upload an SVG, PNG, JPEG or WebP image.');
@@ -26,6 +32,7 @@ export async function saveLogo(file: File, mode: 'light' | 'dark'): Promise<stri
 	return rel;
 }
 
+/** Read a stored logo and its content type. Paths with `..` are refused. */
 export async function readLogo(rel: string) {
 	if (rel.includes('..')) throw new Error('Bad path');
 	const ext = rel.split('.').pop() ?? '';

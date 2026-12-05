@@ -1,3 +1,9 @@
+/**
+ * Server configuration from environment variables. Only secrets, addresses and folder paths
+ * come from the environment; every other default lives in Settings (ADR 0010). Getters read
+ * the environment when used, so building the app needs none of them.
+ */
+
 // Read at run time from the process environment (Docker or .env in development).
 const env = process.env;
 
@@ -9,15 +15,19 @@ function required(name: string): string {
 
 /** Server configuration from environment variables (secrets and URLs only). */
 export const config = {
+	/** PostgreSQL address. Required. */
 	get databaseUrl() {
 		return required('DATABASE_URL');
 	},
+	/** Secret that signs sign in sessions. Required. */
 	get authSecret() {
 		return required('BETTER_AUTH_SECRET');
 	},
+	/** Key that encrypts secrets kept in settings. Required. */
 	get encryptionKey() {
 		return required('SETTINGS_ENCRYPTION_KEY');
 	},
+	/** Token the container's recovery command uses to ask the app for a sign in code. */
 	get internalToken() {
 		return env.INTERNAL_TOKEN ?? '';
 	},
@@ -33,6 +43,7 @@ export const config = {
 	get emailDevLog() {
 		return env.EMAIL_DEV_LOG === '1';
 	},
+	/** Where media files live (the /data/media volume). */
 	get mediaDir() {
 		return env.MEDIA_DIR || '/data/media';
 	},
@@ -60,6 +71,7 @@ export const config = {
 	get restoreEnabled() {
 		return env.CML_RESTORE === '1';
 	},
+	/** The app version shown in Settings, About (set from the release tag). */
 	get appVersion() {
 		return env.APP_VERSION || 'development';
 	}

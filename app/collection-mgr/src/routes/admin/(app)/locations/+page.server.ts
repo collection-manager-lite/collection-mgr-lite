@@ -1,3 +1,8 @@
+/**
+ * Locations (Admin only, enforced in hooks.server.ts): the location tree with object counts.
+ * Actions create, update, retire, restore and reorder locations.
+ */
+
 import { LOCATION_KINDS, flatten } from '#lib/server/location-tree.ts';
 import {
 	createLocation,

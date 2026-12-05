@@ -1,3 +1,7 @@
+/**
+ * Downloads the current website build as a zip (Admin only, when switched on in Settings, Website).
+ */
+
 import { getSetting } from '#lib/server/settings.ts';
 import { zipCurrentBuild } from '#lib/server/site.ts';
 import { error, redirect } from '@sveltejs/kit';

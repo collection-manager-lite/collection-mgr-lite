@@ -40,6 +40,9 @@ export function registerHandler(queue: string, fn: Handler) {
 	handlers[queue] = fn;
 }
 
+/**
+ * Start the job queue and its workers, once. Returns null when the queue cannot start, so the app still runs without it.
+ */
 export async function startJobs(): Promise<PgBoss | null> {
 	if (boss) return boss;
 	if (starting) return starting;
@@ -96,6 +99,7 @@ export async function enqueue(queue: string, data: Record<string, unknown>, key?
 	return true;
 }
 
+/** Stop the job queue, letting running jobs finish for up to 5 seconds. */
 export async function stopJobs() {
 	await boss?.stop({ graceful: true, timeout: 5000 }).catch(() => {});
 	boss = null;

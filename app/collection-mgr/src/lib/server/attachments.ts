@@ -25,6 +25,7 @@ import { getSetting } from './settings';
 
 const run = promisify(execFile);
 const a = schema.attachment;
+/** Thrown when an attachment change breaks a rule; routes show its message to the person. */
 export class AttachmentRuleError extends Error {}
 
 /** File types that can be attached, by extension. Browsers report document types unreliably, so the extension decides. */
@@ -54,6 +55,7 @@ export const ATTACHMENT_ACCEPT = Object.keys(ATTACHMENT_TYPES)
 	.map((e) => `.${e}`)
 	.join(',');
 
+/** The file type name shown for an attachment, judged by its extension. */
 export function typeLabel(filename: string) {
 	return ATTACHMENT_TYPES[extname(filename).slice(1).toLowerCase()]?.label ?? 'File';
 }
@@ -85,6 +87,7 @@ async function writable(owner: Owner) {
 	if (obj.status === 'deleted' || obj.status === 'exited') throw new AttachmentRuleError('This record is read only.');
 }
 
+/** Store uploaded documents as Private attachments of an object and queue their previews. */
 export async function uploadAttachments(objectId: number, files: File[], userId: string) {
 	return storeAttachments({ objectId }, files, userId);
 }
@@ -151,6 +154,9 @@ async function storeAttachments(owner: Owner, files: File[], userId: string) {
 	return created;
 }
 
+/**
+ * Queue a first page preview for an attachment. Without the job queue it is made straight away in the background.
+ */
 export async function queuePreview(id: number) {
 	await db().update(a).set({ previewStatus: 'pending' }).where(eq(a.id, id));
 	const queued = await enqueue(QUEUE_ATTACHMENT_PREVIEW, { attachmentId: id }).catch(() => false);
@@ -207,6 +213,7 @@ async function getRow(id: number) {
 	return row;
 }
 
+/** Change an attachment's title, description and visibility, and record the change history. */
 export async function updateAttachment(
 	id: number,
 	patch: { title: string; description: string | null; visibility: 'public' | 'private' | 'restricted'; restrictedReasonId: number | null },
@@ -231,6 +238,7 @@ export async function updateAttachment(
 	await audit({ userId, table: 'attachment', recordId: id, action: 'update', changes });
 }
 
+/** Retire or restore an attachment (logical delete). */
 export async function setAttachmentActive(id: number, active: boolean, userId: string) {
 	const row = await getRow(id);
 	await writable(row);
@@ -238,10 +246,12 @@ export async function setAttachmentActive(id: number, active: boolean, userId: s
 	await audit({ userId, table: 'attachment', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
 }
 
+/** Attachments of one object, newest first; retired ones only when asked. */
 export async function attachmentsForObject(objectId: number, includeRetired = false) {
 	return listFor(eq(a.objectId, objectId), includeRetired);
 }
 
+/** Attachments of one loan, newest first; retired ones only when asked. */
 export async function attachmentsForLoan(loanId: number, includeRetired = false) {
 	return listFor(eq(a.loanId, loanId), includeRetired);
 }

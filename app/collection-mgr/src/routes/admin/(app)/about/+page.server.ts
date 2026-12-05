@@ -1,3 +1,7 @@
+/**
+ * About page: app version and licence (AGPL-3.0-only) and the Spectrum acknowledgement.
+ */
+
 import { getSetting } from '#lib/server/settings.ts';
 
 export async function load() {

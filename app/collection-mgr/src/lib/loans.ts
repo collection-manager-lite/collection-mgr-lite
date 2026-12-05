@@ -1,6 +1,8 @@
 /** Loan wording shared by the browser and the server. */
+
 export type LoanDirectionText = 'out' | 'in';
 
+/** The status word shown for a loan: active loans read Out or In by direction. */
 export function loanStatusText(direction: LoanDirectionText, status: string): string {
 	if (status === 'active') return direction === 'out' ? 'Out' : 'In';
 	return ({ requested: 'Requested', agreed: 'Agreed', returned: 'Returned', closed: 'Closed', cancelled: 'Cancelled' } as Record<string, string>)[status] ?? status;

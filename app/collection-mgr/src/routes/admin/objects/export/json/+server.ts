@@ -1,3 +1,8 @@
+/**
+ * JSON export of the objects matching the Objects list filters (docs/object-json.md). Recorded
+ * in the change history.
+ */
+
 import { todayIn } from "#lib/format.ts";
 import { audit } from "#lib/server/audit.ts";
 import { exportObjectsJson } from "#lib/server/object-json.ts";

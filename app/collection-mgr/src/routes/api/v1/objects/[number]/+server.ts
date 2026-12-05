@@ -1,3 +1,7 @@
+/**
+ * Open API: one Public object by object number.
+ */
+
 import { apiError, apiJson, apiOptions, apiRoute, getObject } from '#lib/server/api.ts';
 
 /** One public object with its images, stories and documents. */

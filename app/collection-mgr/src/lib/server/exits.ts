@@ -43,6 +43,9 @@ async function withParts(ids: number[]): Promise<number[]> {
 	return rows.map((r) => Number(r.id));
 }
 
+/**
+ * Start Object exit for objects and their parts: record the reason and recipient and mark them Exit in progress.
+ */
 export async function startExit(ids: number[], input: ExitInput, userId: string) {
 	if (!input.reasonId) throw new ObjectRuleError('Choose why the object is leaving.');
 	const [reason] = await db()
@@ -85,6 +88,7 @@ export async function startExit(ids: number[], input: ExitInput, userId: string)
 	return ok.length;
 }
 
+/** Cancel an exit in progress, putting the object and its parts back as they were. */
 export async function cancelExit(id: number, userId: string) {
 	const [r] = await db().select({ status: o.status, started: o.exitStartedAt }).from(o).where(eq(o.id, id));
 	if (!r?.started || r.status === 'exited') throw new ObjectRuleError('There is no exit in progress to cancel.');
@@ -178,6 +182,7 @@ export interface ExitListOptions {
 	timeZone?: string;
 }
 
+/** One page of objects for an Object exit tab (declined, in progress or done), with sorting and filters. */
 export async function listExits(tab: ExitTab, page = 1, pageSize = 50, opts: ExitListOptions = {}) {
 	const reasonL = alias(schema.lookup, 'reason_l');
 	const ownerName = sql<string | null>`(SELECT p.name FROM ${schema.party} p WHERE p.id = ${o.entryPartyId})`;
@@ -248,6 +253,7 @@ export async function listExits(tab: ExitTab, page = 1, pageSize = 50, opts: Exi
 	return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+/** Numbers for the Object exit card: in progress, and done this year. */
 export async function exitCounts(year: number) {
 	const inProgress = and(isNotNull(o.exitStartedAt), ne(o.status, 'exited'), ne(o.status, 'deleted'));
 	// One pass over the object table for every number.

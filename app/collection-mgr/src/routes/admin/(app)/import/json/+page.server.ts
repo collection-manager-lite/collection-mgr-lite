@@ -1,3 +1,7 @@
+/**
+ * JSON objects import start page: upload a file made by Export JSON to create an import batch.
+ */
+
 import { createJsonBatch, ImportRuleError, recentBatches } from '#lib/server/import.ts';
 import { MAX_JSON_MB, MAX_JSON_OBJECTS } from '#lib/server/import-json.ts';
 import { displaySettings } from '#lib/server/page-data.ts';

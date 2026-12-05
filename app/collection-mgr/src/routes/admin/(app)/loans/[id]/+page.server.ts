@@ -1,3 +1,9 @@
+/**
+ * One loan: details, objects, status steps and documents. Actions save details, change status
+ * (Mark as out, Mark as returned and so on), add or remove objects, record borrowed objects,
+ * fill insurance from valuations, and manage the loan's documents.
+ */
+
 import { todayIn } from '#lib/format.ts';
 import { ATTACHMENT_ACCEPT, AttachmentRuleError, attachmentsForLoan, queuePreview, setAttachmentActive, updateAttachment, uploadLoanDocuments } from '#lib/server/attachments.ts';
 import { contactOptions } from '#lib/server/contacts.ts';

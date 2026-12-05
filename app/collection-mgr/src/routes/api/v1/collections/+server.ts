@@ -1,3 +1,7 @@
+/**
+ * Open API: Public collection groups with object counts.
+ */
+
 import { apiJson, apiOptions, apiRoute, listCollections } from '#lib/server/api.ts';
 
 /** Public collection groups. */

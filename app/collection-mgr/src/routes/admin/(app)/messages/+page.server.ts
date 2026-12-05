@@ -1,3 +1,7 @@
+/**
+ * Messages inbox: threads the person started, or every thread for roster managers.
+ */
+
 import { canManageRoster } from '#lib/roster.ts';
 import { listThreads } from '#lib/server/messages.ts';
 import { getSettings } from '#lib/server/settings.ts';

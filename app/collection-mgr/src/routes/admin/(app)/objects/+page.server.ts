@@ -1,3 +1,9 @@
+/**
+ * Objects list: search, filters and paging from the address (object-filters.ts). An exact
+ * object or accession number search jumps to the record. Bulk actions change visibility,
+ * location and collection group.
+ */
+
 import {
 	countObjects,
 	listObjects,

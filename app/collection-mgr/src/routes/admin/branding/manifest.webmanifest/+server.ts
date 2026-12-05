@@ -1,3 +1,7 @@
+/**
+ * Web app manifest for installing the staff app, built from Settings, Branding.
+ */
+
 import { appIconVersion } from '#lib/server/app-icon.ts';
 import { getSetting } from '#lib/server/settings.ts';
 

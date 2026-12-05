@@ -1,3 +1,7 @@
+/**
+ * Stocktake report as CSV. Recorded in the change history.
+ */
+
 import { toCsv } from '#lib/csv.ts';
 import { formatDateTime } from '#lib/format.ts';
 import { audit } from '#lib/server/audit.ts';

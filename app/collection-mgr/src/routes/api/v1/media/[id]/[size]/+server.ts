@@ -1,3 +1,7 @@
+/**
+ * Open API: a Public image in one size.
+ */
+
 import { apiError, apiOptions, apiRoute, publicImage } from '#lib/server/api.ts';
 
 /** A public image: thumb, medium, large, or original when the collection allows it. */

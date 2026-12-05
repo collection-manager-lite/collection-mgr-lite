@@ -44,6 +44,7 @@ const CORS = {
 	'Access-Control-Expose-Headers': 'X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After'
 };
 
+/** A JSON answer from the open API, with CORS and cache headers. */
 export function apiJson(data: unknown, status = 200, extra: Record<string, string> = {}) {
 	return new Response(JSON.stringify(data, null, 2), {
 		status,
@@ -53,10 +54,12 @@ export function apiJson(data: unknown, status = 200, extra: Record<string, strin
 	});
 }
 
+/** A JSON error answer from the open API, in the form `{ error: { status, message } }`. */
 export function apiError(status: number, message: string, extra: Record<string, string> = {}) {
 	return apiJson({ error: { status, message } }, status, extra);
 }
 
+/** The answer to a CORS preflight (OPTIONS) request. */
 export function apiOptions() {
 	return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Max-Age': '86400' } });
 }
@@ -67,6 +70,7 @@ export function apiOptions() {
 
 const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
 
+/** Create an open API key. Only its hash is stored, so the returned key is shown once and never again. */
 export async function createApiKey(name: string, note: string | null, userId: string) {
 	const key = `cml_${randomBytes(24).toString('base64url')}`;
 	const [row] = await db()
@@ -77,6 +81,7 @@ export async function createApiKey(name: string, note: string | null, userId: st
 	return { id: row.id, key };
 }
 
+/** Revoke an open API key. The row stays (logical delete) so the change history keeps it. */
 export async function revokeApiKey(id: number, userId: string) {
 	const [row] = await db()
 		.update(schema.apiKey)
@@ -87,6 +92,7 @@ export async function revokeApiKey(id: number, userId: string) {
 	return !!row;
 }
 
+/** Every open API key, active ones first. */
 export async function listApiKeys() {
 	return db().select().from(schema.apiKey).orderBy(desc(schema.apiKey.active), desc(schema.apiKey.id));
 }
@@ -98,6 +104,12 @@ export async function listApiKeys() {
 const windows = new Map<string, { start: number; count: number }>();
 let lastSweep = 0;
 
+/**
+ * Take one request from the per minute allowance for a key or address. Returns false when the limit is used up.
+ * Kept in memory, so limits reset when the app restarts; that is fine for one container.
+ * TODO(debt): one shared limiter backed by PostgreSQL (like sign-in-limits.ts) would survive
+ * restarts and replace this one (docs/SECURITY-REVIEW.md, Technical debt 3).
+ */
 export function takeToken(id: string, limit: number, now = Date.now()) {
 	if (now - lastSweep > 60_000) {
 		for (const [k, w] of windows) if (now - w.start >= 60_000) windows.delete(k);
@@ -249,6 +261,9 @@ export interface ObjectQuery {
 	pageSize?: number;
 }
 
+/**
+ * Read and check the Objects list query (search, filters, paging). Returns the query, or a plain language error message.
+ */
 export function parseObjectQuery(url: URL): ObjectQuery | string {
 	const p = url.searchParams;
 	const page = p.get('page') ? Number(p.get('page')) : 1;
@@ -305,6 +320,7 @@ async function searchCandidates(term: string): Promise<SQL> {
 	return sql`o.id = ANY (ARRAY(${sql.join(arms, sql` UNION `)}))`;
 }
 
+/** One page of Public objects for the open API, read through the public views only. */
 export async function listObjects(query: ObjectQuery, origin: string) {
 	const c = await context(origin);
 	const where: SQL[] = [sql`true`];
@@ -360,6 +376,7 @@ export async function listObjects(query: ObjectQuery, origin: string) {
 	};
 }
 
+/** One Public object by object number for the open API, or null when it is not Public. */
 export async function getObject(number: string, origin: string) {
 	const [r] = (await db().execute(sql`SELECT * FROM public_object WHERE object_number = ${number}`)) as unknown as Row[];
 	if (!r) return null;
@@ -423,6 +440,7 @@ export async function getObject(number: string, origin: string) {
 	};
 }
 
+/** Public collection groups with how many Public objects each holds. */
 export async function listCollections(origin: string) {
 	const [rows, counts] = await Promise.all([
 		db().execute(sql`SELECT g.id, g.name, g.description, g.updated_at FROM public_collection_group g ORDER BY g.name`) as unknown as Promise<Row[]>,
@@ -446,6 +464,7 @@ export async function listCollections(origin: string) {
 	};
 }
 
+/** Public locations with how many Public objects each holds. */
 export async function listLocations() {
 	const [rows, counts] = await Promise.all([
 		db().execute(sql`SELECT l.id, l.name, l.kind FROM public_location l ORDER BY l.name`) as unknown as Promise<Row[]>,

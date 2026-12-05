@@ -1,3 +1,8 @@
+/**
+ * Types for DataTable columns and server paged results, shared by the component and the
+ * pages that use it.
+ */
+
 export type CellValue = string | number | boolean | Date | null | undefined;
 
 /** One column of a DataTable. */

@@ -191,6 +191,9 @@ export const ZIP_IMAGE_TYPES: Record<string, string> = {
 	heif: 'image/heif'
 };
 
+/**
+ * The image MIME type for a file in an images zip, judged by its extension, or null when it is not an accepted image.
+ */
 export function zipImageType(path: string): string | null {
 	const ext = /\.([^./]+)$/.exec(path)?.[1]?.toLowerCase() ?? '';
 	return ZIP_IMAGE_TYPES[ext] ?? null;

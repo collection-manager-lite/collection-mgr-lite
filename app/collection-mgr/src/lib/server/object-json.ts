@@ -39,6 +39,9 @@ export interface Lookups {
 	labelList?: Map<number, string>;
 }
 
+/**
+ * Pick lists, locations, groups, contacts, users and rights by id, loaded once so an export or import does not query per object.
+ */
 export async function loadLookups(): Promise<Lookups> {
 	const [lookups, locations, groups, parties, users, rights] = await Promise.all([
 		db().select({ id: schema.lookup.id, label: schema.lookup.label }).from(schema.lookup),

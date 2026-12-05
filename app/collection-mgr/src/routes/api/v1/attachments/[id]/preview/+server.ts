@@ -1,3 +1,7 @@
+/**
+ * Open API: the first page preview of a Public attachment.
+ */
+
 import { apiError, apiOptions, apiRoute, publicAttachment } from '#lib/server/api.ts';
 
 /** First page preview of a public PDF document. */

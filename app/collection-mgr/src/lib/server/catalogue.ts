@@ -5,12 +5,14 @@ import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { findOrCreateParty, setCollectionGroup } from './objects';
 
+/** Thrown when a catalogue change breaks a rule; routes show its message to the person. */
 export class CatalogueRuleError extends Error {}
 
 // ---------------------------------------------------------------------------
 // Rights statements
 // ---------------------------------------------------------------------------
 
+/** Rights statements in their saved order; retired ones only when asked. */
 export async function allRights(includeRetired = false) {
 	return db()
 		.select()
@@ -35,6 +37,7 @@ function cleanRights(input: RightsInput): RightsInput {
 	return { label, licenceCode: input.licenceCode?.trim() || null, url, holder: input.holder?.trim() || null, notes: input.notes?.trim() || null };
 }
 
+/** Create (id null) or change a rights statement, and record the change history. */
 export async function saveRights(id: number | null, input: RightsInput, userId: string) {
 	const v = cleanRights(input);
 	if (id === null) {
@@ -53,6 +56,7 @@ export async function saveRights(id: number | null, input: RightsInput, userId: 
 	return id;
 }
 
+/** Retire or restore a rights statement (logical delete). */
 export async function setRightsActive(id: number, active: boolean, userId: string) {
 	await db().update(schema.rights).set({ active }).where(eq(schema.rights.id, id));
 	await audit({ userId, table: 'rights', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
@@ -62,6 +66,7 @@ export async function setRightsActive(id: number, active: boolean, userId: strin
 // Collection groups
 // ---------------------------------------------------------------------------
 
+/** Collection groups with their object counts; retired ones only when asked. */
 export async function allGroups(includeRetired = false) {
 	const g = schema.collectionGroup;
 	return db()
@@ -92,6 +97,7 @@ export interface GroupInput {
 	visibility: 'public' | 'private' | 'restricted';
 }
 
+/** Create (id null) or change a collection group. A new source name becomes a Contact. */
 export async function saveGroup(id: number | null, input: GroupInput, userId: string) {
 	const name = input.name.trim();
 	if (!name) throw new CatalogueRuleError('Give the collection a name.');
@@ -122,6 +128,7 @@ export async function saveGroup(id: number | null, input: GroupInput, userId: st
 	return id;
 }
 
+/** One collection group with its source contact, or null. */
 export async function getGroup(id: number) {
 	const g = schema.collectionGroup;
 	const [row] = await db()
@@ -266,6 +273,7 @@ export async function removeFromGroup(groupId: number, ids: number[], userId: st
 	return { removed, skipped: before.length };
 }
 
+/** Retire or restore a collection group (logical delete). */
 export async function setGroupActive(id: number, active: boolean, userId: string) {
 	await db().update(schema.collectionGroup).set({ active, updatedBy: userId }).where(eq(schema.collectionGroup.id, id));
 	await audit({ userId, table: 'collection_group', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
@@ -282,6 +290,7 @@ export const VALUATION_TYPES = [
 	{ value: 'other', label: 'Other' }
 ] as const;
 
+/** Valuations of one object, newest first. Valuations are staff only and never published. */
 export async function valuationsFor(objectId: number) {
 	const v = schema.valuation;
 	return db()
@@ -312,6 +321,7 @@ export interface ValuationInput {
 	notes: string | null;
 }
 
+/** Record a valuation against an object. */
 export async function addValuation(objectId: number, input: ValuationInput, userId: string) {
 	if (!Number.isFinite(input.amount) || input.amount < 0) throw new CatalogueRuleError('Enter an amount of zero or more.');
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(input.valuedOn)) throw new CatalogueRuleError('Enter the date of the valuation.');
@@ -323,6 +333,7 @@ export async function addValuation(objectId: number, input: ValuationInput, user
 	await audit({ userId, table: 'valuation', recordId: row.id, action: 'create', changes: diff(null, { objectId, ...input }) });
 }
 
+/** Retire or restore a valuation (logical delete). */
 export async function setValuationActive(id: number, active: boolean, userId: string) {
 	await db().update(schema.valuation).set({ active, updatedBy: userId }).where(eq(schema.valuation.id, id));
 	await audit({ userId, table: 'valuation', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });

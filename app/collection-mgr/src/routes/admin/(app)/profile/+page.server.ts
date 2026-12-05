@@ -1,3 +1,8 @@
+/**
+ * A person's own profile (avatar menu): picture, job role and bio, roster email notices and the
+ * private calendar feed link.
+ */
+
 import { getSettings } from '#lib/server/settings.ts';
 import { profileFromForm, updateProfile } from '#lib/server/profiles.ts';
 import { resetFeedToken, stopFeed } from '#lib/server/roster-feed.ts';

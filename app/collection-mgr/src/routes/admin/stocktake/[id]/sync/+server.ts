@@ -1,3 +1,8 @@
+/**
+ * Receives queued scans and check ins from phones (offline outbox). Safe to resend: events
+ * already recorded are ignored.
+ */
+
 import { checkIn, readCheckIn, readEvent, recordEvents, StocktakeRuleError, type EventResult } from '#lib/server/stocktake.ts';
 import { error, json } from '@sveltejs/kit';
 

@@ -1,3 +1,8 @@
+/**
+ * Settings, Open API: the switch, per minute limits, and API keys (create shows the key once;
+ * revoke keeps the row).
+ */
+
 import { createApiKey, listApiKeys, revokeApiKey } from '#lib/server/api.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { getSettings, saveSetting } from '#lib/server/settings.ts';

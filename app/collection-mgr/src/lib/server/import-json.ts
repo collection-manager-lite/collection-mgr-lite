@@ -23,6 +23,8 @@
  *     replaced are kept on the batch so Undo can put them back. Nothing is
  *     ever physically deleted: Undo marks added objects Deleted and retires
  *     added stories and valuations.
+ *
+ * TODO(debt): This module is large and getting hard to review; split it by concern when next touched (docs/SECURITY-REVIEW.md, Technical debt 6).
  */
 import Ajv2020 from 'ajv/dist/2020.js';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
@@ -45,6 +47,7 @@ type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
 export type Json = Record<string, unknown>;
 export type LookupList = 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'entry_reason' | 'acquisition_method';
 
+/** Thrown when a JSON import file cannot be read or used; routes show its message to the person. */
 export class JsonImportError extends Error {}
 
 // ---------------------------------------------------------------------------
@@ -516,6 +519,7 @@ export function planImport(objects: Json[], ctx: PlanContext): Plan {
 // Reading what the plan needs
 // ---------------------------------------------------------------------------
 
+/** Everything planImport needs from the database for these objects, read in a few queries. */
 export async function loadPlanContext(objects: Json[]): Promise<PlanContext> {
 	const { regional, records, loans } = await getSettings('regional', 'records', 'loans');
 	const numbers = [...new Set(objects.map((x) => (typeof x.number === 'string' ? x.number.trim() : '')).filter(Boolean))];
@@ -584,6 +588,7 @@ export async function loadPlanContext(objects: Json[]): Promise<PlanContext> {
 	};
 }
 
+/** Plan a JSON import (the dry run): what would be created, changed or refused. */
 export async function planFile(objects: Json[]) {
 	return planImport(objects, await loadPlanContext(objects));
 }
@@ -858,6 +863,7 @@ export async function jsonBatchObjects(undo: UndoRecord | null, limit = 50) {
 		.orderBy(o.id);
 }
 
+/** How many objects an import changed, from its undo record. */
 export function changedCount(undo: UndoRecord | null) {
 	if (!undo) return 0;
 	return new Set([...undo.created, ...undo.updated.map((u) => u.id), ...undo.moves.map((m) => m.id)]).size;

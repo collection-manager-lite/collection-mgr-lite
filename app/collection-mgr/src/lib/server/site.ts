@@ -32,6 +32,7 @@ import { getSetting, saveSetting } from './settings';
 import { buildSnapshot, type SiteSnapshot } from './site-data';
 
 const b = schema.siteBuild;
+/** Thrown when a publish action cannot go ahead; routes show its message to the person. */
 export class SiteRuleError extends Error {}
 
 /** Tables whose changes can alter the website. */
@@ -89,6 +90,7 @@ async function linkTarget(name: 'current' | 'previous' | 'live'): Promise<string
 // Status for the staff app
 // ---------------------------------------------------------------------------
 
+/** What the Website page shows: switches, the current and previous build, recent builds and unpublished changes. */
 export async function siteStatus() {
 	const [features, state] = await Promise.all([getSetting('features'), getSetting('site')]);
 	const recent = await db()
@@ -216,6 +218,9 @@ async function dirStats(dir: string): Promise<{ pages: number; bytes: number }> 
 	return { pages, bytes };
 }
 
+/**
+ * Build the website (the job handler): snapshot, Astro build, media, Pagefind, then switch `current`. See ADR 0004.
+ */
 export async function runBuild(buildId: number) {
 	const [row] = await db().select().from(b).where(eq(b.id, buildId));
 	if (!row || row.status !== 'queued') return;
@@ -493,12 +498,16 @@ export async function recoverSite() {
 
 let ticker: ReturnType<typeof setInterval> | null = null;
 
+/** Start the minute timer for auto publish. */
 export function startAutoPublish() {
 	if (ticker) return;
 	ticker = setInterval(() => void autoPublishTick().catch((e) => console.error('[publish] auto:', e.message)), 60_000);
 	ticker.unref?.();
 }
 
+/**
+ * Publish automatically if it is switched on, it is the chosen time, and something changed since the last publish.
+ */
 export async function autoPublishTick(now = new Date()) {
 	const [features, regional] = await Promise.all([getSetting('features'), getSetting('regional')]);
 	if (features.autoPublish === 'off') return;

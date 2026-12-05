@@ -1,3 +1,9 @@
+/**
+ * One stocktake: progress, items, misplaced review, phones and the report. Actions tick objects
+ * found, finish, cancel, review misplaced objects (bulk Update location), mark found and save
+ * the name and notes.
+ */
+
 import { db, schema } from '#lib/server/db.ts';
 import { displaySettings, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { getSetting } from '#lib/server/settings.ts';

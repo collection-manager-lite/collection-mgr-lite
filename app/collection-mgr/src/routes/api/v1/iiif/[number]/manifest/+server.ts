@@ -1,3 +1,7 @@
+/**
+ * Open API: IIIF Presentation 3.0 manifest for one Public object.
+ */
+
 import { apiError, apiJson, apiOptions, apiRoute, iiifManifest } from '#lib/server/api.ts';
 
 /** IIIF Presentation 3.0 manifest for one public object. */

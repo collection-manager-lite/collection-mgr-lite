@@ -16,6 +16,9 @@ import { createClient } from './index.ts';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
+/**
+ * Apply every pending migration, then (when APP_DB_ROLE is set) the grants that stop the app role deleting collection data.
+ */
 export async function runMigrations(url = process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL) {
 	const client = createClient(url, 1);
 	try {

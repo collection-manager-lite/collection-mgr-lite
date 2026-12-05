@@ -1,3 +1,8 @@
+/**
+ * Media and publishing stage page: media across all objects with filters, attention counts
+ * (missing alt text, rights and so on) and unpublished website changes.
+ */
+
 import { allRights } from '#lib/server/catalogue.ts';
 import { listMedia, mediaAttentionCounts } from '#lib/server/media.ts';
 import { countObjects } from '#lib/server/objects.ts';

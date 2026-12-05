@@ -1,3 +1,8 @@
+/**
+ * Acquisition and accessioning stage page: objects approved and waiting for accession numbers,
+ * recently accessioned objects, and the next proposed numbers.
+ */
+
 import { allAccessionNumbers, countObjects, dashboardCounts, listObjects, OBJECT_SORTS, proposeAccessionNumbers, type ObjectFilters } from '#lib/server/objects.ts';
 import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { displaySettings } from '#lib/server/page-data.ts';

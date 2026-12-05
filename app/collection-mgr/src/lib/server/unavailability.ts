@@ -25,6 +25,7 @@ export interface UnavailableInput {
 	reason: string | null;
 }
 
+/** Read an unavailable time form. Only roster managers may enter time for someone else. */
 export function parseUnavailableForm(form: FormData, viewer: Viewer): UnavailableInput {
 	const repeat = form.get('repeat') === 'weekly' ? 'weekly' : 'none';
 	const allDay = form.get('allDay') === 'on';
@@ -82,6 +83,7 @@ async function assertPerson(userId: string) {
 	if (!p?.active) throw new RosterError('That person is not an active user.');
 }
 
+/** Record unavailable time for a person. */
 export async function addUnavailable(input: UnavailableInput, actor: Viewer) {
 	await assertPerson(input.userId);
 	const row = await toRow(input);
@@ -100,6 +102,7 @@ async function getOwned(id: number, viewer: Viewer) {
 	return row;
 }
 
+/** Change unavailable time. People change their own; roster managers change anyone's. */
 export async function updateUnavailable(id: number, input: UnavailableInput, actor: Viewer) {
 	const before = await getOwned(id, actor);
 	await assertPerson(input.userId);
@@ -108,6 +111,7 @@ export async function updateUnavailable(id: number, input: UnavailableInput, act
 	await audit({ userId: actor.id, table: 'unavailability', recordId: id, action: 'update', note: before.userId === input.userId ? null : `Moved from user ${before.userId}` });
 }
 
+/** Retire unavailable time (logical delete). */
 export async function retireUnavailable(id: number, actor: Viewer) {
 	await getOwned(id, actor);
 	await db().update(t).set({ active: false, updatedBy: actor.id }).where(eq(t.id, id));

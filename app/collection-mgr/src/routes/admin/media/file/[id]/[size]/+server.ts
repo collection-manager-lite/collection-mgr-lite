@@ -1,3 +1,7 @@
+/**
+ * Serves a media file (original or a size) to signed in staff, with caching headers.
+ */
+
 import { mediaFile, SIZES, type SizeName } from '#lib/server/media.ts';
 import { error } from '@sveltejs/kit';
 import { createReadStream } from 'node:fs';

@@ -1,3 +1,14 @@
+/**
+ * The object record page and its tabs (Summary, Media, Stories, Attachments, Valuations,
+ * Locations, History).
+ *
+ * Load reads the object, its parts, media, stories, attachments, valuations, moves, loan and
+ * change history. The actions are grouped by tab: entry decisions, moves and visibility, media,
+ * stories, attachments, valuations, exit, delete and restore, accession number changes (Admin
+ * only) and stocktake Mark as found. Each action calls one server module function and turns its
+ * rule error into a form message.
+ */
+
 import { markFound, stocktakeInfoFor, StocktakeRuleError } from '#lib/server/stocktake.ts';
 import { addValuation, CatalogueRuleError, setValuationActive, valuationsFor, VALUATION_TYPES } from '#lib/server/catalogue.ts';
 import {

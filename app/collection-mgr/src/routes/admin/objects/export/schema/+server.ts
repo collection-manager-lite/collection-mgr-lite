@@ -1,3 +1,7 @@
+/**
+ * Downloads the JSON Schema for objects export and import files.
+ */
+
 import schema from "#lib/object-json.schema.json";
 import { redirect } from "@sveltejs/kit";
 

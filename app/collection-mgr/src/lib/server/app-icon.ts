@@ -1,3 +1,9 @@
+/**
+ * Icons for installing the staff app (web app manifest and Apple touch icon), drawn with sharp
+ * from Settings, Branding and cached in memory until the branding changes. See ICON_VARIANTS
+ * for the sizes.
+ */
+
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import type { BrandingSettings } from '@cml/db/settings';
@@ -21,6 +27,7 @@ export const ICON_VARIANTS = {
 } as const;
 export type IconVariant = keyof typeof ICON_VARIANTS;
 
+/** True for one of the icon sizes the manifest lists. */
 export function isIconVariant(v: string): v is IconVariant {
 	return Object.hasOwn(ICON_VARIANTS, v);
 }
@@ -58,6 +65,7 @@ async function logoIcon(bytes: Buffer, size: number, fullBleed: boolean) {
 
 const made = new Map<string, Buffer>();
 
+/** The PNG for one icon size, made on first request and then served from memory. */
 export async function appIcon(b: BrandingSettings, variant: IconVariant): Promise<Buffer> {
 	const key = `${variant}:${appIconVersion(b)}`;
 	const hit = made.get(key);

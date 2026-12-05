@@ -1,3 +1,8 @@
+/**
+ * Change history. Every create, edit and status change writes one `audit_log` row with a field
+ * by field difference, shown on each record's History tab. Secrets are never written.
+ */
+
 import { db, schema } from './db';
 
 export type Changes = Record<string, { before: unknown; after: unknown }>;
@@ -19,6 +24,7 @@ export function diff(before: Record<string, unknown> | null, after: Record<strin
 	return out;
 }
 
+/** Write one change history row. Call it after every create, edit or status change. */
 export async function audit(entry: {
 	userId: string | null;
 	table: string;

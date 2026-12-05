@@ -1,3 +1,7 @@
+/**
+ * One message thread. Actions reply and withdraw (own messages only).
+ */
+
 import { canManageRoster } from '#lib/roster.ts';
 import { getThreadWithMessages, reply, withdraw } from '#lib/server/messages.ts';
 import { RosterError } from '#lib/server/roster.ts';

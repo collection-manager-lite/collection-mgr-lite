@@ -1,3 +1,8 @@
+/**
+ * CSV export of the objects matching the Objects list filters (valuations excluded). Recorded
+ * in the change history.
+ */
+
 import { CSV_BOM, csvLine } from '#lib/csv.ts';
 import { todayIn } from '#lib/format.ts';
 import { audit } from '#lib/server/audit.ts';

@@ -1,3 +1,8 @@
+/**
+ * Accession form for the selected objects. Load proposes Year.Acquisition.Item numbers; the
+ * default action checks and saves them with the acquisition details (objects.ts, accession).
+ */
+
 import { accession, ObjectRuleError, partyNames, proposeAccessionNumbers } from '#lib/server/objects.ts';
 import { formContext, optDate, optInt, optStr, str } from '#lib/server/page-data.ts';
 import { db, schema } from '#lib/server/db.ts';

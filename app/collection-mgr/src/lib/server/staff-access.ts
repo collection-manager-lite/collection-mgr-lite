@@ -3,8 +3,10 @@
  * their own profile, help and the About and licence page; every other staff page and endpoint is
  * refused. Deny by default: a new page is closed to Staff unless it is listed here.
  */
+
 const STAFF_PREFIXES = ['/admin/roster', '/admin/messages', '/admin/profile', '/admin/help', '/admin/help-images', '/admin/about', '/admin/signout', '/admin/avatar/'];
 
+/** True when the Staff role may open this path. */
 export function staffMayOpen(path: string): boolean {
 	return STAFF_PREFIXES.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : p + '/'));
 }

@@ -30,6 +30,7 @@ const l = schema.loan;
 const lo = schema.loanObject;
 const o = schema.object;
 
+/** Thrown when a loan change breaks a rule; routes show its message to the person. */
 export class LoanRuleError extends Error {}
 
 export type LoanDirection = (typeof schema.loanDirectionEnum.enumValues)[number];
@@ -116,6 +117,7 @@ function fields(input: LoanInput) {
 	};
 }
 
+/** Create a loan out or in with its next loan number. */
 export async function createLoan(direction: LoanDirection, input: LoanInput, userId: string) {
 	const party = await partyFor(input, userId);
 	const { regional, loans } = await getSettings('regional', 'loans');
@@ -138,6 +140,7 @@ async function loanRow(id: number) {
 	return row;
 }
 
+/** Change a loan's details. Finished loans are read only. */
 export async function updateLoan(id: number, input: LoanInput, userId: string) {
 	const row = await loanRow(id);
 	if (FINISHED.includes(row.status)) throw new LoanRuleError('This loan is finished, so it is read only.');
@@ -315,6 +318,7 @@ const ALLOWED: Record<LoanStatus, LoanStatus[]> = {
 	cancelled: []
 };
 
+/** The statuses a loan may move to next. */
 export function nextStatuses(status: LoanStatus): LoanStatus[] {
 	return ALLOWED[status];
 }
@@ -330,6 +334,9 @@ async function moveOne(objectId: number, from: number | null, to: number, reason
 	await audit({ userId, table: 'object', recordId: objectId, action: 'move', changes: { currentLocationId: { before: from, after: to } }, note: reason });
 }
 
+/**
+ * Move a loan to a new status, moving its objects (Mark as out, Mark as returned) and recording the change history.
+ */
 export async function changeStatus(loanId: number, to: LoanStatus, input: StatusInput, userId: string) {
 	const loan = await loanRow(loanId);
 	if (!ALLOWED[loan.status].includes(to)) {
@@ -463,6 +470,7 @@ export async function insuranceFromValuations(loanId: number) {
 	return { totals: rows.map((r) => ({ currency: r.currency, total: Number(r.total), count: Number(r.n) })), objects, missing: objects - valued };
 }
 
+/** Fill the loan's insurance value from the latest valuations of its objects. */
 export async function fillInsurance(loanId: number, userId: string) {
 	const loan = await loanRow(loanId);
 	if (FINISHED.includes(loan.status)) throw new LoanRuleError('This loan is finished, so it is read only.');
@@ -489,6 +497,7 @@ export async function fillInsurance(loanId: number, userId: string) {
 export { dueState, type DueState } from '#lib/loans.ts';
 import { dueState } from '#lib/loans.ts';
 
+/** Loans in one direction with due soon and overdue flags. */
 export async function listLoans(direction: LoanDirection) {
 	const { regional, loans } = await getSettings('regional', 'loans');
 	const today = todayIn(regional.timeZone);
@@ -524,6 +533,7 @@ export async function listLoans(direction: LoanDirection) {
 	return { rows: withDue, counts, today, dueSoonDays: loans.dueSoonDays };
 }
 
+/** How many loans there are in each direction. */
 export async function loanTotals() {
 	const rows = (await db().execute(sql`SELECT direction::text AS direction, count(*)::int AS n FROM "loan" GROUP BY direction`)) as unknown as {
 		direction: LoanDirection;
@@ -536,6 +546,7 @@ const prevLoc = alias(schema.location, 'prev_loc');
 const curLoc = alias(schema.location, 'cur_loc');
 const condL = alias(schema.lookup, 'cond_l');
 
+/** One loan with its contact, objects and documents, or null. */
 export async function getLoan(id: number) {
 	const [row] = await db()
 		.select({ loan: l, party: schema.party })

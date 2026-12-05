@@ -1,3 +1,8 @@
+/**
+ * Settings, Users: add users (with an invitation email), change role, roster permission, profile
+ * and active state (lockout rules in user-rules.ts), and resend invitations.
+ */
+
 import { invitationEmail, sendMail } from '#lib/server/email.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { profileFromForm, updateProfile } from '#lib/server/profiles.ts';

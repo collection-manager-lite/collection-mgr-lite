@@ -221,6 +221,7 @@ export async function storiesBatchList(undo: UndoRecord | null, limit = 50) {
 	return rows.map((r) => ({ ...r, added: created.has(r.id) }));
 }
 
+/** How many stories an import created or changed, from its undo record. */
 export function storiesChangedCount(undo: UndoRecord | null) {
 	if (!undo) return 0;
 	return new Set([...undo.stories.created, ...undo.stories.updated.map((u) => u.id)]).size;

@@ -1,3 +1,8 @@
+/**
+ * Object exit stage page: declined objects, exits in progress and completed exits. Bulk actions
+ * start and complete exits (exits.ts).
+ */
+
 import { todayIn } from '#lib/format.ts';
 import { completeExit, EXIT_SORTS, exitCounts, listExits, returnReasonId, startExit, type ExitTab } from '#lib/server/exits.ts';
 import { parseDateRange, tableQuery } from '#lib/table.ts';

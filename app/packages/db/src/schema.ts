@@ -19,6 +19,8 @@
  * permission on these tables (see sql/grants.sql). Better Auth's session and
  * verification tables are the only exception, because sign in codes and
  * sessions expire.
+ *
+ * TODO(debt): This module is large and getting hard to review; split it by concern when next touched (docs/SECURITY-REVIEW.md, Technical debt 6).
  */
 import { sql } from 'drizzle-orm';
 import {

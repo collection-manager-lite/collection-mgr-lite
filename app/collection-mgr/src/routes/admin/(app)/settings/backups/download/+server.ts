@@ -1,3 +1,7 @@
+/**
+ * Streams a full backup zip (database, media, template overrides) to an Admin.
+ */
+
 import { fullBackupStream } from '#lib/server/backups.ts';
 import { error } from '@sveltejs/kit';
 

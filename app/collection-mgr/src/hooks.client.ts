@@ -3,6 +3,7 @@
  * left open asks for files that no longer exist. When that happens, load the
  * page again once to pick up the new version.
  */
+
 const KEY = 'cml-reloaded-at';
 
 function staleCode(err: unknown) {
@@ -10,6 +11,9 @@ function staleCode(err: unknown) {
 	return /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg);
 }
 
+/**
+ * Reload the page once (at most every 10 seconds) when a stale code file fails to load after an update; otherwise pass the error on.
+ */
 export const handleError = ({ error }: { error: unknown }) => {
 	if (staleCode(error)) {
 		let last = 0;

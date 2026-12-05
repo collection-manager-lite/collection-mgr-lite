@@ -1,3 +1,7 @@
+/**
+ * Loans page: loans out and loans in, with due soon and overdue flags.
+ */
+
 import { listLoans, loanTotals, type LoanDirection } from '#lib/server/loans.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 

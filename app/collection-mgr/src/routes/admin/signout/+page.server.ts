@@ -1,3 +1,7 @@
+/**
+ * Sign out: ends the session and returns to sign in.
+ */
+
 import { auth } from '#lib/server/auth.ts';
 import { redirect } from '@sveltejs/kit';
 

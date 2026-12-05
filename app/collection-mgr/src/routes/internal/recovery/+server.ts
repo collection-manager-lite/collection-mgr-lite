@@ -1,3 +1,9 @@
+/**
+ * Lockout recovery, used only by the `cml-recover` command inside the
+ * container. Caddy never forwards /internal, the Node server listens on
+ * localhost only, and the request must carry the INTERNAL_TOKEN secret.
+ */
+
 import { audit } from '#lib/server/audit.ts';
 import { auth, OTP_MINUTES } from '#lib/server/auth.ts';
 import { db, schema } from '#lib/server/db.ts';
@@ -7,11 +13,6 @@ import { json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { timingSafeEqual } from 'node:crypto';
 
-/**
- * Lockout recovery, used only by the `cml-recover` command inside the
- * container. Caddy never forwards /internal, the Node server listens on
- * localhost only, and the request must carry the INTERNAL_TOKEN secret.
- */
 function tokenOk(given: string | null) {
 	const expected = config.internalToken;
 	if (!expected || !given) return false;

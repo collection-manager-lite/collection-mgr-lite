@@ -12,6 +12,7 @@ import { db, schema } from './db';
 import { dateRangeSql } from './objects';
 
 const s = schema.story;
+/** Thrown when a story change breaks a rule; routes show its message to the person. */
 export class StoryRuleError extends Error {}
 
 export type Visibility = 'public' | 'private' | 'restricted';
@@ -61,6 +62,7 @@ async function clean(objectId: number, input: StoryInput): Promise<StoryInput> {
 	};
 }
 
+/** Add a story to an object, at the end of its list. */
 export async function addStory(objectId: number, input: StoryInput, userId: string) {
 	await writable(objectId);
 	const v = await clean(objectId, input);
@@ -79,6 +81,7 @@ async function getStory(id: number) {
 	return row;
 }
 
+/** Change a story and record the change history. */
 export async function updateStory(id: number, input: StoryInput, userId: string) {
 	const row = await getStory(id);
 	await writable(row.objectId);
@@ -92,6 +95,7 @@ export async function updateStory(id: number, input: StoryInput, userId: string)
 	await audit({ userId, table: 'story', recordId: id, action: 'update', changes });
 }
 
+/** Retire or restore a story (logical delete). */
 export async function setStoryActive(id: number, active: boolean, userId: string) {
 	const row = await getStory(id);
 	await writable(row.objectId);
@@ -152,6 +156,7 @@ export async function setStoriesVisibility(ids: number[], visibility: Visibility
 	return n;
 }
 
+/** Move a story up or down one place. */
 export async function moveStory(id: number, direction: 'up' | 'down', userId: string) {
 	const row = await getStory(id);
 	const list = await db()
@@ -169,6 +174,7 @@ export async function moveStory(id: number, direction: 'up' | 'down', userId: st
 	await audit({ userId, table: 'story', recordId: id, action: 'reorder', note: direction });
 }
 
+/** Stories of one object in order; retired ones only when asked. */
 export async function storiesForObject(objectId: number, includeRetired = false) {
 	return db()
 		.select({
@@ -211,6 +217,7 @@ export interface StoryListOptions {
 	orderBy?: { key: StorySortKey; dir: SortDir } | null;
 }
 
+/** One page of stories across all objects for the Stories page, with filters. */
 export async function listStories(page = 1, pageSize = 25, opts: StoryListOptions = {}) {
 	const conds: (SQL | undefined)[] = [eq(s.active, !opts.retired), ne(o.status, 'deleted')];
 	if (opts.objectLike?.trim()) conds.push(or(ilike(o.objectNumber, likePattern(opts.objectLike)), ilike(o.accessionNumber, likePattern(opts.objectLike))));

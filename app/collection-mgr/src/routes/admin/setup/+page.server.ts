@@ -1,3 +1,9 @@
+/**
+ * First run setup wizard. Asks for the setup code from the container log, the organisation, the
+ * first Admin and the mail server, sends a test email, then saves settings and creates the Admin.
+ * Closed once setup is complete (hooks.server.ts).
+ */
+
 import { settingDefaults, type EmailSettings } from '@cml/db';
 import { initialsFrom } from '#lib/branding.ts';
 import { encryptSecret } from '#lib/server/crypto.ts';

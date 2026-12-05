@@ -1,3 +1,8 @@
+/**
+ * Settings, Custom fields: labels for the three text and two date fields, and whether each shows
+ * on the website. A field without a label stays hidden.
+ */
+
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import type { CustomFieldSettings } from '@cml/db';
 

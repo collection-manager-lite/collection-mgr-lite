@@ -1,3 +1,7 @@
+/**
+ * Open API: the OpenAPI 3.1 description of this API.
+ */
+
 import { apiJson, apiOptions, apiRoute } from '#lib/server/api.ts';
 import { openApiDocument } from '#lib/server/openapi.ts';
 import { getSetting } from '#lib/server/settings.ts';

@@ -1,3 +1,7 @@
+/**
+ * Hours CSV for roster managers: rostered hours per person between two dates.
+ */
+
 import { toCsv } from '#lib/csv.ts';
 import { canManageRoster, isDay } from '#lib/roster.ts';
 import { audit } from '#lib/server/audit.ts';

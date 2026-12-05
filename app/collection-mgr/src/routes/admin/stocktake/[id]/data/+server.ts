@@ -1,3 +1,7 @@
+/**
+ * JSON for the offline scan page: the stocktake snapshot for a phone, or changes since a time.
+ */
+
 import { changesSince, deviceSnapshot, StocktakeRuleError } from '#lib/server/stocktake.ts';
 import { error, json } from '@sveltejs/kit';
 

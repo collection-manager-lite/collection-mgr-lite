@@ -9,6 +9,10 @@
 # A database backup (.sql.gz) replaces the database only. The current database
 # is always dumped to before-restore-<date>.sql.gz first, and put back if the
 # restore fails.
+#
+# TODO(debt): this runs as root in a shell script, which is hard to test. Move the checks into
+# the app and give the restore step the least privilege it needs (docs/SECURITY-REVIEW.md,
+# Technical debt 5).
 set -euo pipefail
 
 DATA="${DATA_DIR:-/data}"

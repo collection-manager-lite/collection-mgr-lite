@@ -1,3 +1,7 @@
+/**
+ * Serves the light or dark logo from Settings, Branding (public, so sign in can show it).
+ */
+
 import { readLogo } from '#lib/server/branding-files.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { error } from '@sveltejs/kit';

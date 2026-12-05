@@ -1,3 +1,7 @@
+/**
+ * Contacts list (the party table: donors, lenders, borrowers). Action `create` adds a contact.
+ */
+
 import { CONTACT_KINDS, ContactRuleError, createContact, listContacts, type ContactKind } from '#lib/server/contacts.ts';
 import { optStr, str } from '#lib/server/page-data.ts';
 import { fail, redirect } from '@sveltejs/kit';

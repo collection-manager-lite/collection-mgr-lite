@@ -7,6 +7,8 @@
  * for search engines while making it impossible to leave the block (security
  * review H1, the Team, 5 December 2026).
  */
+
+/** JSON that is safe to place inside an inline script block (see the module header). */
 export function jsonForScript(value: unknown): string {
 	return JSON.stringify(value)
 		.replace(/</g, '\\u003c')

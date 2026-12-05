@@ -1,3 +1,7 @@
+/**
+ * Staff preview of the current website build, even while the public website is switched off.
+ */
+
 import { previewFile } from '#lib/server/site.ts';
 import { error, redirect } from '@sveltejs/kit';
 

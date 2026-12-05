@@ -1,3 +1,7 @@
+/**
+ * JSON search of objects that can be added to a loan (the Add objects dialog).
+ */
+
 import { loanCandidates } from '#lib/server/loans.ts';
 import { error, json } from '@sveltejs/kit';
 

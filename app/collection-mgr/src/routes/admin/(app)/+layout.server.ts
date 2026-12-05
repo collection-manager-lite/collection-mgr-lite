@@ -1,3 +1,8 @@
+/**
+ * Layout for every signed in staff page: the signed in user, feature switches for the menu,
+ * unread message count and the folded card ids (from the cookie, so cards draw folded at once).
+ */
+
 import { redirect } from '@sveltejs/kit';
 import { getSettings } from '#lib/server/settings.ts';
 import type { DatePickerSettings } from '#lib/components/date-picker.svelte';

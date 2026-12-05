@@ -1,6 +1,3 @@
-import { marked } from 'marked';
-import { parseHelp, type HelpTopic } from './help-parse';
-
 /**
  * In-app help. Topics are Markdown files in src/help/en/<topic>.md, shipped
  * with the code so help changes travel with the feature. The folder is per
@@ -9,6 +6,10 @@ import { parseHelp, type HelpTopic } from './help-parse';
  * Every page declares its topic with a `helpTopic="..."` attribute; the build
  * check (scripts/check-help.ts) fails when a topic is missing or orphaned.
  */
+
+import { marked } from 'marked';
+import { parseHelp, type HelpTopic } from './help-parse';
+
 const files = import.meta.glob('/src/help/en/*.md', { query: '?raw', import: 'default', eager: true }) as Record<
 	string,
 	string
@@ -22,10 +23,12 @@ for (const [path, raw] of Object.entries(files)) {
 
 export type { HelpTopic };
 
+/** One help topic by id, or null when there is no such topic. */
 export function getHelp(id: string): HelpTopic | null {
 	return topics[id] ?? null;
 }
 
+/** Every help topic, sorted by section, order and title (the Help centre list). */
 export function allHelp(): HelpTopic[] {
 	return Object.values(topics).sort((a, b) => a.section.localeCompare(b.section) || a.order - b.order || a.title.localeCompare(b.title));
 }

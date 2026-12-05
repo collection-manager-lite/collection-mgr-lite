@@ -36,6 +36,7 @@ async function make(): Promise<Reader> {
 	return { detect: async (s) => (await d.detect(s)).map((r) => r.rawValue) };
 }
 
+/** The shared barcode reader, created on first use. A failed start is forgotten so the next call tries again. */
 export function getReader(): Promise<Reader> {
 	reader ??= make().catch((e) => {
 		reader = null;

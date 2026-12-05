@@ -1,3 +1,8 @@
+/**
+ * Dashboard: numbers for the six stage cards, the Stories card and Recent activity. Totals are
+ * cached briefly (capacity work, the Team, 4 December 2026) so a large collection stays fast.
+ */
+
 import { db, schema } from '#lib/server/db.ts';
 import { getSettings } from '#lib/server/settings.ts';
 import { dashboardCounts } from '#lib/server/objects.ts';

@@ -1,3 +1,8 @@
+/**
+ * Settings, Defaults: regional (date format, time zone, week start, currency, units), records,
+ * numbering prefixes, upload limit, rows per page and cache times. ADR 0010.
+ */
+
 import { PAGE_SIZES } from '#lib/table.ts';
 import { getSettings, saveSetting } from '#lib/server/settings.ts';
 import { clearCached } from '#lib/server/cache.ts';

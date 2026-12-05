@@ -19,6 +19,7 @@ const o = schema.object;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LIST = 30;
 
+/** Objects waiting in Object entry longer than `waitingDays` with no decision, oldest first, plus the total. */
 export async function waitingObjects(waitingDays: number) {
 	const where = and(inArray(o.status, ['received', 'under_review']), isNull(o.decision), notBorrowedSql(o.id), sql`${o.entryDate} < (current_date - ${waitingDays}::int)`);
 	const [rows, [{ total }]] = await Promise.all([
@@ -86,12 +87,14 @@ ${more ? `<p>and ${total - rows.length} more.</p>` : ''}
 
 let ticker: ReturnType<typeof setInterval> | null = null;
 
+/** Start the minute timer for the weekly reminder email. */
 export function startReminders() {
 	if (ticker) return;
 	ticker = setInterval(() => void reminderTick().catch((e) => console.error('[reminder]', e.message)), 60_000);
 	ticker.unref?.();
 }
 
+/** Send the weekly reminder if it is switched on and it is the chosen day and hour in the Regional time zone. */
 export async function reminderTick(now = new Date()) {
 	const { features, regional } = await getSettings('features', 'regional');
 	if (!features.emailReminders) return;

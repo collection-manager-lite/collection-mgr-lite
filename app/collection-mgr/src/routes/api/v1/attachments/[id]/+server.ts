@@ -1,3 +1,7 @@
+/**
+ * Open API: downloads a Public attachment of a Public object.
+ */
+
 import { apiError, apiOptions, apiRoute, publicAttachment } from '#lib/server/api.ts';
 
 /** A public document (download). */

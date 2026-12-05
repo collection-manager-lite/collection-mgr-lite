@@ -1,4 +1,5 @@
 /** Pure helpers for the location tree (unit tested). */
+
 export interface LocationRow {
 	id: number;
 	parentId: number | null;
@@ -22,6 +23,7 @@ export function locationLabel(n: { path: string; code: string }): string {
 	return `${n.path} (${n.code})`;
 }
 
+/** Arrange flat location rows into a tree, siblings in their saved order. */
 export function buildTree(rows: LocationRow[]): LocationNode[] {
 	const byParent = new Map<number | null, LocationRow[]>();
 	for (const r of rows) {
@@ -46,6 +48,7 @@ export function buildTree(rows: LocationRow[]): LocationNode[] {
 	return walk(null, 0, '');
 }
 
+/** The tree as a flat list in display order (each node followed by its children). */
 export function flatten(nodes: LocationNode[]): LocationNode[] {
 	return nodes.flatMap((n) => [n, ...flatten(n.children)]);
 }

@@ -1,14 +1,21 @@
+/**
+ * Staff user accounts managed in Settings, Users. Accounts are deactivated, never deleted, and
+ * the lockout rules (user-rules.ts) stop the last Admin being removed.
+ */
+
 import { randomUUID } from 'node:crypto';
 import { and, asc, count, eq } from 'drizzle-orm';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { checkUserChange, type Role, type UserChange } from './user-rules';
 
+/** How many users exist (zero means first run setup). */
 export async function countUsers() {
 	const [row] = await db().select({ n: count() }).from(schema.user);
 	return row?.n ?? 0;
 }
 
+/** How many active Admins there are. */
 export async function countActiveAdmins() {
 	const [row] = await db()
 		.select({ n: count() })
@@ -17,15 +24,18 @@ export async function countActiveAdmins() {
 	return row?.n ?? 0;
 }
 
+/** Every user by name. */
 export async function listUsers() {
 	return db().select().from(schema.user).orderBy(asc(schema.user.firstName), asc(schema.user.lastName));
 }
 
+/** One user by id, or null. */
 export async function getUser(id: string) {
 	const rows = await db().select().from(schema.user).where(eq(schema.user.id, id));
 	return rows[0] ?? null;
 }
 
+/** One user by email (any case), or null. */
 export async function getUserByEmail(email: string) {
 	const rows = await db()
 		.select()
@@ -34,8 +44,10 @@ export async function getUserByEmail(email: string) {
 	return rows[0] ?? null;
 }
 
+/** Thrown when a user change breaks a rule; routes show its message to the person. */
 export class UserRuleError extends Error {}
 
+/** Create a user. Emails must be unique; the change history records who added them. */
 export async function createUser(
 	input: { firstName: string; lastName: string; email: string; role: Role; canManageRoster?: boolean },
 	actorId: string | null
@@ -69,6 +81,7 @@ export async function createUser(
 	return values;
 }
 
+/** Change a user's name, role, roster permission or active state, after checking the lockout rules. */
 export async function updateUser(
 	targetId: string,
 	patch: UserChange & { firstName?: string; lastName?: string; canManageRoster?: boolean },
@@ -100,6 +113,7 @@ export async function updateUser(
 	return { ...target, ...next };
 }
 
+/** Remember when an invitation email was sent. */
 export async function markInvited(id: string) {
 	await db().update(schema.user).set({ invitedAt: new Date() }).where(eq(schema.user.id, id));
 }

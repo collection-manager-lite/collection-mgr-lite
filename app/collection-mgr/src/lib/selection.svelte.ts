@@ -1,4 +1,6 @@
 /** Row selection for lists with bulk actions. */
+
+/** Reactive set of selected row ids for lists with bulk actions. */
 export class Selection {
 	ids = $state<number[]>([]);
 

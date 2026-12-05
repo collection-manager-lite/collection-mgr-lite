@@ -1,3 +1,7 @@
+/**
+ * Start a stocktake from a location (and its sub-locations), warning when it overlaps an open one.
+ */
+
 import { locationOptions } from '#lib/server/page-data.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { overlappingStocktakes, startStocktake, StocktakeRuleError } from '#lib/server/stocktake.ts';

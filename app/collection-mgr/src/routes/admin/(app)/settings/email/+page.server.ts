@@ -1,3 +1,7 @@
+/**
+ * Settings, Email: SMTP details (password encrypted at rest and never shown again) and Send test email.
+ */
+
 import type { EmailSettings } from '@cml/db';
 import { encryptSecret } from '#lib/server/crypto.ts';
 import { sendMail, testEmail } from '#lib/server/email.ts';

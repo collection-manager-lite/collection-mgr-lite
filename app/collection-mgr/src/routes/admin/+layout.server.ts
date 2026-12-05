@@ -1,3 +1,8 @@
+/**
+ * Root layout for /admin: branding (colours, logo, icon version) used by every page, including
+ * sign in and setup.
+ */
+
 import { brandCssVars } from '#lib/branding.ts';
 import { appIconVersion } from '#lib/server/app-icon.ts';
 import { getSetting } from '#lib/server/settings.ts';

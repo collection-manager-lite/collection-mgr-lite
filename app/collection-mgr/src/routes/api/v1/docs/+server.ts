@@ -1,3 +1,7 @@
+/**
+ * Open API: a short human readable guide to the API, hidden while the API is off.
+ */
+
 import { apiRoute } from '#lib/server/api.ts';
 import { getSettings } from '#lib/server/settings.ts';
 

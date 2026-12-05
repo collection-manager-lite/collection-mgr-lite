@@ -1,3 +1,7 @@
+/**
+ * Form helpers for the staff app's progressive enhancement (SvelteKit `use:enhance`).
+ */
+
 import type { SubmitFunction } from '$app/forms';
 import { toast } from 'svelte-sonner';
 

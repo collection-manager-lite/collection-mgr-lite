@@ -48,6 +48,7 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 - [Getting started](docs/getting-started.md): a clean install and loading your first data, step by step
 - [Install with Docker](docs/install.md): reference for container settings, proxies and recovery
 - [Develop locally](docs/development.md)
+- [Architecture](ARCHITECTURE.md), [contributing and code documentation](CONTRIBUTING.md) and [decision records](docs/adr/README.md)
 - [Objects JSON format](docs/object-json.md) (Export JSON and Import JSON)
 
 ## Licence

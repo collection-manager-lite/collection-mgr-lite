@@ -3,6 +3,8 @@
  * accent and check WCAG AA contrast. Used by the root layout and the live
  * preview in Settings, Branding.
  */
+
+/** True for a six digit hex colour such as #1f6feb, the only form Settings, Branding accepts. */
 export function isHexColour(v: string) {
 	return /^#[0-9a-fA-F]{6}$/.test(v);
 }
@@ -16,6 +18,7 @@ function toHex([r, g, b]: [number, number, number]) {
 	return '#' + [r, g, b].map((c) => Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, '0')).join('');
 }
 
+/** Relative luminance of a hex colour (WCAG 2 formula), from 0 for black to 1 for white. */
 export function luminance(hex: string) {
 	const [r, g, b] = rgb(hex).map((c) => {
 		const s = c / 255;
@@ -24,6 +27,7 @@ export function luminance(hex: string) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** WCAG contrast ratio between two hex colours, from 1 to 21. Text needs 4.5 or more to pass AA. */
 export function contrast(a: string, b: string) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 	return (hi + 0.05) / (lo + 0.05);
@@ -48,6 +52,7 @@ export interface BrandCheck {
 	messages: string[];
 }
 
+/** Check a header and accent colour pair and list plain language warnings for any that fail WCAG AA. */
 export function checkBrand(header: string, accent: string): BrandCheck {
 	const messages: string[] = [];
 	const headerText = readableOn(header);
@@ -57,6 +62,7 @@ export function checkBrand(header: string, accent: string): BrandCheck {
 	return { ok: messages.length === 0, messages };
 }
 
+/** CSS custom properties for the brand colours, including readable text colours and the dark mode accent. */
 export function brandCssVars(header: string, accent: string) {
 	const dark = darkVariant(accent);
 	return [
@@ -69,6 +75,7 @@ export function brandCssVars(header: string, accent: string) {
 	].join(';');
 }
 
+/** Up to two initials from an organisation name, used when no logo is uploaded. */
 export function initialsFrom(name: string) {
 	const words = name.trim().split(/\s+/).filter(Boolean);
 	return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? 'CM').slice(0, 2)).toUpperCase();

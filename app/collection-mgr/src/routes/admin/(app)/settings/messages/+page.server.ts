@@ -1,3 +1,7 @@
+/**
+ * Settings, Messages: the in-app messages switch.
+ */
+
 import { getSetting, saveSetting } from '#lib/server/settings.ts';
 
 export async function load() {

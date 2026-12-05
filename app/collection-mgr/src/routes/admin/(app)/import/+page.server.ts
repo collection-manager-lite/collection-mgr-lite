@@ -1,3 +1,7 @@
+/**
+ * CSV import start page: upload a CSV (and optional images zip) to create an import batch.
+ */
+
 import { createBatch, currentFields, ImportRuleError, MAX_ROWS, MAX_ZIP_MB, recentBatches } from '#lib/server/import.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { fail, redirect } from '@sveltejs/kit';

@@ -1,3 +1,7 @@
+/**
+ * Collections list (collection groups). Action `save` creates a new group.
+ */
+
 import { allGroups, CatalogueRuleError, saveGroup } from '#lib/server/catalogue.ts';
 import { optStr, str } from '#lib/server/page-data.ts';
 import { fail } from '@sveltejs/kit';

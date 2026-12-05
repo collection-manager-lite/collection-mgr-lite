@@ -1,3 +1,7 @@
+/**
+ * New message to the roster managers' inbox (no person to person messages).
+ */
+
 import { RosterError, rosterManagers } from '#lib/server/roster.ts';
 import { startThread } from '#lib/server/messages.ts';
 import { fail, redirect } from '@sveltejs/kit';

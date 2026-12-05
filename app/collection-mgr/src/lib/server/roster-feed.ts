@@ -10,6 +10,7 @@ import type { FeedEvent } from './ical';
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
+/** Make a new private calendar feed link for a person. Only its hash is stored, so old links stop working. */
 export async function resetFeedToken(userId: string): Promise<string> {
 	const token = randomBytes(24).toString('base64url');
 	await db().update(schema.user).set({ calendarFeedHash: hash(token) }).where(eq(schema.user.id, userId));
@@ -17,11 +18,15 @@ export async function resetFeedToken(userId: string): Promise<string> {
 	return token;
 }
 
+/** Turn off a person's calendar feed link. */
 export async function stopFeed(userId: string) {
 	await db().update(schema.user).set({ calendarFeedHash: null }).where(eq(schema.user.id, userId));
 	await audit({ userId, table: 'user', recordId: userId, action: 'calendar-feed', note: 'Turned off the calendar feed link' });
 }
 
+/**
+ * The person a calendar feed link belongs to, or null when the link is unknown, malformed or the person is inactive.
+ */
 export async function userForFeed(token: string) {
 	if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
 	const [u] = await db()

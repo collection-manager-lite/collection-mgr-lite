@@ -21,6 +21,7 @@ function cleanBody(body: string) {
 	return b;
 }
 
+/** Start a message thread to the roster managers' inbox. */
 export async function startThread(viewer: Viewer, subject: string, body: string) {
 	const s = subject.trim().slice(0, 150);
 	if (!s) throw new RosterError('Enter a subject.');
@@ -42,6 +43,7 @@ function assertCanSee(root: { threadOwnerId: string }, viewer: Viewer) {
 	if (root.threadOwnerId !== viewer.id && !canManageRoster(viewer)) throw new RosterError('That conversation was not found.');
 }
 
+/** Reply in a thread the viewer can see. */
 export async function reply(viewer: Viewer, threadId: number, body: string) {
 	const root = await getThread(threadId);
 	assertCanSee(root, viewer);
@@ -62,6 +64,7 @@ async function notifyManagers(senderId: string, threadId: number, text: string) 
 	}
 }
 
+/** Withdraw one of your own messages (logical delete). Returns the thread id. */
 export async function withdraw(viewer: Viewer, messageId: number) {
 	const [row] = await db().select().from(m).where(eq(m.id, messageId));
 	if (!row || !row.active) throw new RosterError('That message was not found.');
@@ -71,6 +74,7 @@ export async function withdraw(viewer: Viewer, messageId: number) {
 	return row.parentId ?? row.id;
 }
 
+/** Remember the last message a person has read in a thread, for unread counts. */
 export async function markRead(threadId: number, userId: string, lastId: number) {
 	await db()
 		.insert(schema.messageRead)

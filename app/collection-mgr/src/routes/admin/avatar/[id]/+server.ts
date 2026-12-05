@@ -1,3 +1,7 @@
+/**
+ * Serves a person's profile picture to signed in staff.
+ */
+
 import { readAvatar } from '#lib/server/profiles.ts';
 import { getUser } from '#lib/server/users.ts';
 import { error } from '@sveltejs/kit';

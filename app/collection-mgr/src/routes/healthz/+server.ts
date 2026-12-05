@@ -1,3 +1,7 @@
+/**
+ * Health check for Docker and monitoring: answers ok when the database responds.
+ */
+
 import { db } from '#lib/server/db.ts';
 import { json } from '@sveltejs/kit';
 import { sql } from 'drizzle-orm';

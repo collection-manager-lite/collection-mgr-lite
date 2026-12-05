@@ -2,6 +2,7 @@
  * iCalendar (RFC 5545) feed of one person's roster entries, for Google, Apple or Outlook
  * calendars. Pure, unit tested. Times are written in UTC so no time zone table is needed.
  */
+
 export interface FeedEvent {
 	id: number;
 	summary: string;
@@ -40,6 +41,7 @@ export function fold(line: string): string {
 	return out.join('\r\n ');
 }
 
+/** Build the iCalendar text for a feed of roster entries. */
 export function buildIcs(calendarName: string, host: string, events: FeedEvent[], now = new Date()): string {
 	const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Collection Manager Lite//Roster//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsText(calendarName)}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H'];
 	for (const e of events) {

@@ -1,3 +1,8 @@
+/**
+ * Objects list filters read from the address, so the list, its CSV and JSON export and label
+ * printing all select exactly the same objects.
+ */
+
 import type { LocationOption } from './page-data';
 import { isObjectStatus, type ObjectFilters, type ObjectStatus } from './objects';
 

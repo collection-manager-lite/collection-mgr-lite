@@ -1,3 +1,7 @@
+/**
+ * Downloads the CSV import template with the current column headings.
+ */
+
 import { toCsv } from '#lib/csv.ts';
 import { templateCsv } from '#lib/server/import.ts';
 import { redirect } from '@sveltejs/kit';

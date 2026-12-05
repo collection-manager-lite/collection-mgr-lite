@@ -1,3 +1,9 @@
+/**
+ * Label sheets and layout maths for barcode and QR labels (Settings, Labels and the Labels
+ * print page). Built in sheets are published Avery measurements; Admins pick which show and can
+ * add one sheet of their own. See ADR 0010 for why preferences live in Settings.
+ */
+
 import type { LabelSettings, LabelSheetSpec } from '@cml/db';
 
 /**

@@ -1,3 +1,7 @@
+/**
+ * Settings, Pick lists: add, rename, retire, restore and reorder pick list items (lookups.ts).
+ */
+
 import { addLookup, getLookups, LOOKUP_LISTS, LookupRuleError, moveLookup, renameLookup, setLookupActive, type LookupList } from '#lib/server/lookups.ts';
 import { fail } from '@sveltejs/kit';
 

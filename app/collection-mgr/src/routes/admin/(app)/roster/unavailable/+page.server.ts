@@ -1,3 +1,7 @@
+/**
+ * Unavailable time: people add their own, roster managers anyone's.
+ */
+
 import { canManageRoster } from '#lib/roster.ts';
 import { RosterError, rosterPeople } from '#lib/server/roster.ts';
 import { addUnavailable, listUnavailable, parseUnavailableForm, retireUnavailable, updateUnavailable } from '#lib/server/unavailability.ts';

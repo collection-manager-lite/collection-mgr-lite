@@ -5,10 +5,12 @@
  * - An Admin cannot remove their own Admin role.
  * - The last active Admin cannot be deactivated or made a User or Staff.
  */
+
 export type Role = 'admin' | 'user' | 'staff';
 
 export const ROLES: Role[] = ['admin', 'user', 'staff'];
 
+/** A role from untrusted input; anything unknown becomes User. */
 export function asRole(v: unknown): Role {
 	return v === 'admin' || v === 'staff' ? v : 'user';
 }
@@ -24,6 +26,7 @@ export interface UserChange {
 	active?: boolean;
 }
 
+/** Check a user change against the lockout rules and return the problem, or null when it is allowed. */
 export function checkUserChange(
 	actorId: string,
 	target: UserState,
@@ -41,6 +44,7 @@ export function checkUserChange(
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Check the new user form and return problems by field. */
 export function validateNewUser(input: { firstName: string; lastName: string; email: string; role: string }) {
 	const errors: Record<string, string> = {};
 	if (!input.firstName.trim()) errors.firstName = 'Enter a first name.';
@@ -50,6 +54,7 @@ export function validateNewUser(input: { firstName: string; lastName: string; em
 	return errors;
 }
 
+/** True for a plausible email address. */
 export function isValidEmail(email: string) {
 	return EMAIL_RE.test(email.trim());
 }

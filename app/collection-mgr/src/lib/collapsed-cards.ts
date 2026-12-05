@@ -8,8 +8,10 @@
 const ONE_YEAR = 60 * 60 * 24 * 400;
 const MAX_IDS = 100;
 
+/** Cookie that remembers which cards a person folded (one cookie per user in each browser). */
 export const cardCookieName = (userId: string) => `cml-cards-${userId}`;
 
+/** Read the folded card ids from the cookie value, ignoring empty or unexpected entries. */
 export function parseCollapsed(raw: string | undefined | null): string[] {
 	if (!raw) return [];
 	return raw

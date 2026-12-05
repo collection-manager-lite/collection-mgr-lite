@@ -24,6 +24,7 @@ const m = schema.media;
 const run = promisify(execFile);
 /** Media kinds that get image sizes: images, and videos (from a poster frame). */
 const SIZED = ['image', 'video'] as const;
+/** Thrown when a media change breaks a rule; routes show its message to the person. */
 export class MediaRuleError extends Error {}
 
 export const SIZES = ['thumb', 'medium', 'large'] as const;
@@ -70,6 +71,7 @@ export function mediaPath(rel: string): string {
 	return join(config.mediaDir, clean);
 }
 
+/** Store uploaded files as media of an object (inheriting its visibility) and queue their image sizes. */
 export async function uploadMedia(objectId: number, files: File[], userId: string) {
 	const [obj] = await db()
 		.select({ id: schema.object.id, status: schema.object.status, visibility: schema.object.visibility, restrictedReasonId: schema.object.restrictedReasonId })
@@ -266,6 +268,7 @@ async function getRow(id: number) {
 	return row;
 }
 
+/** Change a media item's caption, alt text, visibility or rights, and record the change history. */
 export async function updateMedia(
 	id: number,
 	patch: { caption?: string | null; altText?: string | null; visibility?: 'public' | 'private' | 'restricted'; restrictedReasonId?: number | null; rightsId?: number | null },
@@ -283,6 +286,7 @@ export async function updateMedia(
 	await audit({ userId, table: 'media', recordId: id, action: 'update', changes });
 }
 
+/** Make an image the object's primary image (the one lists and the website show). */
 export async function setPrimary(id: number, userId: string) {
 	const row = await getRow(id);
 	if (row.kind !== 'image') throw new MediaRuleError('Only an image can be the primary image.');
@@ -294,6 +298,7 @@ export async function setPrimary(id: number, userId: string) {
 	await audit({ userId, table: 'media', recordId: id, action: 'primary', changes: { isPrimary: { before: false, after: true } } });
 }
 
+/** Move a media item up or down one place in the object's order. */
 export async function moveMedia(id: number, direction: 'up' | 'down', userId: string) {
 	const row = await getRow(id);
 	const list = await db()
@@ -337,6 +342,7 @@ export async function setMediaActive(id: number, active: boolean, userId: string
 // Queries
 // ---------------------------------------------------------------------------
 
+/** Media of one object in display order; retired items only when asked. */
 export async function mediaForObject(objectId: number, includeRetired = false) {
 	return db()
 		.select()
@@ -354,6 +360,7 @@ export interface MediaFilters {
 	pageSize?: number;
 }
 
+/** One page of media across all objects for the Media page, with filters. */
 export async function listMedia(f: MediaFilters) {
 	const o = schema.object;
 	const where: SQL[] = [eq(m.active, true), ne(o.status, 'deleted')];
@@ -399,6 +406,7 @@ export async function listMedia(f: MediaFilters) {
 	return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+/** Numbers for the Media and publishing card (missing images, alt text, rights and so on), in one pass. */
 export async function mediaAttentionCounts() {
 	const o = schema.object;
 	// One pass over media for every number.

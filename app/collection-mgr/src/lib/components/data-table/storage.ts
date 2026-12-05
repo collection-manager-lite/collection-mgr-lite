@@ -1,3 +1,9 @@
+/**
+ * Remembers each person's table view (sorting, filters, page size, hidden columns) in
+ * localStorage, keyed by user and table id, so a list looks the same on the next visit.
+ * Storage errors (private browsing, full storage) are ignored: the table just starts fresh.
+ */
+
 import { browser } from '$app/env';
 
 /** What a table remembers for one person in this browser. */
@@ -12,6 +18,7 @@ export interface SavedTable {
 
 const storageKey = (userId: string, tableId: string) => `cml.table.v1.${userId}.${tableId}`;
 
+/** The saved view for one table, or null when there is none or it cannot be read. */
 export function loadTable(userId: string, tableId: string): SavedTable | null {
 	if (!browser) return null;
 	try {
@@ -23,6 +30,7 @@ export function loadTable(userId: string, tableId: string): SavedTable | null {
 	}
 }
 
+/** Merge changes into the saved view for one table. */
 export function patchTable(userId: string, tableId: string, patch: SavedTable) {
 	if (!browser) return;
 	try {
@@ -33,6 +41,7 @@ export function patchTable(userId: string, tableId: string, patch: SavedTable) {
 	}
 }
 
+/** Forget the saved view for one table (the Reset view button). */
 export function clearTable(userId: string, tableId: string) {
 	if (!browser) return;
 	try {

@@ -17,12 +17,16 @@ const n = schema.rosterNotice;
 let ticker: ReturnType<typeof setInterval> | null = null;
 let lastExtend = 0;
 
+/** Start the minute timer for roster repeats, reminders and email notices. */
 export function startRoster() {
 	if (ticker) return;
 	ticker = setInterval(() => void rosterTick().catch((e) => console.error('[roster]', (e as Error).message)), 60_000);
 	ticker.unref?.();
 }
 
+/**
+ * One run of the roster timer: extend repeats and send due notices. Does nothing while the roster and messages are off.
+ */
 export async function rosterTick(now = new Date()) {
 	// Nothing runs while the roster and messages are both switched off; waiting notices go out
 	// once one is back on. Repeats and reminders need the roster.

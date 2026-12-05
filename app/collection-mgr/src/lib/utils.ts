@@ -1,3 +1,8 @@
+/**
+ * Small helpers that the shadcn-svelte components expect (`cn` joins class names, and the
+ * types strip child props).
+ */
+
 export { cn } from "cn";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

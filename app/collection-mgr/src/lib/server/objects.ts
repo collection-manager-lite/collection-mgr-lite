@@ -2,6 +2,8 @@
  * Objects: entry, review, accessioning, cataloguing, moves and Admin
  * corrections. Every change writes the audit log; status changes also write a
  * procedure event. Nothing is ever deleted: Deleted is a status.
+ *
+ * TODO(debt): This module is large and getting hard to review; split it by concern when next touched (docs/SECURITY-REVIEW.md, Technical debt 6).
  */
 import {
 	accessionSortKey,
@@ -22,6 +24,7 @@ import { currentLoanDirectionSql, currentLoanNumberSql, notBorrowedSql } from '.
 
 const o = schema.object;
 
+/** Thrown when an object change breaks a rule; routes show its message to the person. */
 export class ObjectRuleError extends Error {}
 
 export type ObjectStatus = (typeof schema.objectStatusEnum.enumValues)[number];
@@ -57,6 +60,7 @@ async function nextReceiptNumber(tx: Tx): Promise<string> {
 	return formatSequenceNumber(receiptPrefix, receiptDigits, n);
 }
 
+/** Every accession number in use, for working out the next free acquisition number. */
 export async function allAccessionNumbers(): Promise<string[]> {
 	const rows = await db().select({ a: o.accessionNumber }).from(o).where(isNotNull(o.accessionNumber));
 	return rows.map((r) => r.a!);
@@ -112,6 +116,7 @@ export async function findOrCreateParty(input: PartyInput, userId: string, tx: T
 	return row.id;
 }
 
+/** Contact names for the source and recipient pickers, in name order. */
 export async function partyNames(): Promise<{ id: number; name: string }[]> {
 	return db()
 		.select({ id: schema.party.id, name: schema.party.name })
@@ -306,6 +311,9 @@ export interface AccessionInput {
 	groupId: number | null;
 }
 
+/**
+ * Accession objects: give each its accession number and move it to Accessioned. Numbers must be unique and well formed.
+ */
 export async function accession(input: AccessionInput, userId: string) {
 	const ids = Object.keys(input.numbers).map(Number);
 	if (!ids.length) throw new ObjectRuleError('Select at least one object.');
@@ -404,6 +412,9 @@ export async function changeAccessionNumber(id: number, value: string, reason: s
 // Delete and restore (Admin)
 // ---------------------------------------------------------------------------
 
+/**
+ * Delete an object (logical: status Deleted, with the reason). Only objects that were never accessioned can be deleted.
+ */
 export async function deleteObject(id: number, reason: string, userId: string) {
 	const [r] = await loadStatuses([id]);
 	if (!r) throw new ObjectRuleError('Object not found.');
@@ -415,6 +426,7 @@ export async function deleteObject(id: number, reason: string, userId: string) {
 	await audit({ userId, table: 'object', recordId: id, action: 'delete', changes: { status: { before: r.status, after: 'deleted' } }, note: reason.trim() });
 }
 
+/** Restore a deleted object to the status it had before. */
 export async function restoreObject(id: number, userId: string) {
 	const [r] = await db().select({ status: o.status, before: o.statusBeforeDelete, accessionNumber: o.accessionNumber }).from(o).where(eq(o.id, id));
 	if (r?.status !== 'deleted') throw new ObjectRuleError('This object is not deleted.');
@@ -472,6 +484,7 @@ export const EDITABLE_FIELDS = [
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 export type ObjectPatch = Partial<Record<EditableField, unknown>>;
 
+/** Save catalogue changes to an object and record the change history. Deleted and exited objects are read only. */
 export async function updateObject(id: number, patch: ObjectPatch, userId: string) {
 	const [cur] = await db().select().from(o).where(eq(o.id, id));
 	if (!cur) throw new ObjectRuleError('Object not found.');
@@ -600,6 +613,7 @@ export async function moveObjects(ids: number[], toLocationId: number, reason: s
 	return movable.length;
 }
 
+/** How many live objects each location holds. */
 export async function objectCountsByLocation(): Promise<Record<number, number>> {
 	const rows = await db()
 		.select({ loc: o.currentLocationId, n: count() })
@@ -612,6 +626,7 @@ export async function objectCountsByLocation(): Promise<Record<number, number>> 
 const fromLoc = alias(schema.location, 'from_loc');
 const toLoc = alias(schema.location, 'to_loc');
 
+/** Recent movements for a location or an object, newest first. */
 export async function recentMoves(opts: { locationId?: number; objectId?: number; limit?: number }) {
 	const where: SQL[] = [];
 	if (opts.locationId) where.push(or(eq(schema.movement.toLocationId, opts.locationId), eq(schema.movement.fromLocationId, opts.locationId))!);
@@ -680,6 +695,7 @@ export interface ObjectFilters {
 export const OBJECT_SORTS = ['number', 'title', 'type', 'location', 'visibility', 'status', 'record', 'party', 'received', 'decided', 'accessioned', 'parts'] as const;
 export type ObjectSortKey = (typeof OBJECT_SORTS)[number];
 const OBJECT_STATUSES: ObjectStatus[] = ['received', 'under_review', 'accessioned', 'exited', 'deleted'];
+/** True for one of the object status values. */
 export const isObjectStatus = (v: string | null): v is ObjectStatus => !!v && (OBJECT_STATUSES as string[]).includes(v);
 
 /** Kept on the object row by a database trigger on media (migration 0012). */
@@ -745,6 +761,7 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	return and(...where);
 }
 
+/** One page of the Objects list with its filters, sorting and paging (page size 1 to 200). */
 export async function listObjects(f: ObjectFilters) {
 	const pageSize = Math.min(Math.max(f.pageSize ?? 25, 1), 200);
 	const page = Math.max(f.page ?? 1, 1);
@@ -815,6 +832,7 @@ export async function listObjects(f: ObjectFilters) {
 	return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+/** How many objects match the Objects list filters. */
 export async function countObjects(f: ObjectFilters): Promise<number> {
 	const [{ n }] = await db().select({ n: count() }).from(o).where(filterWhere(f));
 	return n;
@@ -839,6 +857,7 @@ export async function matchingIds(f: ObjectFilters, limit = 5000): Promise<numbe
 // One record
 // ---------------------------------------------------------------------------
 
+/** One object by object number with its linked contacts, or null. */
 export async function getObjectByNumber(objectNumber: string) {
 	const [row] = await db().select().from(o).where(eq(o.objectNumber, objectNumber));
 	if (!row) return null;
@@ -897,6 +916,7 @@ export async function getObjectByNumber(objectNumber: string) {
 	};
 }
 
+/** The change history rows for one object (the History tab). */
 export async function objectChangeLog(id: number) {
 	return db()
 		.select({
@@ -938,6 +958,7 @@ export async function findObjects(q: string, limit = 20) {
 // Dashboard
 // ---------------------------------------------------------------------------
 
+/** Numbers for the six dashboard stage cards. */
 export async function dashboardCounts(waitingDays: number, year: number) {
 	const inEntry = and(inArray(o.status, ['received', 'under_review']), notBorrowedSql(o.id));
 	const records = await getSetting('records');

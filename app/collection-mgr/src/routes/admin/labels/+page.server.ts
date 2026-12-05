@@ -1,3 +1,8 @@
+/**
+ * Printable barcode and QR labels for the selected or filtered objects, on the chosen sheet.
+ * Action `printed` records the print in the change history.
+ */
+
 import { availableSheets } from '#lib/labels.ts';
 import { audit } from '#lib/server/audit.ts';
 import { db, schema } from '#lib/server/db.ts';

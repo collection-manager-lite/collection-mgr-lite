@@ -1,3 +1,8 @@
+/**
+ * Website page: build status and history. Actions queue a publish and (Admin only) roll back to
+ * the previous build.
+ */
+
 import { displaySettings } from '#lib/server/page-data.ts';
 import { requestPublish, rollback, siteStatus, SiteRuleError } from '#lib/server/site.ts';
 import { fail } from '@sveltejs/kit';

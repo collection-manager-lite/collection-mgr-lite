@@ -1,3 +1,23 @@
+/**
+ * Server hooks: every request to the staff app and API passes through here.
+ *
+ * Purpose: one place for the cross cutting rules (who is signed in, what they may open,
+ * security headers, error ids) and for starting background work when the server starts.
+ *
+ * Logic, in the order `handle` runs them:
+ * 1. `headers`: security headers on every response, and the CSP nonce for the light and dark mode script.
+ * 2. `session`: closes the sign in library's own endpoints, then loads the signed in user into
+ *    `event.locals` for staff paths only (the open API at /api/v1 never reads a session).
+ * 3. `bodyLimit`: refuses large request bodies from people who are not signed in (1 MB).
+ * 4. `guard`: first run setup, sign in, switched off features (roster, messages), the Staff role's
+ *    allow list, and the Admin only areas (Settings, Locations).
+ * `handleError` gives unexpected errors a short id that is logged and shown, and `init` starts the
+ * job queue, nightly backups, reminders, the roster jobs, site recovery and auto publish.
+ *
+ * See ARCHITECTURE.md (How a request flows) and docs/SECURITY-REVIEW.md for the reasons behind
+ * the limits.
+ */
+
 import { building } from '$app/env';
 import { auth, type SessionUser } from '#lib/server/auth.ts';
 import { getSetting } from '#lib/server/settings.ts';
@@ -128,6 +148,9 @@ const headers: Handle = async ({ event, resolve }) => {
 
 export const handle = sequence(headers, session, bodyLimit, guard);
 
+/**
+ * Turn errors into what the error page shows. Unexpected errors are logged with a short id and shown without details, so nothing internal leaks.
+ */
 export const handleError: HandleServerError = ({ error: err, kind }) => {
 	if (kind === 'app') return err as App.Error;
 	const errorId = crypto.randomUUID().slice(0, 8);

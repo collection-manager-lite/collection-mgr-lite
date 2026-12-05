@@ -1,3 +1,8 @@
+/**
+ * Locations and movement stage page: objects by location, recent moves, and the bulk `move`
+ * action that records a movement for each selected object and its parts.
+ */
+
 import { listObjects, moveObjects, OBJECT_SORTS, objectCountsByLocation, ObjectRuleError, recentMoves } from '#lib/server/objects.ts';
 import { tableQuery } from '#lib/table.ts';
 import { displaySettings, ids, locationOptions, optInt, optStr } from '#lib/server/page-data.ts';

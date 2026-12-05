@@ -39,6 +39,7 @@ export interface BackupFile {
 	full: boolean;
 }
 
+/** Thrown when a backup action cannot go ahead; routes show its message to the person. */
 export class BackupError extends Error {}
 
 function kindOf(name: string): BackupKind {
@@ -51,6 +52,7 @@ function kindOf(name: string): BackupKind {
 	return 'other';
 }
 
+/** True for a file name the app itself would give a backup (no paths), so a request cannot reach other files. */
 export function isBackupName(name: string) {
 	return NAME.test(name) && !name.includes('..');
 }
@@ -60,6 +62,7 @@ function stamp(d = new Date()) {
 	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
+/** Backup files in the backup folder, newest first. */
 export async function listBackups(): Promise<BackupFile[]> {
 	const dir = config.backupDir;
 	if (!existsSync(dir)) return [];
@@ -72,6 +75,7 @@ export async function listBackups(): Promise<BackupFile[]> {
 	return out.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
+/** The full path of a backup file, or null when the name is not a backup name or the file is gone. */
 export function backupPath(name: string): string | null {
 	if (!isBackupName(name)) return null;
 	const full = join(config.backupDir, name);
@@ -134,12 +138,16 @@ export async function pruneNightly(now = new Date()) {
 
 let ticker: ReturnType<typeof setInterval> | null = null;
 
+/** Start the minute timer that runs the nightly backup at the hour chosen in Settings, Backups. */
 export function startNightlyBackups() {
 	if (ticker) return;
 	ticker = setInterval(() => void nightlyTick().catch((e) => console.error('[backup] nightly:', e.message)), 60_000);
 	ticker.unref?.();
 }
 
+/**
+ * Run the nightly backup if it is on, it is the chosen hour in the Regional time zone, and none ran in the last 2 hours. Old nightly backups are then pruned.
+ */
 export async function nightlyTick(now = new Date()) {
 	const [backups, regional] = await Promise.all([getSetting('backups'), getSetting('regional')]);
 	if (!backups.nightly) return;
@@ -180,6 +188,9 @@ export function backupInstallId(secret = config.authSecret): string {
 	return createHmac('sha256', secret).update('cml-backup-install').digest('hex').slice(0, 32);
 }
 
+/**
+ * A full backup as a zip stream (database dump, media and template overrides), streamed to the browser and never stored.
+ */
 export async function fullBackupStream(userId: string): Promise<{ stream: ReadableStream; filename: string }> {
 	const { ZipFile } = await import('yazl');
 	const zip = new ZipFile();
@@ -283,6 +294,7 @@ export function newerThan(a: string, b: string) {
 	return false;
 }
 
+/** Save an uploaded backup file (.zip or .sql.gz) to the backup folder so it can be restored. */
 export async function saveUpload(file: File, userId: string): Promise<BackupFile> {
 	const lower = file.name.toLowerCase();
 	const ext = lower.endsWith('.sql.gz') ? 'sql.gz' : lower.endsWith('.zip') ? 'zip' : null;
@@ -328,6 +340,7 @@ export interface RestoreRequest {
 	requestedAt: string;
 }
 
+/** The restore waiting for the next restart, or null. */
 export async function pendingRestore(): Promise<RestoreRequest | null> {
 	try {
 		return JSON.parse(await readFile(join(config.backupDir, REQUEST_FILE), 'utf8'));
@@ -344,6 +357,7 @@ export interface RestoreResult {
 	safetyBackup?: string;
 }
 
+/** The result of the last restore, written by the container start up script, or null. */
 export async function lastRestoreResult(): Promise<RestoreResult | null> {
 	try {
 		return JSON.parse(await readFile(join(config.backupDir, RESULT_FILE), 'utf8'));
@@ -369,6 +383,9 @@ export async function requestRestore(name: string, user: { id: string; email: st
 	setTimeout(() => process.kill(process.pid, 'SIGTERM'), 1500).unref?.();
 }
 
+/**
+ * Delete a backup file. Backups are files, not records, so this is a real delete; it is recorded in the change history.
+ */
 export async function deleteBackup(name: string, userId: string) {
 	const path = backupPath(name);
 	if (!path) throw new BackupError('That backup file was not found.');
@@ -376,6 +393,7 @@ export async function deleteBackup(name: string, userId: string) {
 	await audit({ userId, table: 'backup', recordId: name, action: 'delete' });
 }
 
+/** A read stream for a backup file, or null when it is not found. */
 export function readBackup(name: string) {
 	const path = backupPath(name);
 	return path ? createReadStream(path) : null;

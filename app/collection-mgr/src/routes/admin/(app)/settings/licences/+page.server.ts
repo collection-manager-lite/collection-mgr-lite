@@ -1,3 +1,8 @@
+/**
+ * Settings, Licences: rights statements (save, retire, restore), the default licence and the
+ * licence source address.
+ */
+
 import { allRights, CatalogueRuleError, saveRights, setRightsActive } from '#lib/server/catalogue.ts';
 import { optStr, str } from '#lib/server/page-data.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';

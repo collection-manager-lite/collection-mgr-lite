@@ -1,3 +1,7 @@
+/**
+ * Help centre page for one topic, read from the bundled Markdown help files.
+ */
+
 import { getHelp } from '#lib/help.ts';
 import { error } from '@sveltejs/kit';
 

@@ -1,3 +1,8 @@
+/**
+ * Settings, Sign in security: code request limits and wrong code pauses, and lifting a pause
+ * (added after the security review, the Team, 5 December 2026).
+ */
+
 import { lockedEmails, unlockEmail } from '#lib/server/sign-in-limits.ts';
 import { displaySettings } from '#lib/server/page-data.ts';
 import { getSetting, saveSetting } from '#lib/server/settings.ts';

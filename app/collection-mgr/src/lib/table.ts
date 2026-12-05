@@ -49,6 +49,7 @@ export function parseDateRange(v: string | null | undefined): DateRange | null {
 	return from || to ? { from, to } : null;
 }
 
+/** Write a date range as `from..to` for the address bar. */
 export function formatDateRange(r: DateRange): string {
 	return `${r.from ?? ''}..${r.to ?? ''}`;
 }

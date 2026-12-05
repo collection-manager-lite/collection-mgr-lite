@@ -1,3 +1,13 @@
+/**
+ * Sign in with Better Auth, using emailed one time codes only (ADR 0005).
+ *
+ * Logic: Better Auth keeps users, sessions and codes in PostgreSQL through the Drizzle adapter.
+ * Only active users that an Admin has added can get a code; there is no self registration and
+ * no password. The instance is created on first use so building the app needs no database.
+ * The library's web endpoints are closed in hooks.server.ts (see auth-paths.ts); pages call
+ * `auth().api` on the server instead. Rate limits live in sign-in-limits.ts.
+ */
+
 import { getRequestEvent } from '$app/server';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -25,6 +35,7 @@ export interface SessionUser {
 	jobRole: string | null;
 }
 
+/** An active user with this email, or null. Inactive and unknown emails get no code. */
 async function findActiveUserByEmail(email: string) {
 	const rows = await db()
 		.select()
