@@ -4,7 +4,7 @@ summary: Writing to the roster managers about duties, swaps and time away, and h
 section: Everyday tasks
 order: 9.2
 ---
-**Messages** is where you write to the **roster managers** about the roster: asking to swap a duty, saying you are sick, or asking a question. Every message goes to the roster managers together; there are no messages between other people.
+**Messages** is where you write to the **roster managers** about the roster: asking to swap a duty, saying you are sick, or asking a question. Every message goes to the roster managers together; there are no messages between other people. Messages are optional: if **Messages** is not in the menu, an Admin can switch it on in [Messages settings](help:settings-messages).
 
 ![The Messages list](screen:roster-messages)
 

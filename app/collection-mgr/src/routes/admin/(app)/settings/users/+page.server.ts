@@ -24,7 +24,8 @@ export async function load() {
 		timeZone: regional.timeZone,
 		dateFormat: regional.dateFormat,
 		maxUploadMb: sizes.avatar.maxUploadMb,
-		rosterOn: features.staffRoster
+		// Manage Roster also decides who reads the roster managers' inbox, so it shows for either.
+		rosterOn: features.staffRoster || features.messages
 	};
 }
 

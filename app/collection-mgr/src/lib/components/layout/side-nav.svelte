@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.ts';
-	import { adminNav, isRosterItem, mainNav, staffNav } from './nav';
+	import { adminNav, mainNav, navItemOn, staffNav } from './nav';
 
 	let {
 		isAdmin,
 		isStaff = false,
 		unread = 0,
 		rosterOn = false,
+		messagesOn = false,
 		onnavigate
-	}: { isAdmin: boolean; isStaff?: boolean; unread?: number; rosterOn?: boolean; onnavigate?: () => void } = $props();
-	// Roster and Messages show only while the roster is switched on in Settings, Roster.
-	const items = $derived((isStaff ? staffNav : mainNav).filter((i) => rosterOn || !isRosterItem(i.href)));
+	}: { isAdmin: boolean; isStaff?: boolean; unread?: number; rosterOn?: boolean; messagesOn?: boolean; onnavigate?: () => void } = $props();
+	// Roster and Messages show only while switched on in Settings, Roster and Settings, Messages.
+	const items = $derived((isStaff ? staffNav : mainNav).filter((i) => navItemOn(i.href, rosterOn, messagesOn)));
 
 	type Item = { href: string; exact?: boolean; notPrefix?: string; alsoFor?: string[] };
 	function active(item: Item) {

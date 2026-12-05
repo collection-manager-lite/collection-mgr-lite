@@ -41,8 +41,9 @@ export const mainNav = [
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
 ];
 
-/** Menu items that belong to the optional staff roster. */
-export const isRosterItem = (href: string) => href === '/admin/roster' || href === '/admin/messages';
+/** Whether a menu item shows: Roster and Messages only while switched on in Settings. */
+export const navItemOn = (href: string, rosterOn: boolean, messagesOn: boolean) =>
+	href === '/admin/roster' ? rosterOn : href === '/admin/messages' ? messagesOn : true;
 
 /** The Staff role sees only these (and its own profile from the avatar menu). */
 export const staffNav = [

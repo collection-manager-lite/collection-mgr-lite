@@ -22,6 +22,7 @@ export async function load({ locals, cookies }) {
 	// Unread roster messages, for the badge on Messages in the side menu.
 	// The roster is optional (Settings, Roster); while it is off its menu items are hidden.
 	const rosterOn = features.staffRoster;
-	const unreadMessages = rosterOn ? await unreadCount(locals.user).catch(() => 0) : 0;
-	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages, rosterOn };
+	const messagesOn = features.messages;
+	const unreadMessages = messagesOn ? await unreadCount(locals.user).catch(() => 0) : 0;
+	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages, rosterOn, messagesOn };
 }

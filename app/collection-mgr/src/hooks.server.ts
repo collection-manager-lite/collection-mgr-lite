@@ -9,7 +9,7 @@ import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
 import { startNightlyBackups } from '#lib/server/backups.ts';
 import { startReminders } from '#lib/server/reminders.ts';
 import { startRoster } from '#lib/server/roster-jobs.ts';
-import { isRosterPath, STAFF_HOME, STAFF_HOME_ROSTER_OFF, staffMayOpen } from '#lib/server/staff-access.ts';
+import { isMessagesPath, isRosterPath, staffHome, staffMayOpen } from '#lib/server/staff-access.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
@@ -62,15 +62,17 @@ const guard: Handle = async ({ event, resolve }) => {
 		const next = path === '/admin' ? '' : `?next=${encodeURIComponent(path + event.url.search)}`;
 		redirect(303, `/admin/signin${next}`);
 	}
-	// The staff roster is optional (Settings, Roster); while it is off its pages answer "not found".
-	const rosterOn = (await getSetting('features')).staffRoster;
-	if (!rosterOn && isRosterPath(path)) {
-		if (event.locals.user.role === 'staff' && event.request.method === 'GET') redirect(303, STAFF_HOME_ROSTER_OFF);
-		error(404, 'The roster is switched off.');
+	// The staff roster and messages are optional (Settings, Roster and Settings, Messages); while
+	// one is off its pages answer "not found" (Staff are sent to their home page instead).
+	const { staffRoster: rosterOn, messages: messagesOn } = await getSetting('features');
+	const closed = (!rosterOn && isRosterPath(path)) || (!messagesOn && isMessagesPath(path));
+	if (closed) {
+		if (event.locals.user.role === 'staff' && event.request.method === 'GET') redirect(303, staffHome(rosterOn, messagesOn));
+		error(404, isRosterPath(path) ? 'The roster is switched off.' : 'Messages are switched off.');
 	}
 	// Staff see only the roster, messages, their profile and help. Deny by default.
 	if (event.locals.user.role === 'staff' && !staffMayOpen(path)) {
-		if (path === '/admin' && event.request.method === 'GET') redirect(303, rosterOn ? STAFF_HOME : STAFF_HOME_ROSTER_OFF);
+		if (path === '/admin' && event.request.method === 'GET') redirect(303, staffHome(rosterOn, messagesOn));
 		error(403, 'Your role can see the roster, messages, your profile and help only.');
 	}
 	if (path.startsWith('/admin/settings') && event.locals.user.role !== 'admin') {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import type { SubmitFunction } from '$app/forms';
 	import DatePicker, { type DatePickerSettings } from '#lib/components/date-picker.svelte';
 	import UserAvatar from '#lib/components/user-avatar.svelte';
@@ -227,7 +228,7 @@
 				</div>
 				<div class="flex flex-wrap justify-end gap-2 border-t pt-4">
 					<Button variant="outline" onclick={() => (open = false)}>Close</Button>
-					{#if entry.mine}
+					{#if entry.mine && page.data.messagesOn}
 						<Button href="/admin/messages/new?subject={encodeURIComponent(`${entry.dutyName} on ${longDay(entry.day)}`)}">Ask for a change</Button>
 					{/if}
 				</div>

@@ -24,6 +24,7 @@ export async function load({ locals }) {
 			bio: u.bio
 		},
 		rosterOn: features.staffRoster,
+		messagesOn: features.messages,
 		roster: {
 			notify: u.rosterNotify ?? roster.defaultNotify,
 			reminder: u.rosterReminder ?? roster.defaultReminder,
@@ -50,7 +51,8 @@ export const actions = {
 		}
 	},
 	rosterEmails: async ({ request, locals }) => {
-		if (!(await getSettings('features')).features.staffRoster) return fail(400, { error: 'The roster is switched off.' });
+		const { features } = await getSettings('features');
+		if (!features.staffRoster && !features.messages) return fail(400, { error: 'The roster and messages are switched off.' });
 		const form = await request.formData();
 		const notify = String(form.get('notify'));
 		if (!NOTIFY.includes(notify as (typeof NOTIFY)[number])) return fail(400, { error: 'Choose how often to get roster emails.' });

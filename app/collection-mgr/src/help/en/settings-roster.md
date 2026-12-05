@@ -8,7 +8,7 @@ These settings shape the [Roster](help:roster). Only Admins can see this page.
 
 ## Switching the roster on
 
-The staff roster is optional and **off** when the app is installed. Turn on **Staff roster** at the top of this page and press **Save** to add **Roster** and **Messages** to the menu for everyone. Turning it off again hides the roster, messages, roster emails and calendar links, and the Manage Roster tick in Users. Nothing is deleted: switch it back on and every duty, message and setting is still there. While it is off, people with the Staff role can still sign in and see their profile and help.
+The staff roster is optional and **off** when the app is installed. Turn on **Staff roster** at the top of this page and press **Save** to add **Roster** and **Messages** to the menu for everyone. Turning it off again hides the roster, roster emails about duties and calendar links. [Messages](help:settings-messages) have their own switch and can stay on without the roster; the Manage Roster tick in Users shows while either is on. Nothing is deleted: switch it back on and every duty, message and setting is still there. While it is off, people with the Staff role can still sign in and see their profile and help.
 
 ![Settings, Roster: the duties list and roster defaults](screen:settings-roster)
 

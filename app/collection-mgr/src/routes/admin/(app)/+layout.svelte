@@ -1,7 +1,7 @@
 <script lang="ts">
 	import AppHeader from '#lib/components/layout/app-header.svelte';
 	import SideNav from '#lib/components/layout/side-nav.svelte';
-	import { staffBottomNav } from '#lib/components/layout/nav.ts';
+	import { navItemOn, staffBottomNav } from '#lib/components/layout/nav.ts';
 
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -18,26 +18,28 @@
 		u.searchParams.delete('saved');
 		replaceState(u.pathname + u.search, page.state);
 	});
+	// Only the switched on features (Settings, Roster and Settings, Messages), plus Profile.
+	const bottomNav = $derived(staffBottomNav.filter((i) => navItemOn(i.href, data.rosterOn, data.messagesOn)));
 </script>
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:p-2"
 	>Skip to content</a
 >
-<AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} rosterOn={data.rosterOn} />
+<AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} rosterOn={data.rosterOn} messagesOn={data.messagesOn} />
 <div class="flex min-h-[calc(100vh-4rem)]">
 	<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
-		<SideNav isAdmin={data.user.role === 'admin'} isStaff={data.user.role === 'staff'} unread={data.unreadMessages} rosterOn={data.rosterOn} />
+		<SideNav isAdmin={data.user.role === 'admin'} isStaff={data.user.role === 'staff'} unread={data.unreadMessages} rosterOn={data.rosterOn} messagesOn={data.messagesOn} />
 	</aside>
-	<main id="main" class={['min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', data.user.role === 'staff' && data.rosterOn && 'max-sm:pb-24']}>
+	<main id="main" class={['min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', data.user.role === 'staff' && bottomNav.length > 1 && 'max-sm:pb-24']}>
 		<div class="mx-auto max-w-6xl">
 			{@render children()}
 		</div>
 	</main>
 </div>
-{#if data.user.role === 'staff' && data.rosterOn}
+{#if data.user.role === 'staff' && bottomNav.length > 1}
 	<!-- Staff on a phone: Roster, Messages and Profile along the bottom (from Rosty). -->
-	<nav aria-label="Staff" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
-		{#each staffBottomNav as item (item.href)}
+	<nav aria-label="Staff" style="grid-template-columns: repeat({bottomNav.length}, minmax(0, 1fr))" class="fixed inset-x-0 bottom-0 z-40 grid border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
+		{#each bottomNav as item (item.href)}
 			{@const on = page.url.pathname === item.href || page.url.pathname.startsWith(item.href + '/')}
 			<a href={item.href} aria-current={on ? 'page' : undefined} class={['relative flex h-16 flex-col items-center justify-center gap-1 text-xs', on ? 'font-semibold text-primary' : 'text-muted-foreground']}>
 				<item.icon class="size-5" />

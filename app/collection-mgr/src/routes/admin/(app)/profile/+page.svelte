@@ -34,10 +34,10 @@
 	}
 </script>
 
-<PageHeader title="Profile" description={data.rosterOn ? 'How you appear to other staff, and how you hear about the roster.' : 'How you appear to other staff.'} helpTopic="your-profile" />
+<PageHeader title="Profile" description={data.rosterOn || data.messagesOn ? 'How you appear to other staff, and how you hear about the roster.' : 'How you appear to other staff.'} helpTopic="your-profile" />
 
-{#if !data.rosterOn && data.profile.role === 'staff'}
-	<p class="mb-6 max-w-2xl rounded-lg border bg-muted/40 p-4 text-sm">The roster is switched off at the moment, so there is nothing else to see yet. An Admin can switch it on in Settings, Roster.</p>
+{#if !data.rosterOn && !data.messagesOn && data.profile.role === 'staff'}
+	<p class="mb-6 max-w-2xl rounded-lg border bg-muted/40 p-4 text-sm">The roster and messages are switched off at the moment, so there is nothing else to see yet. An Admin can switch them on in Settings.</p>
 {/if}
 
 <div class="grid max-w-2xl gap-6">
@@ -55,11 +55,11 @@
 		<div class="flex justify-end border-t pt-4"><Button type="submit" disabled={busy}>{busy ? 'Saving' : 'Save profile'}</Button></div>
 	</form>
 
-	{#if data.rosterOn}
+	{#if data.rosterOn || data.messagesOn}
 	<form method="POST" action="?/rosterEmails" use:enhance={withToast()} class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 		<div>
 			<h2 class="text-lg font-semibold">Roster emails</h2>
-			<p class="text-sm text-muted-foreground">Emails when your duties are added, changed or cancelled{data.user.canManageRoster ? ', and when roster messages arrive' : ', and when a roster manager replies to you'}.</p>
+			<p class="text-sm text-muted-foreground">{data.rosterOn ? 'Emails when your duties are added, changed or cancelled' : 'Emails'}{data.user.canManageRoster ? ', and when roster messages arrive' : ', and when a roster manager replies to you'}.</p>
 		</div>
 		<fieldset class="grid gap-2">
 			<legend class="sr-only">How often</legend>
@@ -70,10 +70,13 @@
 				</label>
 			{/each}
 		</fieldset>
+		{#if data.rosterOn}
 		<label class="flex items-start gap-3 text-sm">
 			<Switch name="reminder" bind:checked={reminder} class="mt-0.5" />
 			<span><span class="font-medium">Remind me the day before a duty</span><br /><span class="text-muted-foreground">An email at {hour(data.roster.reminderHour)} the day before.</span></span>
 		</label>
+		{:else if reminder}<input type="hidden" name="reminder" value="on" />
+		{/if}
 		<div class="flex justify-end border-t pt-4"><Button type="submit">Save roster emails</Button></div>
 	</form>
 

@@ -64,6 +64,8 @@ export interface FeatureSettings {
 	openApi: boolean;
 	/** The staff roster (Roster, Messages, roster emails and calendar links). Off at install. */
 	staffRoster: boolean;
+	/** In-app messages to the roster managers' inbox. Off at install; works with the roster on or off. */
+	messages: boolean;
 	builtSiteDownload: boolean;
 	emailReminders: boolean;
 	/** Day of the week for the reminder email (0 Sunday to 6 Saturday, Regional time zone). */
@@ -348,6 +350,7 @@ export const settingDefaults: SettingsMap = {
 		autoPublishHour: 2,
 		openApi: false,
 		staffRoster: false,
+		messages: false,
 		builtSiteDownload: false,
 		emailReminders: true,
 		reminderDay: 1,

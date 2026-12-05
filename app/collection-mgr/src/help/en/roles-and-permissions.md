@@ -16,7 +16,7 @@ There are three roles. They decide what someone can do. A person's **job role** 
 - go back to the earlier version of the website and download the built site
 - make corrections: change an accession number, delete an object entered in error and restore it, and reverse a completed exit
 
-**Staff** is for people who only need the roster, such as volunteers on museum duty. Staff can see the [Roster](help:roster), mark their own [unavailable time](help:roster-unavailable), write to the roster managers in [Messages](help:roster-messages), edit their own profile and read help. They cannot see objects, the dashboard or anything else. While the roster is switched off in [Roster settings](help:settings-roster), Staff can still sign in and see their profile and help.
+**Staff** is for people who only need the roster, such as volunteers on museum duty. Staff can see the [Roster](help:roster), mark their own [unavailable time](help:roster-unavailable), write to the roster managers in [Messages](help:roster-messages), edit their own profile and read help. They cannot see objects, the dashboard or anything else. The roster and messages each have their own switch ([Roster settings](help:settings-roster), [Messages settings](help:settings-messages)); with both off, Staff can still sign in and see their profile and help.
 
 ## Manage Roster
 

@@ -12,12 +12,22 @@ export function staffMayOpen(path: string): boolean {
 /** Where Staff land when they open the staff app's home page. */
 export const STAFF_HOME = '/admin/roster';
 
-/** Where Staff land while the roster is switched off in Settings, Roster. */
-export const STAFF_HOME_ROSTER_OFF = '/admin/profile';
-
-const ROSTER_PREFIXES = ['/admin/roster', '/admin/messages', '/api/roster-feed'];
+const under = (path: string, prefixes: string[]) => prefixes.some((p) => path === p || path.startsWith(p + '/'));
 
 /** Pages and endpoints that belong to the staff roster, closed while the roster is switched off. */
 export function isRosterPath(path: string): boolean {
-	return ROSTER_PREFIXES.some((p) => path === p || path.startsWith(p + '/'));
+	return under(path, ['/admin/roster', '/api/roster-feed']);
+}
+
+/** Pages that belong to in-app messages, closed while messages are switched off. */
+export function isMessagesPath(path: string): boolean {
+	return under(path, ['/admin/messages']);
+}
+
+/**
+ * Where Staff land: the roster, else messages, else their profile. Staff can always sign in,
+ * even with both switched off, because Staff features will grow later (the Team).
+ */
+export function staffHome(rosterOn: boolean, messagesOn: boolean): string {
+	return rosterOn ? STAFF_HOME : messagesOn ? '/admin/messages' : '/admin/profile';
 }

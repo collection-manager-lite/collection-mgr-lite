@@ -24,9 +24,11 @@ export function startRoster() {
 }
 
 export async function rosterTick(now = new Date()) {
-	// Nothing runs while the roster is switched off; waiting notices go out once it is back on.
+	// Nothing runs while the roster and messages are both switched off; waiting notices go out
+	// once one is back on. Repeats and reminders need the roster.
 	const { features } = await getSettings('features');
-	if (!features.staffRoster) return;
+	if (!features.staffRoster && !features.messages) return;
+	if (!features.staffRoster) return sendNotices(now);
 	if (now.getTime() - lastExtend > 3_600_000) {
 		lastExtend = now.getTime();
 		await extendSeries(now);
