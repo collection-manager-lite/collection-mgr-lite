@@ -4,7 +4,7 @@ Standing rules for anyone (people or Claude) working in this repository. Read th
 
 ## What this is
 
-Collection Manager Lite: a free, open source collection manager for small museums, councils and private collections. It follows a simplified version of Spectrum 5.1 and stays much simpler than the large commercial systems.
+Collection Manager Lite: a free, open source collection manager for small museums, councils and private collections. Its workflows are inspired by Spectrum 5.1 and it stays much simpler than the large commercial systems.
 
 The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and the database is explained in [plans/data-model.md](plans/data-model.md). Mockups are in [design/](design/). Loans and stocktake are built. The Admin dashboard and object handling (hazard flag) are on the backlog, and aggregator exports are out of scope: do not build them until Kevin asks.
 
@@ -46,6 +46,7 @@ AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICE
 8. **Logical deletes only.** Records are never physically deleted; status changes instead.
 9. **Public only means Public.** The website and API read through the single public view, so Private and Restricted data, valuations and contact details never leak.
 10. **Keep the getting started guide current.** [docs/getting-started.md](docs/getting-started.md) is the step by step guide to a clean install and bootstrapping data. Any change to installing, the container, the setup wizard, Admin settings used during setup, locations, users, imports (CSV, images zip, JSON), sample data, backups, upgrading or installing the app updates that guide (and [docs/install.md](docs/install.md) where it applies) in the same commit.
+11. **Spectrum is inspiration, not a claim.** Say the workflows are "inspired by Spectrum 5.1", never "follows" or "Spectrum Compliant" (only Collections Trust can validate that). Name Spectrum procedures, but never copy or reword Spectrum's text (definitions, units of information, procedure steps) into the app, help or docs; link to [Collections Trust](https://collectionstrust.org.uk/spectrum/) instead. No Spectrum or Collections Trust logos. Spectrum is © Collections Trust and is not Creative Commons.
 
 ## Ways of working
 

@@ -49,7 +49,7 @@ const pillars: ComponentProps<typeof Feature155> = {
   heading: "Everything a small collection needs, in one place",
   description: "Most organisations piece together a spreadsheet, a photo folder and a website. Collection Manager Lite replaces all three, and keeps them in step.",
   features: [
-    { icon: iconArchive, title: "Collection management", text: "Object entry, accessioning, cataloguing, locations, loans, stocktake and exits, following a simplified Spectrum 5.1." },
+    { icon: iconArchive, title: "Collection management", text: "Object entry, accessioning, cataloguing, locations, loans, stocktake and exits, with workflows inspired by Spectrum 5.1." },
     { icon: iconImages, title: "Digital asset management", text: "Images, video, PDF documents and stories on every record, with automatic image sizes, rights and visibility." },
     { icon: iconGlobe, title: "Public website", text: "Publish a fast, searchable website of your Public records with one click. Private details never leave the app." },
     { icon: iconBraces, title: "Open API and IIIF", text: "A read only REST API and IIIF manifests let researchers and partner sites reuse your Public records." },
@@ -78,7 +78,7 @@ const why: ComponentProps<typeof Feature155> = {
   description: "Large collection management suites are built for national institutions, with licence fees, consultants and trained registrars to match. Collection Manager Lite is for everyone else.",
   features: [
     { icon: iconPiggyBank, title: "Zero cost to own", text: "Free to download, use, change and share under the GNU AGPL. Your only cost is a small server or hosting." },
-    { icon: iconClipboardList, title: "Simple by design", text: "Five core Spectrum procedures, plus loans and stocktake, without hundreds of fields. Volunteers learn it in an afternoon." },
+    { icon: iconClipboardList, title: "Simple by design", text: "Workflows for five core Spectrum procedures, plus loans and stocktake, without hundreds of fields. Volunteers learn it in an afternoon." },
     { icon: iconServer, title: "One container", text: "One Docker image with the database, website builder and automatic HTTPS. Back up by copying one folder." },
     { icon: iconLifeBuoy, title: "Help on every screen", text: "Plain English help, empty states and field hints throughout, written for volunteers as much as registrars." },
   ],
@@ -130,7 +130,7 @@ const faq: ComponentProps<typeof Faq2> = {
     { question: "What does it cost to run?", answer: `Only your hosting. It runs in one Docker container on a small server; the capacity figures on this site were measured on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory. Photo storage is usually the largest cost, at roughly ${capacity.photoMbPerObject} MB per object.` },
     { question: "Can you help us host it?", answer: "Yes. If you would rather not run a server yourself, contact us. We can help you set up your own copy, or arrange economical hosting for you if needed." },
     { question: "Who is it for?", answer: "Small and medium collections: local and regional museums, council heritage collections, historical societies, galleries, archives, schools and private collectors who need proper records without a commercial suite." },
-    { question: "Does it follow Spectrum?", answer: "It follows a simplified version of Spectrum 5.1: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)." },
+    { question: "How does it relate to Spectrum?", answer: "Its workflows are inspired by the Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake). It is not a Spectrum Compliant system and is not endorsed by Collections Trust, which publishes Spectrum." },
     { question: "Can I use it on a phone or tablet?", answer: "Yes. Every screen is responsive and works on phones, tablets and desktops, in light or dark mode. You can install the app on a phone or computer, and stocktake uses the phone camera to scan labels and keeps working offline." },
     { question: "Can I get my data out?", answer: "Yes, at any time. Export full object records as JSON or CSV, and download a full backup of the database with every image and document. A database backup also runs every night. Your data is never used by us or used to train AI models." },
     { question: "What stays private?", answer: "Each object, image, attachment and story is Public, Private or Restricted. The website and API only ever read Public records, so valuations, contact details and private notes never leak." },

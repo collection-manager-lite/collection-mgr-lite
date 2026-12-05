@@ -39,6 +39,6 @@ standalone: true
 
 **Private, Public, Restricted:** who can see a record. Private is staff only, Public can appear on your website, Restricted is staff only with a warning, such as for culturally sensitive material.
 
-**Spectrum:** the UK collections management standard, published by Collections Trust. This app follows a simplified version of five of its procedures.
+**Spectrum:** the UK collections management standard, © Collections Trust. This app's workflows are inspired by eight of its procedures: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory. It is not a Spectrum Compliant system. You can download Spectrum free from [Collections Trust](https://collectionstrust.org.uk/spectrum/).
 
 **Stocktake:** checking that the objects recorded in a location are really there (Spectrum calls this Inventory). See [Stocktake](help:stocktake).

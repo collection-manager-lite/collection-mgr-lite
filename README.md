@@ -6,7 +6,7 @@ Large commercial collection management systems are powerful but complex and cost
 
 ## What it does
 
-- Simplified Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing and object exit
+- Simple workflows inspired by Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)
 - Permanent object numbers, plus accession numbers in the form Year.Acquisition.Item (for example 2026.3.1, with parts 2026.3.1a)
 - Object hierarchies and assemblies, and collection groups
 - A user defined location hierarchy for display and storage, with every object assigned a location and a full movement history
@@ -55,3 +55,7 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 © 2026 The Collection Mgr - Lite Team.
 
 Collection Manager Lite is free software, licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). You can use, study, change and share it. If you run a modified version for other people over a network, such as a hosted collections website, you must offer them the source code of your version under the same licence. See [LICENSE](LICENSE) for the full terms.
+
+### Spectrum
+
+Collection Manager Lite's workflows are inspired by Spectrum 5.1, the UK collections management standard. Spectrum is © [Collections Trust](https://collectionstrust.org.uk/spectrum/) and none of its text is reproduced here. Collection Manager Lite is not a Spectrum Compliant system and is not endorsed by or affiliated with Collections Trust.

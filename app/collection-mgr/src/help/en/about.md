@@ -4,7 +4,9 @@ summary: Who makes Collection Manager Lite, the AGPL licence in plain English, a
 section: About
 order: 1
 ---
-Collection Manager Lite is a free, open source collection manager for small museums, councils, historical societies and private collections. It follows a simplified version of the Spectrum 5.1 collections standard.
+Collection Manager Lite is a free, open source collection manager for small museums, councils, historical societies and private collections. Its workflows are inspired by Spectrum 5.1, the UK collections management standard.
+
+**Spectrum.** Spectrum is © Collections Trust and none of its text is reproduced in this app. Collection Manager Lite is not a Spectrum Compliant system and is not endorsed by or affiliated with Collections Trust. To use Spectrum in your organisation, download it free from [Collections Trust](https://collectionstrust.org.uk/spectrum/).
 
 **Copyright © 2026 The Collection Mgr - Lite Team.**
 

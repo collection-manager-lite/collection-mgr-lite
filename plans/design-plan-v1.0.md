@@ -22,13 +22,13 @@ The sections below give the detail for each choice, then the roadmap and the dec
 
 **Complication.** The systems built for this are designed for large institutions. They are expensive, have hundreds of fields, and assume trained registrars. Many small operators fall back on spreadsheets, which lose provenance, location history and image rights, and cannot publish a website.
 
-**Question.** What is the smallest system that lets a volunteer or a one person team follow the core of Spectrum, keep good records, and publish their collection online, without IT staff?
+**Question.** What is the smallest system that lets a volunteer or a one person team work the way Spectrum 5.1 describes, keep good records, and publish their collection online, without IT staff?
 
 **Answer.** A focused, free, open source app that does five procedures well, hides everything else, and generates the public website from the same records. The rest of this document sets out that design.
 
 ## 1. Scope: five Spectrum procedures, simplified
 
-Version 1 covers the five procedures every small collection uses weekly; the other four wait until users ask for them. [Spectrum 5.1](https://collectionstrust.org.uk/spectrum/) lists nine [primary procedures](https://collectionstrust.org.uk/spectrum/primary-procedures/). Spectrum is free for non commercial use under the Collections Trust licensing conditions, so the app should reference the procedure names but not reproduce the standard's text.
+Version 1 covers the five procedures every small collection uses weekly; the other four wait until users ask for them. [Spectrum 5.1](https://collectionstrust.org.uk/spectrum/) lists nine [primary procedures](https://collectionstrust.org.uk/spectrum/primary-procedures/). Spectrum is © Collections Trust under its own licence (not Creative Commons): free to download for non commercial use, with commercial use licensed through the Spectrum Partners scheme and derivative works needing written consent. So Lite's workflows are inspired by Spectrum: the app and its docs name the procedures but never reproduce or adapt the standard's text, never claim to be "Spectrum Compliant" (a claim only Collections Trust can validate), never use the Spectrum or Collections Trust logos, and say "inspired by" rather than "follows". Any paid hosting service is raised with Collections Trust before launch (review of 2026-12-05).
 
 | Spectrum procedure | Release | How Lite simplifies it |
 | --- | --- | --- |
