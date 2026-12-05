@@ -59,4 +59,6 @@ Up to 5,000 objects and 50 MB can go in at a time. For more, filter the Objects 
 
 If an import went wrong, open it from **Recent JSON imports** and press **Undo this import**. Every changed field, location, story and valuation goes back to how it was, added stories and valuations are retired, and added objects are marked **Deleted**. Nothing is erased. A location is put back only if the object has not been moved again since. Pick list values and collections the import added are kept.
 
+To add stories on their own, from a file that names each story's object, see [Importing stories](help:story-import).
+
 See also [Importing and exporting CSV](help:csv-import) and [Working with tables](help:working-with-tables).

@@ -22,6 +22,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Download from '@lucide/svelte/icons/download';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import FileJson from '@lucide/svelte/icons/file-braces';
 	import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -179,6 +180,9 @@
 				</DropdownMenu.Item>
 				<DropdownMenu.Item>
 					{#snippet child({ props })}<a {...props} href="/admin/import/json"><FileJson /> Import JSON <span class="ml-auto text-xs text-muted-foreground">add and update</span></a>{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Item>
+					{#snippet child({ props })}<a {...props} href="/admin/import/stories"><BookOpen /> Import stories <span class="ml-auto text-xs text-muted-foreground">JSON</span></a>{/snippet}
 				</DropdownMenu.Item>
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>

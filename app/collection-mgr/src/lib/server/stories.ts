@@ -5,9 +5,11 @@
  * Public (see the public_story view). Nothing is ever deleted: a story is
  * retired and can be restored.
  */
-import { and, asc, desc, eq, max } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, max, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { likePattern, type DateRange, type SortDir } from '../table';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
+import { dateRangeSql } from './objects';
 
 const s = schema.story;
 export class StoryRuleError extends Error {}
@@ -134,4 +136,129 @@ export async function storiesForObject(objectId: number, includeRetired = false)
 		.leftJoin(schema.user, eq(schema.user.id, s.updatedBy))
 		.where(includeRetired ? eq(s.objectId, objectId) : and(eq(s.objectId, objectId), eq(s.active, true)))
 		.orderBy(desc(s.active), asc(s.sortOrder), asc(s.id));
+}
+
+// ---------------------------------------------------------------------------
+// The Stories page: every story in one list, without opening each object
+// ---------------------------------------------------------------------------
+
+const o = schema.object;
+export const STORY_SORTS = ['object', 'objectTitle', 'title', 'storyteller', 'visibility', 'updated'] as const;
+export type StorySortKey = (typeof STORY_SORTS)[number];
+
+export interface StoryListOptions {
+	retired?: boolean;
+	objectLike?: string;
+	objectTitleLike?: string;
+	titleLike?: string;
+	tellerLike?: string;
+	visibility?: Visibility | null;
+	updatedRange?: DateRange | null;
+	timeZone?: string;
+	orderBy?: { key: StorySortKey; dir: SortDir } | null;
+}
+
+export async function listStories(page = 1, pageSize = 25, opts: StoryListOptions = {}) {
+	const conds: (SQL | undefined)[] = [eq(s.active, !opts.retired), ne(o.status, 'deleted')];
+	if (opts.objectLike?.trim()) conds.push(or(ilike(o.objectNumber, likePattern(opts.objectLike)), ilike(o.accessionNumber, likePattern(opts.objectLike))));
+	if (opts.objectTitleLike?.trim()) conds.push(ilike(o.title, likePattern(opts.objectTitleLike)));
+	if (opts.titleLike?.trim()) conds.push(or(ilike(s.title, likePattern(opts.titleLike)), ilike(s.body, likePattern(opts.titleLike))));
+	if (opts.tellerLike?.trim()) conds.push(ilike(s.storyteller, likePattern(opts.tellerLike)));
+	if (opts.visibility) conds.push(eq(s.visibility, opts.visibility));
+	conds.push(dateRangeSql(s.updatedAt, opts.updatedRange, opts.timeZone ?? 'UTC'));
+	const where = and(...conds);
+	const sortExpr: Record<StorySortKey, SQL | AnyColumn> = {
+		object: sql`coalesce(${o.accessionSortKey}, ${o.objectNumber})`,
+		objectTitle: sql`lower(${o.title})`,
+		title: sql`lower(${s.title})`,
+		storyteller: sql`lower(${s.storyteller})`,
+		visibility: s.visibility,
+		updated: s.updatedAt
+	};
+	const by = opts.orderBy;
+	const order = by ? [by.dir === 'desc' ? sql`${sortExpr[by.key]} DESC NULLS LAST` : sql`${sortExpr[by.key]} ASC NULLS LAST`, desc(s.id)] : [desc(s.updatedAt), desc(s.id)];
+	const [rows, [{ total }]] = await Promise.all([
+		db()
+			.select({
+				id: s.id,
+				title: s.title,
+				body: s.body,
+				storyteller: s.storyteller,
+				sourceNote: s.sourceNote,
+				featuredMediaId: s.featuredMediaId,
+				visibility: s.visibility,
+				restrictedReasonId: s.restrictedReasonId,
+				active: s.active,
+				updatedAt: s.updatedAt,
+				objectId: o.id,
+				objectNumber: o.objectNumber,
+				accessionNumber: o.accessionNumber,
+				objectTitle: o.title,
+				objectVisibility: o.visibility,
+				objectStatus: o.status
+			})
+			.from(s)
+			.innerJoin(o, eq(o.id, s.objectId))
+			.where(where)
+			.orderBy(...order)
+			.limit(pageSize)
+			.offset((page - 1) * pageSize),
+		db().select({ total: count() }).from(s).innerJoin(o, eq(o.id, s.objectId)).where(where)
+	]);
+	return { rows, page, pageSize, total, pages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+/** Numbers for the dashboard Stories card. */
+export async function storyCounts() {
+	const [row] = await db()
+		.select({
+			total: count(),
+			objects: sql<number>`count(DISTINCT ${s.objectId})::int`,
+			public: sql<number>`count(*) FILTER (WHERE ${s.visibility} = 'public')::int`,
+			// Published means on the website: the object must be in the public view too.
+			published: sql<number>`count(*) FILTER (WHERE ${s.visibility} = 'public' AND EXISTS (SELECT 1 FROM public_object po WHERE po.id = ${s.objectId}))::int`
+		})
+		.from(s)
+		.innerJoin(o, eq(o.id, s.objectId))
+		.where(and(eq(s.active, true), ne(o.status, 'deleted')));
+	return { total: Number(row?.total ?? 0), objects: row?.objects ?? 0, public: row?.public ?? 0, published: row?.published ?? 0, hidden: (row?.public ?? 0) - (row?.published ?? 0) };
+}
+
+/** Objects a new story can be written about (not Deleted or Exited), for the object picker. */
+export async function storyObjectSearch(q: string, limit = 20) {
+	const term = q.trim();
+	const rows = await db()
+		.select({
+			id: o.id,
+			objectNumber: o.objectNumber,
+			accessionNumber: o.accessionNumber,
+			title: o.title,
+			visibility: o.visibility,
+			primaryMediaId: sql<number | null>`(SELECT m.id FROM ${schema.media} m WHERE m.object_id = ${o.id} AND m.is_primary AND m.active LIMIT 1)`,
+			stories: sql<number>`(SELECT count(*)::int FROM ${s} x WHERE x.object_id = ${o.id} AND x.active)`
+		})
+		.from(o)
+		.where(
+			and(
+				inArray(o.status, ['received', 'under_review', 'accessioned']),
+				term ? or(ilike(o.objectNumber, likePattern(term)), ilike(o.accessionNumber, likePattern(term)), ilike(o.title, likePattern(term))) : undefined
+			)
+		)
+		.orderBy(desc(o.updatedAt))
+		.limit(limit + 1);
+	return { rows: rows.slice(0, limit), more: rows.length > limit };
+}
+
+/** Active images of an object, to choose a story's featured image. */
+export async function storyImages(objectId: number) {
+	return db()
+		.select({ id: schema.media.id, caption: schema.media.caption, originalFilename: schema.media.originalFilename, isPrimary: schema.media.isPrimary })
+		.from(schema.media)
+		.where(and(eq(schema.media.objectId, objectId), eq(schema.media.kind, 'image'), eq(schema.media.active, true)))
+		.orderBy(desc(schema.media.isPrimary), asc(schema.media.sortOrder), asc(schema.media.id));
+}
+
+/** The object a story belongs to. */
+export async function storyObjectId(id: number) {
+	return (await getStory(id)).objectId;
 }

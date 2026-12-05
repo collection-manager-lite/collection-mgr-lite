@@ -22,6 +22,7 @@
 			rights: 'Rights statement',
 			collection_group: 'Collection',
 			valuation: 'Valuation',
+			story: 'Story',
 			party: 'Contact',
 			site_build: 'Website version',
 			import_batch: 'CSV import'
@@ -163,21 +164,38 @@
 	/>
 </div>
 
-<div class="mt-6">
-	<CollapsibleCard id="dashboard.recent" title="Recent activity">
-		{#if data.recent.length}
-			<ul class="-mt-1 divide-y text-sm">
-				{#each data.recent as r (r.id)}
-					<li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-						{#if r.href}<a href={r.href} class="hover:underline">{describe(r)}</a>{:else}<span>{describe(r)}</span>{/if}
-						<span class="text-muted-foreground"
-							>{r.firstName ? `${r.firstName} ${r.lastName}` : 'System'}, {formatDateTime(r.at, data.dateFormat, data.timeZone)}</span
-						>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="text-sm text-muted-foreground">Nothing has happened yet. Changes to records and settings will show here.</p>
-		{/if}
-	</CollapsibleCard>
+<!-- Stories run across every stage, so their card sits beside Recent activity rather than among the six stage cards. -->
+<div class="mt-6 grid items-start gap-4 xl:grid-cols-3">
+	<StageCard
+		kicker="Every stage"
+		cardKey="stories"
+		title="Stories"
+		count={data.stories.total}
+		countLabel={data.stories.total === 1 ? 'story' : 'stories'}
+		helpTopic="stories"
+		rows={[
+			{ label: 'Objects with stories', value: data.stories.objects },
+			{ label: 'Stories on the website', value: data.stories.published },
+			{ label: 'Public, but the object is not', value: data.stories.hidden, attention: data.stories.hidden > 0 }
+		]}
+		link={{ href: '/admin/stories', label: 'Manage stories' }}
+	/>
+	<div class="xl:col-span-2">
+		<CollapsibleCard id="dashboard.recent" title="Recent activity">
+			{#if data.recent.length}
+				<ul class="-mt-1 divide-y text-sm">
+					{#each data.recent as r (r.id)}
+						<li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
+							{#if r.href}<a href={r.href} class="hover:underline">{describe(r)}</a>{:else}<span>{describe(r)}</span>{/if}
+							<span class="text-muted-foreground"
+								>{r.firstName ? `${r.firstName} ${r.lastName}` : 'System'}, {formatDateTime(r.at, data.dateFormat, data.timeZone)}</span
+							>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="text-sm text-muted-foreground">Nothing has happened yet. Changes to records and settings will show here.</p>
+			{/if}
+		</CollapsibleCard>
+	</div>
 </div>

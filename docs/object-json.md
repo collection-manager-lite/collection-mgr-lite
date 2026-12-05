@@ -2,6 +2,8 @@
 
 Export JSON (Objects, Export menu) writes this format and Import JSON (Objects, Import menu) reads it. The same file can go out, be changed by a person, a script or another system, and come back in as an update.
 
+To add stories on their own, see the [stories JSON format](stories-json.md).
+
 The machine readable definition is the JSON Schema at [`app/collection-mgr/src/lib/object-json.schema.json`](../app/collection-mgr/src/lib/object-json.schema.json) (draft 2020-12). Staff can also download it from the Import JSON page (**Download schema**). The import checks every file against it before anything else. This page explains the format; where the two differ, the schema wins.
 
 ## The file

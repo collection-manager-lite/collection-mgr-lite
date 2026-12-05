@@ -7,7 +7,7 @@ standalone: true
 ---
 There are two roles. They decide what someone can do. A person's **job role** on their profile, such as *Volunteer guide*, is only a description and does not change permissions.
 
-**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, stories and attachments, record valuations, start and complete exits, import or export CSV and JSON files, print barcode labels, manage loans, run stocktakes and publish the website. Everyone can edit their own [profile](help:your-profile): name, picture, job role and bio.
+**User** can do all collection work: record and accession objects, catalogue them, move them between existing locations, add media, stories and attachments, record valuations, start and complete exits, import or export CSV and JSON files (including stories files), print barcode labels, manage loans, run stocktakes and publish the website. Everyone can edit their own [profile](help:your-profile): name, picture, job role and bio.
 
 **Admin** can do everything a User can, plus:
 

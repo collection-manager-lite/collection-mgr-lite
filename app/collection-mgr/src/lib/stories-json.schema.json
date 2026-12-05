@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "collection-mgr-lite/stories-v1.schema.json",
+  "title": "Collection Manager Lite stories file, version 1",
+  "description": "Stories to add to objects that are already in the collection, read by Import stories (Objects, Import menu). Each story names its object by object number or accession number. A story with an id, or with the same title as a story the object already has, updates that story; any other story is added. Stories never create objects, and one unknown object holds back the whole file. Text is Markdown.",
+  "type": "object",
+  "required": ["format", "version", "stories"],
+  "properties": {
+    "format": { "const": "collection-mgr-lite.stories", "description": "Marks the file as a Collection Manager Lite stories file." },
+    "version": { "const": 1, "description": "Version of this format. A new version is published if a change would break existing files." },
+    "createdAt": { "type": "string", "description": "When the file was made. Ignored on import." },
+    "collection": { "type": ["string", "null"], "description": "Who the file is for. Ignored on import." },
+    "count": { "type": "integer", "minimum": 0, "description": "Number of stories in the file. Ignored on import." },
+    "stories": { "type": "array", "items": { "$ref": "#/$defs/story" } }
+  },
+  "$defs": {
+    "text": { "type": ["string", "null"] },
+    "visibility": { "enum": ["public", "private", "restricted"] },
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One story about one object.",
+      "anyOf": [
+        { "required": ["objectNumber"], "properties": { "objectNumber": { "type": "string", "minLength": 1 } } },
+        { "required": ["accessionNumber"], "properties": { "accessionNumber": { "type": "string", "minLength": 1 } } }
+      ],
+      "properties": {
+        "objectNumber": { "type": "string", "description": "Object number, for example OBJ-000123. Finds the object. A number that is not in the collection is a problem." },
+        "accessionNumber": { "type": "string", "description": "Finds the object when there is no objectNumber, for example 2025.100.1." },
+        "objectTitle": { "type": "string", "description": "The object's title, as a check for people reading the file. The dry run warns when it differs from the title in the collection. Never changes the object." },
+        "id": { "type": ["integer", "null"], "description": "Id of a story the object already has (from Export JSON). Updates that story." },
+        "title": { "type": "string", "description": "Required for a new story. Matched (ignoring case) against the object's stories: a story with the same title is updated, not added twice." },
+        "storyteller": { "$ref": "#/$defs/text", "description": "Who told the story, for example the donor's daughter." },
+        "sourceNote": { "$ref": "#/$defs/text", "description": "Where the story came from, for example an email to the museum." },
+        "markdown": { "type": ["string", "null"], "description": "The story text as Markdown: headings (##), paragraphs, lists, bold, italics and links." },
+        "visibility": { "$ref": "#/$defs/visibility", "description": "New stories are Private when this is left out." },
+        "restrictedReason": { "$ref": "#/$defs/text", "description": "Restricted reasons pick list value, needed for Restricted. Matched by name and added if missing." },
+        "sortOrder": { "type": "integer", "description": "Order on the record page, lowest first. New stories without one go after the object's other stories." }
+      }
+    }
+  }
+}

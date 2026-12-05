@@ -21,7 +21,7 @@ import { autoMap, checkRows, importFields, mapRow, matchImages, zipImageType, ty
 import { accessionSortKey, formatSequenceNumber, normaliseLocationCode } from '#lib/numbering.ts';
 import { todayIn } from '#lib/format.ts';
 import { displayToG, displayToMm, lengthUnit, weightUnit, type Units } from '#lib/units.ts';
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,6 +31,7 @@ import { config } from './env';
 import { enqueue, QUEUE_IMPORT, registerHandler } from './jobs';
 import { MediaRuleError, uploadMedia } from './media';
 import { applyPlan, changedCount, JsonImportError, MAX_JSON_MB, planFile, readObjectsFile, undoJsonImport, type UndoRecord } from './import-json';
+import { MAX_STORIES_MB, planStoriesFile, readStoriesFile, storiesChangedCount } from './import-stories';
 import { getSettings } from './settings';
 
 const ib = schema.importBatch;
@@ -186,6 +187,26 @@ export async function createJsonBatch(file: File, userId: string): Promise<numbe
 	return row.id;
 }
 
+/** Upload a stories file. It is checked against the format straight away. */
+export async function createStoriesBatch(file: File, userId: string): Promise<number> {
+	if (!file || file.size === 0) throw new ImportRuleError('Choose a JSON file of stories.');
+	if (file.size > MAX_STORIES_MB * 1024 * 1024) throw new ImportRuleError(`The file is larger than ${MAX_STORIES_MB} MB. Split it into smaller files.`);
+	if (!/\.json$/i.test(file.name) && !/json/.test(file.type)) throw new ImportRuleError('Choose a .json stories file.');
+	let stories: Record<string, unknown>[];
+	try {
+		stories = readStoriesFile(await file.text());
+	} catch (e) {
+		if (e instanceof JsonImportError) throw new ImportRuleError(e.message);
+		throw e;
+	}
+	const [row] = await db()
+		.insert(ib)
+		.values({ filename: file.name.slice(0, 200), mode: 'stories', rowCount: stories.length, mapping: {}, rows: { stories }, createdBy: userId })
+		.returning({ id: ib.id });
+	await audit({ userId, table: 'import_batch', recordId: row.id, action: 'create', note: `${file.name}, ${stories.length} stories (JSON)` });
+	return row.id;
+}
+
 type Batch = NonNullable<Awaited<ReturnType<typeof getBatch>>>;
 const jsonObjects = (batch: Batch) => ((batch.rows as { objects?: Record<string, unknown>[] } | null)?.objects ?? []);
 
@@ -205,6 +226,24 @@ export async function jsonDryRun(batch: Batch) {
 			.slice(0, 100)
 			.map((i) => ({ row: i.row, action: i.action, number: i.number, title: i.title, changes: i.changes })),
 		ok: plan.problems.length === 0 && plan.unknownLocations.length === 0 && plan.counts.add + plan.counts.update > 0
+	};
+}
+
+const storyEntries = (batch: Batch) => ((batch.rows as { stories?: Record<string, unknown>[] } | null)?.stories ?? []);
+
+/** The dry run of a stories file: which stories would be added and changed, and any problems. Nothing is saved. */
+export async function storiesDryRun(batch: Batch) {
+	const { plan, preview, counts } = await planStoriesFile(storyEntries(batch));
+	return {
+		counts,
+		problems: plan.problems.slice(0, 500),
+		problemCount: plan.problems.length,
+		warnings: plan.warnings.slice(0, 100),
+		warningCount: plan.warnings.length,
+		unknownLocations: [] as { row: number; code: string; retired: boolean }[],
+		newValues: plan.newValues,
+		preview: preview.slice(0, 200),
+		ok: plan.problems.length === 0 && counts.add + counts.update > 0
 	};
 }
 
@@ -280,7 +319,7 @@ export async function saveMapping(id: number, mapping: Record<string, string>, m
 export async function startImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import has already run or was cancelled.');
-	const check = batch.mode === 'json' ? await jsonDryRun(batch) : await dryRun(batch);
+	const check = batch.mode === 'json' ? await jsonDryRun(batch) : batch.mode === 'stories' ? await storiesDryRun(batch) : await dryRun(batch);
 	if (check.unknownLocations.length) throw new ImportRuleError('Some location codes do not exist, so nothing can be imported. Fix the file or ask an Admin to add the locations.');
 	if (!check.ok) throw new ImportRuleError(check.problemCount ? 'Fix the problems listed first.' : 'Nothing in this file would change anything.');
 	await db().update(ib).set({ status: 'running', error: null }).where(and(eq(ib.id, id), eq(ib.status, 'checked')));
@@ -295,6 +334,14 @@ export async function runImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'running') return;
 	try {
+		if (batch.mode === 'stories') {
+			// Planned again here, so the import works from the stories as they are now.
+			const { plan } = await planStoriesFile(storyEntries(batch));
+			if (plan.problems.length) throw new Error('the file no longer passes the dry run; check it again');
+			const undo = await applyPlan(plan, batch, userId, 'Stories import');
+			await db().update(ib).set({ status: 'imported', importedCount: storiesChangedCount(undo), importedAt: new Date(), rows: null, undo }).where(eq(ib.id, id));
+			return;
+		}
 		if (batch.mode === 'json') {
 			// Planned again here, so the import works from the records as they are now.
 			const plan = await planFile(jsonObjects(batch));
@@ -507,17 +554,17 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 export async function undoImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'imported') throw new ImportRuleError('Only a finished import can be undone.');
-	if (batch.mode === 'json') {
+	if (batch.mode === 'json' || batch.mode === 'stories') {
 		// Claim the batch first so pressing Undo twice cannot put things back twice.
 		const [claimed] = await db().update(ib).set({ status: 'undone', undoneAt: new Date(), undoneBy: userId }).where(and(eq(ib.id, id), eq(ib.status, 'imported'))).returning({ id: ib.id });
 		if (!claimed) throw new ImportRuleError('Only a finished import can be undone.');
 		try {
-			await undoJsonImport(id, batch.undo as UndoRecord, userId);
+			await undoJsonImport(id, batch.undo as UndoRecord, userId, batch.mode === 'stories' ? 'Stories import' : 'JSON import');
 		} catch (e) {
 			await db().update(ib).set({ status: 'imported', undoneAt: null, undoneBy: null }).where(eq(ib.id, id));
 			throw e;
 		}
-		return changedCount(batch.undo as UndoRecord);
+		return batch.mode === 'stories' ? storiesChangedCount(batch.undo as UndoRecord) : changedCount(batch.undo as UndoRecord);
 	}
 	const rows = await db().select({ id: o.id, status: o.status, accessionNumber: o.accessionNumber }).from(o).where(eq(o.importBatchId, id));
 	await db().transaction(async (tx) => {
@@ -547,7 +594,8 @@ export async function cancelBatch(id: number, userId: string) {
 	await audit({ userId, table: 'import_batch', recordId: id, action: 'cancel' });
 }
 
-export async function recentBatches(limit = 20) {
+/** Recent imports, newest first; optionally only one kind (csv covers received and accessioned). */
+export async function recentBatches(limit = 20, kind?: 'csv' | 'json' | 'stories') {
 	return db()
 		.select({
 			id: ib.id,
@@ -563,6 +611,7 @@ export async function recentBatches(limit = 20) {
 			createdByName: sql<string | null>`(SELECT first_name || ' ' || last_name FROM "user" u WHERE u.id = ${ib.createdBy})`
 		})
 		.from(ib)
+		.where(kind === 'csv' ? inArray(ib.mode, ['received', 'accessioned']) : kind ? eq(ib.mode, kind) : undefined)
 		.orderBy(desc(ib.id))
 		.limit(limit);
 }

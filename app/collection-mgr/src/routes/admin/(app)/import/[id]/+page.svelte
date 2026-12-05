@@ -17,10 +17,28 @@
 	const b = $derived(data.batch);
 	const c = $derived(data.check);
 	const j = $derived(data.jsonCheck);
+	const sc = $derived(data.storiesCheck);
 	const isJson = $derived(b.mode === 'json');
-	// Help topic for each kind of import (written out so the help check can see both).
-	const HELP = { json: { helpTopic: 'json-import' }, csv: { helpTopic: 'csv-import' } };
-	const ready = $derived(isJson ? !!j?.ok : !!c?.ok);
+	const isStories = $derived(b.mode === 'stories');
+	// Help topic for each kind of import (written out so the help check can see them all).
+	const HELP = { json: { helpTopic: 'json-import' }, stories: { helpTopic: 'story-import' }, csv: { helpTopic: 'csv-import' } };
+	const ready = $derived(isStories ? !!sc?.ok : isJson ? !!j?.ok : !!c?.ok);
+	type StoryProblem = { i: number; row: number; field: string; message: string };
+	const storyProblemRows = $derived<StoryProblem[]>((sc?.problems ?? []).map((p, i) => ({ i, ...p })));
+	const storyProblemColumns: DataColumn<StoryProblem>[] = [
+		{ id: 'row', header: 'Story no.', value: (p) => p.row, class: 'w-24' },
+		{ id: 'field', header: 'Field', value: (p) => p.field, filter: 'text', cellClass: 'font-mono' },
+		{ id: 'message', header: 'Problem', value: (p) => p.message, filter: 'text' }
+	];
+	type StoryPreview = { row: number; action: string; number: string; accessionNumber: string | null; objectTitle: string; title: string; changes: string[] };
+	const storyPreviewColumns: DataColumn<StoryPreview>[] = [
+		{ id: 'row', header: 'Story no.', value: (p) => p.row, class: 'w-24' },
+		{ id: 'action', header: 'Change', value: (p) => (p.action === 'add' ? 'Add' : 'Update'), filter: 'select' },
+		{ id: 'object', header: 'Object', value: (p) => p.accessionNumber ?? p.number, filter: 'text', cellClass: 'font-mono whitespace-nowrap' },
+		{ id: 'objectTitle', header: 'Object title', value: (p) => p.objectTitle, filter: 'text', cellClass: 'max-w-56 truncate' },
+		{ id: 'title', header: 'Story', value: (p) => p.title, filter: 'text', cellClass: 'max-w-64 truncate' },
+		{ id: 'changes', header: 'What changes', value: (p) => (p.action === 'add' ? 'New story' : p.changes.join(', ')), filter: 'text' }
+	];
 	type JsonProblem = { i: number; row: number; field: string; message: string };
 	const jsonProblemRows = $derived<JsonProblem[]>((j?.problems ?? []).map((p, i) => ({ i, ...p })));
 	const jsonProblemColumns: DataColumn<JsonProblem>[] = [
@@ -61,21 +79,28 @@
 	onDestroy(() => timer && clearInterval(timer));
 </script>
 
-<Breadcrumb items={[{ href: '/admin', label: 'Dashboard' }, isJson ? { href: '/admin/import/json', label: 'Import JSON' } : { href: '/admin/import', label: 'Import CSV' }, { label: b.filename }]} />
+<Breadcrumb
+	items={[
+		{ href: '/admin', label: 'Dashboard' },
+		...(isStories ? [{ href: '/admin/stories', label: 'Stories' }] : []),
+		isStories ? { href: '/admin/import/stories', label: 'Import stories' } : isJson ? { href: '/admin/import/json', label: 'Import JSON' } : { href: '/admin/import', label: 'Import CSV' },
+		{ label: b.filename }
+	]}
+/>
 <PageHeader
 	title={b.filename}
-	description="{isJson ? `JSON file, ${b.rowCount} objects` : `${b.mode === 'accessioned' ? 'Existing collection' : 'New arrivals'}, ${b.rowCount} rows`}, uploaded {fmt(b.createdAt)}{b.createdByName ? ` by ${b.createdByName}` : ''}."
-	helpTopic={(isJson ? HELP.json : HELP.csv).helpTopic}
+	description="{isStories ? `Stories file, ${b.rowCount} stories` : isJson ? `JSON file, ${b.rowCount} objects` : `${b.mode === 'accessioned' ? 'Existing collection' : 'New arrivals'}, ${b.rowCount} rows`}, uploaded {fmt(b.createdAt)}{b.createdByName ? ` by ${b.createdByName}` : ''}."
+	helpTopic={(isStories ? HELP.stories : isJson ? HELP.json : HELP.csv).helpTopic}
 >
 	{#snippet actions()}
 		{#if b.status === 'checked'}
 			<form method="POST" action="?/cancel" use:enhance={withToast()}><Button type="submit" variant="outline">Cancel</Button></form>
 			<form method="POST" action="?/import" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
-				<Button type="submit" disabled={!ready || busy}>{isJson && j ? `Import ${j.counts.add + j.counts.update} changes` : `Import ${b.rowCount} objects`}</Button>
+				<Button type="submit" disabled={!ready || busy}>{isStories && sc ? `Import ${sc.counts.add + sc.counts.update} stories` : isJson && j ? `Import ${j.counts.add + j.counts.update} changes` : `Import ${b.rowCount} objects`}</Button>
 			</form>
 		{:else if b.status === 'imported'}
 			<form method="POST" action="?/undo" use:enhance={withToast({ setBusy: (v) => (busy = v) })}>
-				<Button type="submit" variant="outline" disabled={busy} onclick={(e) => { if (!confirm(isJson ? 'Undo this whole import? Changed fields, locations, stories and valuations go back to how they were, and objects it added are marked Deleted.' : 'Undo this whole import? Every object it added will be marked Deleted.')) e.preventDefault(); }}>Undo this import</Button>
+				<Button type="submit" variant="outline" disabled={busy} onclick={(e) => { if (!confirm(isStories ? 'Undo this whole import? Stories it added are retired and stories it changed go back to how they were.' : isJson ? 'Undo this whole import? Changed fields, locations, stories and valuations go back to how they were, and objects it added are marked Deleted.' : 'Undo this whole import? Every object it added will be marked Deleted.')) e.preventDefault(); }}>Undo this import</Button>
 			</form>
 		{/if}
 	{/snippet}
@@ -84,17 +109,76 @@
 {#if b.error}<Alert variant="destructive" class="mb-4"><TriangleAlert /><p>{b.error}</p></Alert>{/if}
 
 {#if b.status === 'running'}
-	<Alert class="mb-4"><p>Importing {b.rowCount} objects. This page updates when it is done.</p></Alert>
+	<Alert class="mb-4"><p>Importing {b.rowCount} {isStories ? 'stories' : 'objects'}. This page updates when it is done.</p></Alert>
 {:else if b.status === 'imported'}
-	{#if isJson}
+	{#if isStories}
+		<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} stories added or changed</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import retires the added stories and puts changed stories back.</p></Alert>
+	{:else if isJson}
 		<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects added or changed</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import puts every changed field back and marks added objects Deleted.</p></Alert>
 	{:else}
 		<Alert variant="success" class="mb-4"><p><strong>{b.importedCount} objects imported</strong> on {fmt(b.importedAt)}. If something is wrong, Undo this import marks them all Deleted so you can fix the file and import it again.</p></Alert>
 	{/if}
 {:else if b.status === 'undone'}
-	<Alert class="mb-4"><p>This import was undone on {fmt(b.undoneAt)}. {isJson ? 'Changed fields were put back and added objects are marked Deleted.' : 'Its objects are marked Deleted and their accession numbers are free to use again.'}</p></Alert>
+	<Alert class="mb-4"><p>This import was undone on {fmt(b.undoneAt)}. {isStories ? 'Added stories were retired and changed stories were put back.' : isJson ? 'Changed fields were put back and added objects are marked Deleted.' : 'Its objects are marked Deleted and their accession numbers are free to use again.'}</p></Alert>
 {:else if b.status === 'failed'}
 	<Alert class="mb-4"><p>This import was cancelled. Nothing was imported.</p></Alert>
+{/if}
+
+{#if sc}
+	{#if sc.ok}
+		<Alert variant="success" class="mb-4">
+			<p>
+				<strong>Dry run passed.</strong>
+				{sc.counts.add} {sc.counts.add === 1 ? 'story' : 'stories'} will be added and {sc.counts.update} updated, on {sc.counts.objects} {sc.counts.objects === 1 ? 'object' : 'objects'}{sc.counts.unchanged ? `; ${sc.counts.unchanged} ${sc.counts.unchanged === 1 ? 'is' : 'are'} the same as now and will be left alone` : ''}. Check the list below, then press Import.
+			</p>
+		</Alert>
+	{:else if !sc.problemCount}
+		<Alert class="mb-4"><p>Every story in this file is the same as in the collection, so there is nothing to import.</p></Alert>
+	{/if}
+	{#if sc.newValues.length}
+		<Alert class="mb-4"><p>These will be added: {sc.newValues.join('; ')}.</p></Alert>
+	{/if}
+	{#if sc.warnings.length}
+		<Alert class="mb-4">
+			<div class="grid gap-1">
+				<p><strong>Worth checking</strong></p>
+				<ul class="list-disc pl-5 text-sm">{#each sc.warnings as w, i (i)}<li>Story {w.row}: {w.message}</li>{/each}</ul>
+				{#if sc.warningCount > sc.warnings.length}<p class="text-sm text-muted-foreground">and {sc.warningCount - sc.warnings.length} more</p>{/if}
+			</div>
+		</Alert>
+	{/if}
+	{#if sc.problemCount}
+		<section class="mb-4 rounded-xl border bg-card shadow-xs">
+			<h2 class="border-b px-5 py-3 text-lg font-semibold">Nothing can be imported: {sc.problemCount} {sc.problemCount === 1 ? 'problem' : 'problems'} to fix in the file</h2>
+			<DataTable id="stories-import-problems" columns={storyProblemColumns} rows={storyProblemRows} rowKey={(p) => p.i} noun="problems" />
+			{#if sc.problemCount > sc.problems.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {sc.problems.length}.</p>{/if}
+		</section>
+	{/if}
+	{#if sc.preview.length}
+		<section class="mb-4 rounded-xl border bg-card shadow-xs">
+			<h2 class="border-b px-5 py-3 text-lg font-semibold">Stories{sc.counts.add + sc.counts.update > sc.preview.length ? ` (first ${sc.preview.length})` : ''}</h2>
+			<div class="overflow-x-auto">
+				<DataTable id="stories-import-preview" columns={storyPreviewColumns} rows={sc.preview} rowKey={(r) => r.row} noun="stories" />
+			</div>
+		</section>
+	{/if}
+{/if}
+
+{#if data.storyList.length}
+	<section class="rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-3 text-lg font-semibold">Stories added or changed</h2>
+		<ul class="divide-y">
+			{#each data.storyList as st (st.id)}
+				<li class="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
+					<a class="font-medium hover:underline" href="/admin/objects/{st.objectNumber}?tab=stories">{st.accessionNumber ?? st.objectNumber}</a>
+					<span class="truncate text-muted-foreground">{st.objectTitle}</span>
+					<span class="truncate">{st.title}</span>
+					<span class="ml-auto text-xs text-muted-foreground">{!st.active ? 'Retired' : st.added ? 'Added' : 'Updated'}</span>
+				</li>
+			{/each}
+		</ul>
+		{#if b.importedCount > data.storyList.length}<p class="border-t px-5 py-3 text-sm text-muted-foreground">Showing the first {data.storyList.length} of {b.importedCount}.</p>{/if}
+	</section>
 {/if}
 
 {#if j}

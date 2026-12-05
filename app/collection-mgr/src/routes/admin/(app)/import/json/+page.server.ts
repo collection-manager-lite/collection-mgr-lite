@@ -4,7 +4,7 @@ import { displaySettings } from '#lib/server/page-data.ts';
 import { fail, redirect } from '@sveltejs/kit';
 
 export async function load() {
-	const [batches, display] = await Promise.all([recentBatches(), displaySettings()]);
+	const [batches, display] = await Promise.all([recentBatches(20, 'json'), displaySettings()]);
 	return { batches: batches.filter((b) => b.mode === 'json'), display, maxObjects: MAX_JSON_OBJECTS, maxMb: MAX_JSON_MB };
 }
 

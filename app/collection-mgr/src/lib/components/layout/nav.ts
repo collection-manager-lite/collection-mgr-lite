@@ -10,6 +10,7 @@ import Globe from '@lucide/svelte/icons/globe';
 import Handshake from '@lucide/svelte/icons/handshake';
 import Contact from '@lucide/svelte/icons/contact';
 import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+import BookOpen from '@lucide/svelte/icons/book-open';
 
 /**
  * Side menu. The stage pages (Object entry, Accessioning, Movement, Exits)
@@ -26,6 +27,7 @@ export const mainNav = [
 	},
 	{ href: '/admin/objects', label: 'Objects', icon: Box },
 	{ href: '/admin/media', label: 'Media', icon: Image },
+	{ href: '/admin/stories', label: 'Stories', icon: BookOpen, alsoFor: ['/admin/import/stories'] },
 	{ href: '/admin/collections', label: 'Collections', icon: Layers },
 	{ href: '/admin/stocktake', label: 'Stocktake', icon: ClipboardCheck },
 	{ href: '/admin/loans', label: 'Loans', icon: Handshake },

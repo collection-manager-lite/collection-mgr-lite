@@ -15,6 +15,8 @@
 
 	let {
 		stage,
+		kicker,
+		cardKey,
 		title,
 		count,
 		countLabel,
@@ -23,7 +25,10 @@
 		helpTopic,
 		note
 	}: {
-		stage: number;
+		/** Stage number, shown above the title. Cards that are not a stage give a kicker and a cardKey instead. */
+		stage?: number;
+		kicker?: string;
+		cardKey?: string;
 		title: string;
 		count: string | number;
 		countLabel: string;
@@ -36,7 +41,9 @@
 	// Folding a card hides only its rows; the title, headline count and link stay.
 	// The choice is remembered per card for this person in this browser.
 	// svelte-ignore state_referenced_locally
-	const cardId = `dashboard.stage-${stage}`;
+	const cardId = cardKey ? `dashboard.${cardKey}` : `dashboard.stage-${stage}`;
+	// svelte-ignore state_referenced_locally
+	const headingId = cardKey ? `card-${cardKey}` : `stage-${stage}`;
 	// svelte-ignore state_referenced_locally
 	let open = $state(cardStartsOpen(cardId, page.data.collapsedCards));
 	function changed(v: boolean) {
@@ -47,11 +54,11 @@
 
 <Collapsible.Root bind:open onOpenChange={changed}>
 	{#snippet child({ props })}
-		<section {...props} class="group flex flex-col rounded-xl border bg-card p-5 shadow-xs data-[state=closed]:self-start" aria-labelledby="stage-{stage}">
+		<section {...props} class="group flex flex-col rounded-xl border bg-card p-5 shadow-xs data-[state=closed]:self-start" aria-labelledby={headingId}>
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<p class="text-xs text-muted-foreground">Stage {stage}</p>
-					<h2 id="stage-{stage}" class="font-semibold">{title}</h2>
+					<p class="text-xs text-muted-foreground">{kicker ?? `Stage ${stage}`}</p>
+					<h2 id={headingId} class="font-semibold">{title}</h2>
 				</div>
 				<div class="flex items-center gap-1">
 					<HelpButton {helpTopic} />

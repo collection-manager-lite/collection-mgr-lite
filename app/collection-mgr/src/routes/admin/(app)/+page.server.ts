@@ -5,6 +5,7 @@ import { mediaAttentionCounts } from '#lib/server/media.ts';
 import { todayIn } from '#lib/format.ts';
 import { changesSincePublish } from '#lib/server/site.ts';
 import { exitCounts } from '#lib/server/exits.ts';
+import { storyCounts } from '#lib/server/stories.ts';
 import { cached } from '#lib/server/cache.ts';
 import { and, count, desc, eq, inArray } from 'drizzle-orm';
 
@@ -34,8 +35,8 @@ export async function load() {
 	]);
 	const year = Number(todayIn(settings.regional.timeZone).slice(0, 4));
 	// The counts read every record, so they are reused for the time set in Settings, Defaults.
-	const [objects, media, siteChanges, exits] = await cached(`dashboard:${settings.records.waitingDays}:${year}`, () =>
-		Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish(), exitCounts(year)]),
+	const [objects, media, siteChanges, exits, stories] = await cached(`dashboard:${settings.records.waitingDays}:${year}`, () =>
+		Promise.all([dashboardCounts(settings.records.waitingDays, year), mediaAttentionCounts(), changesSincePublish(), exitCounts(year), storyCounts()]),
 		settings.records.countCacheSeconds ?? 60
 	);
 	// Show names, not ids, in Recent activity.
@@ -70,6 +71,7 @@ export async function load() {
 		media,
 		siteChanges,
 		exits,
+		stories,
 		waitingDays: settings.records.waitingDays,
 		valuationYears: settings.records.valuationYears,
 		year,

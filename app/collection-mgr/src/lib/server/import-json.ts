@@ -39,11 +39,11 @@ export const MAX_JSON_MB = 50;
 
 const o = schema.object;
 type ObjectRow = typeof o.$inferSelect;
-type StoryRow = typeof schema.story.$inferSelect;
+export type StoryRow = typeof schema.story.$inferSelect;
 type ValuationRow = typeof schema.valuation.$inferSelect;
 type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
-type Json = Record<string, unknown>;
-type LookupList = 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'entry_reason' | 'acquisition_method';
+export type Json = Record<string, unknown>;
+export type LookupList = 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'entry_reason' | 'acquisition_method';
 
 export class JsonImportError extends Error {}
 
@@ -229,6 +229,43 @@ const LIST_NAMES: Record<LookupList, string> = {
 	acquisition_method: 'Acquisition method'
 };
 
+/**
+ * The columns a story in a file would change: on an existing story only what
+ * differs, on a new one everything given. Shared by Import JSON and the
+ * stories file import, so both treat stories the same way.
+ */
+export function storyChanges(st: Json, existing: StoryRow | undefined, L: Lookups, lookupRef: (list: LookupList, label: string) => number | Ref, problem: (field: string, message: string) => void) {
+	const set: Record<string, unknown> = {};
+	const text = (k: string, col: keyof StoryRow) => {
+		if (!(k in st)) return;
+		const v = typeof st[k] === 'string' && (st[k] as string).trim() ? (st[k] as string).trim() : null;
+		if (!existing || (existing[col] ?? null) !== v) set[col] = v;
+	};
+	if ('title' in st) {
+		const t = String(st.title ?? '').trim();
+		if (!t) problem('title', 'Give the story a title.');
+		else if (!existing || existing.title !== t) set.title = t;
+	} else if (!existing) problem('title', 'A new story needs a title.');
+	text('storyteller', 'storyteller');
+	text('sourceNote', 'sourceNote');
+	if ('markdown' in st) {
+		const body = String(st.markdown ?? '');
+		if (!existing || existing.body !== body) set.body = body;
+	}
+	if ('sortOrder' in st && (!existing || existing.sortOrder !== st.sortOrder)) set.sortOrder = st.sortOrder;
+	if ('visibility' in st && (!existing || existing.visibility !== st.visibility)) set.visibility = st.visibility;
+	if ('restrictedReason' in st) {
+		const label = String(st.restrictedReason ?? '').trim();
+		const wasLabel = existing?.restrictedReasonId ? (L.label.get(existing.restrictedReasonId) ?? '') : '';
+		if (label.toLowerCase() !== wasLabel.toLowerCase()) set.restrictedReasonId = label ? lookupRef('restricted_reason', label) : null;
+	}
+	const sVis = (set.visibility ?? existing?.visibility ?? 'private') as string;
+	const sReason = 'restrictedReasonId' in set ? set.restrictedReasonId : existing?.restrictedReasonId;
+	if (sVis === 'restricted' && !sReason) problem('restrictedReason', 'Choose a reason for a Restricted story.');
+	if (sVis !== 'restricted' && sReason) set.restrictedReasonId = null;
+	return set;
+}
+
 /** Work out what a file would do. Nothing is saved. */
 export function planImport(objects: Json[], ctx: PlanContext): Plan {
 	const problems: Problem[] = [];
@@ -383,34 +420,7 @@ export function planImport(objects: Json[], ctx: PlanContext): Plan {
 			const id = typeof st.id === 'number' ? st.id : null;
 			const existing = id ? curStories.find((s) => s.id === id) : undefined;
 			if (id && !existing) return problem(`${field}.id`, `Story ${id} is not a story of this object. Leave the id out to add a new story.`);
-			const set: Record<string, unknown> = {};
-			const text = (k: string, col: keyof StoryRow) => {
-				if (!(k in st)) return;
-				const v = typeof st[k] === 'string' && (st[k] as string).trim() ? (st[k] as string).trim() : null;
-				if (!existing || (existing[col] ?? null) !== v) set[col] = v;
-			};
-			if ('title' in st) {
-				const t = String(st.title ?? '').trim();
-				if (!t) problem(`${field}.title`, 'Give the story a title.');
-				else if (!existing || existing.title !== t) set.title = t;
-			} else if (!existing) problem(`${field}.title`, 'A new story needs a title.');
-			text('storyteller', 'storyteller');
-			text('sourceNote', 'sourceNote');
-			if ('markdown' in st) {
-				const body = String(st.markdown ?? '');
-				if (!existing || existing.body !== body) set.body = body;
-			}
-			if ('sortOrder' in st && (!existing || existing.sortOrder !== st.sortOrder)) set.sortOrder = st.sortOrder;
-			if ('visibility' in st && (!existing || existing.visibility !== st.visibility)) set.visibility = st.visibility;
-			if ('restrictedReason' in st) {
-				const label = String(st.restrictedReason ?? '').trim();
-				const wasLabel = existing?.restrictedReasonId ? (ctx.L.label.get(existing.restrictedReasonId) ?? '') : '';
-				if (label.toLowerCase() !== wasLabel.toLowerCase()) set.restrictedReasonId = label ? lookupRef('restricted_reason', label) : null;
-			}
-			const sVis = (set.visibility ?? existing?.visibility ?? 'private') as string;
-			const sReason = 'restrictedReasonId' in set ? set.restrictedReasonId : existing?.restrictedReasonId;
-			if (sVis === 'restricted' && !sReason) problem(`${field}.restrictedReason`, 'Choose a reason for a Restricted story.');
-			if (sVis !== 'restricted' && sReason) set.restrictedReasonId = null;
+			const set = storyChanges(st, existing, ctx.L, lookupRef, (k, m) => problem(`${field}.${k}`, m));
 			if (Object.keys(set).length) {
 				item.stories.push({ id, set });
 				if (cur) item.changes.push(id ? `story ${id}` : 'new story');
@@ -591,10 +601,10 @@ export interface UndoRecord {
 }
 
 /** Save a plan in one transaction. Returns the undo record. */
-export async function applyPlan(plan: Plan, batch: { id: number; filename: string }, userId: string): Promise<UndoRecord> {
+export async function applyPlan(plan: Plan, batch: { id: number; filename: string }, userId: string, kind = 'JSON import'): Promise<UndoRecord> {
 	const { numbering } = await getSettings('numbering');
 	const undo: UndoRecord = { created: [], updated: [], moves: [], stories: { created: [], updated: [] }, valuations: { created: [], updated: [] } };
-	const note = `JSON import ${batch.id}`;
+	const note = `${kind} ${batch.id}`;
 	await db().transaction(async (tx: Tx) => {
 		const cache = new Map<string, number>();
 		const log = (table: string, id: number, action: string, changes?: Record<string, { before: unknown; after: unknown }>) =>
@@ -784,8 +794,8 @@ export async function applyPlan(plan: Plan, batch: { id: number; filename: strin
 }
 
 /** Put back everything a JSON import changed. */
-export async function undoJsonImport(batchId: number, undo: UndoRecord, userId: string) {
-	const note = `JSON import ${batchId} undone`;
+export async function undoJsonImport(batchId: number, undo: UndoRecord, userId: string, kind = 'JSON import') {
+	const note = `${kind} ${batchId} undone`;
 	await db().transaction(async (tx: Tx) => {
 		const log = (table: string, id: number, action: string, changes?: Record<string, { before: unknown; after: unknown }>) =>
 			tx.insert(schema.auditLog).values({ userId, tableName: table, recordId: String(id), action, changes: changes && Object.keys(changes).length ? changes : null, note });
@@ -833,7 +843,7 @@ export async function undoJsonImport(batchId: number, undo: UndoRecord, userId: 
 			await log('object', id, 'import-undo', { status: { before: r.status, after: 'deleted' }, accessionNumber: { before: r.accessionNumber, after: null } });
 		}
 	});
-	await audit({ userId, table: 'import_batch', recordId: batchId, action: 'import-undo', note: `${undo.created.length} added objects marked Deleted, ${new Set(undo.updated.map((u) => u.id)).size} objects put back` });
+	await audit({ userId, table: 'import_batch', recordId: batchId, action: 'import-undo', note: `${undo.created.length} added objects marked Deleted, ${new Set(undo.updated.map((u) => u.id)).size} objects put back, ${undo.stories.created.length} added stories retired, ${undo.stories.updated.length} stories put back` });
 }
 
 /** Objects a JSON import added or changed (for the result page). */

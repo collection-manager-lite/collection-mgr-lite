@@ -1,5 +1,7 @@
 # Sci-Fi sample data (JSON import)
 
+Two files: `sci-fi-objects.json` (the objects, for Import JSON) and `sci-fi-stories.json` (250 more stories for them, for Import stories). Import the objects first.
+
 `sci-fi-objects.json` holds 2,000 invented objects of science fiction fan memorabilia for a new collection called **Sci-Fi**. It is a test file for **Objects**, **Import**, **Import JSON**, in the [Objects JSON format](../../../../docs/object-json.md), version 1.
 
 Films and series are only the subject of the memorabilia. Every title, description, note and story was written for this file; nothing is copied from the works themselves.
@@ -44,4 +46,26 @@ node seed/sci-fi/generate.mjs --count 50 --out /tmp/sci-fi-50.json   # a small f
 node seed/sci-fi/generate.mjs --seed 42 --out /tmp/other.json
 ```
 
-`tests/sci-fi-seed.test.ts` checks the file against the schema and runs the import dry run on it with only the five sample locations, so a change that breaks it fails `npm test`.
+## Stories file
+
+`sci-fi-stories.json` holds 250 more invented stories for the Sci-Fi objects, in the [stories JSON format](../../../../docs/stories-json.md), version 1. Import `sci-fi-objects.json` first, then open **Stories**, press **Import stories**, choose the file and press **Upload and check**. The dry run should show 250 stories to add on 250 objects, no problems and no warnings. Then import. **Recent stories imports** can undo it (the stories are retired, never removed).
+
+| | |
+| --- | --- |
+| Stories | 250, on Accessioned objects only, found by accession number (object numbers are given out at import, so they differ between installations) |
+| Objects | 200 that had no story, and 50 that get a second story after the one in `sci-fi-objects.json` |
+| Visibility | About 160 Public, the rest Private, and 8 Restricted (Privacy or Donor condition) |
+| Text | Markdown with headings, paragraphs and some lists; each names its object in `objectTitle` so the dry run can warn if a story lands on the wrong object |
+
+The stories are built from templates for each kind of object (posters, figures, costumes, tickets and so on) plus general ones, filled in with the object's details and invented people, suburbs, cinemas and clubs. Every word was written for this file; nothing comes from the films or series. Loading the file a second time changes nothing, because a story with the same title as one the object already has is updated, not added again.
+
+Make it again with `generate-stories.mjs`, which reads `sci-fi-objects.json` and uses seeded random numbers:
+
+```
+node seed/sci-fi/generate-stories.mjs                                  # from app/collection-mgr
+node seed/sci-fi/generate-stories.mjs --count 20 --out /tmp/stories-20.json
+```
+
+## Tests
+
+`tests/sci-fi-seed.test.ts` checks the objects file against the schema and runs the import dry run on it with only the five sample locations, so a change that breaks it fails `npm test`. `tests/stories-import.test.ts` does the same for the stories file, as if the objects had been imported.

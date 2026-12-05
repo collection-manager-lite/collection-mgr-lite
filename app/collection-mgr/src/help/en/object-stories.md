@@ -1,5 +1,5 @@
 ---
-title: Stories
+title: Stories on an object
 summary: Adding memories, oral history and research to an object, and sharing them on the website.
 section: Everyday tasks
 order: 4.2
@@ -30,5 +30,7 @@ Every story starts as **Private**. A story appears on the public website only wh
 ## Change the order or retire a story
 
 Use the up and down arrows to change the order stories are shown in. To take a story away, press **Edit** and then **Retire story**. Nothing is deleted: turn on **Show retired** to see retired stories and **Restore** them. Every change is recorded on the **History** tab.
+
+To see and edit every story in the collection in one list, or to add a story by choosing its object, open **Stories** in the menu; see [The Stories page](help:stories). To bring in many stories at once, see [Importing stories](help:story-import).
 
 See also [The object record](help:object-record) and [Publishing the website](help:website-publishing).

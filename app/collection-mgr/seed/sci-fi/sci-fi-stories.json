@@ -1,0 +1,2267 @@
+{
+	"format": "collection-mgr-lite.stories",
+	"version": 1,
+	"createdAt": "2026-12-05T00:00:00.000Z",
+	"collection": "Sci-Fi",
+	"count": 250,
+	"stories": [
+		{
+			"accessionNumber": "2025.100.7",
+			"objectTitle": "Signed photograph, actor who played James Holden, The Expanse",
+			"title": "Queueing for a signature",
+			"storyteller": "a founding club member",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Queueing for a signature\n\nThe donor queued for 4 hours at a shopping centre signing in Bankstown to get this signed photograph. They missed a school exam to be there, and do not regret it.\n\n\"It took about ten seconds when I got to the front,\" they say. \"I could not think of a single thing to say.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.100.18",
+			"objectTitle": "Playset vehicle, Canterbury ice hauler (The Expanse)",
+			"title": "Flown around the backyard",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Flown around the backyard\n\nThis playset vehicle was \"flown\" around the backyard of a house in Newcastle for years, usually with sound effects. The scuffs on the underside come from a lot of crash landings on the concrete path.\n\nMy aunt gave it to the donor for Christmas in 2016.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.100.19",
+			"objectTitle": "Concept artwork, Caladan, Dune, digital print",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Aroha Ngata",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by an art student who loved Dune. Most of it was done in lunch breaks over a month.\n\nThe artist never showed it to anyone outside the club.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.100.26",
+			"objectTitle": "Sardaukar helmet, convention costume (Dune)",
+			"title": "Worn to every convention",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Worn to every convention\n\nThe donor wore this sardaukar helmet to conventions for 12 years. It travelled in a garment bag on the back seat of a Holden.\n\n\"People would stop me in the corridor to ask how I made it,\" they say. \"The honest answer was: badly at first, then better each year.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.100.27",
+			"objectTitle": "Action figure, Alex Kamal (The Expanse), loose with accessories",
+			"title": "Still in the box",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Still in the box\n\nThe donor's godfather bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.100.28",
+			"objectTitle": "Protomolecule sample case, cosplay prop (The Expanse)",
+			"title": "Made for a costume contest",
+			"storyteller": "Aroha Ngata",
+			"sourceNote": null,
+			"markdown": "## Made for a costume contest\n\nThis protomolecule sample case was made to go with a costume for the first big convention at the Town Hall. The maker had two months of evenings to finish it.\n\n- The body started as a plastic shampoo bottle\n- Details were added with parts from a broken radio\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.100.33",
+			"objectTitle": "Signed photograph, actor who played Bobbie Draper, The Expanse",
+			"title": "Queueing for a signature",
+			"storyteller": "Aroha Ngata",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Queueing for a signature\n\nThe donor queued for 2 hours at a shopping centre signing in Marrickville to get this signed photograph. It rained for most of the wait.\n\n\"It took about ten seconds when I got to the front,\" they say. \"I could not think of a single thing to say.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.100.38",
+			"objectTitle": "Plastic lunchbox with drink bottle, Jayne (Firefly)",
+			"title": "Six years of school lunches",
+			"storyteller": "Aroha Ngata",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Six years of school lunches\n\nThis plastic lunchbox with drink bottle carried the donor's lunch through most of primary school in Hurstville. The matching drink bottle was lost on an excursion to the zoo.\n\n\"It made me very popular for about a week,\" the donor remembers, \"and then everyone got one.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.100.40",
+			"objectTitle": "Resin garage kit, mule hover vehicle (Firefly)",
+			"title": "Built to be filmed",
+			"storyteller": "a founding club member",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Built to be filmed\n\nThis resin garage kit was made by a fan film group in Gosford who wanted a model that would look right close up. Every panel line was scored by hand with a sewing needle.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. They never finished the film, but the model was too good to throw away.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.101.9",
+			"objectTitle": "Die-cast model, Donnager (The Expanse)",
+			"title": "A memory of the club",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## A memory of the club\n\nFor the The Expanse fans who met in a church hall in Fairfield, this die-cast model was a familiar sight. It was raffled at the end of one year, and the winner gave it back to the club.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.102.11",
+			"objectTitle": "Cinema poster, quad, Blade Runner",
+			"title": "Why Blade Runner mattered",
+			"storyteller": "the maker",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Why Blade Runner mattered\n\nThe donor first saw Blade Runner at the Roxy in Liverpool. They talked about nothing else at school for a term.\n\nIt is the reason they later studied engineering. This cinema poster was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.102.13",
+			"objectTitle": "Action figure, a Cylon Centurion (Battlestar Galactica), on a resealed card",
+			"title": "A difficult year",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## A difficult year\n\nThe donor received this action figure during a long stay in hospital as a child. Paolo, a nurse on the ward, brought it in after hearing them talk about Battlestar Galactica.\n\nThe donor has asked that this story be kept off the website because it names people still living.",
+			"visibility": "restricted",
+			"restrictedReason": "Privacy"
+		},
+		{
+			"accessionNumber": "2025.102.15",
+			"objectTitle": "Fanzine, issue 9, Battlestar Galactica fan club newsletter",
+			"title": "Family story, staff only",
+			"storyteller": "Rosa Delgado",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Family story, staff only\n\nThe donor's family shared how this fanzine came to be divided between relatives after a disagreement. They are happy for staff to know the story when caring for the object, but asked that it not be published.",
+			"visibility": "restricted",
+			"restrictedReason": "Donor condition"
+		},
+		{
+			"accessionNumber": "2025.102.20",
+			"objectTitle": "Action figure, Commander Adama (Battlestar Galactica), on a resealed card",
+			"title": "The one that got away from the dog",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. The family dog chewed two others in the set, but this one was always kept on a high shelf.\n\nThe donor bought it from a garage sale in Cronulla in 1999. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.102.21",
+			"objectTitle": "Battery operated toy, Serenity (Firefly)",
+			"title": "Flown around the backyard",
+			"storyteller": "Rosa Delgado",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Flown around the backyard\n\nThis battery operated toy was \"flown\" around the backyard of a house in Hurstville for years, usually with sound effects. Its batteries ran out decades ago, but the switch still clicks.\n\nMy older brother gave it to the donor after a long stay in hospital in 2006.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.102.24",
+			"objectTitle": "Laserdisc, Battlestar Galactica",
+			"title": "What the donor wants you to know",
+			"storyteller": "Rosa Delgado",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## What the donor wants you to know\n\n\"This laserdisc is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 10.\"\n\nThey would like it shown next to things ordinary fans made and kept.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.102.25",
+			"objectTitle": "Signed photograph, actor who played Number Six, Battlestar Galactica",
+			"title": "The night of the blackout",
+			"storyteller": "the maker",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this signed photograph: the night the power went out across Penrith in 1987. The family sat in the dark and told stories, and this was passed around.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.102.31",
+			"objectTitle": "Trading cards, Battlestar Galactica, complete set of 96",
+			"title": "Traded in the playground",
+			"storyteller": "Rosa Delgado",
+			"sourceNote": null,
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 2000s. The donor built this set over one long summer.\n\nA teacher once confiscated them for a week.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.102.33",
+			"objectTitle": "Set of button badges (11), Commander Adama (Battlestar Galactica)",
+			"title": "Moving house",
+			"storyteller": "Rosa Delgado",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Moving house\n\nThis set of button badges (11) has moved house with the donor 13 times, always the last thing unpacked and put on display.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.102.35",
+			"objectTitle": "Cyberman helmet, cosplay (Doctor Who)",
+			"title": "What the donor wants you to know",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## What the donor wants you to know\n\n\"This cyberman helmet is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 9.\"\n\nThey would like it shown next to things ordinary fans made and kept.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.103.2",
+			"objectTitle": "Cinema poster, re-release one sheet, Star Wars",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1990s, this cinema poster hung above the donor's bed. It was a prize from a radio station competition, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. The tape marks on the back show every move.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.103.9",
+			"objectTitle": "Concept artwork, lander, Interstellar, gouache on board",
+			"title": "Drawn on a lunch break",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a sign writer who loved Interstellar. Most of it was done in lunch breaks over about a year.\n\nIt was entered in a convention art show and sold for five dollars, then bought back.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.103.24",
+			"objectTitle": "Concept artwork, Vulcan, Star Trek, marker on layout paper",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by an art student who loved Star Trek. Most of it was done in lunch breaks over a month.\n\nIt was entered in a convention art show and sold for five dollars, then bought back.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.103.25",
+			"objectTitle": "Fan built filming miniature, Dalek saucer (Doctor Who)",
+			"title": "Built to be filmed",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Built to be filmed\n\nThis fan built filming miniature was made by a fan film group in Fairfield who wanted a model that would look right close up. They worked from still photographs and a lot of guesswork.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. The film itself has been lost.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.103.26",
+			"objectTitle": "School bag, spaceship (E.T. the Extra-Terrestrial)",
+			"title": "Why E.T. mattered",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Why E.T. mattered\n\nThe donor first saw E.T. at the Civic in Hornsby. They were nine and did not sleep properly for a week.\n\nCollecting things connected with it became a lifelong hobby. This school bag was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.103.28",
+			"objectTitle": "Publicity still, the bridge, Star Trek",
+			"title": "The day the club met the cast",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The day the club met the cast\n\nThis publicity still was taken when a guest connected with Star Trek visited a winter convention in Canberra. Nobody quite believed it would happen until the guest walked in.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.1",
+			"objectTitle": "Lobby card 7 of 8, Thunderbirds, Jeff Tracy",
+			"title": "Why Thunderbirds mattered",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Why Thunderbirds mattered\n\nThe donor first saw Thunderbirds on the family television after tea. They went back three more times in the same month.\n\nCollecting things connected with it became a lifelong hobby. This lobby card 7 of 8 was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.5",
+			"objectTitle": "Science division tunic, fan made costume piece (Star Trek)",
+			"title": "Moving house",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Moving house\n\nThis science division tunic has moved house with the donor 6 times, always packed in the same shoebox.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.6",
+			"objectTitle": "Button badge, Vulcan (Star Trek)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Pinned to a denim jacket\n\nThis button badge was one of dozens pinned to the donor's denim jacket in 2000s. The jacket itself was finally thrown out, but the badges were saved in a biscuit tin.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.14",
+			"objectTitle": "Studio scale replica, FAB 1 (Thunderbirds)",
+			"title": "Built to be filmed",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Built to be filmed\n\nThis studio scale replica was made by a fan film group in Cronulla who wanted a model that would look right close up. Every panel line was scored by hand with a sewing needle.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. They never finished the film, but the model was too good to throw away.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.17",
+			"objectTitle": "Trading cards, Tron, complete set of 114",
+			"title": "Traded in the playground",
+			"storyteller": "the maker",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 2000s. The donor built this set one packet at a time from the milk bar.\n\nOne card took a whole term to get, and cost three others and a lolly.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.104.19",
+			"objectTitle": "Fanzine, issue 32, Metropolis fan club newsletter",
+			"title": "Shared between siblings",
+			"storyteller": "a founding club member",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Shared between siblings\n\nThis fanzine officially belonged to four cousins who lived in the same street, which led to arguments about whose turn it was. A roster was written up and stuck to the fridge.\n\nThe family agreed together to give it to the museum.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.104.24",
+			"objectTitle": "Lobby card 6 of 8, Tron, Flynn",
+			"title": "From the foyer display",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## From the foyer display\n\nLobby cards like this one were set out in glass cases in cinema foyers so people queueing could see what was showing next. This card was in the case at the Plaza in Cronulla.\n\nWendy, a projectionist there, kept the set when Tron came off. He wrote the screening dates in pencil on the back.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.30",
+			"objectTitle": "Playset vehicle, mule hover vehicle (Firefly)",
+			"title": "Kept for the grandchildren",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this playset vehicle for years hoping to pass it on to the grandchildren. The grandchildren suggested the museum instead, so everyone could see it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.35",
+			"objectTitle": "Soundtrack LP, Back to the Future",
+			"title": "Played until it wore out",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Played until it wore out\n\nThe donor played this soundtrack lp every Saturday morning until the family begged for something else. It came free with a breakfast cereal offer.\n\nThey kept it even after they no longer had anything to play it on.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.104.36",
+			"objectTitle": "Commemorative plate, the Sydney rooftop set (The Matrix)",
+			"title": "The office mug",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## The office mug\n\nThis commemorative plate sat on the donor's desk at work for 14 years. Colleagues knew not to use it. The handle was glued back on after a fall in the tearoom.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.104.48",
+			"objectTitle": "Action figure, Chrisjen Avasarala (The Expanse), on original card",
+			"title": "The one that got away from the dog",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It was buried in the sandpit for a week during a game and found again by accident.\n\nThe donor bought it from a newsagent in Gosford in 2023. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.104.64",
+			"objectTitle": "Embroidered patch, Serenity (Firefly)",
+			"title": "Made by a local maker",
+			"storyteller": "a founding club member",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Made by a local maker\n\nThis embroidered patch is credited to Hyperdrive Hobbies. Few records survive about how many were made.\n\nThe quality varies from piece to piece, which shows it was done by hand.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.105.4",
+			"objectTitle": "Concept artwork, Babylon 5 station, Babylon 5, marker on layout paper",
+			"title": "Drawn on a lunch break",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a draughtsman at an engineering firm who loved Babylon 5. Most of it was done in lunch breaks over a month.\n\nIt was entered in a convention art show and sold for five dollars, then bought back.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.105.10",
+			"objectTitle": "Plastic lunchbox with drink bottle, Klaatu (The Day the Earth Stood Still)",
+			"title": "Six years of school lunches",
+			"storyteller": "the club’s first president",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Six years of school lunches\n\nThis plastic lunchbox with drink bottle carried the donor's lunch through most of primary school in Wollongong. The matching drink bottle was lost on an excursion to the zoo.\n\n\"It made me very popular for about a week,\" the donor remembers, \"and then everyone got one.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.105.13",
+			"objectTitle": "Concept artwork, John Connor, The Terminator, marker on layout paper",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": null,
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a draughtsman at an engineering firm who loved The Terminator. Most of it was done in lunch breaks over one winter.\n\nPencil guidelines can still be seen under the ink.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.107.5",
+			"objectTitle": "Continuity script, Back to the Future",
+			"title": "Pages that went round the club",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Pages that went round the club\n\nThis continuity script was passed from member to member at club meetings, each reader adding notes in the margin. One reader drew small rockets beside the parts they liked.\n\nThe club once planned to read it aloud as a radio play. The cassette of that night has not been found.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.108.1",
+			"objectTitle": "Action figure, Virgil Tracy (Thunderbirds), on original card",
+			"title": "Still in the box",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Still in the box\n\nThe donor's grandmother bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.109.1",
+			"objectTitle": "Fanzine, issue 54, Star Trek fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Gosford. Copies were run off at a workplace after hours, which was not strictly allowed.\n\nAbout 60 copies were made. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.109.9",
+			"objectTitle": "Convention programme, 1993, Dune guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "a founding club member",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from a convention in a Parramatta hotel ballroom. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nA coffee ring on the back marks the registration desk.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.110.1",
+			"objectTitle": "Shooting script, Doctor Who",
+			"title": "Pages that went round the club",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Pages that went round the club\n\nThis shooting script was passed from member to member at club meetings, each reader adding notes in the margin. One reader drew small rockets beside the parts they liked.\n\nThe club once planned to read it aloud as a radio play. The cassette of that night has not been found.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.110.12",
+			"objectTitle": "TARDIS key, cosplay prop (Doctor Who)",
+			"title": "Made for a costume contest",
+			"storyteller": "Sydney Film Props Archive",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Made for a costume contest\n\nThis tardis key was made to go with a costume for a convention in a Parramatta hotel ballroom. The maker had two months of evenings to finish it.\n\n- The body started as a torch from the hardware shop\n- Details were added with bottle caps and washers\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.110.20",
+			"objectTitle": "Concept artwork, an Ood, Doctor Who, digital print",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Sydney Film Props Archive",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a draughtsman at an engineering firm who loved Doctor Who. Most of it was done in lunch breaks over a month.\n\nPencil guidelines can still be seen under the ink.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.112.8",
+			"objectTitle": "Hardback novel, first edition, 2001: A Space Odyssey",
+			"title": "Fans of 2001: A Space Odyssey in 1960s",
+			"storyteller": "Harriet Okonkwo",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Fans of 2001: A Space Odyssey in 1960s\n\nIn 1960s, finding anything to do with 2001: A Space Odyssey in Australia took effort. Shops rarely stocked more than one or two items.\n\nThis hardback novel was the only one the donor ever saw in a shop.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.112.10",
+			"objectTitle": "Action figure, the Star Child (2001: A Space Odyssey), loose with accessories",
+			"title": "The one that got away from the dog",
+			"storyteller": "Harriet Okonkwo",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It went everywhere in a school bag for a whole year.\n\nThe donor bought it from a market stall at Ashfield in 2019. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.112.11",
+			"objectTitle": "T-shirt, Zen (Blake's 7)",
+			"title": "Worn until it was see-through",
+			"storyteller": "Harriet Okonkwo",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Worn until it was see-through\n\nThe donor wore this t-shirt to every club meeting until it was almost see-through. Their partner threatened to throw it out more than once.\n\nThey kept it \"because it was there for all the good times\".",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.112.22",
+			"objectTitle": "Protomolecule sample case, licensed replica (The Expanse)",
+			"title": "Shared between siblings",
+			"storyteller": "Harriet Okonkwo",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Shared between siblings\n\nThis protomolecule sample case officially belonged to a brother and a sister, which led to arguments about whose turn it was. A roster was written up and stuck to the fridge.\n\nThe family agreed together to give it to the museum.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.116.1",
+			"objectTitle": "Trading cards, 2001: A Space Odyssey, complete set of 120",
+			"title": "Why 2001: A Space Odyssey mattered",
+			"storyteller": "family of the late Cyril Abernethy",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Why 2001: A Space Odyssey mattered\n\nThe donor first saw 2001: A Space Odyssey at the Kings Cross Capitol in Ashfield. They were nine and did not sleep properly for a week.\n\nIt started a friendship that is still going fifty years later. This trading cards was one of the first pieces in that collection.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.116.10",
+			"objectTitle": "Martian cylinder, convention display replica (The War of the Worlds)",
+			"title": "A memory of the club",
+			"storyteller": "family of the late Cyril Abernethy",
+			"sourceNote": null,
+			"markdown": "## A memory of the club\n\nFor the The War of the Worlds fans who met in a bowling club function room in Wollongong, this martian cylinder was a familiar sight. It sat on the snacks table at every meeting.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.117.7",
+			"objectTitle": "Blueprint set, USS Enterprise NCC-1701 (Star Trek)",
+			"title": "Plans spread across the dining table",
+			"storyteller": "Canberra Sci-Fi Film Society",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Plans spread across the dining table\n\nThis blueprint set was spread across the donor's dining table so often that the family ate in the kitchen. A model maker used it to scratch build a ship that is now lost.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.118.1",
+			"objectTitle": "Book club edition, Star Wars",
+			"title": "Borrowed and never returned",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this book club edition was borrowed from a flatmate in 2003 and somehow never went back. The owner’s name is still written inside the front cover.\n\nIt was read on night shifts at a petrol station, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.119.4",
+			"objectTitle": "Action figure, the visitors (Close Encounters of the Third Kind), on a resealed card",
+			"title": "Still in the box",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Still in the box\n\nThe donor's uncle bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt sat on top of a wardrobe for almost thirty years. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.120.7",
+			"objectTitle": "Comic book, Space: 1999, issue 18",
+			"title": "Why Space: 1999 mattered",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Why Space: 1999 mattered\n\nThe donor first saw Space: 1999 on the family television after tea. They went back three more times in the same month.\n\nCollecting things connected with it became a lifelong hobby. This comic book was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.120.10",
+			"objectTitle": "Cinema poster, half sheet, Flash Gordon",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1930s, this cinema poster hung above the donor's bed. It was a prize from a radio station competition, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. One housemate tried to cover it with a band poster and was voted down.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.121.1",
+			"objectTitle": "Crew jacket, Mad Max",
+			"title": "A story nobody can check",
+			"storyteller": "Illawarra Time Travellers",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## A story nobody can check\n\nThe donor was told that this crew jacket came from someone who worked on Mad Max. The seller said a relative had worked in the costume department.\n\nThe museum has not been able to confirm the story, and records it here as the donor told it. If you know more, the museum would like to hear from you.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.121.10",
+			"objectTitle": "Cinema poster, re-release one sheet, Flash Gordon",
+			"title": "Rescued from the cinema bin",
+			"storyteller": "Illawarra Time Travellers",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Rescued from the cinema bin\n\nWhen Flash Gordon finished its run at the Roxy, the manager told staff to throw the posters out. Noriko, who sold tickets on weekends, rolled this cinema poster up instead and carried it home on the train.\n\nIt was pinned to a bedroom wall with drawing pins, and the holes are still in the corners.\n\n\"Nobody thought these were worth anything,\" the donor remembers. \"They were just paper.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.121.12",
+			"objectTitle": "Action figure, Scotty (Star Trek), loose",
+			"title": "A memory of the club",
+			"storyteller": "Illawarra Time Travellers",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## A memory of the club\n\nFor the Star Trek fans who met in a scout hall in Hornsby, this action figure was a familiar sight. It was raffled at the end of one year, and the winner gave it back to the club.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.122.1",
+			"objectTitle": "Action figure, Captain Picard (Star Trek), loose with accessories",
+			"title": "The one that got away from the dog",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It was buried in the sandpit for a week during a game and found again by accident.\n\nThe donor bought it from a garage sale in Ryde in 1993. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.124.6",
+			"objectTitle": "Button badge, Maya (Space: 1999)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Pinned to a denim jacket\n\nThis button badge was one of dozens pinned to the donor's denim jacket in 1980s. Most of the others were lost in a move.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.124.7",
+			"objectTitle": "Stun gun, licensed replica (Space: 1999)",
+			"title": "Made for a costume contest",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Made for a costume contest\n\nThis stun gun was made to go with a costume for a winter convention in Canberra. The maker had three weeks to finish it.\n\n- The body started as carved balsa wood\n- Details were added with parts from a broken radio\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.124.9",
+			"objectTitle": "Fanzine, issue 18, Space: 1999 fan club newsletter",
+			"title": "Why Space: 1999 mattered",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Why Space: 1999 mattered\n\nThe donor first saw Space: 1999 on a black and white television in the lounge room. They talked about nothing else at school for a term.\n\nIt is the reason they later studied engineering. This fanzine was one of the first pieces in that collection.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.124.13",
+			"objectTitle": "Stun gun, fan made replica (Space: 1999)",
+			"title": "What the donor wants you to know",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## What the donor wants you to know\n\n\"This stun gun is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 9.\"\n\nThey hope a child visiting the museum will feel the same way.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.124.25",
+			"objectTitle": "Revised draft, Back to the Future",
+			"title": "A difficult year",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": null,
+			"markdown": "## A difficult year\n\nThe donor received this revised draft during a long stay in hospital as a child. Yuki, a nurse on the ward, brought it in after hearing them talk about Back to the Future.\n\nThe donor has asked that this story be kept off the website because it names people still living.",
+			"visibility": "restricted",
+			"restrictedReason": "Privacy"
+		},
+		{
+			"accessionNumber": "2025.124.34",
+			"objectTitle": "Crew cap, Space: 1999",
+			"title": "A story nobody can check",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## A story nobody can check\n\nThe donor was told that this crew cap came from someone who worked on Space: 1999. It came through a friend of a friend who has since died.\n\nThe museum has not been able to confirm the story, and records it here as the donor told it. If you know more, the museum would like to hear from you.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.125.16",
+			"objectTitle": "Vader chest box, fan made costume piece (Star Wars)",
+			"title": "Worn to every convention",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Worn to every convention\n\nThe donor wore this vader chest box to conventions for 6 years. It was taken in twice and let out once.\n\n\"People would stop me in the corridor to ask how I made it,\" they say. \"The honest answer was: badly at first, then better each year.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.125.45",
+			"objectTitle": "Action figure, E.T. (E.T. the Extra-Terrestrial), loose with accessories",
+			"title": "Family story, staff only",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Family story, staff only\n\nThe donor's family shared how this action figure came to be divided between relatives after a disagreement. They are happy for staff to know the story when caring for the object, but asked that it not be published.",
+			"visibility": "restricted",
+			"restrictedReason": "Donor condition"
+		},
+		{
+			"accessionNumber": "2025.125.46",
+			"objectTitle": "Blueprint set, ANSA spacecraft (Planet of the Apes)",
+			"title": "Plans spread across the dining table",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Plans spread across the dining table\n\nThis blueprint set was spread across the donor's dining table so often that the family ate in the kitchen. It is marked with measurements converted to metric by hand.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.125.48",
+			"objectTitle": "Flower pot, fan made replica (E.T. the Extra-Terrestrial)",
+			"title": "Moving house",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Moving house\n\nThis flower pot has moved house with the donor 10 times, always carried on their lap rather than in the truck.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.125.50",
+			"objectTitle": "Embroidered patch, BMX bicycle (E.T. the Extra-Terrestrial)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": null,
+			"markdown": "## Pinned to a denim jacket\n\nThis embroidered patch was one of dozens pinned to the donor's denim jacket in 1990s. The jacket itself was finally thrown out, but the badges were saved in a biscuit tin.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.125.52",
+			"objectTitle": "Hardback novel, first edition, E.T. the Extra-Terrestrial",
+			"title": "Borrowed and never returned",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this hardback novel was borrowed from a school friend in 1980 and somehow never went back. The owner’s name is still written inside the front cover.\n\nIt was read on the train to work, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.126.1",
+			"objectTitle": "Blueprint set, Canterbury ice hauler (The Expanse)",
+			"title": "Plans spread across the dining table",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Plans spread across the dining table\n\nThis blueprint set was spread across the donor's dining table so often that the family ate in the kitchen. A model maker used it to scratch build a ship that is now lost.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.2",
+			"objectTitle": "Action figure, Biff Tannen (Back to the Future), on original card",
+			"title": "Still in the box",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Still in the box\n\nThe donor's aunt bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.126.4",
+			"objectTitle": "Blueprint set, Donnager (The Expanse)",
+			"title": "Why The Expanse mattered",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Why The Expanse mattered\n\nThe donor first saw The Expanse on the old set in the rumpus room. They were nine and did not sleep properly for a week.\n\nIt started a friendship that is still going fifty years later. This blueprint set was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.20",
+			"objectTitle": "Convention programme, 1971, The Day the Earth Stood Still guest panel",
+			"title": "Family story, staff only",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Family story, staff only\n\nThe donor's family shared how this convention programme came to be divided between relatives after a disagreement. They are happy for staff to know the story when caring for the object, but asked that it not be published.",
+			"visibility": "restricted",
+			"restrictedReason": "Donor condition"
+		},
+		{
+			"accessionNumber": "2025.126.24",
+			"objectTitle": "Hand terminal, convention display replica (The Expanse)",
+			"title": "Made for a costume contest",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Made for a costume contest\n\nThis hand terminal was made to go with a costume for a small convention in a church hall. The maker had three weeks to finish it.\n\n- The body started as a torch from the hardware shop\n- Details were added with buttons from the sewing tin\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.126.29",
+			"objectTitle": "Arcade game flyer, The Expanse",
+			"title": "Family story, staff only",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Family story, staff only\n\nThe donor's family shared how this arcade game flyer came to be divided between relatives after a disagreement. They are happy for staff to know the story when caring for the object, but asked that it not be published.",
+			"visibility": "restricted",
+			"restrictedReason": "Donor condition"
+		},
+		{
+			"accessionNumber": "2025.126.34",
+			"objectTitle": "Action figure, Amos Burton (The Expanse), loose",
+			"title": "Shared between siblings",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Shared between siblings\n\nThis action figure officially belonged to four cousins who lived in the same street, which led to arguments about whose turn it was. It was finally settled by a coin toss in 1989.\n\nThe family agreed together to give it to the museum.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.39",
+			"objectTitle": "Unbuilt plastic model kit, Rocinante (The Expanse)",
+			"title": "Built to be filmed",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Built to be filmed\n\nThis unbuilt plastic model kit was made by a fan film group in Manly who wanted a model that would look right close up. Parts came from model kits, plumbing fittings and a broken hair dryer.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. The finished film ran for four minutes and was shown at a convention.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.44",
+			"objectTitle": "Action figure, Naomi Nagata (The Expanse), boxed",
+			"title": "The one that got away from the dog",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It was buried in the sandpit for a week during a game and found again by accident.\n\nThe donor bought it from a garage sale in Hurstville in 2023. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.46",
+			"objectTitle": "Concept artwork, Amos Burton, The Expanse, digital print",
+			"title": "Why The Expanse mattered",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": null,
+			"markdown": "## Why The Expanse mattered\n\nThe donor first saw The Expanse on a black and white television in the lounge room. They were nine and did not sleep properly for a week.\n\nIt is the reason they later studied engineering. This concept artwork was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.51",
+			"objectTitle": "Comic book, The Expanse, issue 82",
+			"title": "The night of the blackout",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this comic book: the night the power went out across Wollongong in 2023. It was the only thing they could find in the dark without help.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.126.52",
+			"objectTitle": "School bag, Chrisjen Avasarala (The Expanse)",
+			"title": "Made by a local maker",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Made by a local maker\n\nThis school bag is credited to Pulsar Publishing. The donor met the maker once at a market stall.\n\nIt is a good example of how fans filled the gaps that licensed products left.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.61",
+			"objectTitle": "Pinball backglass, Doctor Who",
+			"title": "The night of the blackout",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this pinball backglass: the night the power went out across Parramatta in 1981. The family sat in the dark and told stories, and this was passed around.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.126.67",
+			"objectTitle": "T-shirt, Bobbie Draper (The Expanse)",
+			"title": "Worn until it was see-through",
+			"storyteller": "Lachlan Pemberton",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Worn until it was see-through\n\nThe donor wore this t-shirt to every club meeting until it was almost see-through. The print has cracked from hundreds of washes.\n\nThey kept it \"because it was there for all the good times\".",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.127.5",
+			"objectTitle": "Die-cast model, steam locomotive time machine (Back to the Future)",
+			"title": "Flown around the backyard",
+			"storyteller": "Kogarah Comics and Collectables",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Flown around the backyard\n\nThis die-cast model was \"flown\" around the backyard of a house in Hurstville for years, usually with sound effects. The scuffs on the underside come from a lot of crash landings on the concrete path.\n\nMy uncle gave it to the donor after a long stay in hospital in 2012.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.127.10",
+			"objectTitle": "Flight attendant meal tray, fan made replica (2001: A Space Odyssey)",
+			"title": "What the donor wants you to know",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## What the donor wants you to know\n\n\"This flight attendant meal tray is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 13.\"\n\nThey asked that it be shown with its wear, not cleaned up.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.127.13",
+			"objectTitle": "Publicity still, space station V, 2001: A Space Odyssey",
+			"title": "The day the club met the cast",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The day the club met the cast\n\nThis publicity still was taken when a guest connected with 2001: A Space Odyssey visited a winter convention in Canberra. The photographer was a member’s dad with a new camera.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.127.18",
+			"objectTitle": "Cinema poster, daybill, Firefly",
+			"title": "What the donor wants you to know",
+			"storyteller": "a founding club member",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## What the donor wants you to know\n\n\"This cinema poster is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 14.\"\n\nThey hope a child visiting the museum will feel the same way.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.127.31",
+			"objectTitle": "Comic book, Metropolis, issue 82",
+			"title": "Read under the covers",
+			"storyteller": "a founding club member",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. The cover price was written over by a shop in pencil.\n\nThe donor bought it at a market stall at Chatswood, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.128.1",
+			"objectTitle": "Qualta blade, cosplay prop (Farscape)",
+			"title": "Saved from a skip",
+			"storyteller": "Penrith Pop Culture Market",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Saved from a skip\n\nKev spotted this qualta blade sticking out of a skip bin outside a house being cleared in Liverpool. It was raining, and the box around it had already gone soft.\n\nThe museum is still trying to learn who owned it first.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.129.1",
+			"objectTitle": "Fast food cup, The Expanse",
+			"title": "Moving house",
+			"storyteller": "the donor’s son",
+			"sourceNote": null,
+			"markdown": "## Moving house\n\nThis fast food cup has moved house with the donor 10 times, always packed in the same shoebox.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.129.3",
+			"objectTitle": "Cyberman helmet, licensed dress-up costume (Doctor Who)",
+			"title": "Saved from a skip",
+			"storyteller": "Aroha Ngata",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Saved from a skip\n\nDeidre spotted this cyberman helmet sticking out of a skip bin outside a house being cleared in Manly. They went back the next day for the rest of the box, but the skip had been emptied.\n\nThe museum is still trying to learn who owned it first.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.130.2",
+			"objectTitle": "Peacekeeper uniform, fan made costume piece (Farscape)",
+			"title": "Found at a garage sale",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Found at a garage sale\n\nThe donor found this peacekeeper uniform in a box marked \"50c each\" at a garage sale in Wollongong. They paid a dollar and were told to keep the change.\n\n\"I knew straight away what it was,\" the donor says. \"I tried very hard not to look excited.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.130.3",
+			"objectTitle": "Action figure, Flash Gordon (Flash Gordon), boxed",
+			"title": "Found at a garage sale",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Found at a garage sale\n\nThe donor found this action figure in a box marked \"50c each\" at a garage sale in Manly. The seller seemed pleased to see it go.\n\n\"I knew straight away what it was,\" the donor says. \"I tried very hard not to look excited.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.130.4",
+			"objectTitle": "Concept artwork, Prowler, Farscape, acrylic on canvas",
+			"title": "A difficult year",
+			"storyteller": "Galactic Trading Post, Wollongong",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## A difficult year\n\nThe donor received this concept artwork during a long stay in hospital as a child. Colin, a nurse on the ward, brought it in after hearing them talk about Farscape.\n\nThe donor has asked that this story be kept off the website because it names people still living.",
+			"visibility": "restricted",
+			"restrictedReason": "Privacy"
+		},
+		{
+			"accessionNumber": "2025.131.6",
+			"objectTitle": "Action figure, E.T. (E.T. the Extra-Terrestrial), on a resealed card",
+			"title": "The one that got away from the dog",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It was buried in the sandpit for a week during a game and found again by accident.\n\nThe donor bought it from the department store in the city in 2007. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.7",
+			"objectTitle": "Embroidered patch, Elliott (E.T. the Extra-Terrestrial)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Pinned to a denim jacket\n\nThis embroidered patch was one of dozens pinned to the donor's denim jacket in 2000s. It came from a vending machine at a cinema.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.131.9",
+			"objectTitle": "Trading cards, E.T. the Extra-Terrestrial, part set of 31",
+			"title": "Family story, staff only",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Family story, staff only\n\nThe donor's family shared how this trading cards came to be divided between relatives after a disagreement. They are happy for staff to know the story when caring for the object, but asked that it not be published.",
+			"visibility": "restricted",
+			"restrictedReason": "Donor condition"
+		},
+		{
+			"accessionNumber": "2025.131.12",
+			"objectTitle": "Trading cards, E.T. the Extra-Terrestrial, part set of 104",
+			"title": "Traded in the playground",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 1980s. The donor built this set over one long summer.\n\nOne card took a whole term to get, and cost three others and a lolly.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.13",
+			"objectTitle": "Red hoodie, licensed dress-up costume (E.T. the Extra-Terrestrial)",
+			"title": "Sewn by a grandmother",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Sewn by a grandmother\n\nThe donor's grandmother made this red hoodie on her treadle sewing machine, working from a picture in a magazine. She had never seen E.T., and did not think much of it when she finally did.\n\nShe refused to use a pattern. It was worn to a school book week parade in 2010.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.15",
+			"objectTitle": "Convention programme, 1966, Thunderbirds guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the first big convention at the Town Hall. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nThe schedule inside is marked with the talks they actually got to see, which was not many.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.24",
+			"objectTitle": "Comic book, E.T. the Extra-Terrestrial, issue 18",
+			"title": "Made by a local maker",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Made by a local maker\n\nThis comic book is credited to Cosmic Confectionery. Small makers like this sold mostly at markets and conventions.\n\nThe museum would like to hear from anyone who worked there.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.25",
+			"objectTitle": "Action figure, Gertie (E.T. the Extra-Terrestrial), on a resealed card",
+			"title": "Moving house",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Moving house\n\nThis action figure has moved house with the donor 6 times, always the last thing unpacked and put on display.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.32",
+			"objectTitle": "Publicity still, E.T., E.T. the Extra-Terrestrial",
+			"title": "The night of the blackout",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this publicity still: the night the power went out across Newcastle in 1984. The family sat in the dark and told stories, and this was passed around.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.40",
+			"objectTitle": "Action figure, Elliott (E.T. the Extra-Terrestrial), boxed",
+			"title": "Still in the box",
+			"storyteller": "the maker",
+			"sourceNote": null,
+			"markdown": "## Still in the box\n\nThe donor's uncle bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt sat on top of a wardrobe for almost thirty years. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.43",
+			"objectTitle": "Pencil case, Elliott (E.T. the Extra-Terrestrial)",
+			"title": "Made by a local maker",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Made by a local maker\n\nThis pencil case is credited to Cosmic Confectionery. The donor met the maker once at a market stall.\n\nThe museum would like to hear from anyone who worked there.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.45",
+			"objectTitle": "Trading cards, E.T. the Extra-Terrestrial, part set of 92",
+			"title": "Traded in the playground",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 2010s. The donor built this set over one long summer.\n\nThe rubber band that held them together is still here, though it has gone hard.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.131.46",
+			"objectTitle": "Action figure, the robot Maria (Metropolis), boxed",
+			"title": "Still in the box",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Still in the box\n\nThe donor's godfather bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.49",
+			"objectTitle": "Cinema poster, half sheet, E.T. the Extra-Terrestrial",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Vikram Choudhury",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1980s, this cinema poster hung above the donor's bed. They asked for it as a birthday present, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. The tape marks on the back show every move.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.131.55",
+			"objectTitle": "Trading cards, Red Dwarf, complete set of 61",
+			"title": "Traded in the playground",
+			"storyteller": "the donor’s son",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 1990s. The donor built this set over one long summer.\n\nOne card took a whole term to get, and cost three others and a lolly.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.132.15",
+			"objectTitle": "Action figure, Boba Fett (Star Wars), loose",
+			"title": "Kept for the grandchildren",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this action figure for years hoping to pass it on to the grandchildren. The grandchildren suggested the museum instead, so everyone could see it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2025.133.1",
+			"objectTitle": "Robot Maria bodice, convention costume (Metropolis)",
+			"title": "Worn to every convention",
+			"storyteller": "Central Coast Costume Guild",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Worn to every convention\n\nThe donor wore this robot maria bodice to conventions for 10 years. It was taken in twice and let out once.\n\n\"People would stop me in the corridor to ask how I made it,\" they say. \"The honest answer was: badly at first, then better each year.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2025.133.2",
+			"objectTitle": "Trading cards, The Matrix, complete set of 89",
+			"title": "Traded in the playground",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 2020s. The donor built this set by trading doubles every lunchtime.\n\nThe rubber band that held them together is still here, though it has gone hard.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.2",
+			"objectTitle": "Plastic lunchbox with drink bottle, the Tenth Doctor (Doctor Who)",
+			"title": "Shared between siblings",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Shared between siblings\n\nThis plastic lunchbox with drink bottle officially belonged to a brother and a sister, which led to arguments about whose turn it was. It was finally settled by a coin toss in 1989.\n\nThe family agreed together to give it to the museum.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.100.3",
+			"objectTitle": "DVD box set, Alien",
+			"title": "A memory of the club",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## A memory of the club\n\nFor the Alien fans who met in a scout hall in Wollongong, this dvd box set was a familiar sight. It was used as the prize in the annual trivia night.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.19",
+			"objectTitle": "Publicity still, Jonesy the cat, Alien",
+			"title": "The day the club met the cast",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## The day the club met the cast\n\nThis publicity still was taken when a guest connected with Alien visited a fan weekend at a university college. Nobody quite believed it would happen until the guest walked in.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.24",
+			"objectTitle": "Cinema poster, daybill, Doctor Who",
+			"title": "Kept for the grandchildren",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this cinema poster for years hoping to pass it on to the grandchildren. The grandchildren suggested the museum instead, so everyone could see it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.28",
+			"objectTitle": "T-shirt, Ripley (Alien)",
+			"title": "Worn until it was see-through",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Worn until it was see-through\n\nThe donor wore this t-shirt to every club meeting until it was almost see-through. The print has cracked from hundreds of washes.\n\nThey kept it \"because it was there for all the good times\".",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.30",
+			"objectTitle": "Blueprint set, Sulaco (Alien)",
+			"title": "Plans spread across the dining table",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Plans spread across the dining table\n\nThis blueprint set was spread across the donor's dining table so often that the family ate in the kitchen. It is marked with measurements converted to metric by hand.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.100.35",
+			"objectTitle": "Fanzine, issue 56, The Matrix fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Parramatta. The pages were collated by walking around a ping pong table.\n\nMost copies were posted to members in other states. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.6",
+			"objectTitle": "Soundtrack cassette, Thunderbirds",
+			"title": "Why Thunderbirds mattered",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Why Thunderbirds mattered\n\nThe donor first saw Thunderbirds on the family television after tea. They talked about nothing else at school for a term.\n\nCollecting things connected with it became a lifelong hobby. This soundtrack cassette was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.9",
+			"objectTitle": "Book club edition, Thunderbirds",
+			"title": "The night of the blackout",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this book club edition: the night the power went out across Parramatta in 1993. It was the only thing they could find in the dark without help.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.13",
+			"objectTitle": "Making-of book, Interstellar",
+			"title": "Borrowed and never returned",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this making-of book was borrowed from a cousin in 2015 and somehow never went back. The owner’s name is still written inside the front cover.\n\nIt was read on the train to work, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.101.14",
+			"objectTitle": "Cinema poster, one sheet, Interstellar",
+			"title": "Rescued from the cinema bin",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Rescued from the cinema bin\n\nWhen Interstellar finished its run at the Roxy, the manager told staff to throw the posters out. Raj, who sold tickets on weekends, rolled this cinema poster up instead and carried it home on the train.\n\nIt spent years behind a wardrobe door, which is why the colours are still strong.\n\n\"Nobody thought these were worth anything,\" the donor remembers. \"They were just paper.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.17",
+			"objectTitle": "Wrist radio, fan made replica (Thunderbirds)",
+			"title": "Made for a costume contest",
+			"storyteller": "a founding club member",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Made for a costume contest\n\nThis wrist radio was made to go with a costume for a winter convention in Canberra. The maker had one long weekend to finish it.\n\n- The body started as carved balsa wood\n- Details were added with bottle caps and washers\n- It was painted on the kitchen floor on newspaper\n\nThe judges asked to hold it.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.23",
+			"objectTitle": "Liberator handgun, licensed replica (Blake's 7)",
+			"title": "Made for a costume contest",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Made for a costume contest\n\nThis liberator handgun was made to go with a costume for a fan weekend at a university college. The maker had two months of evenings to finish it.\n\n- The body started as a length of drainpipe\n- Details were added with bottle caps and washers\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.24",
+			"objectTitle": "First draft, Thunderbirds",
+			"title": "Fans of Thunderbirds in 1960s",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Fans of Thunderbirds in 1960s\n\nIn 1960s, finding anything to do with Thunderbirds in Australia took effort. Most fans relied on overseas pen friends to post things over.\n\nThis first draft was the only one the donor ever saw in a shop.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.30",
+			"objectTitle": "TARS robot block, licensed replica (Interstellar)",
+			"title": "Why Interstellar mattered",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": null,
+			"markdown": "## Why Interstellar mattered\n\nThe donor first saw Interstellar at the Odeon in Liverpool. They went back three more times in the same month.\n\nIt started a friendship that is still going fifty years later. This tars robot block was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.32",
+			"objectTitle": "Cinema poster, re-release one sheet, Blade Runner",
+			"title": "Rescued from the cinema bin",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Rescued from the cinema bin\n\nWhen Blade Runner finished its run at the Starlight Drive-in, the manager told staff to throw the posters out. Trevor, who sold tickets on weekends, rolled this cinema poster up instead and carried it home on the train.\n\nIt was kept in a cardboard tube under the house until a flood scare in the 1990s.\n\n\"Nobody thought these were worth anything,\" the donor remembers. \"They were just paper.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.101.35",
+			"objectTitle": "Behind the scenes photograph, Tatooine, Star Wars",
+			"title": "The day the club met the cast",
+			"storyteller": "Parramatta Starfleet Club",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## The day the club met the cast\n\nThis behind the scenes photograph was taken when a guest connected with Star Wars visited a convention in a Parramatta hotel ballroom. The club had saved for months to pay for the visit.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.102.4",
+			"objectTitle": "Concept artwork, Feyd-Rautha, Dune, marker on layout paper",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a sign writer who loved Dune. Most of it was done in lunch breaks over a month.\n\nPencil guidelines can still be seen under the ink.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.102.6",
+			"objectTitle": "Pencil case, Doc Brown (Back to the Future)",
+			"title": "Six years of school lunches",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Six years of school lunches\n\nThis pencil case carried the donor's lunch through most of primary school in Ryde. The matching drink bottle was lost on an excursion to the zoo.\n\n\"It made me very popular for about a week,\" the donor remembers, \"and then everyone got one.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.103.3",
+			"objectTitle": "Fanzine, issue 58, The Expanse fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "Canberra Sci-Fi Film Society",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Ashfield. Copies were run off at a workplace after hours, which was not strictly allowed.\n\nThe editor still has the typewriter. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.104.3",
+			"objectTitle": "Playset vehicle, Eagle transporter (Space: 1999)",
+			"title": "Found at a garage sale",
+			"storyteller": "a founding club member",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Found at a garage sale\n\nThe donor found this playset vehicle in a box marked \"50c each\" at a garage sale in Bankstown. The seller seemed pleased to see it go.\n\n\"I knew straight away what it was,\" the donor says. \"I tried very hard not to look excited.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.104.6",
+			"objectTitle": "T-shirt, Maya (Space: 1999)",
+			"title": "Worn until it was see-through",
+			"storyteller": "Farid Haddad",
+			"sourceNote": null,
+			"markdown": "## Worn until it was see-through\n\nThe donor wore this t-shirt to the beach every summer until it was almost see-through. Their partner threatened to throw it out more than once.\n\nThey kept it \"because it was there for all the good times\".",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.106.11",
+			"objectTitle": "Enamel pin, TIE fighter (Star Wars)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Pinned to a denim jacket\n\nThis enamel pin was one of dozens pinned to the donor's denim jacket in 1990s. Most of the others were lost in a move.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.106.13",
+			"objectTitle": "Jigsaw puzzle, Flash Gordon",
+			"title": "Kept for the grandchildren",
+			"storyteller": "a founding club member",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this jigsaw puzzle for years hoping to pass it on to the grandchildren. One grandchild now visits the museum to check on it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.106.25",
+			"objectTitle": "Mug, Hill Valley (Back to the Future)",
+			"title": "Moving house",
+			"storyteller": "Bartholomew Finch",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Moving house\n\nThis mug has moved house with the donor 6 times, always carried on their lap rather than in the truck.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.1",
+			"objectTitle": "Action figure, Captain Picard (Star Trek), boxed",
+			"title": "What the donor wants you to know",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## What the donor wants you to know\n\n\"This action figure is not rare or valuable,\" the donor wrote to the museum. \"But it was the most important thing I owned when I was 9.\"\n\nThey asked that it be shown with its wear, not cleaned up.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.7",
+			"objectTitle": "Convention programme, 2001, Back to the Future guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the first big convention at the Town Hall. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nThe schedule inside is marked with the talks they actually got to see, which was not many.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.8",
+			"objectTitle": "T-shirt, a Jawa (Star Wars)",
+			"title": "Worn until it was see-through",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Worn until it was see-through\n\nThe donor wore this t-shirt to every club meeting until it was almost see-through. There is a small hole near the hem from a barbecue spark.\n\nThey kept it \"because it was there for all the good times\".",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.10",
+			"objectTitle": "Set of button badges (1), the Liberator flight deck (Blake's 7)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "a founding club member",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Pinned to a denim jacket\n\nThis set of button badges (1) was one of dozens pinned to the donor's denim jacket in 2000s. Most of the others were lost in a move.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.14",
+			"objectTitle": "Cinema ticket stub, Metropolis, the Odeon",
+			"title": "A gift between friends",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## A gift between friends\n\nNadia gave this cinema ticket stub to the donor on the night of their 21st birthday. The two had met at a Metropolis club meeting in Gosford.\n\nSadly the friend has since died, and the donor wanted the object kept somewhere it would be cared for.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.15",
+			"objectTitle": "Away team jacket, convention costume (Star Trek)",
+			"title": "Sewn by a grandmother",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Sewn by a grandmother\n\nThe donor's grandmother made this away team jacket on her treadle sewing machine, working from a picture in a magazine. She had never seen Star Trek, and did not think much of it when she finally did.\n\nShe used fabric left over from a set of curtains. It was worn to a cinema opening night in 1982.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.29",
+			"objectTitle": "Cinema poster, quad, Back to the Future",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1980s, this cinema poster hung above the donor's bed. They asked for it as a birthday present, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. The tape marks on the back show every move.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.35",
+			"objectTitle": "Self-lacing sneakers, fan made costume piece (Back to the Future)",
+			"title": "Made by a local maker",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Made by a local maker\n\nThis self-lacing sneakers is credited to Asteroid Belt Leatherwork. The donor met the maker once at a market stall.\n\nIt is a good example of how fans filled the gaps that licensed products left.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.36",
+			"objectTitle": "Comic book, Star Trek, issue 25",
+			"title": "Read under the covers",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": null,
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. The spine is soft from being folded back.\n\nThe donor bought it at a market stall at Marrickville, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.44",
+			"objectTitle": "Trading cards, Star Trek, complete set of 33",
+			"title": "Traded in the playground",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 2000s. The donor built this set over one long summer.\n\nA teacher once confiscated them for a week.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.47",
+			"objectTitle": "Blueprint set, hoverboard (Back to the Future)",
+			"title": "The night of the blackout",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this blueprint set: the night the power went out across Manly in 2025. They looked at it by candlelight until they fell asleep.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.48",
+			"objectTitle": "Fanzine, issue 51, Back to the Future fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Hurstville. It was printed on a spirit duplicator borrowed from a church office.\n\nMost copies were posted to members in other states. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.52",
+			"objectTitle": "Keyring, Romulan Warbird (Star Trek)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Pinned to a denim jacket\n\nThis keyring was one of dozens pinned to the donor's denim jacket in 2010s. Most of the others were lost in a move.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.54",
+			"objectTitle": "Role playing game book, Star Wars",
+			"title": "Fans of Star Wars in 1980s",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Fans of Star Wars in 1980s\n\nIn 1980s, finding anything to do with Star Wars in Australia took effort. Most fans relied on overseas pen friends to post things over.\n\nThis role playing game book was brought back from a holiday overseas in a suitcase.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.59",
+			"objectTitle": "DVD box set, Back to the Future",
+			"title": "Moving house",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Moving house\n\nThis dvd box set has moved house with the donor 14 times, always carried on their lap rather than in the truck.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.69",
+			"objectTitle": "Press photograph, Sentinel, The Matrix",
+			"title": "The day the club met the cast",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The day the club met the cast\n\nThis press photograph was taken when a guest connected with The Matrix visited a convention in a Parramatta hotel ballroom. The club had saved for months to pay for the visit.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.78",
+			"objectTitle": "Convention programme, 1996, Back to the Future guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "Blue Mountains Space Opera Circle",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the club Christmas party. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nThere are notes about which room had the broken projector.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.81",
+			"objectTitle": "Fanzine, issue 48, The War of the Worlds fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "the maker",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Gosford. The pages were collated by walking around a ping pong table.\n\nMost copies were posted to members in other states. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.107.85",
+			"objectTitle": "Drink bottle, Sulaco (Alien)",
+			"title": "Six years of school lunches",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Six years of school lunches\n\nThis drink bottle carried the donor's lunch through most of primary school in Ryde. It always smelled faintly of vegemite sandwiches.\n\n\"It made me very popular for about a week,\" the donor remembers, \"and then everyone got one.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.107.87",
+			"objectTitle": "Comic book, Star Wars, issue 6",
+			"title": "Read under the covers",
+			"storyteller": "the club’s first president",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. The cover price was written over by a shop in pencil.\n\nThe donor bought it at a milk bar in Parramatta, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.108.17",
+			"objectTitle": "Fanzine, issue 46, Forbidden Planet fan club newsletter",
+			"title": "Printed in a garage",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Printed in a garage\n\nThis fanzine was typed, cut and stapled by a handful of club members in a garage in Liverpool. Copies were run off at a workplace after hours, which was not strictly allowed.\n\nAbout 60 copies were made. The letters page is the best part, says the donor: \"Everyone arguing, very politely.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.108.18",
+			"objectTitle": "Signed photograph, actor who played Einstein the dog, Back to the Future",
+			"title": "Moving house",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Moving house\n\nThis signed photograph has moved house with the donor 9 times, always packed in the same shoebox.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.109.12",
+			"objectTitle": "Cinema ticket stub, Close Encounters of the Third Kind, a Parramatta multiplex",
+			"title": "Opening night",
+			"storyteller": "Tomasz Wilk",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Opening night\n\nThis cinema ticket stub is from the first screening of Close Encounters of the Third Kind that the donor saw, at the Civic in Newcastle. They had to sit in the front row and their neck hurt for days.\n\nThe ticket was kept in a wallet until the wallet fell apart, then in a jewellery box.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.6",
+			"objectTitle": "Shooting script, Star Wars",
+			"title": "Pages that went round the club",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": null,
+			"markdown": "## Pages that went round the club\n\nThis shooting script was passed from member to member at club meetings, each reader adding notes in the margin. Some notes are thoughtful; some are just arguments about spelling.\n\nThe club once planned to read it aloud as a radio play. Rehearsals stopped when two members both wanted the lead.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.8",
+			"objectTitle": "Action figure, a Jawa (Star Wars), on original card",
+			"title": "The one that got away from the dog",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. The family dog chewed two others in the set, but this one was always kept on a high shelf.\n\nThe donor bought it from an op shop in Chatswood in 2022. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.24",
+			"objectTitle": "Fan built filming miniature, Nostromo (Alien)",
+			"title": "Built to be filmed",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": null,
+			"markdown": "## Built to be filmed\n\nThis fan built filming miniature was made by a fan film group in Parramatta who wanted a model that would look right close up. Every panel line was scored by hand with a sewing needle.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. They never finished the film, but the model was too good to throw away.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.26",
+			"objectTitle": "Set of button badges (19), a Fremen warrior (Dune)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Pinned to a denim jacket\n\nThis set of button badges (19) was one of dozens pinned to the donor's denim jacket in 1970s. The jacket itself was finally thrown out, but the badges were saved in a biscuit tin.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.29",
+			"objectTitle": "Behind the scenes photograph, Princess Leia, Star Wars",
+			"title": "The day the club met the cast",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## The day the club met the cast\n\nThis behind the scenes photograph was taken when a guest connected with Star Wars visited a winter convention in Canberra. The photographer was a member’s dad with a new camera.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.111.33",
+			"objectTitle": "Cinema poster, half sheet, Metropolis",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Bondi Projection Room Trust",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1920s, this cinema poster hung above the donor's bed. They asked for it as a birthday present, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. One housemate tried to cover it with a band poster and was voted down.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.111.39",
+			"objectTitle": "Soundtrack cassette, Dune",
+			"title": "Played until it wore out",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Played until it wore out\n\nThe donor played this soundtrack cassette every afternoon after school until the family begged for something else. The sleeve has a sibling’s name scribbled out and the donor’s written over it.\n\nThey kept it even after they no longer had anything to play it on.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.112.10",
+			"objectTitle": "Long striped scarf, convention costume (Doctor Who)",
+			"title": "Why Doctor Who mattered",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Why Doctor Who mattered\n\nThe donor first saw Doctor Who on the old set in the rumpus room. They went back three more times in the same month.\n\nIt started a friendship that is still going fifty years later. This long striped scarf was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.112.11",
+			"objectTitle": "Action figure, Aeryn Sun (Farscape), loose with accessories",
+			"title": "The one that got away from the dog",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. The family dog chewed two others in the set, but this one was always kept on a high shelf.\n\nThe donor bought it from an op shop in Hornsby in 1998. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.112.17",
+			"objectTitle": "Concept artwork, Brains, Thunderbirds, acrylic on canvas",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a sign writer who loved Thunderbirds. Most of it was done in lunch breaks over a month.\n\nPencil guidelines can still be seen under the ink.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.112.27",
+			"objectTitle": "Action figure, Parker (Thunderbirds), boxed",
+			"title": "The one that got away from the dog",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It went everywhere in a school bag for a whole year.\n\nThe donor bought it from a second hand bookshop in Liverpool in 2007. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.112.28",
+			"objectTitle": "Fast food cup, Farscape",
+			"title": "Saved from the recycling",
+			"storyteller": "Southern Cross Science Fiction Society",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Saved from the recycling\n\nThis fast food cup should have been thrown away the day it was emptied. The donor's father washed it and put it in the cupboard because the picture on the side \"was too nice to waste\".\n\nIt held pencils on a desk for years. Very few of these survive, which is why the museum accepted it.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.112.39",
+			"objectTitle": "Publicity still, Parker, Thunderbirds",
+			"title": "Saved from a skip",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Saved from a skip\n\nBrendan spotted this publicity still sticking out of a skip bin outside a house being cleared in Ryde. They went back the next day for the rest of the box, but the skip had been emptied.\n\nThe museum is still trying to learn who owned it first.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.113.4",
+			"objectTitle": "Battery operated toy, spice harvester (Dune)",
+			"title": "Flown around the backyard",
+			"storyteller": "Bartholomew Finch",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Flown around the backyard\n\nThis battery operated toy was \"flown\" around the backyard of a house in Bankstown for years, usually with sound effects. Its batteries ran out decades ago, but the switch still clicks.\n\nMy uncle gave it to the donor after a long stay in hospital in 1995.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.114.3",
+			"objectTitle": "Resin garage kit, spaceship (E.T. the Extra-Terrestrial)",
+			"title": "Saved from a skip",
+			"storyteller": "Kenji Watanabe",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Saved from a skip\n\nSunita spotted this resin garage kit sticking out of a skip bin outside a house being cleared in Newtown. They knocked on the door to ask, and the family said take it.\n\nThe museum is still trying to learn who owned it first.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.114.8",
+			"objectTitle": "Concept artwork, the Oracle, The Matrix, gouache on board",
+			"title": "Moving house",
+			"storyteller": "Kenji Watanabe",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Moving house\n\nThis concept artwork has moved house with the donor 11 times, always packed in the same shoebox.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.114.21",
+			"objectTitle": "Press photograph, Gaff, Blade Runner",
+			"title": "The day the club met the cast",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The day the club met the cast\n\nThis press photograph was taken when a guest connected with Blade Runner visited the first big convention at the Town Hall. The club had saved for months to pay for the visit.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.7",
+			"objectTitle": "Friction drive toy, TARDIS (Doctor Who)",
+			"title": "Flown around the backyard",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Flown around the backyard\n\nThis friction drive toy was \"flown\" around the backyard of a house in Ryde for years, usually with sound effects. Its batteries ran out decades ago, but the switch still clicks.\n\nMy best friend from school gave it to the donor for Christmas in 2022.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.17",
+			"objectTitle": "Convention programme, 2006, Star Wars guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the club Christmas party. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nA coffee ring on the back marks the registration desk.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.23",
+			"objectTitle": "Pyramid card deck, licensed replica (Battlestar Galactica)",
+			"title": "Made for a costume contest",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Made for a costume contest\n\nThis pyramid card deck was made to go with a costume for a convention in a Parramatta hotel ballroom. The maker had two months of evenings to finish it.\n\n- The body started as a length of drainpipe\n- Details were added with bottle caps and washers\n- It was painted on the kitchen floor on newspaper\n\nThe judges asked to hold it.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.36",
+			"objectTitle": "Fanzine, issue 10, Battlestar Galactica fan club newsletter",
+			"title": "Saved from a skip",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Saved from a skip\n\nJoyce spotted this fanzine sticking out of a skip bin outside a house being cleared in Hurstville. It was raining, and the box around it had already gone soft.\n\nThe museum is still trying to learn who owned it first.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.48",
+			"objectTitle": "Signed photograph, actor who played Joh Fredersen, Metropolis",
+			"title": "Queueing for a signature",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Queueing for a signature\n\nThe donor queued for 2 hours at a shopping centre signing in Penrith to get this signed photograph. They brought sandwiches and a folding stool.\n\n\"It took about ten seconds when I got to the front,\" they say. \"I could not think of a single thing to say.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.51",
+			"objectTitle": "Action figure, the visitors (Close Encounters of the Third Kind), loose",
+			"title": "Still in the box",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": null,
+			"markdown": "## Still in the box\n\nThe donor's grandmother bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.57",
+			"objectTitle": "Dalek eyestalk, cosplay prop (Doctor Who)",
+			"title": "Kept for the grandchildren",
+			"storyteller": "a founding club member",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this dalek eyestalk for years hoping to pass it on to the grandchildren. The grandchildren were more interested in video games.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.116.58",
+			"objectTitle": "Making-of book, Battlestar Galactica",
+			"title": "Borrowed and never returned",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this making-of book was borrowed from the boy at the next desk in 1995 and somehow never went back. They have tried to find the owner to apologise.\n\nIt was read on a long bus trip to Queensland, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.116.59",
+			"objectTitle": "Convention programme, 2002, Battlestar Galactica guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the club Christmas party. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nThe schedule inside is marked with the talks they actually got to see, which was not many.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.116.62",
+			"objectTitle": "Money box, the Master (Doctor Who)",
+			"title": "The office mug",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The office mug\n\nThis money box sat on the donor's desk at work for 12 years. Colleagues knew not to use it. It survived three office moves and one renovation.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.116.70",
+			"objectTitle": "Cast and crew T-shirt, Doctor Who",
+			"title": "A story nobody can check",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## A story nobody can check\n\nThe donor was told that this cast and crew t-shirt came from someone who worked on Doctor Who. It was bought at a charity auction with no paperwork.\n\nThe museum has not been able to confirm the story, and records it here as the donor told it. If you know more, the museum would like to hear from you.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.116.71",
+			"objectTitle": "Convention programme, 2003, Star Trek guest panel",
+			"title": "A gift between friends",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## A gift between friends\n\nColin gave this convention programme to the donor to say thank you for help with a house move. The two had met at a Star Trek club meeting in Newcastle.\n\nThe friend was delighted to hear it was coming to the museum.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.74",
+			"objectTitle": "Resin garage kit, spice harvester (Dune)",
+			"title": "Built to be filmed",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Built to be filmed\n\nThis resin garage kit was made by a fan film group in Katoomba who wanted a model that would look right close up. Parts came from model kits, plumbing fittings and a broken hair dryer.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. The finished film ran for four minutes and was shown at a convention.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.116.84",
+			"objectTitle": "Cinema poster, half sheet, Battlestar Galactica",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Oluwaseun Adeyemi",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1970s, this cinema poster hung above the donor's bed. They asked for it as a birthday present, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. It was taken down only once, to repaint the room.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.117.2",
+			"objectTitle": "T-shirt, Commander Adams (Forbidden Planet)",
+			"title": "The night of the blackout",
+			"storyteller": "Ingrid Solberg",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## The night of the blackout\n\nThe donor remembers exactly when they got this t-shirt: the night the power went out across Katoomba in 1958. The family sat in the dark and told stories, and this was passed around.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.117.7",
+			"objectTitle": "Comic book, Star Trek, issue 118",
+			"title": "Moving house",
+			"storyteller": "Ingrid Solberg",
+			"sourceNote": null,
+			"markdown": "## Moving house\n\nThis comic book has moved house with the donor 10 times, always carried on their lap rather than in the truck.\n\nWhen they downsized to a smaller flat, there was no longer room for the whole collection. \"I wanted it to go somewhere people would still see it,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.120.10",
+			"objectTitle": "Continuity script, Space: 1999",
+			"title": "Pages that went round the club",
+			"storyteller": "a former shop assistant",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Pages that went round the club\n\nThis continuity script was passed from member to member at club meetings, each reader adding notes in the margin. One reader drew small rockets beside the parts they liked.\n\nThe club once planned to read it aloud as a radio play. They recorded one scene before the tape recorder broke.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.120.20",
+			"objectTitle": "Convention snapshot, space pod, Lost in Space",
+			"title": "The day the club met the cast",
+			"storyteller": "Kogarah Comics and Collectables",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## The day the club met the cast\n\nThis convention snapshot was taken when a guest connected with Lost in Space visited a fan weekend at a university college. The club had saved for months to pay for the visit.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.120.32",
+			"objectTitle": "Trading cards, Star Trek, complete set of 118",
+			"title": "Traded in the playground",
+			"storyteller": "the donor’s son",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 1970s. The donor built this set over one long summer.\n\nOne card took a whole term to get, and cost three others and a lolly.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.122.1",
+			"objectTitle": "Revised draft, Close Encounters of the Third Kind",
+			"title": "A gift between friends",
+			"storyteller": "Illawarra Time Travellers",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## A gift between friends\n\nSunita gave this revised draft to the donor when they moved interstate. The two had met at a Close Encounters of the Third Kind club meeting in Ryde.\n\nThey still talk on the phone every Sunday.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.122.2",
+			"objectTitle": "Comic book, Close Encounters of the Third Kind, issue 42",
+			"title": "Read under the covers",
+			"storyteller": "the maker",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. A crossword from the newspaper is tucked inside.\n\nThe donor bought it at the department store in the city, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.123.2",
+			"objectTitle": "Comic book, Firefly, issue 52",
+			"title": "Read under the covers",
+			"storyteller": "Penrith Pop Culture Market",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. A crossword from the newspaper is tucked inside.\n\nThe donor bought it at a milk bar in Ryde, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.123.3",
+			"objectTitle": "Friction drive toy, TIE fighter (Star Wars)",
+			"title": "Flown around the backyard",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Flown around the backyard\n\nThis friction drive toy was \"flown\" around the backyard of a house in Blacktown for years, usually with sound effects. The scuffs on the underside come from a lot of crash landings on the concrete path.\n\nThe boy next door gave it to the donor for Christmas in 2007.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.124.1",
+			"objectTitle": "Battery operated toy, USS Enterprise NCC-1701 (Star Trek)",
+			"title": "A gift between friends",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## A gift between friends\n\nRoss gave this battery operated toy to the donor to say thank you for help with a house move. The two had met at a Star Trek club meeting in Ashfield.\n\nThey still talk on the phone every Sunday.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.124.2",
+			"objectTitle": "Embroidered patch, the Master (Doctor Who)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Pinned to a denim jacket\n\nThis embroidered patch was one of dozens pinned to the donor's denim jacket in 1960s. Most of the others were lost in a move.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.124.5",
+			"objectTitle": "Action figure, Captain Picard (Star Trek), on a resealed card",
+			"title": "Still in the box",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## Still in the box\n\nThe donor's uncle bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was kept in a suitcase with old school reports. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.124.12",
+			"objectTitle": "Comic book, 2001: A Space Odyssey, issue 30",
+			"title": "Read under the covers",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. The spine is soft from being folded back.\n\nThe donor bought it at an op shop in Cronulla, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.124.15",
+			"objectTitle": "Comic book, Dune, issue 67",
+			"title": "A gift between friends",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## A gift between friends\n\nLinh gave this comic book to the donor when they both left the same job. The two had met at a Dune club meeting in Fairfield.\n\nSadly the friend has since died, and the donor wanted the object kept somewhere it would be cared for.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.124.16",
+			"objectTitle": "Built plastic model kit, USS Enterprise NCC-1701-D (Star Trek)",
+			"title": "Built to be filmed",
+			"storyteller": "Bronwyn Hale",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Built to be filmed\n\nThis built plastic model kit was made by a fan film group in Parramatta who wanted a model that would look right close up. They worked from still photographs and a lot of guesswork.\n\nThe group filmed it against a painted bedsheet with a borrowed Super 8 camera. The film itself has been lost.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.125.13",
+			"objectTitle": "Paperback novelisation, E.T. the Extra-Terrestrial",
+			"title": "Borrowed and never returned",
+			"storyteller": "the club’s first president",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this paperback novelisation was borrowed from a cousin in 1995 and somehow never went back. The bookmark is still at page 112, where the owner stopped.\n\nIt was read on the train to work, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.125.18",
+			"objectTitle": "Convention snapshot, Devils Tower, Close Encounters of the Third Kind",
+			"title": "Why Close Encounters of the Third Kind mattered",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Why Close Encounters of the Third Kind mattered\n\nThe donor first saw Close Encounters of the Third Kind at the Mayfair in Ashfield. They went back three more times in the same month.\n\nCollecting things connected with it became a lifelong hobby. This convention snapshot was one of the first pieces in that collection.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.125.24",
+			"objectTitle": "Convention programme, 2001, Alien guest panel",
+			"title": "Signed by the whole committee",
+			"storyteller": "Central Coast Costume Guild",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Signed by the whole committee\n\nThis convention programme comes from the club Christmas party. The donor was a volunteer at the registration desk and asked the organising committee to sign it on the last night.\n\nA coffee ring on the back marks the registration desk.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.125.28",
+			"objectTitle": "Action figure, Cooper (Interstellar), boxed",
+			"title": "The one that got away from the dog",
+			"storyteller": "Central Coast Costume Guild",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It went everywhere in a school bag for a whole year.\n\nThe donor bought it from a garage sale in Cronulla in 2021. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.125.30",
+			"objectTitle": "Action figure, Murph (Interstellar), loose",
+			"title": "The one that got away from the dog",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## The one that got away from the dog\n\nThis action figure survived a childhood that many of its friends did not. It went everywhere in a school bag for a whole year.\n\nThe donor bought it from the department store in the city in 2018. \"I remember counting out the coins on the counter,\" they say. \"I was short by ten cents and the shop owner let it go.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.126.6",
+			"objectTitle": "Concept artwork, Millennium Falcon, Star Wars, acrylic on canvas",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Dimitri Papadakis",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a draughtsman at an engineering firm who loved Star Wars. Most of it was done in lunch breaks over a month.\n\nThe artist never showed it to anyone outside the club.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.126.10",
+			"objectTitle": "Concept artwork, TIE fighter, Star Wars, acrylic on canvas",
+			"title": "A memory of the club",
+			"storyteller": "Dimitri Papadakis",
+			"sourceNote": null,
+			"markdown": "## A memory of the club\n\nFor the Star Wars fans who met in a bowling club function room in Katoomba, this concept artwork was a familiar sight. It was raffled at the end of one year, and the winner gave it back to the club.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.126.18",
+			"objectTitle": "Thermal detonator, cosplay prop (Star Wars)",
+			"title": "Shared between siblings",
+			"storyteller": "the club’s first president",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Shared between siblings\n\nThis thermal detonator officially belonged to a brother and a sister, which led to arguments about whose turn it was. It was finally settled by a coin toss in 1989.\n\nThe family agreed together to give it to the museum.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.126.25",
+			"objectTitle": "Concept artwork, Zen, Blake's 7, pencil and ink",
+			"title": "Kept for the grandchildren",
+			"storyteller": "Dimitri Papadakis",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this concept artwork for years hoping to pass it on to the grandchildren. The grandchildren suggested the museum instead, so everyone could see it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.126.28",
+			"objectTitle": "Blaster pistol, convention display replica (Star Wars)",
+			"title": "Made for a costume contest",
+			"storyteller": "Dimitri Papadakis",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Made for a costume contest\n\nThis blaster pistol was made to go with a costume for a convention in a Parramatta hotel ballroom. The maker had two months of evenings to finish it.\n\n- The body started as carved balsa wood\n- Details were added with parts from a broken radio\n- It was painted on the kitchen floor on newspaper\n\nIt did not win anything, but it was photographed more than the winner.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.127.2",
+			"objectTitle": "Press photograph, Ka D'Argo, Farscape",
+			"title": "Kept for the grandchildren",
+			"storyteller": "Hunter Valley Model Makers",
+			"sourceNote": "Told to a volunteer at a collection open day.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this press photograph for years hoping to pass it on to the grandchildren. The grandchildren were more interested in video games.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.127.19",
+			"objectTitle": "Convention snapshot, a Cyberman, Doctor Who",
+			"title": "Kept for the grandchildren",
+			"storyteller": "Hunter Valley Model Makers",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Kept for the grandchildren\n\nThe donor kept this convention snapshot for years hoping to pass it on to the grandchildren. The grandchildren suggested the museum instead, so everyone could see it.\n\n\"At least I know where it is,\" the donor says.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.127.24",
+			"objectTitle": "Wrap party invitation, Lost in Space",
+			"title": "Made by a local maker",
+			"storyteller": "Hunter Valley Model Makers",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Made by a local maker\n\nThis wrap party invitation is credited to Unknown. The donor met the maker once at a market stall.\n\nThe quality varies from piece to piece, which shows it was done by hand.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.127.25",
+			"objectTitle": "Cinema poster, daybill, Lost in Space",
+			"title": "The poster on the bedroom wall",
+			"storyteller": "Hunter Valley Model Makers",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## The poster on the bedroom wall\n\nFor most of 1990s, this cinema poster hung above the donor's bed. It was a prize from a radio station competition, and it was the first thing they saw every morning.\n\nWhen they moved out of home it went with them, and then to every share house after that. One housemate tried to cover it with a band poster and was voted down.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.127.26",
+			"objectTitle": "Action figure, Will Robinson (Lost in Space), on original card",
+			"title": "Still in the box",
+			"storyteller": "Hunter Valley Model Makers",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Still in the box\n\nThe donor's uncle bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.127.28",
+			"objectTitle": "Self-lacing sneakers, licensed dress-up costume (Back to the Future)",
+			"title": "Sewn by a grandmother",
+			"storyteller": "the donor’s partner",
+			"sourceNote": null,
+			"markdown": "## Sewn by a grandmother\n\nThe donor's grandmother made this self-lacing sneakers on her treadle sewing machine, working from a picture in a magazine. She had never seen Back to the Future, and did not think much of it when she finally did.\n\nShe used fabric left over from a set of curtains. It was worn to a cinema opening night in 1991.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.127.30",
+			"objectTitle": "Comic book, The Day the Earth Stood Still, issue 84",
+			"title": "Read under the covers",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": null,
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. The cover price was written over by a shop in pencil.\n\nThe donor bought it at a garage sale in Penrith, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.130.13",
+			"objectTitle": "Paperback novelisation, Flash Gordon",
+			"title": "Borrowed and never returned",
+			"storyteller": "Angus McTavish",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this paperback novelisation was borrowed from the boy at the next desk in 1951 and somehow never went back. The owner’s name is still written inside the front cover.\n\nIt was read on the train to work, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.130.16",
+			"objectTitle": "Paracompass, fan made replica (Dune)",
+			"title": "Made for a costume contest",
+			"storyteller": "Angus McTavish",
+			"sourceNote": "Written by the donor for the museum.",
+			"markdown": "## Made for a costume contest\n\nThis paracompass was made to go with a costume for the club Christmas party. The maker had one long weekend to finish it.\n\n- The body started as a length of drainpipe\n- Details were added with bottle caps and washers\n- It was painted on the kitchen floor on newspaper\n\nThe judges asked to hold it.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.130.18",
+			"objectTitle": "Publicity still, rocket ship, Flash Gordon",
+			"title": "The day the club met the cast",
+			"storyteller": "Angus McTavish",
+			"sourceNote": "From a handwritten note found inside.",
+			"markdown": "## The day the club met the cast\n\nThis publicity still was taken when a guest connected with Flash Gordon visited the club Christmas party. The photographer was a member’s dad with a new camera.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.130.25",
+			"objectTitle": "Cinema poster, half sheet, Thunderbirds",
+			"title": "A memory of the club",
+			"storyteller": "Angus McTavish",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## A memory of the club\n\nFor the Thunderbirds fans who met in a scout hall in Ashfield, this cinema poster was a familiar sight. It was raffled at the end of one year, and the winner gave it back to the club.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.131.6",
+			"objectTitle": "Jigsaw puzzle, Mad Max",
+			"title": "A gift between friends",
+			"storyteller": "a former cinema usher",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## A gift between friends\n\nRoss gave this jigsaw puzzle to the donor on the night of their 21st birthday. The two had met at a Mad Max club meeting in Campbelltown.\n\nThe friend was delighted to hear it was coming to the museum.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.132.3",
+			"objectTitle": "Action figure, Klaatu (The Day the Earth Stood Still), loose",
+			"title": "Still in the box",
+			"storyteller": "Penrith Pop Culture Market",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Still in the box\n\nThe donor's aunt bought two of this action figure: one to play with and one to keep. The one for playing with was lost long ago. This is the one that was kept.\n\nIt was stored in a linen cupboard, wrapped in a pillowcase. The donor says opening the box now would feel like breaking a promise.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.133.1",
+			"objectTitle": "Press photograph, Pan Am space clipper, 2001: A Space Odyssey",
+			"title": "The day the club met the cast",
+			"storyteller": "a founding club member",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## The day the club met the cast\n\nThis press photograph was taken when a guest connected with 2001: A Space Odyssey visited a long weekend convention in Melbourne. The photographer was a member’s dad with a new camera.\n\nThe people in the photograph are club members of the day. Several still meet for lunch once a month.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.134.1",
+			"objectTitle": "Action figure, Delenn (Babylon 5), loose",
+			"title": "A memory of the club",
+			"storyteller": "Priya Raman",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## A memory of the club\n\nFor the Babylon 5 fans who met in a scout hall in Gosford, this action figure was a familiar sight. It was used as the prize in the annual trivia night.\n\nWhen the club wound up, the remaining members chose the museum as its new home.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.2",
+			"objectTitle": "Concept artwork, a Bene Gesserit Reverend Mother, Dune, pencil and ink",
+			"title": "Drawn on a lunch break",
+			"storyteller": "Priya Raman",
+			"sourceNote": "From a letter that came with the object.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by a draughtsman at an engineering firm who loved Dune. Most of it was done in lunch breaks over about a year.\n\nThe artist never showed it to anyone outside the club.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.134.7",
+			"objectTitle": "Arcade game flyer, Doctor Who",
+			"title": "Rainy day game",
+			"storyteller": "a museum volunteer",
+			"sourceNote": null,
+			"markdown": "## Rainy day game\n\nThis arcade game flyer came out on rainy school holidays at a beach house near Ulladulla. Games often ended with an argument and the board being folded up mid turn.\n\nThe donor's cousin still insists they won the last game.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.17",
+			"objectTitle": "Button badge, Sietch Tabr (Dune)",
+			"title": "Pinned to a denim jacket",
+			"storyteller": "the club’s first president",
+			"sourceNote": "Recorded on a visit to the donor at home.",
+			"markdown": "## Pinned to a denim jacket\n\nThis button badge was one of dozens pinned to the donor's denim jacket in 2010s. The jacket itself was finally thrown out, but the badges were saved in a biscuit tin.\n\nThe pin still works, though the donor would not risk wearing it now.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.25",
+			"objectTitle": "Concept artwork, the Arrakeen palace, Dune, gouache on board",
+			"title": "Drawn on a lunch break",
+			"storyteller": "the donor’s partner",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Drawn on a lunch break\n\nThis concept artwork was drawn by an art student who loved Dune. Most of it was done in lunch breaks over a month.\n\nThe artist never showed it to anyone outside the club.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.27",
+			"objectTitle": "Unbuilt plastic model kit, Chariot (Lost in Space)",
+			"title": "Fans of Lost in Space in 1990s",
+			"storyteller": "the donor’s niece",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Fans of Lost in Space in 1990s\n\nIn 1990s, finding anything to do with Lost in Space in Australia took effort. Most fans relied on overseas pen friends to post things over.\n\nThis unbuilt plastic model kit was brought back from a holiday overseas in a suitcase.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.134.29",
+			"objectTitle": "Book club edition, Star Trek",
+			"title": "Borrowed and never returned",
+			"storyteller": "Priya Raman",
+			"sourceNote": null,
+			"markdown": "## Borrowed and never returned\n\nThe donor admits this book club edition was borrowed from a flatmate in 1982 and somehow never went back. The owner’s name is still written inside the front cover.\n\nIt was read on a long bus trip to Queensland, and the donor says it is the reason they started reading science fiction at all.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.32",
+			"objectTitle": "Atreides uniform, convention costume (Dune)",
+			"title": "Worn to every convention",
+			"storyteller": "Priya Raman",
+			"sourceNote": "From an email to the museum.",
+			"markdown": "## Worn to every convention\n\nThe donor wore this atreides uniform to conventions for 14 years. It was repaired in hotel rooms more times than anyone can count.\n\n\"People would stop me in the corridor to ask how I made it,\" they say. \"The honest answer was: badly at first, then better each year.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.134.33",
+			"objectTitle": "Convention snapshot, the alien planet campsite, Lost in Space",
+			"title": "Found at a garage sale",
+			"storyteller": "Priya Raman",
+			"sourceNote": "Recorded for the oral history project.",
+			"markdown": "## Found at a garage sale\n\nThe donor found this convention snapshot in a box marked \"50c each\" at a garage sale in Chatswood. The seller’s children were not pleased to see it go.\n\n\"I knew straight away what it was,\" the donor says. \"I tried very hard not to look excited.\"",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.135.6",
+			"objectTitle": "Trading cards, The War of the Worlds, part set of 16",
+			"title": "Traded in the playground",
+			"storyteller": "Kogarah Comics and Collectables",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Traded in the playground\n\nCards like these were the currency of the school playground in 1940s. The donor built this set one packet at a time from the milk bar.\n\nA teacher once confiscated them for a week.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.138.6",
+			"objectTitle": "Soundtrack LP, Barbarella",
+			"title": "Played until it wore out",
+			"storyteller": "the maker",
+			"sourceNote": "From notes made at the time of donation.",
+			"markdown": "## Played until it wore out\n\nThe donor played this soundtrack lp on long car trips, on a portable player until the family begged for something else. There is a skip in one track that the donor can still hum.\n\nThey kept it even after they no longer had anything to play it on.",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.138.7",
+			"objectTitle": "Signed photograph, actor who played Ripley, Alien",
+			"title": "Queueing for a signature",
+			"storyteller": "a museum volunteer",
+			"sourceNote": "From a phone conversation with the donor.",
+			"markdown": "## Queueing for a signature\n\nThe donor queued for 3 hours at a shopping centre signing in Hurstville to get this signed photograph. It rained for most of the wait.\n\n\"It took about ten seconds when I got to the front,\" they say. \"I could not think of a single thing to say.\"",
+			"visibility": "private"
+		},
+		{
+			"accessionNumber": "2026.138.13",
+			"objectTitle": "Lobby card 2 of 8, Alien, Hadley's Hope",
+			"title": "From the foyer display",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## From the foyer display\n\nLobby cards like this one were set out in glass cases in cinema foyers so people queueing could see what was showing next. This card was in the case at the Starlight Drive-in in Gosford.\n\nNadia, a projectionist there, kept the set when Alien came off. The set stayed in the projection box for twenty years.",
+			"visibility": "public"
+		},
+		{
+			"accessionNumber": "2026.138.33",
+			"objectTitle": "Comic book, Flash Gordon, issue 48",
+			"title": "Read under the covers",
+			"storyteller": "the donor’s neighbour",
+			"sourceNote": "Shared at a members’ evening.",
+			"markdown": "## Read under the covers\n\nThis comic book was read many times by torchlight after lights out. A crossword from the newspaper is tucked inside.\n\nThe donor bought it at a second hand bookshop in Penrith, where new comics arrived on Thursdays. \"You had to be there after school or they were gone,\" they say.",
+			"visibility": "public"
+		}
+	]
+}
