@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
+	import CollapsibleCard from '#lib/components/records/collapsible-card.svelte';
 	import StageCard from '#lib/components/stage-card.svelte';
 	import { formatDateTime } from '#lib/format.ts';
 
@@ -162,20 +163,21 @@
 	/>
 </div>
 
-<section class="mt-6 rounded-xl border bg-card p-5 shadow-xs" aria-labelledby="recent">
-	<h2 id="recent" class="font-semibold">Recent activity</h2>
-	{#if data.recent.length}
-		<ul class="mt-3 divide-y text-sm">
-			{#each data.recent as r (r.id)}
-				<li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
-					{#if r.href}<a href={r.href} class="hover:underline">{describe(r)}</a>{:else}<span>{describe(r)}</span>{/if}
-					<span class="text-muted-foreground"
-						>{r.firstName ? `${r.firstName} ${r.lastName}` : 'System'}, {formatDateTime(r.at, data.dateFormat, data.timeZone)}</span
-					>
-				</li>
-			{/each}
-		</ul>
-	{:else}
-		<p class="mt-2 text-sm text-muted-foreground">Nothing has happened yet. Changes to records and settings will show here.</p>
-	{/if}
-</section>
+<div class="mt-6">
+	<CollapsibleCard id="dashboard.recent" title="Recent activity">
+		{#if data.recent.length}
+			<ul class="-mt-1 divide-y text-sm">
+				{#each data.recent as r (r.id)}
+					<li class="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2.5">
+						{#if r.href}<a href={r.href} class="hover:underline">{describe(r)}</a>{:else}<span>{describe(r)}</span>{/if}
+						<span class="text-muted-foreground"
+							>{r.firstName ? `${r.firstName} ${r.lastName}` : 'System'}, {formatDateTime(r.at, data.dateFormat, data.timeZone)}</span
+						>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="text-sm text-muted-foreground">Nothing has happened yet. Changes to records and settings will show here.</p>
+		{/if}
+	</CollapsibleCard>
+</div>
