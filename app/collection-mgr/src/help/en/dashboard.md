@@ -10,7 +10,7 @@ The dashboard shows where every object in the collection sits today. Each card i
 
 - The **big number** is the headline count for that stage. Counts are refreshed at most once a minute (an Admin can change this in Settings, Defaults), so a change you just made can take up to a minute to show here.
 - The **rows** below break it down. Numbers in amber need attention, for example objects waiting too long for a decision.
-- The **link** at the bottom opens the full list for that stage.
+- The **link** at the bottom opens the full list for that stage. This is how you reach Object entry, Accessioning, Movement and Exits; they are not in the menu, and **Dashboard** stays highlighted in the menu while you work in them.
 - The **?** button explains the stage.
 - The **arrow** beside the **?** folds the card away. A folded card hides its rows and keeps the stage name, the big number and the link, so you can keep an eye on a stage without the detail. Press the arrow again to open it. Cards start open, and the app remembers which ones you folded, for you on this computer and browser.
 

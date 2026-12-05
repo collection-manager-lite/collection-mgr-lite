@@ -9,7 +9,7 @@ Accessioning formally accepts objects into the collection. You can only accessio
 
 ## Start
 
-On **Acquisition and accessioning**, open the **Approved, needs a number** tab, tick the objects and choose:
+Press **Accession objects** on the dashboard's **Acquisition and accessioning** card, then open the **Approved, needs a number** tab, tick the objects and choose:
 
 - **Accession as one acquisition** when they came together, for example a donation of several items. They share the middle part of the number: 2026.4.1, 2026.4.2 and so on.
 - **Accession separately** when each is its own acquisition: 2026.4.1, 2026.5.1 and so on.

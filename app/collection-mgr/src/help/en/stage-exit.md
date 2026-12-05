@@ -27,6 +27,8 @@ Objects declined in Object entry wait on the **Declined, to return** tab. Press 
 
 ## The Exits page
 
+Open it with **Manage exits** on the dashboard's Object exit card.
+
 - **In progress:** exits started but not completed, with an Overdue flag when the leaving date has passed.
 - **Declined, to return:** declined objects still waiting to go back.
 - **Exited:** everything that has left, newest first unless you sort by another column.

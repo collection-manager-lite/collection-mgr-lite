@@ -5,7 +5,7 @@ section: Everyday tasks
 order: 2
 spectrum: Object entry
 ---
-Open **Object entry** and choose **Record a new entry** whenever something arrives.
+On the dashboard, press **Record or review entries** on the **Object entry** card, then choose **Record a new entry** whenever something arrives.
 
 ## Fill in the form
 

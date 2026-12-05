@@ -5,7 +5,7 @@ section: Stages
 order: 1.5
 spectrum: Object entry
 ---
-Use CSV import to bring in a spreadsheet of objects, for example an old catalogue or a box of new arrivals. Open it from **Objects** with **Import**, then **Import CSV**, or from **Object entry** with **Import CSV**. CSV import only adds objects; to update objects you already have, use [JSON import](help:json-import).
+Use CSV import to bring in a spreadsheet of objects, for example an old catalogue or a box of new arrivals. Open it from **Objects** with **Import**, then **Import CSV**, or from **Object entry** (press **Record or review entries** on the dashboard's Object entry card) with **Import CSV**. CSV import only adds objects; to update objects you already have, use [JSON import](help:json-import).
 
 ## Steps
 
