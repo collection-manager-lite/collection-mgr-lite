@@ -1,10 +1,11 @@
 # Sample data
 
-Folders of CSV files that load test and demonstration data into Collection Manager Lite. Each folder holds a `locations.csv` and an `objects.csv`.
+Test and demonstration data for Collection Manager Lite. Most folders hold a `locations.csv` and an `objects.csv` for the `cml-seed` loader; `sci-fi` is a JSON file for **Import JSON** instead.
 
 | Folder | What it holds |
 | --- | --- |
 | `hitchhiker` | 5 locations and 24 objects of Hitchhiker's Guide to the Galaxy fan memorabilia: accessioned objects on display and in store, an assembly with three parts, a collection group, a restricted object, objects waiting in Intake and objects under review (one approved, one declined). All descriptions are invented for testing. |
+| `sci-fi` | 2000 objects of science fiction fan memorabilia (Star Wars, Star Trek, Metropolis, Dune, Doctor Who and 27 more) for a new "Sci-Fi" collection, as an Objects JSON file to load by hand with **Objects**, **Import**, **Import JSON**. Needs the `hitchhiker` locations first. Not used by `cml-seed`. See [sci-fi/README.md](sci-fi/README.md). |
 
 This is a loader for sample data only. To bring in your own collection, use **Import CSV** in the app, which checks the file in a dry run first and can be undone.
 

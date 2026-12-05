@@ -209,6 +209,8 @@ docker exec -it collection-mgr cml-seed hitchhiker
 
 It adds five locations and 24 objects in different stages. Running it twice is safe. It is the one loader that creates locations, so **never load sample data into a live collection**; use a separate test installation. See [app/collection-mgr/seed/README.md](../app/collection-mgr/seed/README.md) for what it loads.
 
+For a bigger test, load the Hitchhiker's Guide set first (for its locations), then import [app/collection-mgr/seed/sci-fi/sci-fi-objects.json](../app/collection-mgr/seed/sci-fi/sci-fi-objects.json) with **Objects**, **Import**, **Import JSON**. It adds 2,000 objects in a new Sci-Fi collection and can be undone from **Recent JSON imports**. See [its README](../app/collection-mgr/seed/sci-fi/README.md).
+
 ### After loading
 
 - Check **Objects** and the dashboard cards, which show what is waiting at each stage.
