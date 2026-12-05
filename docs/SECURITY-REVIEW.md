@@ -12,7 +12,7 @@ The original findings follow unchanged below the fix table, as the record of wha
 
 ## Fix status
 
-Commits on `main`: `ededf76` (H1, H2) and the commit that adds this section (everything else).
+Commits on `main`: `ededf76` (H1, H2) and `bfd2c1e` (everything else).
 
 | ID | Fix | Checked by |
 |----|-----|------------|
