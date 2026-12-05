@@ -52,7 +52,7 @@ export const site = loadConfig({
   credit: true,
 
   legal: {
-    companyName: "Kevin Read and contributors",
+    companyName: "The Collection Mgr - Lite Team",
     contactEmail: "hello@example.com",
     country: "Australia",
     effectiveDate: "2026-12-04",

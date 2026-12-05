@@ -52,6 +52,6 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 
 ## Licence
 
-© 2026 Kevin Read and contributors.
+© 2026 The Collection Mgr - Lite Team.
 
 Collection Manager Lite is free software, licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only). You can use, study, change and share it. If you run a modified version for other people over a network, such as a hosted collections website, you must offer them the source code of your version under the same licence. See [LICENSE](LICENSE) for the full terms.

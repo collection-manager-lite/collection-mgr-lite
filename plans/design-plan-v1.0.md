@@ -1,6 +1,6 @@
 # Collection Manager Lite: Design Plan (Final v1.0)
 
-Dec 3, 2026 · Kevin Read
+Dec 3, 2026 · The Collection Mgr - Lite Team
 
 > Source: the [live design plan](https://claude.ai/artifact/6xB1AN1Ygz8DA68PDkARzF), exported to Markdown on 3 December 2026.
 
@@ -193,7 +193,7 @@ Touch targets are at least 44 px, and every screen is tested at 360, 768 and 128
 | Empty states | When a list is empty, a sentence on what goes here and the button to start | "No locations yet. Start with your building, then add rooms and shelves." |
 | Field hints | One line under or beside fields that need explaining | Accession number: "Year.Acquisition.Item, suggested for you" |
 
-A Help Centre page lists every topic with search, and also covers getting started, a glossary of Spectrum terms, and an Admin guide (branding, features, users, backups). An About page (linked from the Help Centre and the foot of the menu) shows the version, "© 2026 Kevin Read and contributors", a plain English summary of the AGPL-3.0-only licence, a note that each organisation's collection data and images are not covered by it, and a Source code link (AGPL section 13). The Source code address is set in Settings, Licences and rights, so anyone running a changed version can point it at their own copy.
+A Help Centre page lists every topic with search, and also covers getting started, a glossary of Spectrum terms, and an Admin guide (branding, features, users, backups). An About page (linked from the Help Centre and the foot of the menu) shows the version, "© 2026 The Collection Mgr - Lite Team", a plain English summary of the AGPL-3.0-only licence, a note that each organisation's collection data and images are not covered by it, and a Source code link (AGPL section 13). The Source code address is set in Settings, Licences and rights, so anyone running a changed version can point it at their own copy.
 
 **How help stays maintained**
 
@@ -416,7 +416,7 @@ Every design question raised has been answered; the table records each decision,
 | User roles | User (all object management) and Admin (adds settings, configuration and user management). |
 | User management | Admins create users (first name, last name, email, role) and can deactivate others, never themselves. |
 | User profiles | Picture, job role and bio. Each person edits their own from the avatar menu (Profile); Admins edit anyone's in Settings, Users. Job role does not affect permissions. |
-| Code licence | AGPL-3.0-only, with the notice "© 2026 Kevin Read and contributors"; full text in LICENSE at the repo root (Kevin, 3 December 2026). |
+| Code licence | AGPL-3.0-only, with the notice "© 2026 The Collection Mgr - Lite Team"; full text in LICENSE at the repo root (Kevin, 3 December 2026; notice changed to the team name, Kevin, 5 December 2026). |
 | Delivery | Built together as a project; no time estimates. |
 | Pilot data | No pilot spreadsheet yet; draft a sample CSV when ready to load data. |
 | Defaults | Metric units and YYYY-MM-DD dates by default; every default is configurable by an Admin in Settings. |

@@ -17,7 +17,7 @@
 			<dt class="text-muted-foreground">Version</dt>
 			<dd class="font-mono">{data.version}</dd>
 			<dt class="text-muted-foreground">Copyright</dt>
-			<dd>© 2026 Kevin Read and contributors</dd>
+			<dd>© 2026 The Collection Mgr - Lite Team</dd>
 			<dt class="text-muted-foreground">Licence</dt>
 			<dd>GNU Affero General Public License v3.0 only (AGPL-3.0-only)</dd>
 			<dt class="text-muted-foreground">Source code</dt>

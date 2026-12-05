@@ -6,7 +6,7 @@ order: 1
 ---
 Collection Manager Lite is a free, open source collection manager for small museums, councils, historical societies and private collections. It follows a simplified version of the Spectrum 5.1 collections standard.
 
-**Copyright © 2026 Kevin Read and contributors.**
+**Copyright © 2026 The Collection Mgr - Lite Team.**
 
 Open **About this app** in the Help Centre, or **About and licence** at the bottom of the menu, to see the version number and the link to the source code.
 

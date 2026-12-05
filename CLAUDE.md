@@ -10,7 +10,7 @@ The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and
 
 ## Licence
 
-AGPL-3.0-only, © 2026 Kevin Read and contributors. The full text is in [LICENSE](LICENSE). Every `package.json` declares `"license": "AGPL-3.0-only"`; keep new packages and dependencies compatible with it (avoid licences that conflict with AGPL-3.0, such as proprietary or GPL-2.0-only code).
+AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICENSE](LICENSE). Every `package.json` declares `"license": "AGPL-3.0-only"`; keep new packages and dependencies compatible with it (avoid licences that conflict with AGPL-3.0, such as proprietary or GPL-2.0-only code).
 
 ## Stack
 
