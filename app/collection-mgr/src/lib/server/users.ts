@@ -37,7 +37,7 @@ export async function getUserByEmail(email: string) {
 export class UserRuleError extends Error {}
 
 export async function createUser(
-	input: { firstName: string; lastName: string; email: string; role: Role },
+	input: { firstName: string; lastName: string; email: string; role: Role; canManageRoster?: boolean },
 	actorId: string | null
 ) {
 	const email = input.email.trim().toLowerCase();
@@ -52,6 +52,7 @@ export async function createUser(
 		name: `${firstName} ${lastName}`,
 		email,
 		role: input.role,
+		canManageRoster: input.role !== 'admin' && !!input.canManageRoster,
 		active: true,
 		emailVerified: false,
 		invitedAt: new Date(),
@@ -63,14 +64,14 @@ export async function createUser(
 		table: 'user',
 		recordId: id,
 		action: 'create',
-		changes: diff(null, { firstName, lastName, email, role: input.role, active: true })
+		changes: diff(null, { firstName, lastName, email, role: input.role, canManageRoster: values.canManageRoster, active: true })
 	});
 	return values;
 }
 
 export async function updateUser(
 	targetId: string,
-	patch: UserChange & { firstName?: string; lastName?: string },
+	patch: UserChange & { firstName?: string; lastName?: string; canManageRoster?: boolean },
 	actorId: string
 ) {
 	const target = await getUser(targetId);
@@ -82,10 +83,12 @@ export async function updateUser(
 		firstName: patch.firstName?.trim() || target.firstName,
 		lastName: patch.lastName?.trim() || target.lastName,
 		role: patch.role ?? target.role,
-		active: patch.active ?? target.active
+		active: patch.active ?? target.active,
+		// Admins always manage the roster, so the tick only matters for Users and Staff.
+		canManageRoster: (patch.role ?? target.role) === 'admin' ? false : (patch.canManageRoster ?? target.canManageRoster)
 	};
 	const changes = diff(
-		{ firstName: target.firstName, lastName: target.lastName, role: target.role, active: target.active },
+		{ firstName: target.firstName, lastName: target.lastName, role: target.role, active: target.active, canManageRoster: target.canManageRoster },
 		next
 	);
 	if (!Object.keys(changes).length) return target;

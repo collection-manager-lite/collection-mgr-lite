@@ -3,9 +3,15 @@
  *
  * - An Admin cannot deactivate their own account.
  * - An Admin cannot remove their own Admin role.
- * - The last active Admin cannot be deactivated or made a User.
+ * - The last active Admin cannot be deactivated or made a User or Staff.
  */
-export type Role = 'admin' | 'user';
+export type Role = 'admin' | 'user' | 'staff';
+
+export const ROLES: Role[] = ['admin', 'user', 'staff'];
+
+export function asRole(v: unknown): Role {
+	return v === 'admin' || v === 'staff' ? v : 'user';
+}
 
 export interface UserState {
 	id: string;
@@ -26,9 +32,9 @@ export function checkUserChange(
 ): string | null {
 	const self = actorId === target.id;
 	if (self && change.active === false) return 'You cannot deactivate your own account.';
-	if (self && target.role === 'admin' && change.role === 'user') return 'You cannot remove your own Admin role.';
+	if (self && target.role === 'admin' && change.role !== undefined && change.role !== 'admin') return 'You cannot remove your own Admin role.';
 	const losesAdmin =
-		target.role === 'admin' && target.active && (change.active === false || change.role === 'user');
+		target.role === 'admin' && target.active && (change.active === false || (change.role !== undefined && change.role !== 'admin'));
 	if (losesAdmin && activeAdminCount <= 1) return 'This is the last active Admin. Make someone else an Admin first.';
 	return null;
 }
@@ -40,7 +46,7 @@ export function validateNewUser(input: { firstName: string; lastName: string; em
 	if (!input.firstName.trim()) errors.firstName = 'Enter a first name.';
 	if (!input.lastName.trim()) errors.lastName = 'Enter a last name.';
 	if (!EMAIL_RE.test(input.email.trim())) errors.email = 'Enter a valid email address.';
-	if (input.role !== 'admin' && input.role !== 'user') errors.role = 'Choose a role.';
+	if (!ROLES.includes(input.role as Role)) errors.role = 'Choose a role.';
 	return errors;
 }
 

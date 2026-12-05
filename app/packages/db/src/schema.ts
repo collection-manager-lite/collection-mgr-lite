@@ -11,6 +11,8 @@
  * Phase 3: open API keys, then loans in and out (loan, loan_object), then
  * stocktake (stocktake, stocktake_item, stocktake_event) and the Missing flag
  * on objects.
+ * Staff roster: roster_duty, roster_series, roster_entry, unavailability,
+ * message, message_read and roster_notice, plus the Staff role.
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -48,7 +50,11 @@ const timestamps = {
 // Users and Better Auth tables
 // ---------------------------------------------------------------------------
 
-export const roleEnum = pgEnum('user_role', ['admin', 'user']);
+/** admin and user manage the collection; staff (volunteers and the like) see only the roster, messages, their profile and help. */
+export const roleEnum = pgEnum('user_role', ['admin', 'user', 'staff']);
+
+/** How a person gets roster email notices (Profile). Null on the user means the starting choice in Settings, Roster. */
+export const rosterNotifyEnum = pgEnum('roster_notify', ['off', 'immediate', 'daily', 'weekly']);
 
 /** Staff users. Better Auth reads and writes this table; extra fields are ours. */
 export const user = pgTable('user', {
@@ -66,6 +72,14 @@ export const user = pgTable('user', {
 	/** Profile: a few sentences about the person, plain text. */
 	bio: text('bio'),
 	role: roleEnum('role').notNull().default('user'),
+	/** Roster: may add, change and cancel roster entries and read every roster message. Admins always may. */
+	canManageRoster: boolean('can_manage_roster').notNull().default(false),
+	/** Roster email notices; null follows the starting choice in Settings, Roster. */
+	rosterNotify: rosterNotifyEnum('roster_notify'),
+	/** Email the day before each duty; null follows Settings, Roster. */
+	rosterReminder: boolean('roster_reminder'),
+	/** SHA-256 of the person's private calendar feed token (the token itself is shown once). */
+	calendarFeedHash: text('calendar_feed_hash').unique(),
 	active: boolean('active').notNull().default(true),
 	lastSignInAt: timestamp('last_sign_in_at', { withTimezone: true }),
 	invitedAt: timestamp('invited_at', { withTimezone: true }),
@@ -964,4 +978,173 @@ export const stocktakeDevice = pgTable(
 		lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow()
 	},
 	(t) => [uniqueIndex('stocktake_device_uq').on(t.stocktakeId, t.deviceId, t.userId)]
+);
+
+// ---------------------------------------------------------------------------
+// Staff roster
+// ---------------------------------------------------------------------------
+
+/** The Duties list (Settings, Roster): Museum duty, Front desk and so on. Retired, never deleted. */
+export const rosterDuty = pgTable('roster_duty', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	name: text('name').notNull().unique(),
+	active: boolean('active').notNull().default(true),
+	...timestamps
+});
+
+export const rosterFrequencyEnum = pgEnum('roster_frequency', ['weekly', 'fortnightly', 'monthly']);
+
+/**
+ * A repeating roster entry, for example museum duty every Saturday 10:00 to 16:00. Entries are
+ * created from it up to a number of weeks ahead (Settings, Roster); created_to says how far.
+ * Monthly repeats fall on the same weekday of the same week of the month (the 2nd Saturday).
+ */
+export const rosterSeries = pgTable('roster_series', {
+	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id),
+	dutyId: integer('duty_id')
+		.notNull()
+		.references(() => rosterDuty.id),
+	frequency: rosterFrequencyEnum('frequency').notNull(),
+	/** Local times in the Regional time zone, HH:MM. */
+	startTime: text('start_time').notNull(),
+	endTime: text('end_time').notNull(),
+	startsOn: date('starts_on').notNull(),
+	/** Last day it may fall on; null repeats with no end. */
+	endsOn: date('ends_on'),
+	/** Entries exist up to and including this day. */
+	createdTo: date('created_to').notNull(),
+	note: text('note'),
+	active: boolean('active').notNull().default(true),
+	createdBy: text('created_by').references(() => user.id),
+	updatedBy: text('updated_by').references(() => user.id),
+	...timestamps
+});
+
+export const rosterEntryStatusEnum = pgEnum('roster_entry_status', ['scheduled', 'cancelled']);
+
+/** One person on one duty at one time. Cancelled, never deleted. */
+export const rosterEntry = pgTable(
+	'roster_entry',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		dutyId: integer('duty_id')
+			.notNull()
+			.references(() => rosterDuty.id),
+		startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+		endsAt: timestamp('ends_at', { withTimezone: true }).notNull(),
+		/** The local day it falls on (Regional time zone), for repeats and lists. */
+		day: date('day').notNull(),
+		note: text('note'),
+		seriesId: integer('series_id').references(() => rosterSeries.id),
+		status: rosterEntryStatusEnum('status').notNull().default('scheduled'),
+		/** When the day before reminder went to this person. */
+		remindedAt: timestamp('reminded_at', { withTimezone: true }),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		index('roster_entry_time_idx').on(t.startsAt),
+		index('roster_entry_user_idx').on(t.userId, t.startsAt),
+		uniqueIndex('roster_entry_series_day_uq').on(t.seriesId, t.day)
+	]
+);
+
+export const unavailabilityRepeatEnum = pgEnum('unavailability_repeat', ['none', 'weekly']);
+
+/**
+ * Time a person cannot be rostered. Once: starts_at to ends_at. Weekly: on the listed weekdays
+ * (0 Sunday to 6 Saturday) from starts_on until ends_on (or for good), between start_time and
+ * end_time, or all day when those are null. The reason is seen only by the person and roster managers.
+ */
+export const unavailability = pgTable(
+	'unavailability',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		repeat: unavailabilityRepeatEnum('repeat').notNull().default('none'),
+		startsAt: timestamp('starts_at', { withTimezone: true }),
+		endsAt: timestamp('ends_at', { withTimezone: true }),
+		weekdays: integer('weekdays').array(),
+		startTime: text('start_time'),
+		endTime: text('end_time'),
+		startsOn: date('starts_on'),
+		endsOn: date('ends_on'),
+		reason: text('reason'),
+		active: boolean('active').notNull().default(true),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [index('unavailability_user_idx').on(t.userId)]
+);
+
+/**
+ * Roster messages. Everyone writes only to the roster managers' inbox: a message with no parent
+ * starts a thread (with a subject), replies point at the thread's first message. thread_owner_id
+ * is the person the thread is with; roster managers see every thread. Withdrawn, never deleted.
+ */
+export const message = pgTable(
+	'message',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		threadOwnerId: text('thread_owner_id')
+			.notNull()
+			.references(() => user.id),
+		senderId: text('sender_id')
+			.notNull()
+			.references(() => user.id),
+		parentId: integer('parent_id').references((): AnyPgColumn => message.id),
+		subject: text('subject'),
+		body: text('body').notNull(),
+		active: boolean('active').notNull().default(true),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('message_owner_idx').on(t.threadOwnerId), index('message_parent_idx').on(t.parentId, t.id)]
+);
+
+/** How far each person has read each thread. */
+export const messageRead = pgTable(
+	'message_read',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		threadId: integer('thread_id')
+			.notNull()
+			.references(() => message.id),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		lastReadId: integer('last_read_id').notNull()
+	},
+	(t) => [uniqueIndex('message_read_uq').on(t.threadId, t.userId)]
+);
+
+/**
+ * Roster email notices waiting to go out: a person's entry was added, changed or cancelled, or a
+ * message arrived. Sent at once, in a daily or in a weekly summary, as each person chose.
+ */
+export const rosterNotice = pgTable(
+	'roster_notice',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id),
+		/** entry or message */
+		kind: text('kind').notNull(),
+		text: text('text').notNull(),
+		/** Path inside the staff app, for example /admin/messages/12. */
+		link: text('link'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		sentAt: timestamp('sent_at', { withTimezone: true })
+	},
+	(t) => [index('roster_notice_unsent_idx').on(t.userId, t.sentAt)]
 );

@@ -11,6 +11,9 @@ import Handshake from '@lucide/svelte/icons/handshake';
 import Contact from '@lucide/svelte/icons/contact';
 import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 import BookOpen from '@lucide/svelte/icons/book-open';
+import CalendarDays from '@lucide/svelte/icons/calendar-days';
+import MessageSquare from '@lucide/svelte/icons/message-square';
+import UserRound from '@lucide/svelte/icons/user-round';
 
 /**
  * Side menu. The stage pages (Object entry, Accessioning, Movement, Exits)
@@ -33,7 +36,23 @@ export const mainNav = [
 	{ href: '/admin/loans', label: 'Loans', icon: Handshake },
 	{ href: '/admin/contacts', label: 'Contacts', icon: Contact },
 	{ href: '/admin/website', label: 'Website', icon: Globe },
+	{ href: '/admin/roster', label: 'Roster', icon: CalendarDays },
+	{ href: '/admin/messages', label: 'Messages', icon: MessageSquare, badge: 'messages' as const },
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
+];
+
+/** The Staff role sees only these (and its own profile from the avatar menu). */
+export const staffNav = [
+	{ href: '/admin/roster', label: 'Roster', icon: CalendarDays },
+	{ href: '/admin/messages', label: 'Messages', icon: MessageSquare, badge: 'messages' as const },
+	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
+];
+
+/** Staff on a phone get a bar along the bottom instead of the menu (from Rosty). */
+export const staffBottomNav = [
+	{ href: '/admin/roster', label: 'Roster', icon: CalendarDays },
+	{ href: '/admin/messages', label: 'Messages', icon: MessageSquare, badge: 'messages' as const },
+	{ href: '/admin/profile', label: 'Profile', icon: UserRound }
 ];
 
 export const adminNav = [

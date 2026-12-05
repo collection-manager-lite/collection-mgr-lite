@@ -2,7 +2,7 @@ import { invitationEmail, sendMail } from '#lib/server/email.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { profileFromForm, updateProfile } from '#lib/server/profiles.ts';
 import { createUser, getUser, listUsers, markInvited, updateUser, UserRuleError } from '#lib/server/users.ts';
-import { validateNewUser, type Role } from '#lib/server/user-rules.ts';
+import { asRole, validateNewUser, type Role } from '#lib/server/user-rules.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load() {
@@ -14,6 +14,7 @@ export async function load() {
 			lastName: u.lastName,
 			email: u.email,
 			role: u.role,
+			canManageRoster: u.canManageRoster,
 			active: u.active,
 			image: u.image,
 			jobRole: u.jobRole,
@@ -47,7 +48,7 @@ export const actions = {
 		const errors = validateNewUser(input);
 		if (Object.keys(errors).length) return fail(400, { error: Object.values(errors).join(' ') });
 		try {
-			const u = await createUser({ ...input, role: input.role as Role }, locals.user!.id);
+			const u = await createUser({ ...input, role: input.role as Role, canManageRoster: form.get('canManageRoster') === 'on' }, locals.user!.id);
 			const problem = await sendInvite(url, u.email, u.firstName, locals.user!.name);
 			if (problem) return { ok: `${u.firstName} was added, but the invitation email failed: ${problem}`, added: true };
 			return { ok: `${u.firstName} was added and an invitation email is on its way.`, added: true };
@@ -59,7 +60,7 @@ export const actions = {
 
 	update: async ({ request, locals }) => {
 		const form = await request.formData();
-		const role = form.get('role') === 'admin' ? 'admin' : 'user';
+		const role = asRole(form.get('role'));
 		const id = String(form.get('id'));
 		try {
 			await updateUser(
@@ -68,7 +69,8 @@ export const actions = {
 					firstName: String(form.get('firstName') ?? ''),
 					lastName: String(form.get('lastName') ?? ''),
 					role,
-					active: form.get('active') === 'on'
+					active: form.get('active') === 'on',
+					canManageRoster: form.get('canManageRoster') === 'on'
 				},
 				locals.user!.id
 			);

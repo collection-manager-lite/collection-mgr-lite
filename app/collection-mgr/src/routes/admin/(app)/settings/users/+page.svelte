@@ -14,6 +14,7 @@
 	import { formatDateTime } from '#lib/format.ts';
 	import { withToast } from '#lib/forms.ts';
 	import Info from '@lucide/svelte/icons/info';
+	import { roleLabel } from '#lib/roster.ts';
 
 	let { data } = $props();
 	type U = (typeof data.users)[number];
@@ -24,6 +25,9 @@
 	let editOpen = $state(false);
 	let editing = $state<U | null>(null);
 	let editActive = $state(true);
+	let editRole = $state('user');
+	let editRoster = $state(false);
+	let addRole = $state('user');
 
 	const shown = $derived(
 		data.users.filter(
@@ -38,7 +42,7 @@
 		{ id: 'name', header: 'Name', value: (u) => `${u.firstName} ${u.lastName}`, filter: 'text', hideable: false },
 		{ id: 'jobRole', header: 'Job role', value: (u) => u.jobRole ?? '', filter: 'text', class: 'hidden 2xl:table-cell' },
 		{ id: 'email', header: 'Email', value: (u) => u.email, filter: 'text', class: 'hidden md:table-cell' },
-		{ id: 'role', header: 'Role', value: (u) => u.role, filter: 'select', options: [{ value: 'admin', label: 'Admin' }, { value: 'user', label: 'User' }] },
+		{ id: 'role', header: 'Role', value: (u) => u.role, filter: 'select', options: [{ value: 'admin', label: 'Admin' }, { value: 'user', label: 'User' }, { value: 'staff', label: 'Staff' }] },
 		{
 			id: 'status',
 			header: 'Status',
@@ -53,6 +57,8 @@
 	function edit(u: U) {
 		editing = { ...u };
 		editActive = u.active;
+		editRole = u.role;
+		editRoster = u.canManageRoster;
 		editOpen = true;
 	}
 	function status(u: U) {
@@ -75,7 +81,7 @@
 		</span>
 	{:else if id === 'jobRole'}{u.jobRole ?? ''}
 	{:else if id === 'email'}{u.email}
-	{:else if id === 'role'}<Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{u.role === 'admin' ? 'Admin' : 'User'}</Badge>
+	{:else if id === 'role'}<span class="inline-flex flex-wrap gap-1"><Badge variant={u.role === 'admin' ? 'default' : 'secondary'}>{roleLabel(u.role)}</Badge>{#if u.canManageRoster && u.role !== 'admin'}<Badge variant="outline">Manages roster</Badge>{/if}</span>
 	{:else if id === 'status'}{@const s = status(u)}<Badge variant={s.variant}>{s.label}</Badge>
 	{:else if id === 'lastSignIn'}{u.lastSignInAt ? formatDateTime(u.lastSignInAt, data.dateFormat, data.timeZone) : 'Not yet'}
 	{:else if id === 'actions'}
@@ -118,7 +124,7 @@
 	bind:this={addForm}
 	method="POST"
 	action="?/add"
-	use:enhance={withToast({ onSuccess: () => addForm?.reset() })}
+	use:enhance={withToast({ onSuccess: () => { addForm?.reset(); addRole = 'user'; } })}
 	class="mt-6 grid gap-4 rounded-xl border bg-card p-5 shadow-xs"
 >
 	<h2 class="text-lg font-semibold">Add a user</h2>
@@ -128,15 +134,21 @@
 		<div class="grid gap-2"><Label for="email">Email</Label><Input id="email" name="email" type="email" required placeholder="name@example.org" /></div>
 		<div class="grid gap-2">
 			<Label for="role">Role</Label>
-			<NativeSelect class="w-full" id="role" name="role"><option value="user">User</option><option value="admin">Admin</option></NativeSelect>
+			<NativeSelect class="w-full" id="role" name="role" bind:value={addRole}><option value="user">User</option><option value="staff">Staff</option><option value="admin">Admin</option></NativeSelect>
 		</div>
 	</div>
+	{#if addRole !== 'admin'}
+		<label class="flex items-start gap-3 text-sm">
+			<Switch name="canManageRoster" class="mt-0.5" />
+			<span><span class="font-medium">Manage Roster</span><br /><span class="text-muted-foreground">Can add, change and cancel roster entries, and read and answer every roster message. Admins always can.</span></span>
+		</label>
+	{/if}
 	<div class="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm">
 		<Info class="mt-0.5 size-4 shrink-0" />
 		<p>
 			<strong>Users</strong> manage all objects, media, locations, valuations and CSV import. <strong>Admins</strong> can also change
-			settings and manage users. You cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be
-			deactivated.
+			settings and manage users. <strong>Staff</strong>, such as volunteers on the roster, see only the roster, roster messages, their
+			profile and help. You cannot deactivate yourself or remove your own Admin role, and the last active Admin cannot be deactivated.
 		</p>
 	</div>
 	<div class="flex justify-end"><Button type="submit">Send invitation</Button></div>
@@ -157,14 +169,22 @@
 				</div>
 				<div class="grid gap-2">
 					<Label for="e-role">Role</Label>
-					<NativeSelect class="w-full" id="e-role" name="role" value={editing.role} disabled={isMe(editing) && editing.role === 'admin'}>
-						<option value="user">User</option><option value="admin">Admin</option>
+					<NativeSelect class="w-full" id="e-role" name="role" bind:value={editRole} disabled={isMe(editing) && editing.role === 'admin'}>
+						<option value="user">User</option><option value="staff">Staff</option><option value="admin">Admin</option>
 					</NativeSelect>
 					{#if isMe(editing) && editing.role === 'admin'}
 						<input type="hidden" name="role" value="admin" />
 						<p class="text-xs text-muted-foreground">You cannot remove your own Admin role.</p>
 					{/if}
 				</div>
+				{#if editRole !== 'admin'}
+					<label class="flex items-start gap-3 text-sm">
+						<Switch name="canManageRoster" bind:checked={editRoster} class="mt-0.5" />
+						<span><span class="font-medium">Manage Roster</span><br /><span class="text-muted-foreground">Can add, change and cancel roster entries, and read and answer every roster message.</span></span>
+					</label>
+				{:else}
+					<p class="text-xs text-muted-foreground">Admins always manage the roster.</p>
+				{/if}
 				<ProfileFields profile={editing} idPrefix="e" maxUploadMb={data.maxUploadMb} />
 				<label class="flex items-start gap-3 text-sm">
 					<Switch name="active" bind:checked={editActive} disabled={isMe(editing)} class="mt-0.5" />

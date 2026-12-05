@@ -16,7 +16,9 @@ export interface SessionUser {
 	name: string;
 	firstName: string;
 	lastName: string;
-	role: 'admin' | 'user';
+	role: 'admin' | 'user' | 'staff';
+	/** Roster: may add, change and cancel entries and read all roster messages (Admins always may; see canManageRoster in #lib/roster.ts). */
+	canManageRoster: boolean;
 	active: boolean;
 	/** Profile picture path on the media volume, or null for initials. */
 	image: string | null;
@@ -56,6 +58,7 @@ function createAuth() {
 				lastName: { type: 'string', required: true, input: false },
 				role: { type: 'string', required: true, defaultValue: 'user', input: false },
 				active: { type: 'boolean', required: true, defaultValue: true, input: false },
+				canManageRoster: { type: 'boolean', required: false, defaultValue: false, input: false },
 				jobRole: { type: 'string', required: false, input: false }
 			}
 		},

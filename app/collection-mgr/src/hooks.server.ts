@@ -8,6 +8,8 @@ import { sweepPendingPreviews } from '#lib/server/attachments.ts';
 import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
 import { startNightlyBackups } from '#lib/server/backups.ts';
 import { startReminders } from '#lib/server/reminders.ts';
+import { startRoster } from '#lib/server/roster-jobs.ts';
+import { STAFF_HOME, staffMayOpen } from '#lib/server/staff-access.ts';
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
@@ -28,7 +30,8 @@ const session: Handle = async ({ event, resolve }) => {
 				name: u.name,
 				firstName: u.firstName,
 				lastName: u.lastName,
-				role: u.role === 'admin' ? 'admin' : 'user',
+				role: u.role === 'admin' ? 'admin' : u.role === 'staff' ? 'staff' : 'user',
+				canManageRoster: u.role === 'admin' || u.canManageRoster === true,
 				active: true,
 				image: typeof u.image === 'string' ? u.image : null,
 				jobRole: typeof u.jobRole === 'string' ? u.jobRole : null
@@ -58,6 +61,11 @@ const guard: Handle = async ({ event, resolve }) => {
 	if (!event.locals.user) {
 		const next = path === '/admin' ? '' : `?next=${encodeURIComponent(path + event.url.search)}`;
 		redirect(303, `/admin/signin${next}`);
+	}
+	// Staff see only the roster, messages, their profile and help. Deny by default.
+	if (event.locals.user.role === 'staff' && !staffMayOpen(path)) {
+		if (path === '/admin' && event.request.method === 'GET') redirect(303, STAFF_HOME);
+		error(403, 'Your role can see the roster, messages, your profile and help only.');
 	}
 	if (path.startsWith('/admin/settings') && event.locals.user.role !== 'admin') {
 		error(403, 'Only Admins can change settings.');
@@ -91,6 +99,7 @@ export const init: ServerInit = async () => {
 	if (building) return;
 	startNightlyBackups();
 	startReminders();
+	startRoster();
 	void startJobs()
 		.then(async (b) => {
 			if (b) {

@@ -1,10 +1,10 @@
 # Collection Manager Lite: Data Model
 
-Matches the code as built through Phase 3, loans and stocktake (migrations 0000 to 0016: Phases 0 to 2, the open API and IIIF, loans in and out, stocktake, the capacity and database reviews, JSON import, stocktake phone check ins and the stocktake condition notes fix), 5 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
+Matches the code as built through Phase 3, loans and stocktake (migrations 0000 to 0018: Phases 0 to 2, the open API and IIIF, loans in and out, stocktake, the capacity and database reviews, JSON import, stocktake phone check ins, the stocktake condition notes fix, user profiles and the staff roster), 5 December 2026. The schema source of truth is `app/packages/db/src/schema.ts`; this document explains it. When the schema changes, update this file in the same commit.
 
 ## Summary
 
-The data model is twenty-three application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
+The data model is thirty application tables in one PostgreSQL database, built around the `object` table, with five rules the database enforces and one set of views that decides what the public may see.
 
 1. **One object table carries the whole life of an item.** Object entry, the acquisition decision, accessioning, cataloguing, location and exit are all columns on `object`, and `status` says where it is in its life. History lives in `movement`, `procedure_event` and `audit_log`.
 2. **Everything else hangs off the object.** Media, attachments, stories and valuations are zero to many per object. Loans group many objects through `loan_object`, and stocktakes check many objects through `stocktake_item`. Locations, collection groups, parties (contacts), pick lists and rights statements are shared reference tables.
@@ -98,16 +98,30 @@ The History tab on an object shows its procedure events plus audit rows for the 
 
 | Table | Purpose | Key fields |
 | --- | --- | --- |
-| `user` | Staff | `first_name`, `last_name`, `email` (unique, used to sign in), `role` (admin, user: sets permissions), `active`, `last_sign_in_at`, `invited_at`; profile: `image` (path of the profile picture under `/data/media`, null shows initials), `job_role` (free text description such as Volunteer guide, no effect on permissions), `bio` (plain text, up to 1000 characters). Profiles are staff only and never reach the public view |
+| `user` | Staff | `first_name`, `last_name`, `email` (unique, used to sign in), `role` (admin, user, staff: sets permissions; staff see only the roster, messages, their profile and help), `can_manage_roster` (the Manage Roster tick for users and staff; Admins always manage the roster), `active`, `last_sign_in_at`, `invited_at`; profile: `image` (path of the profile picture under `/data/media`, null shows initials), `job_role` (free text description such as Volunteer guide, no effect on permissions), `bio` (plain text, up to 1000 characters); roster: `roster_notify` (off, immediate, daily, weekly; null uses the Settings, Roster default), `roster_reminder` (day before reminder; null uses the default), `calendar_feed_hash` (unique SHA-256 hash of the private calendar link token, null when off). Profiles are staff only and never reach the public view |
 | `session`, `account`, `verification` | Better Auth's own tables for sessions and one time codes | managed by Better Auth |
 | `setting` | App configuration, one JSON value per group | `key`, `value`, `updated_by`, `updated_at` |
 | `site_build` | One row per "Publish website" run | `status` (queued, running, succeeded, failed), `trigger` (manual, auto, rollback), `folder`, `started_by`, `queued_at`, `started_at`, `finished_at`, `object_count`, `image_count`, `page_count`, `size_bytes`, `error`, `log` |
 | `api_key` | Optional keys for the open API (Phase 3). Only a SHA-256 hash is stored; revoking sets `active` false, never deletes | `name`, `prefix`, `key_hash` (unique), `note`, `active`, `request_count`, `last_used_at`, `created_by`, `revoked_at`, `revoked_by` |
 | `import_batch` | One uploaded CSV or JSON file, its dry run and its result | `status` (checked, running, imported, failed, undone), `filename`, `mode` (received or accessioned for CSV, json for a JSON objects file, stories for a JSON stories file), `row_count`, `imported_count`, `mapping`, `rows` (JSON imports keep `{ objects: [...] }`, stories imports `{ stories: [...] }`), `undo` (JSON and stories imports only: the values each change replaced, so Undo can put them back), `error`, `imported_at`, `undone_at`, `undone_by` |
 
-Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object, receipt, loan out, loan in and stocktake prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), mediaSizes (including the profile picture square size and largest upload), records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), loans (On loan location, days before due that count as due soon, include loans in the weekly reminder, credit line template, agreement title and standard terms), stocktake (include sub-locations by default, parts found with their whole, mark Missing at finish, apply conditions at finish, refresh seconds, beep and vibrate on scan, warning hours for waiting scans, warning minutes for a phone clock, days phones keep finished stocktakes), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
+Setting groups (`setting.key`): branding (including the app name shown in the browser tab), regional (units, date format, week start for date pickers, time zone, currency, upload limit), numbering (object, receipt, loan out, loan in and stocktake prefixes and digits, accession format), features (website, API, built site download, weekly reminders with day and hour, auto publish), email (SMTP, password encrypted), roster (weeks of repeats created ahead, calendar hours shown, default email notice and reminder, summary hour and day, reminder hour, calendar links allowed), mediaSizes (including the profile picture square size and largest upload), records (Intake location, record defaults, valuation age and table rows per page), customFields (labels and website toggles), licensing (default rights), website (site text and layout), site (current and previous build), backups (nightly on or off, hour, days to keep), api (require a key, requests a minute without and with a key), labels (barcode label sheets turned on, default sheet, one Admin defined sheet, title, accession number and QR code switches, printer adjustment), loans (On loan location, days before due that count as due soon, include loans in the weekly reminder, credit line template, agreement title and standard terms), stocktake (include sub-locations by default, parts found with their whole, mark Missing at finish, apply conditions at finish, refresh seconds, beep and vibrate on scan, warning hours for waiting scans, warning minutes for a phone clock, days phones keep finished stocktakes), system. Defaults live in `app/packages/db/src/settings.ts`; every one can be changed by an Admin.
 
 Background jobs (image sizes, PDF previews, publishing, imports) use pg-boss tables in their own `pgboss` schema, which holds no collection data.
+
+### Staff roster
+
+Built 5 December 2026 (the Team). All times are stored as `timestamptz` and shown in the Regional time zone. Nothing is deleted: entries are cancelled, duties, repeats, unavailable time and messages set `active` false.
+
+| Table | Purpose | Key fields |
+| --- | --- | --- |
+| `roster_duty` | The Duties pick list, an attribute of a roster entry | `name` (unique), `active`. Seeded with Museum duty, Front desk, Stocktake, Cleaning and Other |
+| `roster_series` | A repeat that creates roster entries | `user_id`, `duty_id`, `frequency` (weekly, fortnightly, monthly on the same weekday of the same week of the month), `start_time`, `end_time`, `starts_on`, `ends_on` (null repeats until stopped), `created_to` (entries exist up to this day), `note`, `active` |
+| `roster_entry` | One person on one duty at one time | `user_id`, `duty_id`, `starts_at`, `ends_at`, `day` (local date), `note`, `series_id` (null for a one off), `status` (scheduled, cancelled), `reminded_at`. Unique on (`series_id`, `day`) |
+| `unavailability` | Time a person cannot work, single or weekly | `user_id`, `repeat` (none, weekly), `starts_at` and `ends_at` (single), `weekdays`, `start_time`, `end_time`, `starts_on`, `ends_on` (weekly; null times mean all day), `reason`, `active` |
+| `message` | Threads between a person and the roster managers' inbox | `thread_owner_id` (the person the thread is with), `sender_id`, `parent_id` (null on the first message), `subject` (first message), `body`, `active` (false when withdrawn) |
+| `message_read` | How far each person has read each thread | `thread_id`, `user_id` (unique together), `last_read_id` |
+| `roster_notice` | Email notices waiting for a person's next email | `user_id`, `kind`, `text`, `link`, `created_at`, `sent_at` |
 
 ## 3. Object status and numbering
 
@@ -196,6 +210,7 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0015_phone_check_ins | `stocktake_device` (phone check ins for stocktakes) |
 | 0016_stocktake_condition_notes | Data fix, no schema change: copies notes written during finished stocktakes to `object.condition_note` where the stocktake's condition still stands and the notes were not edited since, with an audit row each |
 | 0017_user_profiles | `user.job_role` and `user.bio` for staff profiles (the picture uses the existing `user.image`) |
+| 0018_staff_roster | Role `staff`; `user.can_manage_roster`, `roster_notify`, `roster_reminder`, `calendar_feed_hash`; `roster_duty` (seeded), `roster_series`, `roster_entry`, `unavailability`, `message`, `message_read`, `roster_notice` |
 
 ## 8. Not built yet
 
@@ -203,13 +218,5 @@ Migrations run automatically when the container starts, after an automatic datab
 - The Admin statistics dashboard: on the backlog; it would read existing tables and need no new ones.
 - Aggregator exports (Trove and similar): out of scope (the Team, 4 December 2026).
 - Object handling (hazard flag with a handling note, hazard icon on labels): on the backlog (the Team, 4 December 2026); it would add columns to `object`.
-- Staff roster: on the backlog (the Team, 5 December 2026; see the design plan). Planned shape, all with `active` or a status so nothing is deleted:
-  - `user`: `role` gains `staff`; new `can_manage_roster` (Admins always count as true), `roster_notify` (off, immediately, daily, weekly), `roster_reminder` (day before, on or off) and `calendar_feed_hash` (hash of the private iCal link token).
-  - `roster_duty`: the Duties list (`name`, `sort_order`, `active`).
-  - `roster_series`: a repeating pattern (`user_id`, `duty_id`, `frequency` weekly, fortnightly or monthly, `start_time`, `end_time`, `starts_on`, `ends_on`, `created_to`, `note`, `active`).
-  - `roster_entry`: one person on one duty (`user_id`, `duty_id`, `starts_at`, `ends_at`, `note`, `series_id`, `status` scheduled or cancelled, `override_warning`, created and updated by and at).
-  - `unavailability`: `user_id`, `starts_at`, `ends_at`, `all_day`, repeat fields (`repeat` none or weekly, `weekdays`, `ends_on`), `reason` (person and roster managers only), `created_by`, `active`.
-  - `message` and `message_read`: `thread_owner_id` (the person who opened the thread with the roster managers), `sender_id`, `parent_id`, `body`, `active`; reads per person. Every message goes to the roster managers' inbox; no person to person messages and no attachments for now.
-  - A new `roster` setting group: weeks to create repeats ahead, starting email notice choice, day before reminder hour.
 
 Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV and JSON exports are written to `audit_log`, and each person's table view is kept in their browser.

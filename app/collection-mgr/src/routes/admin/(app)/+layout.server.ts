@@ -3,6 +3,7 @@ import { getSettings } from '#lib/server/settings.ts';
 import type { DatePickerSettings } from '#lib/components/date-picker.svelte';
 
 import { cardCookieName, parseCollapsed } from '#lib/collapsed-cards.ts';
+import { unreadCount } from '#lib/server/messages.ts';
 
 export async function load({ locals, cookies }) {
 	if (!locals.user) redirect(303, '/admin/signin');
@@ -18,5 +19,7 @@ export async function load({ locals, cookies }) {
 	// Cards a person has folded away (object record and similar). Read on the
 	// server so a folded card is already folded when the page first draws.
 	const collapsedCards = parseCollapsed(cookies.get(cardCookieName(locals.user.id)));
-	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards };
+	// Unread roster messages, for the badge on Messages in the side menu.
+	const unreadMessages = await unreadCount(locals.user).catch(() => 0);
+	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages };
 }

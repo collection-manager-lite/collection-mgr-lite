@@ -14,10 +14,12 @@
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import BrandMark from './brand-mark.svelte';
 	import SideNav from './side-nav.svelte';
+	import { roleLabel } from '#lib/roster.ts';
 
 	type Brand = { orgName: string; initials: string; hasLogoLight: boolean; hasLogoDark: boolean; version: string };
 	type HeaderUser = { id: string; firstName: string; lastName: string; role: string; image: string | null; jobRole: string | null };
-	let { brand, user }: { brand: Brand; user: HeaderUser } = $props();
+	let { brand, user, unread = 0 }: { brand: Brand; user: HeaderUser; unread?: number } = $props();
+	const isStaff = $derived(user.role === 'staff');
 
 	let menuOpen = $state(false);
 	const fullName = $derived(`${user.firstName} ${user.lastName}`.trim());
@@ -34,14 +36,14 @@
 <header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-brand-header px-3 text-brand-header-fg sm:px-6">
 	<Sheet.Root bind:open={menuOpen}>
 		<Sheet.Trigger
-			class="inline-flex size-11 items-center justify-center rounded-md hover:bg-white/10 lg:hidden"
+			class={['inline-flex size-11 items-center justify-center rounded-md hover:bg-white/10 lg:hidden', isStaff && 'max-sm:hidden']}
 			aria-label="Open menu"
 		>
 			<Menu class="size-5" />
 		</Sheet.Trigger>
 		<Sheet.Content side="left" class="bg-sidebar p-0 pt-14">
 			<Sheet.Title class="sr-only">Menu</Sheet.Title>
-			<SideNav isAdmin={user.role === 'admin'} onnavigate={() => (menuOpen = false)} />
+			<SideNav isAdmin={user.role === 'admin'} {isStaff} {unread} onnavigate={() => (menuOpen = false)} />
 		</Sheet.Content>
 	</Sheet.Root>
 
@@ -53,6 +55,7 @@
 		</span>
 	</a>
 
+	{#if !isStaff}
 	<form action="/admin/objects" method="GET" role="search" class="ml-auto hidden max-w-xs flex-1 md:block">
 		<input type="hidden" name="status" value="all" />
 		<label class="relative block">
@@ -66,12 +69,13 @@
 			/>
 		</label>
 	</form>
-	<div class="ml-auto flex items-center md:ml-0">
+	{/if}
+	<div class={['ml-auto flex items-center', !isStaff && 'md:ml-0']}>
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger
 				class="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none data-[state=open]:bg-white/10"
 				aria-label="Account menu for {fullName}"
-				title="{fullName}, {user.role === 'admin' ? 'Admin' : 'User'}"
+				title="{fullName}, {roleLabel(user.role)}"
 			>
 				<UserAvatar {user} class="bg-white/20" />
 			</DropdownMenu.Trigger>
@@ -81,7 +85,7 @@
 					<span class="min-w-0 leading-tight">
 						<span class="block truncate text-sm font-medium text-foreground">{fullName}</span>
 						<span class="block truncate text-xs text-muted-foreground"
-							>{user.jobRole ? `${user.jobRole} · ` : ''}{user.role === 'admin' ? 'Admin' : 'User'}</span
+							>{user.jobRole ? `${user.jobRole} · ` : ''}{roleLabel(user.role)}</span
 						>
 					</span>
 				</DropdownMenu.Label>

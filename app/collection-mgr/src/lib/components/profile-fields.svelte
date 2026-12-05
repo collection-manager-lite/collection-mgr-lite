@@ -65,7 +65,7 @@
 <div class="grid gap-2">
 	<Label for="{idPrefix}-jobRole">Job role</Label>
 	<Input id="{idPrefix}-jobRole" name="jobRole" value={profile.jobRole ?? ''} maxlength={JOB_ROLE_MAX} placeholder="For example Volunteer guide or Collections officer" />
-	<p class="text-xs text-muted-foreground">What this person does here. It does not change what they can do in the app; that is the Admin or User role.</p>
+	<p class="text-xs text-muted-foreground">What this person does here. It does not change what they can do in the app; that is the Admin, User or Staff role.</p>
 </div>
 
 <div class="grid gap-2">

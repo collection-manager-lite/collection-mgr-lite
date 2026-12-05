@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.ts';
-	import { adminNav, mainNav } from './nav';
+	import { adminNav, mainNav, staffNav } from './nav';
 
-	let { isAdmin, onnavigate }: { isAdmin: boolean; onnavigate?: () => void } = $props();
+	let { isAdmin, isStaff = false, unread = 0, onnavigate }: { isAdmin: boolean; isStaff?: boolean; unread?: number; onnavigate?: () => void } = $props();
+	const items = $derived(isStaff ? staffNav : mainNav);
 
 	type Item = { href: string; exact?: boolean; notPrefix?: string; alsoFor?: string[] };
 	function active(item: Item) {
@@ -22,10 +23,13 @@
 </script>
 
 <nav aria-label="Main" class="flex flex-col gap-1 p-3">
-	{#each mainNav as item (item.href)}
+	{#each items as item (item.href)}
 		<a href={item.href} class={linkClass(active(item))} aria-current={active(item) ? 'page' : undefined} onclick={onnavigate}>
 			<item.icon class="size-[18px]" />
 			{item.label}
+			{#if 'badge' in item && item.badge === 'messages' && unread > 0}
+				<span class="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground" aria-label="{unread} unread">{unread}</span>
+			{/if}
 		</a>
 	{/each}
 	{#if isAdmin}

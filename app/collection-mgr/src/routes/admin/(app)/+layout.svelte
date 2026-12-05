@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AppHeader from '#lib/components/layout/app-header.svelte';
 	import SideNav from '#lib/components/layout/side-nav.svelte';
+	import { staffBottomNav } from '#lib/components/layout/nav.ts';
 
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -22,14 +23,29 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:p-2"
 	>Skip to content</a
 >
-<AppHeader brand={data.brand} user={data.user} />
+<AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} />
 <div class="flex min-h-[calc(100vh-4rem)]">
 	<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
-		<SideNav isAdmin={data.user.role === 'admin'} />
+		<SideNav isAdmin={data.user.role === 'admin'} isStaff={data.user.role === 'staff'} unread={data.unreadMessages} />
 	</aside>
-	<main id="main" class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
+	<main id="main" class={['min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', data.user.role === 'staff' && 'max-sm:pb-24']}>
 		<div class="mx-auto max-w-6xl">
 			{@render children()}
 		</div>
 	</main>
 </div>
+{#if data.user.role === 'staff'}
+	<!-- Staff on a phone: Roster, Messages and Profile along the bottom (from Rosty). -->
+	<nav aria-label="Staff" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
+		{#each staffBottomNav as item (item.href)}
+			{@const on = page.url.pathname === item.href || page.url.pathname.startsWith(item.href + '/')}
+			<a href={item.href} aria-current={on ? 'page' : undefined} class={['relative flex h-16 flex-col items-center justify-center gap-1 text-xs', on ? 'font-semibold text-primary' : 'text-muted-foreground']}>
+				<item.icon class="size-5" />
+				{item.label}
+				{#if 'badge' in item && data.unreadMessages > 0}
+					<span class="absolute top-2 left-[calc(50%+6px)] rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">{data.unreadMessages}</span>
+				{/if}
+			</a>
+		{/each}
+	</nav>
+{/if}

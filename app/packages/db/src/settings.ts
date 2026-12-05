@@ -257,6 +257,27 @@ export interface StocktakeSettings {
 	clockWarnMinutes: number;
 }
 
+/** Staff roster (Settings, Roster). */
+export interface RosterSettings {
+	/** Repeating entries are created this many weeks ahead. */
+	weeksAhead: number;
+	/** Week and Day views show these hours (0 to 24) unless an entry falls outside them. */
+	dayStartHour: number;
+	dayEndHour: number;
+	/** Starting email notice choice for people who have not picked one in Profile. */
+	defaultNotify: 'off' | 'immediate' | 'daily' | 'weekly';
+	/** Starting choice for the day before reminder. */
+	defaultReminder: boolean;
+	/** Hour (0 to 23, Regional time zone) for daily and weekly summaries. */
+	digestHour: number;
+	/** Day (0 Sunday to 6 Saturday) for weekly summaries. */
+	digestDay: number;
+	/** Hour (0 to 23) the day before reminders go out. */
+	reminderHour: number;
+	/** People can make a private calendar feed link for Google, Apple or Outlook calendars. */
+	calendarFeeds: boolean;
+}
+
 export interface SystemSettings {
 	setupComplete: boolean;
 	setupCompletedAt: string | null;
@@ -280,6 +301,7 @@ export interface SettingsMap {
 	labels: LabelSettings;
 	loans: LoanSettings;
 	stocktake: StocktakeSettings;
+	roster: RosterSettings;
 }
 
 export type SettingsKey = keyof SettingsMap;
@@ -436,6 +458,17 @@ export const settingDefaults: SettingsMap = {
 		phoneKeepDays: 30,
 		waitingWarnHours: 24,
 		clockWarnMinutes: 2
+	},
+	roster: {
+		weeksAhead: 12,
+		dayStartHour: 7,
+		dayEndHour: 19,
+		defaultNotify: 'off',
+		defaultReminder: false,
+		digestHour: 7,
+		digestDay: 1,
+		reminderHour: 17,
+		calendarFeeds: true
 	}
 };
 

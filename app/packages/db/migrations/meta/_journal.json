@@ -127,6 +127,13 @@
       "when": 1796428405360,
       "tag": "0017_user_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796479936528,
+      "tag": "0018_staff_roster",
+      "breakpoints": true
     }
   ]
 }
