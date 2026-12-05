@@ -336,6 +336,7 @@ async function moveOne(objectId: number, from: number | null, to: number, reason
 
 /**
  * Move a loan to a new status, moving its objects (Mark as out, Mark as returned) and recording the change history.
+ * @throws LoanRuleError when the step is not allowed from the current status.
  */
 export async function changeStatus(loanId: number, to: LoanStatus, input: StatusInput, userId: string) {
 	const loan = await loanRow(loanId);
