@@ -3,7 +3,7 @@ export interface Screen {
   src: string;
   title: string;
   caption: string;
-  area: "Collection management" | "Digital assets" | "Public website" | "Open API" | "Phone";
+  area: "Collection management" | "Digital assets" | "Public website" | "Open API" | "Staff roster" | "Phone";
 }
 
 export const screens: Screen[] = [
@@ -19,6 +19,7 @@ export const screens: Screen[] = [
   { src: "/screens/website-home.webp", area: "Public website", title: "Your public website", caption: "A fast static site of your Public records, published with one click." },
   { src: "/screens/website-object.webp", area: "Public website", title: "Object pages", caption: "Images, details, stories and rights for every Public object." },
   { src: "/screens/open-api.webp", area: "Open API", title: "Open API and IIIF", caption: "A read only REST API and IIIF manifests, switched on when you want them." },
+  { src: "/screens/roster-week.webp", area: "Staff roster", title: "Staff roster", caption: "Who is on which duty and when, with unavailable time and clash warnings. Optional and off by default." },
   { src: "/screens/dashboard-dark.webp", area: "Collection management", title: "Light and dark", caption: "Every screen works in light and dark mode, with your own branding." },
 ];
 
@@ -30,6 +31,7 @@ export const phoneScreens: Screen[] = [
   { src: "/screens/phone-synced.webp", area: "Phone", title: "Synced when you are back", caption: "Waiting scans are sent automatically once the connection returns." },
   { src: "/screens/phone-stocktake-report.webp", area: "Phone", title: "Stocktake results", caption: "Found, missing and misplaced totals as soon as the stocktake is finished." },
   { src: "/screens/phone-loan.webp", area: "Phone", title: "Loans on a phone", caption: "Overdue loans stand out." },
+  { src: "/screens/phone-roster.webp", area: "Phone", title: "Your duties on a phone", caption: "Staff see their duties in an Agenda, with Messages one tap away." },
   { src: "/screens/phone-objects.webp", area: "Phone", title: "Search on a phone", caption: "The same filters as the desktop." },
   { src: "/screens/phone-object-dark.webp", area: "Phone", title: "Dark mode", caption: "Follows your phone's light or dark setting." },
 ];

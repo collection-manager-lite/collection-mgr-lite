@@ -1,7 +1,7 @@
 ---
 /**
  * The homepage: hero, the four parts of the product, capacity stats, the screenshot carousel,
- * the phone carousel, why it costs nothing, questions and the closing call to action.
+ * the phone carousel, offline stocktake, why it costs nothing, the staff roster and messages, your data, questions and the closing call to action.
  * Capacity figures come from src/data/capacity.ts and screenshots from src/data/screens.ts.
  */
 import type { ComponentProps } from "astro/types";
@@ -35,6 +35,10 @@ import iconWifiOff from "lucide-static/icons/wifi-off.svg?raw";
 import iconSmartphone from "lucide-static/icons/smartphone.svg?raw";
 import iconCloudUpload from "lucide-static/icons/cloud-upload.svg?raw";
 import iconRefreshCw from "lucide-static/icons/refresh-cw.svg?raw";
+import iconCalendarDays from "lucide-static/icons/calendar-days.svg?raw";
+import iconRepeat from "lucide-static/icons/repeat.svg?raw";
+import iconCalendarClock from "lucide-static/icons/calendar-clock.svg?raw";
+import iconMessageSquare from "lucide-static/icons/message-square.svg?raw";
 
 const hero: ComponentProps<typeof Hero> = {
   pill: "Free and open source, forever",
@@ -157,6 +161,23 @@ const jsonLd: Record<string, unknown>[] = [
     offers: { "@type": "Offer", price: "0", priceCurrency: "AUD" },
   },
 ];
+
+const staff: ComponentProps<typeof Feature155> = {
+  surface: "tertiary",
+  tagline: "Staff and volunteers",
+  heading: "Roster your people and keep in touch",
+  description: "Two optional extras for the people who keep the doors open. Both are off until an Admin switches them on, and each has its own switch.",
+  features: [
+    { icon: iconCalendarDays, title: "A simple staff roster", text: "See who is on which duty in Month, Week, Day or Agenda view. Admins and people with Manage Roster plan it; Staff see their own duties." },
+    { icon: iconRepeat, title: "Repeats and clash warnings", text: "Repeat a duty weekly, fortnightly or monthly. Record when people are unavailable, and get a warning before you double book anyone." },
+    { icon: iconCalendarClock, title: "Calendar feed and hours", text: "Each person gets a private link for their own calendar app and chooses their own emails. Export hours worked as a CSV." },
+    { icon: iconMessageSquare, title: "In-app messages", text: "Anyone can write to the roster managers' inbox, and managers reply in the same thread. Works with the roster on or off." },
+  ],
+  primaryLabel: "See staff features",
+  primaryHref: "/features/#staff",
+  secondaryLabel: "Product info",
+  secondaryHref: "/product/",
+};
 ---
 <Base title={site.seo.title ?? site.product.name} jsonLd={jsonLd}>
   <SiteHeader />
@@ -174,6 +195,8 @@ const jsonLd: Record<string, unknown>[] = [
   <span id="offline" aria-hidden="true"></span>
   <Feature155 {...offline} />
   <Feature155 {...why} />
+  <span id="staff" aria-hidden="true"></span>
+  <Feature155 {...staff} />
   <span id="your-data" aria-hidden="true"></span>
   <Feature155 {...data} />
   <div data-section="8" style="display: contents">

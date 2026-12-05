@@ -69,6 +69,26 @@ const groups = [
     ],
   },
   {
+    id: "staff",
+    tagline: "Staff roster and messages",
+    heading: "Plan who is on duty and keep in touch",
+    text: "Two optional extras for the staff and volunteers who run the place. Each has its own switch in Settings and both are off until an Admin turns them on.",
+    image: "/screens/roster-week.webp",
+    alt: "The staff roster in Week view, with duties, an unavailable day and a clash warning",
+    items: [
+      ["Staff role", "A Staff role for people who only need the roster and messages. They see their duties, messages, profile and help, and nothing else."],
+      ["Manage Roster", "Admins and anyone with the Manage Roster tick plan duties, record unavailable time and read the managers' inbox."],
+      ["Four calendar views", "Month, Week, Day and Agenda, filtered by duty or person. On a phone the Agenda lists the days ahead."],
+      ["Repeating duties", "Repeat a duty weekly, fortnightly or monthly, then change or cancel one date or the whole series."],
+      ["Clash warnings", "A warning shows when someone is already on duty or unavailable. You can still save if you need to."],
+      ["Unavailable time", "Record holidays and other times people cannot work, for a whole day or part of one."],
+      ["Hours as a CSV", "Export hours on duty per person for any date range, ready for a spreadsheet or payroll."],
+      ["Private calendar feed", "Each person gets their own link to see their duties in Google, Apple or Outlook calendar."],
+      ["Email choices", "Each person chooses their own duty emails: off, straight away, a daily or weekly summary, plus an optional reminder the day before."],
+      ["In-app messages", "Everyone can write to the roster managers' inbox and managers see every message and reply. Messages has its own switch and works with the roster on or off."],
+    ],
+  },
+  {
     id: "design",
     tagline: "Design",
     heading: "Clean, simple and usable on every device",
@@ -90,8 +110,8 @@ const groups = [
 <Page title="Features: Collection Manager Lite" description="Collection management, digital asset management, a public website and an open API, in one free app.">
   <header class="flex max-w-[760px] flex-col gap-5 pb-8">
     <p class="page-tagline">Features</p>
-    <h1 class="page-heading font-display text-h1 text-ink">Four tools in one free app</h1>
-    <p class="text-xl text-ink-secondary">Collection management, digital asset management, a public website and an open API, built to work together and simple enough for a volunteer team.</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Four tools in one free app, and more</h1>
+    <p class="text-xl text-ink-secondary">Collection management, digital asset management, a public website and an open API, built to work together and simple enough for a volunteer team. Optional extras add a staff roster and in-app messages.</p>
     <nav aria-label="Feature groups" class="flex flex-wrap gap-2 pt-2">
       {groups.map((g) => <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href={`#${g.id}`}>{g.tagline}</a>)}
     </nav>
