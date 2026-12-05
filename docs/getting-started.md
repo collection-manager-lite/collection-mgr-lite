@@ -31,7 +31,7 @@ Collection Manager Lite is one Docker container holding the app, its PostgreSQL 
 
 ### Option A: the published image (recommended)
 
-Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`, tagged with its version number (for example `0.1.1`), the minor version (`0.1`) and `latest`. Find the newest version under the repository's **Packages**, `collection-mgr-lite`.
+Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`, tagged with its version number (for example `0.2.0`), the minor version (`0.2`) and `latest`. Find the newest version under the repository's **Packages**, `collection-mgr-lite`.
 
 1. Make a folder for the installation and go into it:
 
@@ -39,12 +39,12 @@ Each release is published as a ready built image for amd64 and arm64 at `ghcr.io
    mkdir collection-mgr && cd collection-mgr
    ```
 
-2. Create `docker-compose.yml` with this content, using the newest version in place of `0.1.1` and your domain in `SITE_ADDRESS`:
+2. Create `docker-compose.yml` with this content, using the newest version in place of `0.2.0` and your domain in `SITE_ADDRESS`:
 
    ```yaml
    services:
      collection-mgr:
-       image: ghcr.io/kevinjread/collection-mgr-lite:0.1.1
+       image: ghcr.io/kevinjread/collection-mgr-lite:0.2.0
        container_name: collection-mgr
        restart: unless-stopped
        stop_grace_period: 30s
