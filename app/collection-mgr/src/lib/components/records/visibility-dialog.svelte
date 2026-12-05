@@ -11,8 +11,23 @@
 		ids,
 		reasons,
 		action = '',
+		name = 'visibility',
+		noun = ['object', 'objects'],
+		description = 'Public objects can appear on the website and API once those are switched on. Private and Restricted stay staff only.',
 		ondone
-	}: { open?: boolean; ids: number[]; reasons: { id: number; label: string; active: boolean }[]; action?: string; ondone?: () => void } = $props();
+	}: {
+		open?: boolean;
+		ids: number[];
+		reasons: { id: number; label: string; active: boolean }[];
+		action?: string;
+		/** The form action to post to, without the "?/". */
+		name?: string;
+		/** Singular and plural, for example ['story', 'stories']. */
+		noun?: [string, string];
+		description?: string;
+		ondone?: () => void;
+	} = $props();
+	const label = $derived(`${ids.length} ${ids.length === 1 ? noun[0] : noun[1]}`);
 	let vis = $state('private');
 	let busy = $state(false);
 </script>
@@ -21,13 +36,11 @@
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Change visibility</Dialog.Title>
-			<Dialog.Description>
-				Public objects can appear on the website and API once those are switched on. Private and Restricted stay staff only.
-			</Dialog.Description>
+			<Dialog.Description>{description}</Dialog.Description>
 		</Dialog.Header>
 		<form
 			method="POST"
-			action="{action}?/visibility"
+			action="{action}?/{name}"
 			use:enhance={withToast({
 				setBusy: (b) => (busy = b),
 				onSuccess: () => {
@@ -39,7 +52,7 @@
 		>
 			{#each ids as id (id)}<input type="hidden" name="ids" value={id} />{/each}
 			<div class="grid gap-2">
-				<Label for="vis">Visibility for {ids.length} {ids.length === 1 ? 'object' : 'objects'}</Label>
+				<Label for="vis">Visibility for {label}</Label>
 				<NativeSelect class="w-full" id="vis" name="visibility" bind:value={vis}>
 					<option value="public">Public</option>
 					<option value="private">Private (staff only)</option>
@@ -54,7 +67,7 @@
 					</NativeSelect>
 				</div>
 			{/if}
-			<Dialog.Footer><Button type="submit" disabled={busy}>Save</Button></Dialog.Footer>
+			<Dialog.Footer><Button type="button" variant="outline" onclick={() => (open = false)}>Cancel</Button><Button type="submit" disabled={busy}>Change {label}</Button></Dialog.Footer>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

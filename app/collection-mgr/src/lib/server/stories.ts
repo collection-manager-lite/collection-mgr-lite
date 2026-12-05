@@ -99,6 +99,59 @@ export async function setStoryActive(id: number, active: boolean, userId: string
 	await audit({ userId, table: 'story', recordId: id, action: active ? 'restore' : 'retire', changes: { active: { before: !active, after: active } } });
 }
 
+/** The most stories one bulk action changes, so a request stays quick. */
+export const BULK_MAX = 1000;
+
+function bulkIds(ids: number[]) {
+	const list = [...new Set(ids)].filter((id) => Number.isInteger(id) && id > 0);
+	if (!list.length) throw new StoryRuleError('Select one or more stories first.');
+	if (list.length > BULK_MAX) throw new StoryRuleError(`Select ${BULK_MAX} stories or fewer at a time.`);
+	return list;
+}
+
+/**
+ * Retire or restore many stories. Stories already in that state, and stories
+ * on Deleted or Exited objects (read only), are skipped. Returns how many changed.
+ */
+export async function setStoriesActive(ids: number[], active: boolean, userId: string) {
+	let n = 0;
+	for (const id of bulkIds(ids)) {
+		try {
+			const row = await getStory(id);
+			if (row.active === active) continue;
+			await setStoryActive(id, active, userId);
+			n++;
+		} catch (e) {
+			if (!(e instanceof StoryRuleError)) throw e;
+		}
+	}
+	return n;
+}
+
+/**
+ * Change the visibility of many stories. Stories that already have it, and
+ * stories on Deleted or Exited objects, are skipped. Returns how many changed.
+ */
+export async function setStoriesVisibility(ids: number[], visibility: Visibility, restrictedReasonId: number | null, userId: string) {
+	if (visibility === 'restricted' && !restrictedReasonId) throw new StoryRuleError('Choose a reason for Restricted.');
+	const reason = visibility === 'restricted' ? restrictedReasonId : null;
+	let n = 0;
+	for (const id of bulkIds(ids)) {
+		try {
+			const row = await getStory(id);
+			if (row.visibility === visibility && row.restrictedReasonId === reason) continue;
+			await writable(row.objectId);
+			await db().update(s).set({ visibility, restrictedReasonId: reason, updatedBy: userId, updatedAt: new Date() }).where(eq(s.id, id));
+			const changes = diff({ visibility: row.visibility, restrictedReasonId: row.restrictedReasonId }, { visibility, restrictedReasonId: reason });
+			await audit({ userId, table: 'story', recordId: id, action: 'update', changes });
+			n++;
+		} catch (e) {
+			if (!(e instanceof StoryRuleError)) throw e;
+		}
+	}
+	return n;
+}
+
 export async function moveStory(id: number, direction: 'up' | 'down', userId: string) {
 	const row = await getStory(id);
 	const list = await db()

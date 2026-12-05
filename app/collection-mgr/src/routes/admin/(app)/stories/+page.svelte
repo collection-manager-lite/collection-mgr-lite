@@ -7,7 +7,11 @@
 	import StoryEditor from '#lib/components/record/story-editor.svelte';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
+	import ConfirmDialog from '#lib/components/records/confirm-dialog.svelte';
 	import Thumb from '#lib/components/records/thumb.svelte';
+	import VisibilityDialog from '#lib/components/records/visibility-dialog.svelte';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import { Selection } from '#lib/selection.svelte.ts';
 	import VisibilityBadge from '#lib/components/records/visibility-badge.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -40,7 +44,16 @@
 		isPrimary: boolean;
 	}
 
+	// Selected stories, for bulk actions. Cleared when switching between active and retired.
+	const sel = new Selection();
+	const rowIds = $derived(data.list.rows.map((r) => r.id));
+	let visOpen = $state(false);
+	let retireOpen = $state(false);
+	let restoreOpen = $state(false);
+	const selLabel = $derived(`${sel.count} ${sel.count === 1 ? 'story' : 'stories'}`);
+
 	const columns: DataColumn<Row>[] = [
+		{ id: 'select', header: 'Select', srOnly: true, customHead: true, sortable: false, hideable: false, cellClass: 'w-10' },
 		{ id: 'object', header: 'Object', filter: 'text', hideable: false, cellClass: 'whitespace-nowrap' },
 		{ id: 'objectTitle', header: 'Object title', filter: 'text', class: 'hidden lg:table-cell', cellClass: 'max-w-48 truncate' },
 		{ id: 'title', header: 'Story', filter: 'text', hideable: false, cellClass: 'min-w-56 max-w-96 whitespace-normal' },
@@ -167,6 +180,7 @@
 		return text.length > 140 ? text.slice(0, 140).replace(/\s+\S*$/, '') + '...' : text;
 	}
 	function toggleRetired(v: boolean) {
+		sel.clear();
 		const u = new URL(page.url.href);
 		if (v) u.searchParams.set('retired', '1');
 		else u.searchParams.delete('retired');
@@ -199,8 +213,15 @@
 	</label>
 </section>
 
+{#snippet head({ id }: { id: string })}
+	{#if id === 'select'}
+		<Checkbox checked={sel.allOn(rowIds)} indeterminate={sel.someOn(rowIds)} onCheckedChange={(v) => sel.setAll(rowIds, !!v)} aria-label="Select all stories on this page" />
+	{/if}
+{/snippet}
+
 {#snippet cell({ row: r, id }: { row: Row; id: string })}
-	{#if id === 'object'}
+	{#if id === 'select'}<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.title}" />
+	{:else if id === 'object'}
 		<a href="/admin/objects/{r.objectNumber}?tab=stories" class="hover:underline">
 			{#if r.accessionNumber}<span class="font-mono">{r.accessionNumber}</span><br /><span class="text-xs text-muted-foreground">{r.objectNumber}</span>{:else}<span class="font-mono">{r.objectNumber}</span>{/if}
 		</a>
@@ -232,6 +253,7 @@
 		{#each rows as r (r.id)}
 			<li class="grid gap-1 rounded-xl border bg-card p-4 shadow-xs">
 				<div class="flex flex-wrap items-center gap-2">
+					<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.title}" />
 					<button type="button" class="text-left font-semibold hover:underline" onclick={() => (r.active ? edit(r) : null)}>{r.title}</button>
 					<VisibilityBadge value={r.visibility} />
 				</div>
@@ -249,7 +271,19 @@
 {/snippet}
 
 <div class="rounded-xl border bg-card shadow-xs">
-	<DataTable id="stories{data.retired ? '-retired' : ''}" {columns} rows={data.list.rows} rowKey={(r) => r.id} {cell} {mobile} server={data.list} remember={['retired']} noun="stories">
+	{#if sel.count > 0}
+		<div class="flex flex-wrap items-center gap-2 border-b bg-accent/50 px-4 py-2.5 text-sm">
+			<span class="font-medium">{selLabel} selected</span>
+			{#if data.retired}
+				<Button variant="outline" size="sm" onclick={() => (restoreOpen = true)}>Restore</Button>
+			{:else}
+				<Button variant="outline" size="sm" onclick={() => (visOpen = true)}>Change visibility</Button>
+				<Button variant="outline" size="sm" class="text-destructive" onclick={() => (retireOpen = true)}>Retire</Button>
+			{/if}
+			<Button variant="ghost" size="sm" onclick={() => sel.clear()}>Clear</Button>
+		</div>
+	{/if}
+	<DataTable id="stories{data.retired ? '-retired' : ''}" {columns} rows={data.list.rows} rowKey={(r) => r.id} {cell} {head} {mobile} server={data.list} remember={['retired']} noun="stories">
 		{#snippet empty()}
 			<EmptyState title={data.retired ? 'No retired stories' : 'No stories yet'}>
 				{#snippet children()}{data.retired
@@ -260,6 +294,35 @@
 		{/snippet}
 	</DataTable>
 </div>
+
+<VisibilityDialog
+	bind:open={visOpen}
+	ids={sel.ids}
+	reasons={data.reasons}
+	name="bulkVisibility"
+	noun={['story', 'stories']}
+	description="A Public story reaches the website only when its object is Public too. Private and Restricted stories stay staff only. Stories on Deleted or Exited objects are left as they are."
+	ondone={() => sel.clear()}
+/>
+<ConfirmDialog
+	bind:open={retireOpen}
+	ids={sel.ids}
+	action="?/bulkRetire"
+	title="Retire {selLabel}?"
+	description="Retired stories leave the object's Stories tab and the website at the next publish. Nothing is deleted: turn on Show retired to see them and restore them later."
+	confirm="Retire {selLabel}"
+	destructive
+	ondone={() => sel.clear()}
+/>
+<ConfirmDialog
+	bind:open={restoreOpen}
+	ids={sel.ids}
+	action="?/bulkRestore"
+	title="Restore {selLabel}?"
+	description="Restored stories go back on their objects with the visibility they had. Public ones reach the website at the next publish."
+	confirm="Restore {selLabel}"
+	ondone={() => sel.clear()}
+/>
 
 <Sheet.Root bind:open>
 	<Sheet.Content class="w-full overflow-y-auto p-6 data-[side=right]:sm:max-w-2xl">

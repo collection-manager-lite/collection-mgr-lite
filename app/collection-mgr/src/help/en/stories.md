@@ -1,6 +1,6 @@
 ---
 title: The Stories page
-summary: Every story about every object in one list. Add a story by choosing its object, edit, retire and import stories without opening each record.
+summary: Every story about every object in one list. Add a story by choosing its object, edit, retire, change many at once and import stories without opening each record.
 section: Everyday tasks
 order: 4.3
 ---
@@ -25,6 +25,17 @@ The new story goes after the object's other stories. Change the order on the obj
 ## Edit or retire a story
 
 Press **Edit**, or the story's title, to change it. The object a story belongs to cannot be changed. To take a story away, press **Edit** and then **Retire story**. Nothing is deleted: turn on **Show retired** to list retired stories and press **Restore** to bring one back. Every change is recorded in the object's **History**.
+
+## Change many stories at once
+
+Tick the box beside each story you want, or tick the box in the heading to select every story on the page. Selected stories stay selected when you move to another page or filter the list, so you can gather them from anywhere. A bar above the list shows how many are selected and what you can do:
+
+- **Change visibility:** make the selected stories Public, Private or Restricted (with a reason).
+- **Retire:** take the selected stories away. Nothing is deleted; they can be restored.
+- **Restore:** with **Show retired** turned on, bring the selected stories back.
+- **Clear:** unselect them all.
+
+Each action asks you to confirm before anything changes, and says how many stories changed afterwards. Stories that already have that visibility or state, and stories on Deleted or Exited objects (read only), are left as they are. Up to 1,000 stories can be changed in one go, and every change is recorded in each object's **History**.
 
 ## Visibility
 
