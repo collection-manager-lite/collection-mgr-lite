@@ -7,7 +7,7 @@ import { unreadCount } from '#lib/server/messages.ts';
 
 export async function load({ locals, cookies }) {
 	if (!locals.user) redirect(303, '/admin/signin');
-	const { regional, records } = await getSettings('regional', 'records');
+	const { regional, records, features } = await getSettings('regional', 'records', 'features');
 	// Every date picker takes these from the Regional defaults.
 	const dates: DatePickerSettings = {
 		format: regional.dateFormat,
@@ -20,6 +20,8 @@ export async function load({ locals, cookies }) {
 	// server so a folded card is already folded when the page first draws.
 	const collapsedCards = parseCollapsed(cookies.get(cardCookieName(locals.user.id)));
 	// Unread roster messages, for the badge on Messages in the side menu.
-	const unreadMessages = await unreadCount(locals.user).catch(() => 0);
-	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages };
+	// The roster is optional (Settings, Roster); while it is off its menu items are hidden.
+	const rosterOn = features.staffRoster;
+	const unreadMessages = rosterOn ? await unreadCount(locals.user).catch(() => 0) : 0;
+	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages, rosterOn };
 }

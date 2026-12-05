@@ -262,7 +262,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 
 The website and API both read through a single "public view" of the data, so the rule "only Public objects with Public media" is written once and cannot drift between them.
 
-**Feature switches.** Optional features are turned on and off by an Admin with no restart. Each switch sits at the top of the settings page for its feature: Public website, Auto publish and Built site download in Settings, Website; Open API in Settings, Open API. Settings, Features keeps the rest, such as the weekly email reminders. The values are still stored together in the `features` settings group. The Media and publishing card shows which are on.
+**Feature switches.** Optional features are turned on and off by an Admin with no restart. Each switch sits at the top of the settings page for its feature: Public website, Auto publish and Built site download in Settings, Website; Open API in Settings, Open API; Staff roster in Settings, Roster. Settings, Features keeps the rest, such as the weekly email reminders. The values are still stored together in the `features` settings group. The Media and publishing card shows which are on.
 
 | Feature | Default at install | When switched off |
 | --- | --- | --- |
@@ -409,6 +409,8 @@ Phase 0 also sets up the help framework and its build check, so every later feat
 
 **Built (the Team, 5 December 2026).** Roster and Messages are in the side menu for everyone (Messages shows an unread count). Choices made while building:
 
+- **Optional, off at install (the Team, 5 December 2026).** The roster is an optional feature like the website and the open API: a **Staff roster** switch at the top of Settings, Roster, off at install. While it is off, Roster and Messages leave the menu, their pages and the calendar feeds answer "not found", roster emails and repeats pause, the Profile roster sections and the Manage Roster tick are hidden, and nothing is deleted. Staff can still sign in and land on their Profile, with Help; the Team will add more Staff features later, so the Staff role is never locked out.
+
 - **Repeats.** Weekly, fortnightly, or monthly on the same weekday of the same week of the month (for example the 2nd Saturday; months without a 5th Saturday are skipped). Entries are created up to the weeks ahead in Settings, Roster (12) and a background check adds more every hour. "This and all later entries" changes the person, duty, times, note and until date of the later entries and the repeat; changing the pattern itself means cancelling the later entries and adding a new repeat. Cancelling "this and later" ends the repeat the day before.
 - **Times.** Entries are stored as instants and shown in the Regional time zone, whatever the device; overnight duties are not supported (the end must be after the start on the same day).
 - **Clashes.** Saving checks every day of a repeat against the person's unavailable time and other duties and lists the clashing days; **Save anyway** goes ahead. Warning triangles on the roster are worked out when it is shown, so they appear or clear as unavailable time changes.
@@ -430,7 +432,7 @@ Every design question raised has been answered; the table records each decision,
 | Database packaging | PostgreSQL runs inside the single container. An external `DATABASE_URL` stays an advanced option only. |
 | Secure web address | Automatic HTTPS (Let's Encrypt) built into the container; can be switched off behind an existing proxy. |
 | Public website | Static site built with Astro from Public records when a User or Admin clicks Publish; optional auto publish, off by default. |
-| Feature switches | Public website, open API and built site download toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |
+| Feature switches | Public website, open API, built site download and staff roster toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |
 | Dashboard | Six cards, one per Spectrum stage: Object entry, Acquisition and accessioning, Cataloguing, Locations and movement, Media and publishing, Object exit. |
 | Scope | Five Spectrum procedures in v1; loans in and out in v1.1; Inventory (stocktake) in v1.2. |
 | Date entry | Every date field uses the shadcn-svelte date picker (Popover and Calendar) with month and year lists. It shows dates in the Regional date format and starts weeks on the Regional week start (Monday at install), never the browser's locale; forms still send ISO dates (YYYY-MM-DD). |

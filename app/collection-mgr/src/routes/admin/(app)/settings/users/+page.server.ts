@@ -6,7 +6,7 @@ import { asRole, validateNewUser, type Role } from '#lib/server/user-rules.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load() {
-	const [users, regional, sizes] = await Promise.all([listUsers(), getSetting('regional'), getSetting('mediaSizes')]);
+	const [users, regional, sizes, features] = await Promise.all([listUsers(), getSetting('regional'), getSetting('mediaSizes'), getSetting('features')]);
 	return {
 		users: users.map((u) => ({
 			id: u.id,
@@ -23,7 +23,8 @@ export async function load() {
 		})),
 		timeZone: regional.timeZone,
 		dateFormat: regional.dateFormat,
-		maxUploadMb: sizes.avatar.maxUploadMb
+		maxUploadMb: sizes.avatar.maxUploadMb,
+		rosterOn: features.staffRoster
 	};
 }
 

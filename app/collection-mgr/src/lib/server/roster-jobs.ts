@@ -24,6 +24,9 @@ export function startRoster() {
 }
 
 export async function rosterTick(now = new Date()) {
+	// Nothing runs while the roster is switched off; waiting notices go out once it is back on.
+	const { features } = await getSettings('features');
+	if (!features.staffRoster) return;
 	if (now.getTime() - lastExtend > 3_600_000) {
 		lastExtend = now.getTime();
 		await extendSeries(now);

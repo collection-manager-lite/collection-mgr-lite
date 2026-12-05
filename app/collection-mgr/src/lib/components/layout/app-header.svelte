@@ -18,7 +18,7 @@
 
 	type Brand = { orgName: string; initials: string; hasLogoLight: boolean; hasLogoDark: boolean; version: string };
 	type HeaderUser = { id: string; firstName: string; lastName: string; role: string; image: string | null; jobRole: string | null };
-	let { brand, user, unread = 0 }: { brand: Brand; user: HeaderUser; unread?: number } = $props();
+	let { brand, user, unread = 0, rosterOn = false }: { brand: Brand; user: HeaderUser; unread?: number; rosterOn?: boolean } = $props();
 	const isStaff = $derived(user.role === 'staff');
 
 	let menuOpen = $state(false);
@@ -43,7 +43,7 @@
 		</Sheet.Trigger>
 		<Sheet.Content side="left" class="bg-sidebar p-0 pt-14">
 			<Sheet.Title class="sr-only">Menu</Sheet.Title>
-			<SideNav isAdmin={user.role === 'admin'} {isStaff} {unread} onnavigate={() => (menuOpen = false)} />
+			<SideNav isAdmin={user.role === 'admin'} {isStaff} {unread} {rosterOn} onnavigate={() => (menuOpen = false)} />
 		</Sheet.Content>
 	</Sheet.Root>
 

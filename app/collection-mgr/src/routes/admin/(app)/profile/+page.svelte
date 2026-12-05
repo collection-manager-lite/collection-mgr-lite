@@ -34,7 +34,11 @@
 	}
 </script>
 
-<PageHeader title="Profile" description="How you appear to other staff, and how you hear about the roster." helpTopic="your-profile" />
+<PageHeader title="Profile" description={data.rosterOn ? 'How you appear to other staff, and how you hear about the roster.' : 'How you appear to other staff.'} helpTopic="your-profile" />
+
+{#if !data.rosterOn && data.profile.role === 'staff'}
+	<p class="mb-6 max-w-2xl rounded-lg border bg-muted/40 p-4 text-sm">The roster is switched off at the moment, so there is nothing else to see yet. An Admin can switch it on in Settings, Roster.</p>
+{/if}
 
 <div class="grid max-w-2xl gap-6">
 	<form method="POST" action="?/save" enctype="multipart/form-data" use:enhance={withToast({ setBusy: (b) => (busy = b) })} class="grid gap-5 rounded-xl border bg-card p-5 shadow-xs">
@@ -51,6 +55,7 @@
 		<div class="flex justify-end border-t pt-4"><Button type="submit" disabled={busy}>{busy ? 'Saving' : 'Save profile'}</Button></div>
 	</form>
 
+	{#if data.rosterOn}
 	<form method="POST" action="?/rosterEmails" use:enhance={withToast()} class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 		<div>
 			<h2 class="text-lg font-semibold">Roster emails</h2>
@@ -72,7 +77,8 @@
 		<div class="flex justify-end border-t pt-4"><Button type="submit">Save roster emails</Button></div>
 	</form>
 
-	{#if data.roster.feedsAllowed}
+	{/if}
+	{#if data.rosterOn && data.roster.feedsAllowed}
 		<section class="grid gap-3 rounded-xl border bg-card p-5 shadow-xs">
 			<div>
 				<h2 class="text-lg font-semibold">Calendar link</h2>

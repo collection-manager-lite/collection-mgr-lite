@@ -16,6 +16,11 @@
 	$effect(() => {
 		f = structuredClone(data.roster);
 	});
+	// svelte-ignore state_referenced_locally
+	let rosterOn = $state(data.rosterOn);
+	$effect(() => {
+		rosterOn = data.rosterOn;
+	});
 	let newDuty = $state('');
 	let renaming = $state<number | null>(null);
 	const hours = Array.from({ length: 24 }, (_, h) => h);
@@ -23,6 +28,23 @@
 </script>
 
 <PageHeader title="Roster" description="The Duties list, how far ahead repeats are made, the calendar's hours, and roster emails." helpTopic="settings-roster" />
+
+<form method="POST" action="?/toggle" use:enhance={withToast()} class="mb-6 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+	<div class="flex gap-4">
+		<Switch id="staffRoster" name="staffRoster" bind:checked={rosterOn} class="mt-0.5" />
+		<div class="grid flex-1 gap-1">
+			<Label for="staffRoster">Staff roster <Badge variant={rosterOn ? 'success' : 'secondary'}>{rosterOn ? 'On' : 'Off'}</Badge></Label>
+			<p class="text-sm text-muted-foreground">
+				Who is on which duty and when, unavailable time, messages to the roster managers, roster emails and calendar links. Adds Roster and Messages to the menu. While it is off,
+				those are hidden, Staff accounts see only their profile and help, and nothing is deleted.
+			</p>
+		</div>
+	</div>
+	<div class="flex justify-end gap-2 border-t pt-4">
+		<Button variant="outline" onclick={() => (rosterOn = data.rosterOn)}>Cancel</Button>
+		<Button type="submit">Save</Button>
+	</div>
+</form>
 
 <section class="mb-6 grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 	<div>

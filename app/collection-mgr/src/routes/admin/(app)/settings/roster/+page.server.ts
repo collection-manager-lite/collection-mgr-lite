@@ -3,13 +3,22 @@ import { getSetting, saveSetting } from '#lib/server/settings.ts';
 import { fail } from '@sveltejs/kit';
 
 export async function load() {
-	const [roster, duties] = await Promise.all([getSetting('roster'), listDuties(true)]);
-	return { roster, duties: duties.map((d) => ({ id: d.id, name: d.name, active: d.active })) };
+	const [roster, duties, features] = await Promise.all([getSetting('roster'), listDuties(true), getSetting('features')]);
+	return { roster, rosterOn: features.staffRoster, duties: duties.map((d) => ({ id: d.id, name: d.name, active: d.active })) };
 }
 
 const NOTIFY = ['off', 'immediate', 'daily', 'weekly'] as const;
 
 export const actions = {
+	toggle: async ({ request, locals }) => {
+		const on = (await request.formData()).get('staffRoster') === 'on';
+		await saveSetting('features', { staffRoster: on }, locals.user!.id);
+		return {
+			ok: on
+				? 'Roster switched on. Roster and Messages are now in the menu.'
+				: 'Roster switched off. Its pages, emails and calendar links are hidden; nothing has been deleted.'
+		};
+	},
 	save: async ({ request, locals }) => {
 		const form = await request.formData();
 		const whole = (k: string, min: number, max: number) => {

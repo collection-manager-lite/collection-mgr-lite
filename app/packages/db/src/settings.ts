@@ -62,6 +62,8 @@ export interface FeatureSettings {
 	/** Hour of the day (0 to 23, in the Regional time zone) for nightly auto publish. */
 	autoPublishHour: number;
 	openApi: boolean;
+	/** The staff roster (Roster, Messages, roster emails and calendar links). Off at install. */
+	staffRoster: boolean;
 	builtSiteDownload: boolean;
 	emailReminders: boolean;
 	/** Day of the week for the reminder email (0 Sunday to 6 Saturday, Regional time zone). */
@@ -345,6 +347,7 @@ export const settingDefaults: SettingsMap = {
 		autoPublishDelayMinutes: 30,
 		autoPublishHour: 2,
 		openApi: false,
+		staffRoster: false,
 		builtSiteDownload: false,
 		emailReminders: true,
 		reminderDay: 1,

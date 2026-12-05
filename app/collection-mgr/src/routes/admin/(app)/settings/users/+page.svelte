@@ -137,7 +137,7 @@
 			<NativeSelect class="w-full" id="role" name="role" bind:value={addRole}><option value="user">User</option><option value="staff">Staff</option><option value="admin">Admin</option></NativeSelect>
 		</div>
 	</div>
-	{#if addRole !== 'admin'}
+	{#if addRole !== 'admin' && data.rosterOn}
 		<label class="flex items-start gap-3 text-sm">
 			<Switch name="canManageRoster" class="mt-0.5" />
 			<span><span class="font-medium">Manage Roster</span><br /><span class="text-muted-foreground">Can add, change and cancel roster entries, and read and answer every roster message. Admins always can.</span></span>
@@ -177,7 +177,10 @@
 						<p class="text-xs text-muted-foreground">You cannot remove your own Admin role.</p>
 					{/if}
 				</div>
-				{#if editRole !== 'admin'}
+				{#if editRole !== 'admin' && !data.rosterOn}
+					<!-- The roster is switched off: keep the person's Manage Roster tick as it is. -->
+					{#if editRoster}<input type="hidden" name="canManageRoster" value="on" />{/if}
+				{:else if editRole !== 'admin'}
 					<label class="flex items-start gap-3 text-sm">
 						<Switch name="canManageRoster" bind:checked={editRoster} class="mt-0.5" />
 						<span><span class="font-medium">Manage Roster</span><br /><span class="text-muted-foreground">Can add, change and cancel roster entries, and read and answer every roster message.</span></span>

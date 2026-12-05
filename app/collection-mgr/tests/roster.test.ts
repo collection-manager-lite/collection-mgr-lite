@@ -13,7 +13,7 @@ import {
 	zoned,
 	zonedToUtc
 } from '../src/lib/roster.ts';
-import { staffMayOpen } from '../src/lib/server/staff-access.ts';
+import { isRosterPath, staffMayOpen } from '../src/lib/server/staff-access.ts';
 import { checkUserChange, validateNewUser } from '../src/lib/server/user-rules.ts';
 import { buildIcs, fold, icsText } from '../src/lib/server/ical.ts';
 
@@ -116,6 +116,10 @@ describe('roles', () => {
 	it('lets Staff open only the roster, messages, profile, help and About', () => {
 		for (const p of ['/admin/roster', '/admin/roster/unavailable', '/admin/messages/3', '/admin/profile', '/admin/help/roster', '/admin/about', '/admin/avatar/x']) expect(staffMayOpen(p)).toBe(true);
 		for (const p of ['/admin', '/admin/objects', '/admin/rosterx', '/admin/settings/roster', '/admin/media/file/1', '/admin/stocktake', '/admin/import/template', '/admin/website/preview/']) expect(staffMayOpen(p)).toBe(false);
+	});
+	it('knows which pages close while the roster is switched off', () => {
+		for (const p of ['/admin/roster', '/admin/roster/hours', '/admin/messages', '/admin/messages/new', '/api/roster-feed/abc.ics']) expect(isRosterPath(p)).toBe(true);
+		for (const p of ['/admin/rosterx', '/admin/settings/roster', '/admin/profile', '/admin/help/roster', '/api/v1/objects']) expect(isRosterPath(p)).toBe(false);
 	});
 	it('Admins always manage the roster; others only with the tick', () => {
 		expect(canManageRoster({ role: 'admin' })).toBe(true);

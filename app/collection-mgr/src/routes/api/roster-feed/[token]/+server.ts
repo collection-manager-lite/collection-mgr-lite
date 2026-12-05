@@ -8,8 +8,8 @@ import { error } from '@sveltejs/kit';
  * cannot sign in. The secret link is the only key; resetting it in Profile stops the old one.
  */
 export async function GET({ params, url }) {
-	const { roster, branding } = await getSettings('roster', 'branding');
-	if (!roster.calendarFeeds) error(404, 'Not found');
+	const { roster, branding, features } = await getSettings('roster', 'branding', 'features');
+	if (!features.staffRoster || !roster.calendarFeeds) error(404, 'Not found');
 	const token = params.token.replace(/\.ics$/, '');
 	const user = await userForFeed(token);
 	if (!user) error(404, 'Not found');

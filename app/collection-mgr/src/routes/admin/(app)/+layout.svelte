@@ -23,18 +23,18 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:p-2"
 	>Skip to content</a
 >
-<AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} />
+<AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} rosterOn={data.rosterOn} />
 <div class="flex min-h-[calc(100vh-4rem)]">
 	<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
-		<SideNav isAdmin={data.user.role === 'admin'} isStaff={data.user.role === 'staff'} unread={data.unreadMessages} />
+		<SideNav isAdmin={data.user.role === 'admin'} isStaff={data.user.role === 'staff'} unread={data.unreadMessages} rosterOn={data.rosterOn} />
 	</aside>
-	<main id="main" class={['min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', data.user.role === 'staff' && 'max-sm:pb-24']}>
+	<main id="main" class={['min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', data.user.role === 'staff' && data.rosterOn && 'max-sm:pb-24']}>
 		<div class="mx-auto max-w-6xl">
 			{@render children()}
 		</div>
 	</main>
 </div>
-{#if data.user.role === 'staff'}
+{#if data.user.role === 'staff' && data.rosterOn}
 	<!-- Staff on a phone: Roster, Messages and Profile along the bottom (from Rosty). -->
 	<nav aria-label="Staff" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
 		{#each staffBottomNav as item (item.href)}

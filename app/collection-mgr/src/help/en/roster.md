@@ -4,7 +4,7 @@ summary: Who is on which duty and when, in a month, week, day or agenda view, an
 section: Everyday tasks
 order: 9
 ---
-The **Roster** shows who is on each duty, such as museum duty, front desk or stocktake, and when. Everyone who can sign in can see it, including people with the **Staff** role. Open it from **Roster** in the menu (on a phone, Staff use the bar along the bottom).
+The **Roster** shows who is on each duty, such as museum duty, front desk or stocktake, and when. Everyone who can sign in can see it, including people with the **Staff** role. Open it from **Roster** in the menu (on a phone, Staff use the bar along the bottom). The roster is optional: if **Roster** is not in the menu, an Admin can switch it on in [Roster settings](help:settings-roster).
 
 ![The roster in Week view, with one duty showing a warning](screen:roster-week)
 

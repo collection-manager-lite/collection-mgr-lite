@@ -41,6 +41,9 @@ export const mainNav = [
 	{ href: '/admin/help', label: 'Help', icon: LifeBuoy }
 ];
 
+/** Menu items that belong to the optional staff roster. */
+export const isRosterItem = (href: string) => href === '/admin/roster' || href === '/admin/messages';
+
 /** The Staff role sees only these (and its own profile from the avatar menu). */
 export const staffNav = [
 	{ href: '/admin/roster', label: 'Roster', icon: CalendarDays },

@@ -10,7 +10,7 @@ import { eq } from 'drizzle-orm';
 const NOTIFY = ['off', 'immediate', 'daily', 'weekly'] as const;
 
 export async function load({ locals }) {
-	const [u, { mediaSizes, roster }] = await Promise.all([getUser(locals.user!.id), getSettings('mediaSizes', 'roster')]);
+	const [u, { mediaSizes, roster, features }] = await Promise.all([getUser(locals.user!.id), getSettings('mediaSizes', 'roster', 'features')]);
 	if (!u) error(404, 'User not found');
 	return {
 		profile: {
@@ -23,6 +23,7 @@ export async function load({ locals }) {
 			jobRole: u.jobRole,
 			bio: u.bio
 		},
+		rosterOn: features.staffRoster,
 		roster: {
 			notify: u.rosterNotify ?? roster.defaultNotify,
 			reminder: u.rosterReminder ?? roster.defaultReminder,
@@ -49,6 +50,7 @@ export const actions = {
 		}
 	},
 	rosterEmails: async ({ request, locals }) => {
+		if (!(await getSettings('features')).features.staffRoster) return fail(400, { error: 'The roster is switched off.' });
 		const form = await request.formData();
 		const notify = String(form.get('notify'));
 		if (!NOTIFY.includes(notify as (typeof NOTIFY)[number])) return fail(400, { error: 'Choose how often to get roster emails.' });
@@ -61,7 +63,8 @@ export const actions = {
 		return { ok: 'Roster email choices saved.' };
 	},
 	feed: async ({ request, locals, url }) => {
-		const { roster } = await getSettings('roster');
+		const { roster, features } = await getSettings('roster', 'features');
+		if (!features.staffRoster) return fail(400, { error: 'The roster is switched off.' });
 		if (!roster.calendarFeeds) return fail(400, { error: 'Calendar feed links are turned off in Settings, Roster.' });
 		const form = await request.formData();
 		if (form.get('stop') === '1') {

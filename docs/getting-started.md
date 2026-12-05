@@ -153,9 +153,9 @@ Open **Users** in the Admin part of the menu, enter each person's name and email
 
 - **User** does all collection work: recording, accessioning, cataloguing, moving objects between existing locations, media, imports and exports, labels, loans, stocktakes and publishing the website.
 - **Admin** can also change Settings, manage locations and users, and make corrections such as changing an accession number.
-- **Staff** see only the roster, roster messages, their own profile and help. Use it for volunteers and casual staff who do not work with the collection.
+- **Staff** see only the roster, roster messages, their own profile and help (only profile and help while the roster is switched off). Use it for volunteers and casual staff who do not work with the collection.
 
-Tick **Manage Roster** for any User or Staff member who should add and change roster entries; Admins always can. If you will use the roster, check the duty names and roster defaults in **Settings**, **Roster** first.
+Tick **Manage Roster** for any User or Staff member who should add and change roster entries; Admins always can. The roster is optional and off at install: to use it, switch on **Staff roster** in **Settings**, **Roster** and check the duty names and defaults there (the Manage Roster tick appears once it is on).
 
 Have at least two Admins, so someone can always get in. The app will not let you deactivate yourself, or deactivate or change the role of the last active Admin. Users are never deleted; make someone inactive instead.
 
