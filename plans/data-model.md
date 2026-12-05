@@ -209,7 +209,7 @@ Migrations run automatically when the container starts, after an automatic datab
   - `roster_series`: a repeating pattern (`user_id`, `duty_id`, `frequency` weekly, fortnightly or monthly, `start_time`, `end_time`, `starts_on`, `ends_on`, `created_to`, `note`, `active`).
   - `roster_entry`: one person on one duty (`user_id`, `duty_id`, `starts_at`, `ends_at`, `note`, `series_id`, `status` scheduled or cancelled, `override_warning`, created and updated by and at).
   - `unavailability`: `user_id`, `starts_at`, `ends_at`, `all_day`, repeat fields (`repeat` none or weekly, `weekdays`, `ends_on`), `reason` (person and roster managers only), `created_by`, `active`.
-  - `message` and `message_read`: `sender_id`, `to_kind` (person, managers, everyone), `to_user_id`, `body`, `active`; reads per person. No attachments for now.
+  - `message` and `message_read`: `thread_owner_id` (the person who opened the thread with the roster managers), `sender_id`, `parent_id`, `body`, `active`; reads per person. Every message goes to the roster managers' inbox; no person to person messages and no attachments for now.
   - A new `roster` setting group: weeks to create repeats ahead, starting email notice choice, day before reminder hour.
 
 Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV and JSON exports are written to `audit_log`, and each person's table view is kept in their browser.
