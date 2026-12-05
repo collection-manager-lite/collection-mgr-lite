@@ -14,7 +14,7 @@ import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 /**
  * Side menu. The stage pages (Object entry, Accessioning, Movement, Exits)
  * are not listed: staff reach them from the dashboard stage cards, so they
- * light up Dashboard. Children show indented under their parent.
+ * light up Dashboard.
  */
 export const mainNav = [
 	{
@@ -24,12 +24,8 @@ export const mainNav = [
 		exact: true,
 		alsoFor: ['/admin/entry', '/admin/accessioning', '/admin/movement', '/admin/exits']
 	},
-	{
-		href: '/admin/objects',
-		label: 'Objects',
-		icon: Box,
-		children: [{ href: '/admin/media', label: 'Media', icon: Image }]
-	},
+	{ href: '/admin/objects', label: 'Objects', icon: Box },
+	{ href: '/admin/media', label: 'Media', icon: Image },
 	{ href: '/admin/collections', label: 'Collections', icon: Layers },
 	{ href: '/admin/stocktake', label: 'Stocktake', icon: ClipboardCheck },
 	{ href: '/admin/loans', label: 'Loans', icon: Handshake },

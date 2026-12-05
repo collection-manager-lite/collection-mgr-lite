@@ -170,7 +170,7 @@ Colours are stored as theme tokens and injected as CSS variables at request time
 
 **Folding cards.** Each detail card on an object's Summary tab (Core record, Condition, More fields, How it came in, Staff notes) folds away when its title is pressed, and each dashboard stage card has an arrow that hides its rows while keeping the stage name, headline count and link. The dashboard's Recent activity list folds away from its title in the same way. Cards start open; which ones a person folded is remembered per user in that browser (a long lived cookie, so a folded card is drawn folded straight away). Print record always prints every card in full.
 
-**Side menu.** The side menu lists Dashboard, Objects with Media indented beneath it, Collections, Stocktake, Loans, Contacts, Website and Help, then an Administration section for Admins (Locations, Users, Settings) and About and licence at the foot. The stage pages Object entry, Accessioning, Movement and Exits are not in the menu: staff reach them from the link on each dashboard stage card, and Dashboard stays highlighted while they are open (Kevin, 2026-12-05).
+**Side menu.** The side menu lists Dashboard, Objects, Media (a top level item directly below Objects), Collections, Stocktake, Loans, Contacts, Website and Help, then an Administration section for Admins (Locations, Users, Settings) and About and licence at the foot. The stage pages Object entry, Accessioning, Movement and Exits are not in the menu: staff reach them from the link on each dashboard stage card, and Dashboard stays highlighted while they are open (Kevin, 2026-12-05).
 
 **Responsive layout, mobile first.** One codebase serves every screen size using Tailwind breakpoints:
 

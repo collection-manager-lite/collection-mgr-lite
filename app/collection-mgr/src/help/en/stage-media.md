@@ -19,6 +19,6 @@ Upload images, audio and video on an object's Media tab. Smaller image sizes are
 
 ## The Media page
 
-Open it from **Media**, just below **Objects** in the menu. The Media page shows every image, audio and video file. Search by object, caption or file name, and use the chips to find what needs work: **No rights statement**, **Missing alt text**, **Image sizes failed** (shown only when there are some) and **Public objects with no image**. Click a picture to open its object's Media tab. Rights statements come from [Licences and rights](help:settings-licences).
+Open it from **Media** in the menu, just below **Objects**. The Media page shows every image, audio and video file. Search by object, caption or file name, and use the chips to find what needs work: **No rights statement**, **Missing alt text**, **Image sizes failed** (shown only when there are some) and **Public objects with no image**. Click a picture to open its object's Media tab. Rights statements come from [Licences and rights](help:settings-licences).
 
 Press **Publish website** to build the public website from your Public objects; see [Publishing the website](help:website-publishing).

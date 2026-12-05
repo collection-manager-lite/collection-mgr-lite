@@ -14,10 +14,9 @@
 		if (item.notPrefix && p.startsWith(item.notPrefix)) return false;
 		return under(item.href);
 	}
-	const linkClass = (on: boolean, child = false) =>
+	const linkClass = (on: boolean) =>
 		cn(
-			'flex items-center gap-3 rounded-lg text-sm font-medium transition-colors',
-			child ? 'h-9 pr-3 pl-10' : 'h-11 px-3',
+			'flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
 			on ? 'bg-accent text-accent-foreground' : 'text-foreground/80 hover:bg-muted hover:text-foreground'
 		);
 </script>
@@ -28,12 +27,6 @@
 			<item.icon class="size-[18px]" />
 			{item.label}
 		</a>
-		{#each item.children ?? [] as child (child.href)}
-			<a href={child.href} class={linkClass(active(child), true)} aria-current={active(child) ? 'page' : undefined} onclick={onnavigate}>
-				<child.icon class="size-4" />
-				{child.label}
-			</a>
-		{/each}
 	{/each}
 	{#if isAdmin}
 		<p class="mt-5 mb-1 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Administration</p>

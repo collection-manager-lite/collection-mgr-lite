@@ -28,7 +28,7 @@ Every object moves through up to six stages, and the dashboard has one card for 
 
 ## Finding your way around
 
-- **The menu** on the left (the menu button on a phone) opens the Dashboard, Objects (with Media beneath it), Collections, Stocktake, Loans, Contacts, Website and Help. Admins also see Locations, Users and Settings. **About and licence** is at the foot of the menu.
+- **The menu** on the left (the menu button on a phone) opens the Dashboard, Objects, Media, Collections, Stocktake, Loans, Contacts, Website and Help. Admins also see Locations, Users and Settings. **About and licence** is at the foot of the menu.
 - **The dashboard cards** open each stage: Object entry, Accessioning, Movement and Exits are reached from the link at the bottom of their card, not from the menu. See [The dashboard](help:dashboard).
 - **The search box** at the top (on wider screens) finds objects by number, title or maker. Typing or scanning an exact object number, such as OBJ-000123, opens that record straight away, so a barcode scanner works here; see [Barcode labels](help:object-labels).
 - **Your initials** (or your picture, once you add one) at the top right open your account menu. It shows your name, job role and role, and has **Profile** (see [Your profile](help:your-profile)), **Help**, the **Theme** (Light, Dark, or System to follow your device) and **Log out**, which signs you out on this device.
