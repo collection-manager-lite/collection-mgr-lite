@@ -6,7 +6,7 @@ Standing rules for anyone (people or Claude) working in this repository. Read th
 
 Collection Manager Lite: a free, open source collection manager for small museums, councils and private collections. Its workflows are inspired by Spectrum 5.1 and it stays much simpler than the large commercial systems.
 
-The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and the database is explained in [plans/data-model.md](plans/data-model.md). Mockups are in [design/](design/). Loans and stocktake are built. The Admin dashboard and object handling (hazard flag) are on the backlog, and aggregator exports are out of scope: do not build them until Kevin asks.
+The full design is in [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md) and the database is explained in [plans/data-model.md](plans/data-model.md). Mockups are in [design/](design/). Loans and stocktake are built. The Admin dashboard and object handling (hazard flag) are on the backlog, and aggregator exports are out of scope: do not build them until the Team asks.
 
 ## Licence
 
@@ -47,11 +47,12 @@ AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICE
 9. **Public only means Public.** The website and API read through the single public view, so Private and Restricted data, valuations and contact details never leak.
 10. **Keep the getting started guide current.** [docs/getting-started.md](docs/getting-started.md) is the step by step guide to a clean install and bootstrapping data. Any change to installing, the container, the setup wizard, Admin settings used during setup, locations, users, imports (CSV, images zip, JSON), sample data, backups, upgrading or installing the app updates that guide (and [docs/install.md](docs/install.md) where it applies) in the same commit.
 11. **Spectrum is inspiration, not a claim.** Say the workflows are "inspired by Spectrum 5.1", never "follows" or "Spectrum Compliant" (only Collections Trust can validate that). Name Spectrum procedures, but never copy or reword Spectrum's text (definitions, units of information, procedure steps) into the app, help or docs; link to [Collections Trust](https://collectionstrust.org.uk/spectrum/) instead. No Spectrum or Collections Trust logos. Spectrum is © Collections Trust and is not Creative Commons.
+12. **Credit the Team, never a name.** When recording design decisions, requests, features or fixes in plans, docs, CLAUDE.md, help or code comments, write "the Team" (for example "(the Team, 5 December 2026)" or "the Team decided"), never a person's name. Repository paths and URLs that contain a username stay as they are.
 
 ## Ways of working
 
 - Commit straight to `main` for now (no pull requests). This may change once the project has more contributors.
 - Write clear commit messages that say what changed and why.
-- **No co-author trailers.** Do not add `Co-Authored-By`, `Claude-Session` or any other Claude co-author or attribution lines to commits (Kevin, 2026-12-03).
-- Built together with Kevin as a project; no time estimates.
+- **No co-author trailers.** Do not add `Co-Authored-By`, `Claude-Session` or any other Claude co-author or attribution lines to commits (the Team, 2026-12-03).
+- Built together by the Team as a project; no time estimates.
 - Units are metric and the project is based in Sydney, Australia.

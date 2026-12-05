@@ -10,7 +10,7 @@
  *   - Only keys in the file change anything: a missing key leaves the field
  *     alone, and null clears it. Catalogue fields, collection, location (a
  *     move, written to the location history), visibility, custom fields,
- *     stories and valuations can change (Kevin, 2026-12-03). Status,
+ *     stories and valuations can change (the Team, 2026-12-03). Status,
  *     numbers, parts, media, attachments and history are read only, so
  *     Spectrum steps still happen through the actions on the record page.
  *   - Locations are matched by code and never created: one unknown or

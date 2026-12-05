@@ -5,7 +5,7 @@
  *      are kept on an import_batch row with status "checked".
  *   2. Dry run: every row is checked. If any location code is unknown or
  *      retired the whole batch is rejected: nobody creates locations during
- *      an import (Kevin, 2026-12-03). Other problems are listed by row.
+ *      an import (the Team, 2026-12-03). Other problems are listed by row.
  *   3. Import: a background job adds every row in one transaction, so either
  *      all rows go in or none do. Pick list values and collection groups are
  *      matched by name and added if missing.

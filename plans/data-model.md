@@ -201,9 +201,9 @@ Migrations run automatically when the container starts, after an automatic datab
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
 - The Admin statistics dashboard: on the backlog; it would read existing tables and need no new ones.
-- Aggregator exports (Trove and similar): out of scope (Kevin, 4 December 2026).
-- Object handling (hazard flag with a handling note, hazard icon on labels): on the backlog (Kevin, 4 December 2026); it would add columns to `object`.
-- Staff roster: on the backlog (Kevin, 5 December 2026; see the design plan). Planned shape, all with `active` or a status so nothing is deleted:
+- Aggregator exports (Trove and similar): out of scope (the Team, 4 December 2026).
+- Object handling (hazard flag with a handling note, hazard icon on labels): on the backlog (the Team, 4 December 2026); it would add columns to `object`.
+- Staff roster: on the backlog (the Team, 5 December 2026; see the design plan). Planned shape, all with `active` or a status so nothing is deleted:
   - `user`: `role` gains `staff`; new `can_manage_roster` (Admins always count as true), `roster_notify` (off, immediately, daily, weekly), `roster_reminder` (day before, on or off) and `calendar_feed_hash` (hash of the private iCal link token).
   - `roster_duty`: the Duties list (`name`, `sort_order`, `active`).
   - `roster_series`: a repeating pattern (`user_id`, `duty_id`, `frequency` weekly, fortnightly or monthly, `start_time`, `end_time`, `starts_on`, `ends_on`, `created_to`, `note`, `active`).
