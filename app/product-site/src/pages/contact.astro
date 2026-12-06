@@ -5,7 +5,7 @@ import LeadForm from "../components/cta/LeadForm.astro";
 import type { Question } from "../config/schema";
 
 const questions: Question[] = [
-  { id: "topic", label: "What is it about?", type: "select", required: false, placeholder: "Choose one (optional)", options: ["Choosing a system", "Help with hosting", "A problem or question", "Helping the project", "Something else"] },
+  { id: "topic", label: "What is it about?", type: "select", required: false, placeholder: "Choose one (optional)", options: ["Choosing a system", "Help with hosting", "Help with implementation", "A problem or question", "Helping the project", "Something else"] },
   { id: "organisation", label: "Organisation", type: "text", required: false, placeholder: "For example, Riverbend Historical Society" },
   { id: "collection_size", label: "Collection size", type: "select", required: false, placeholder: "Choose one (optional)", options: ["Under 1,000 objects", "1,000 to 10,000 objects", "10,000 to 100,000 objects", "Over 100,000 objects", "Not sure yet"] },
 ];
@@ -19,6 +19,7 @@ const questions: Question[] = [
       <ul class="mt-4 flex flex-col gap-4 text-md text-ink-secondary">
         <li><strong class="text-ink">Choosing a system?</strong> Tell us roughly how many objects you hold and what you use today.</li>
         <li><strong class="text-ink">Need help with hosting?</strong> We can help you set up your own copy, or arrange economical hosting if needed.</li>
+        <li><strong class="text-ink">Need help getting set up?</strong> For help with data preparation, moving records from a spreadsheet or old system, or setting up locations and users, tell us where you are. We can put you in touch with someone local who may be able to assist.</li>
         <li><strong class="text-ink">Found a problem?</strong> Say what you were doing and what you expected to happen.</li>
         <li><strong class="text-ink">Want to help?</strong> Developers, designers, writers and testers are all welcome.</li>
       </ul>
@@ -31,8 +32,9 @@ const questions: Question[] = [
 </Page>
 
 <script>
-  // /contact/?topic=hosting preselects "Help with hosting".
-  const topic = new URLSearchParams(location.search).get("topic");
+  // /contact/?topic=hosting or ?topic=implementation preselects that topic.
+  const topics: Record<string, string> = { hosting: "Help with hosting", implementation: "Help with implementation" };
+  const topic = topics[new URLSearchParams(location.search).get("topic") ?? ""];
   const select = document.querySelector<HTMLSelectElement>('select[name="q_topic"]');
-  if (topic === "hosting" && select) select.value = "Help with hosting";
+  if (topic && select) select.value = topic;
 </script>

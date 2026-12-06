@@ -105,6 +105,13 @@ const stack = [
       </div>
       <Button label="Ask about hosting" href="/contact/?topic=hosting" />
     </div>
+    <div id="implementation" class="mt-4 flex flex-col items-start gap-4 rounded-xl border border-line-accent bg-accent-soft p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex max-w-[640px] flex-col gap-1">
+        <h3 class="text-lg font-semibold text-ink">Need help getting started?</h3>
+        <p class="text-md text-ink-secondary">Preparing your data, moving records from a spreadsheet or an old system, or setting up locations and users can take some planning. Contact us and we can put you in touch with someone local to you who may be able to assist.</p>
+      </div>
+      <Button label="Ask about implementation help" href="/contact/?topic=implementation" />
+    </div>
   </section>
 
   <section class="border-t border-line-soft py-12">
@@ -133,5 +140,5 @@ const stack = [
 <style is:global>
   .capacity-table th, .capacity-table td { padding: 12px 16px; border-top: 1px solid var(--line-soft, rgba(0,0,0,0.08)); vertical-align: top; }
   .capacity-table thead th { border-top: 0; font-weight: 600; }
-  #capacity { scroll-margin-top: 80px; }
+  #capacity, #implementation { scroll-margin-top: 80px; }
 </style>
