@@ -1,6 +1,6 @@
 /**
  * Email through the SMTP settings in Settings, Email (nodemailer). Builds the sign in code,
- * invitation and test emails. In development, emails can be printed to the console when no mail
+ * invitation and test emails. Demo mode sends nothing (demo.ts). In development, emails can be printed to the console when no mail
  * server is set up (EMAIL_DEV_LOG).
  */
 
@@ -55,6 +55,12 @@ function fromHeader(s: EmailSettings, orgName: string) {
 
 /** Send with the saved settings, or explicit settings when testing. */
 export async function sendMail(msg: Message, override?: { settings: EmailSettings; password?: string }) {
+	// A public demo server must never be a way to send email to anyone (ADR 0016). The subject is
+	// not logged, because a sign in code's subject holds the code.
+	if (config.demoMode) {
+		console.log('[demo] an email was not sent, because this is a demo server');
+		return;
+	}
 	const s = override?.settings ?? (await getSetting('email'));
 	const { orgName } = await getSetting('branding');
 	if (!s.host || !s.fromAddress) {

@@ -117,12 +117,14 @@ Only addresses, secrets and database memory are set this way, because they are n
 | `SITE_ADDRESS` | `:80` | Your domain for automatic HTTPS, or `:80` for plain HTTP behind another proxy |
 | `ORIGIN` | from `SITE_ADDRESS` | Public address, for example `https://collection.example.org`. Set this when another proxy handles HTTPS |
 | `TRUSTED_PROXIES` | `private_ranges` | Proxies allowed to pass the original address and protocol |
+| `XFF_DEPTH` | `1` | How far back in `X-Forwarded-For` the visitor's address is. Set `2` behind another proxy on the same server, so sign in limits count each visitor rather than the proxy |
 | `HSTS_MAX_AGE` | `31536000` (one year) | Over HTTPS, browsers are told to use only HTTPS for this address for this many seconds. Set `0` while testing an address you may later serve over plain HTTP |
 | `BODY_SIZE_LIMIT` | `512M` | Largest upload a signed in person can send (backups, images zips). Requests from people who are not signed in are always limited to 1 MB |
 | `CADDY_AS_ROOT` | off | Caddy runs as the unprivileged `cml` user when the system allows ordinary users to open ports 80 and 443 (Docker does by default). Set to `1` only if Caddy cannot start |
 | `DATABASE_URL` | bundled database | Use an external PostgreSQL instead of the bundled one (advanced) |
 | `BETTER_AUTH_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `INTERNAL_TOKEN` | generated into `data/secrets` | Override the generated secrets |
 | `SETUP_CODE` | generated | Choose your own setup code |
+| `DEMO_MODE`, `DEMO_USER_EMAIL` | off | Public demo server only: `DEMO_MODE=1` with the email of an active user shows a **Try the demo** button on the sign in page, sends no email and locks backups, email, users and sign in limits. See [Running a public demo](#running-a-public-demo) |
 | `EMAIL_DEV_LOG` | off | Set to `1` to write emails (including sign in codes) to the container log instead of sending them, while no mail server is set up. For testing only |
 | `PG_MEMORY_MB` | the container's memory limit, or the machine's memory | Memory the bundled database sizes itself for. Set it when the container shares a machine with other services |
 | `PG_SHARED_BUFFERS` | a quarter of `PG_MEMORY_MB` (128 MB to 8 GB) | PostgreSQL `shared_buffers` |
@@ -146,7 +148,31 @@ Once you save real mail server details in Settings, Email, the app sends email a
 
 ## Behind an existing proxy
 
-On a shared server where Caddy, Traefik or nginx already handles HTTPS, set `SITE_ADDRESS: ":80"`, map a different port (for example `"8080:80"`), set `ORIGIN` to the public `https://` address, and point your proxy at that port. Run one container, with its own data folder, per collection.
+On a shared server where Caddy, Traefik or nginx already handles HTTPS, set `SITE_ADDRESS: ":80"`, map a different port (for example `"127.0.0.1:8080:80"`), set `ORIGIN` to the public `https://` address, set `XFF_DEPTH: "2"`, and point your proxy at that port. Run one container, with its own data folder, per collection.
+
+Your proxy must pass the original host and protocol, or sign in fails. For nginx:
+
+```
+server {
+    server_name collection.example.org;
+    client_max_body_size 512m;            # match BODY_SIZE_LIMIT
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 300s;          # imports, Publish website, backups
+        proxy_request_buffering off;
+    }
+}
+```
+
+Then add HTTPS with `certbot --nginx -d collection.example.org`. A complete example, used for the public demo, is in [deploy/demo](../deploy/demo/README.md).
+
+## Running a public demo
+
+A demo server lets anyone try the staff app without an account. Set `DEMO_MODE: "1"` and `DEMO_USER_EMAIL` to the email of a user you add in Settings, Users (the User role is best). The sign in page then shows **Try the demo**, which signs the visitor in as that user without an email. While demo mode is on, the app sends no email at all, Settings, Backups is closed, and Settings, Email, Users and Sign in security can be looked at but not changed. Keep `BODY_SIZE_LIMIT` small. Everyone shares the one account, so put the server back to its starting data every night; [deploy/demo](../deploy/demo/README.md) has the scripts and step by step instructions.
 
 ## Testing stocktake on a phone over your local network
 

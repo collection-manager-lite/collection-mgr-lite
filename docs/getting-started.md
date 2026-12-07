@@ -84,7 +84,7 @@ docker compose up -d --build
 ### About SITE_ADDRESS and HTTPS
 
 - **Your domain**, for example `collection.example.org`: Caddy fetches and renews a certificate for it automatically. The domain must already point at the server, and ports 80 and 443 must be reachable from the internet.
-- **`:80`**: plain HTTP. Use it on your own computer, or when another proxy (Traefik, nginx, a hosting panel) already handles HTTPS; then also set `ORIGIN` to the public `https://` address. See [Behind an existing proxy](install.md#behind-an-existing-proxy).
+- **`:80`**: plain HTTP. Use it on your own computer, or when another proxy (Traefik, nginx, a hosting panel) already handles HTTPS; then also set `ORIGIN` to the public `https://` address and `XFF_DEPTH` to `2`. See [Behind an existing proxy](install.md#behind-an-existing-proxy), which has an nginx example.
 
 Other container settings (external database, memory sizing, secrets) are listed in [Settings you can pass to the container](install.md#settings-you-can-pass-to-the-container). Everything else is set inside the app.
 

@@ -10,7 +10,7 @@
  *    `event.locals` for staff paths only (the open API at /api/v1 never reads a session).
  * 3. `bodyLimit`: refuses large request bodies from people who are not signed in (1 MB).
  * 4. `guard`: first run setup, sign in, switched off features (roster, messages), the Staff role's
- *    allow list, and the Admin only areas (Settings, Locations).
+ *    allow list, the Admin only areas (Settings, Locations) and the pages a demo server locks.
  * `handleError` gives unexpected errors a short id that is logged and shown, and `init` starts the
  * job queue, nightly backups, reminders, the roster jobs, site recovery and auto publish.
  *
@@ -33,6 +33,7 @@ import { isMessagesPath, isRosterPath, staffHome, staffMayOpen } from '#lib/serv
 import { sequence, type Handle, type HandleServerError, type ServerInit } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { authHttpAllowed, isAuthPath } from '#lib/server/auth-paths.ts';
+import { demoBlocks, demoEnabled } from '#lib/server/demo.ts';
 
 const PUBLIC_ADMIN = ['/admin/signin', '/admin/setup', '/admin/branding/'];
 
@@ -122,6 +123,11 @@ const guard: Handle = async ({ event, resolve }) => {
 	}
 	if (path.startsWith('/admin/locations') && event.locals.user.role !== 'admin') {
 		error(403, 'Only Admins can manage locations.');
+	}
+	// A public demo server locks backups, email, users and sign in limits (ADR 0016).
+	if (demoEnabled()) {
+		const blocked = demoBlocks(path, event.request.method);
+		if (blocked) error(403, blocked);
 	}
 	return resolve(event);
 };

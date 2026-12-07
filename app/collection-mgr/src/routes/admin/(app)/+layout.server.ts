@@ -1,6 +1,6 @@
 /**
  * Layout for every signed in staff page: the signed in user, feature switches for the menu,
- * unread message count and the folded card ids (from the cookie, so cards draw folded at once).
+ * unread message count, whether this is a demo server, and the folded card ids (from the cookie, so cards draw folded at once).
  */
 
 import { redirect } from '@sveltejs/kit';
@@ -9,6 +9,7 @@ import type { DatePickerSettings } from '#lib/components/date-picker.svelte';
 
 import { cardCookieName, parseCollapsed } from '#lib/collapsed-cards.ts';
 import { unreadCount } from '#lib/server/messages.ts';
+import { demoEnabled } from '#lib/server/demo.ts';
 
 export async function load({ locals, cookies }) {
 	if (!locals.user) redirect(303, '/admin/signin');
@@ -29,5 +30,5 @@ export async function load({ locals, cookies }) {
 	const rosterOn = features.staffRoster;
 	const messagesOn = features.messages;
 	const unreadMessages = messagesOn ? await unreadCount(locals.user).catch(() => 0) : 0;
-	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages, rosterOn, messagesOn };
+	return { user: locals.user, dates, tablePageSize: records.pageSize, collapsedCards, unreadMessages, rosterOn, messagesOn, demo: demoEnabled() };
 }

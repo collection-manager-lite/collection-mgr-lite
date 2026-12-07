@@ -23,3 +23,4 @@ The product scope and the full decision log are in the [design plan](../../plans
 | [13](0013-agpl-3-0-only-licence.md) | AGPL-3.0-only licence | Accepted | 2026-12-03 |
 | [14](0014-help-ships-with-the-feature.md) | Help ships with the feature | Accepted | 2026-12-03 |
 | [15](0015-one-container-per-organisation.md) | One container per organisation | Accepted | 2026-12-03 |
+| [16](0016-demo-mode-for-a-public-demo-server.md) | Demo mode for a public demo server | Accepted | 2026-12-07 |

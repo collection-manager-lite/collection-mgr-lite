@@ -153,7 +153,11 @@ shutdown() {
 trap 'shutdown; exit 0' TERM INT
 
 cd /opt/cml/collection-mgr
-gosu cml env HOST=127.0.0.1 PORT="$PORT" PROTOCOL_HEADER=x-forwarded-proto HOST_HEADER=x-forwarded-host ADDRESS_HEADER=x-forwarded-for XFF_DEPTH=1 \
+# Caddy adds the address it was reached from to X-Forwarded-For, so the visitor is the last entry
+# (depth 1). Behind another proxy on the same server, Caddy is reached from that proxy, so the
+# visitor is one entry further back: set XFF_DEPTH=2 (docs/install.md, Behind an existing proxy).
+XFF_DEPTH="${XFF_DEPTH:-1}"
+gosu cml env HOST=127.0.0.1 PORT="$PORT" PROTOCOL_HEADER=x-forwarded-proto HOST_HEADER=x-forwarded-host ADDRESS_HEADER=x-forwarded-for XFF_DEPTH="$XFF_DEPTH" \
 	BODY_SIZE_LIMIT="${BODY_SIZE_LIMIT:-512M}" SHUTDOWN_TIMEOUT=5 node build &
 APP_PID=$!
 

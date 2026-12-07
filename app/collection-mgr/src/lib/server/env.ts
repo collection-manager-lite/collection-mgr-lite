@@ -71,6 +71,14 @@ export const config = {
 	get restoreEnabled() {
 		return env.CML_RESTORE === '1';
 	},
+	/** Public demo server: one button sign in, no email sent, some settings locked (see demo.ts). */
+	get demoMode() {
+		return env.DEMO_MODE === '1';
+	},
+	/** The account the demo sign in button uses. It must be an active user. */
+	get demoUserEmail() {
+		return (env.DEMO_USER_EMAIL ?? '').trim().toLowerCase();
+	},
 	/** The app version shown in Settings, About (set from the release tag). */
 	get appVersion() {
 		return env.APP_VERSION || 'development';

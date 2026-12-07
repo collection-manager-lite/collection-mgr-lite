@@ -250,6 +250,7 @@ Changing the size settings offers a "Regenerate all" button. EXIF location data 
 - Backups (Settings, Backups, Admin only): a nightly `pg_dump` into `/data/backups` at an hour the Admin chooses, kept 14 days by default (both configurable, on at install); "Back up database now"; and "Download full backup", a zip streamed to the browser with the database dump, all media and template overrides. The database is also dumped automatically before each upgrade.
 - Restore: an Admin picks a backup on the server (or uploads one) and types RESTORE. The app writes a request and restarts; the container start up script dumps the current database to a safety file, loads the backup, swaps in its media for a full backup, and puts the old data back if anything fails. The result shows on the Backups page. `cml-restore <file>` does the same from the command line for large files.
 - Environment variables only for secrets and URLs. Every other default in this plan (units, date format, week start, time zone, currency, numbering, media sizes, upload limit, pick lists, default licence, feature switches, branding) is configurable by an Admin in the Settings screen.
+- Public demo server (the Team, 7 December 2026): container settings `DEMO_MODE` and `DEMO_USER_EMAIL` add a **Try the demo** button that signs visitors in to one shared account without email. A demo sends no email, closes Settings, Backups, makes Settings, Email, Users and Sign in security read only, and shows a banner. The data is put back to a saved starting copy every night by a script outside the app (`deploy/demo`). See ADR 0016.
 - Multi tenant hosting on a shared server is achieved by running one container per collection behind a reverse proxy (Caddy or Traefik), not by building tenancy into the app. This keeps the code simple and each collection's data separate.
 
 **HTTPS, search, uploads and upgrades**
@@ -433,6 +434,7 @@ Every design question raised has been answered; the table records each decision,
 | Topic | Decision |
 | --- | --- |
 | Database packaging | PostgreSQL runs inside the single container. An external `DATABASE_URL` stays an advanced option only. |
+| Public demo | Demo mode with a one button shared sign in, no email, locked backups, email and users, and a nightly reset; the demo runs at collection-mgr-demo.dat3.app behind nginx (the Team, 7 December 2026). |
 | Secure web address | Automatic HTTPS (Let's Encrypt) built into the container; can be switched off behind an existing proxy. |
 | Public website | Static site built with Astro from Public records when a User or Admin clicks Publish; optional auto publish, off by default. |
 | Feature switches | Public website, open API, built site download, staff roster and messages toggled in Settings; all off at install. Email reminders for waiting objects is a staff only switch, on at install. |

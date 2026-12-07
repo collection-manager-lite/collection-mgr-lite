@@ -33,6 +33,7 @@ AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICE
 /design               Mockups (PNG, static HTML, source)
 /docs                 Getting started, install and development guides
 /docs/adr             Architecture Decision Records
+/deploy/demo          Compose file, nginx config and nightly reset for the public demo server
 ```
 
 ## Standing rules

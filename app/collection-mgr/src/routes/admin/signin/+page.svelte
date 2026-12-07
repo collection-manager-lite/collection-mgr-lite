@@ -41,6 +41,28 @@
 			{#if data.welcome && !form}<Alert variant="success" class="mb-4">Setup is complete. Sign in to start using the app.</Alert>{/if}
 			{#if form?.error}<Alert variant="destructive" class="mb-4">{form.error}</Alert>{/if}
 
+			{#if data.demo && step === 'email'}
+				<!-- Demo server only (ADR 0016): one button sign in to the shared demo account. -->
+				<form
+					method="POST"
+					action={action('demo')}
+					class="mb-5 grid gap-2 border-b pb-5"
+					use:enhance={() => {
+						busy = true;
+						return async ({ update }) => {
+							await update({ reset: false });
+							busy = false;
+						};
+					}}
+				>
+					<Button type="submit" disabled={busy}>{busy ? 'Signing in...' : 'Try the demo'}</Button>
+					<div class="flex items-center justify-between gap-3">
+						<p class="text-xs text-muted-foreground">No account needed. Everyone shares one demo account and it resets every night.</p>
+						<HelpButton helpTopic="demo" />
+					</div>
+				</form>
+			{/if}
+
 			{#if step === 'email'}
 				<form
 					method="POST"
@@ -58,7 +80,7 @@
 						<Label for="email">Email address</Label>
 						<Input id="email" name="email" type="email" autocomplete="email" required value={form?.email ?? data.email} oninput={(e) => (typedEmail = e.currentTarget.value)} />
 					</div>
-					<Button type="submit" disabled={busy}>{busy ? 'Sending...' : 'Email me a code'}</Button>
+					<Button type="submit" variant={data.demo ? 'outline' : 'default'} disabled={busy}>{busy ? 'Sending...' : 'Email me a code'}</Button>
 					<button
 						type="button"
 						class="text-sm text-primary hover:underline"

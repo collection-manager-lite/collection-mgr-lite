@@ -1,0 +1,36 @@
+# Collection Manager Lite public demo, behind an nginx proxy that handles HTTPS.
+# See README.md in this folder for the full steps.
+#
+# The container serves plain HTTP on 127.0.0.1:8080 only, so nothing outside the
+# server can reach it except through nginx.
+services:
+  collection-mgr:
+    image: ghcr.io/kevinjread/collection-mgr-lite:0.3.0
+    container_name: collection-mgr-demo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 256mb
+    ports:
+      # Change 8080 if another service on the server already uses it (and change nginx.conf to match).
+      - "127.0.0.1:8080:80"
+    environment:
+      # Plain HTTP inside: nginx handles the certificate.
+      SITE_ADDRESS: ":80"
+      # The public address. Sign in fails if this does not match what visitors type.
+      ORIGIN: "https://collection-mgr-demo.dat3.app"
+      # nginx sends the HSTS header, so the container does not.
+      HSTS_MAX_AGE: "0"
+      # nginx sits in front of Caddy, so the visitor's address is two entries back.
+      XFF_DEPTH: "2"
+      # Largest upload a signed in person can send. Kept small on a public demo.
+      BODY_SIZE_LIMIT: "50M"
+      # Demo mode: a Try the demo button signs visitors in as this user, no email is ever sent,
+      # and backups, email, users and sign in limits are locked. Add this user (User role) in
+      # Settings, Users before turning demo mode on. Nothing is ever emailed to it.
+      DEMO_MODE: "1"
+      DEMO_USER_EMAIL: "demo@dat3.app"
+      # The database sizes itself for the whole server's memory. On a server shared with other
+      # services, give it a smaller share, for example:
+      # PG_MEMORY_MB: "1024"
+    volumes:
+      - ./data:/data

@@ -88,5 +88,6 @@ flowchart LR
 | The public website | `src/lib/server/site.ts` and `site-data.ts`, then `app/website/src` |
 | The open API | `src/lib/server/api.ts` and `openapi.ts`, then `src/routes/api/v1` |
 | Sign in | `src/lib/server/auth.ts`, `sign-in-limits.ts` and `src/routes/admin/signin` |
+| Demo mode (public demo server) | `src/lib/server/demo.ts`, the guard in `src/hooks.server.ts`, and `deploy/demo` for the server setup and nightly reset |
 | Background jobs | `src/lib/server/jobs.ts` and the `register*` calls in each module |
 | Offline stocktake | `src/lib/stocktake-offline.ts`, `src/service-worker.ts` and `src/routes/admin/stocktake/[id]/sync` |

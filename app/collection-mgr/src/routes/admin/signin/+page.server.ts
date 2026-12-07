@@ -2,12 +2,15 @@
  * Sign in with an emailed code (ADR 0005). Action `send` emails a code to an active user, within
  * the limits in Settings, Sign in security; `verify` checks the code and starts the session.
  * Unknown emails get the same answer as known ones, so the form does not reveal who has an account.
+ * On a demo server (demo.ts, ADR 0016), action `demo` signs a visitor in as the shared demo account.
  */
 
 import { auth, findActiveUserByEmail, OTP_MINUTES } from '#lib/server/auth.ts';
 import { isValidEmail } from '#lib/server/user-rules.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
+import { config } from '#lib/server/env.ts';
+import { demoEnabled } from '#lib/server/demo.ts';
 import { allowCodeRequest, lockedFor, recordSignIn, recordWrongCode } from '#lib/server/sign-in-limits.ts';
 
 function clientAddress(getClientAddress: () => string) {
@@ -30,11 +33,28 @@ export function load({ url }) {
 		minutes: OTP_MINUTES,
 		email: url.searchParams.get('email') ?? '',
 		welcome: url.searchParams.get('welcome') === '1',
-		step: url.searchParams.get('step') === 'code' ? ('code' as const) : ('email' as const)
+		step: url.searchParams.get('step') === 'code' ? ('code' as const) : ('email' as const),
+		demo: demoEnabled()
 	};
 }
 
 export const actions = {
+	demo: async ({ request, url, getClientAddress }) => {
+		if (!demoEnabled()) return fail(404, { step: 'email' as const, email: '', error: 'This is not a demo server.' });
+		const email = config.demoUserEmail;
+		// The same per address limits as asking for a code, so one visitor cannot flood the sessions table.
+		const limit = await allowCodeRequest(`demo:${clientAddress(getClientAddress)}`, clientAddress(getClientAddress));
+		if (!limit.ok) return fail(429, { step: 'email' as const, email: '', error: `Too many demo sign ins. Wait ${waitText(limit.minutes)} and try again.` });
+		if (!(await findActiveUserByEmail(email))) {
+			console.error('[demo] DEMO_USER_EMAIL is not an active user:', email);
+			return fail(503, { step: 'email' as const, email: '', error: 'The demo account is not set up yet. Try again later.' });
+		}
+		// Issue a code on the server and use it at once: nothing is emailed and the visitor never sees it.
+		const otp = await auth().api.createVerificationOTP({ body: { email, type: 'sign-in' } });
+		await auth().api.signInEmailOTP({ body: { email, otp }, headers: request.headers });
+		redirect(303, safeNext(url.searchParams.get('next')));
+	},
+
 	send: async ({ request, getClientAddress }) => {
 		const form = await request.formData();
 		const email = String(form.get('email') ?? '').trim().toLowerCase();

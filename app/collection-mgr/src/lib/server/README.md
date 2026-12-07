@@ -29,6 +29,7 @@ Each file opens with a header that explains its purpose and logic in more detail
 | `counts.ts` | SQL helpers for counting several things in one pass over a table (capacity work, the Team, 4 December 2026). |
 | `crypto.ts` | Encryption for secrets kept in settings (the SMTP password), so a database dump alone does not reveal them. |
 | `db.ts` | The staff app's database connection. |
+| `demo.ts` | Demo mode: a public demonstration server where visitors sign in with one button (ADR 0016). |
 | `email.ts` | Email through the SMTP settings in Settings, Email (nodemailer). |
 | `env.ts` | Server configuration from environment variables. |
 | `exits.ts` | Object exit (Spectrum: Object exit). |

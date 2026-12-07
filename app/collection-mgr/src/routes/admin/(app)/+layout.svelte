@@ -25,6 +25,12 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:p-2"
 	>Skip to content</a
 >
+{#if data.demo}
+	<div role="note" class="bg-amber-100 px-4 py-1.5 text-center text-sm text-amber-950 dark:bg-amber-900 dark:text-amber-50">
+		This is a demo. Everyone shares this account, nothing is emailed, and all changes are wiped every night.
+		<a href="/admin/help/demo" class="font-medium underline">About the demo</a>
+	</div>
+{/if}
 <AppHeader brand={data.brand} user={data.user} unread={data.unreadMessages} rosterOn={data.rosterOn} messagesOn={data.messagesOn} />
 <div class="flex min-h-[calc(100vh-4rem)]">
 	<aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
