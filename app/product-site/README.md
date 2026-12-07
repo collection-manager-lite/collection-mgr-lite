@@ -71,6 +71,7 @@ To try the form locally, run `npx vercel dev` in this folder with the variables 
 
 ## Before launch
 
-- Set `product.url` in `src/site.config.ts` to the real address.
+- `product.url` is set to https://collection-mgr.dat3.app (hosted on Vercel, project `collection-mgr-lite-site`).
+- Set `legal.contactEmail` in `src/site.config.ts` (still a placeholder).
 - Set the SMTP variables and send a test message.
 - Run `npm run og` once the address is set, so the social preview shows it.

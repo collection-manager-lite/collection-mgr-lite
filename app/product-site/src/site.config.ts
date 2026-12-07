@@ -14,7 +14,7 @@ export const site = loadConfig({
     name: "Collection Manager Lite",
     description: "Free, open source collection management for small and medium museums, councils and private collections.",
     // The site's real address once it is hosted (canonical links, sitemap, social image).
-    url: "https://example.com",
+    url: "https://collection-mgr.dat3.app",
   },
 
   // ocean is retuned to the staff app's teal blue (src/styles/presets.css).
@@ -56,6 +56,6 @@ export const site = loadConfig({
     contactEmail: "hello@example.com",
     country: "Australia",
     effectiveDate: "2026-12-04",
-    hosting: "other",
+    hosting: "vercel",
   },
 });
