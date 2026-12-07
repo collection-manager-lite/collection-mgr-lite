@@ -53,7 +53,7 @@ export const site = loadConfig({
 
   legal: {
     companyName: "The Collection Mgr - Lite Team",
-    contactEmail: "hello@example.com",
+    contactEmail: "collection-mgr@dat3.app",
     country: "Australia",
     effectiveDate: "2026-12-04",
     hosting: "vercel",
