@@ -2,7 +2,7 @@
  * Vercel Function for the contact form: POST /api/contact. The work is in server/contact.ts.
  * Set the SMTP_* and CONTACT_* variables in the Vercel project (Settings, Environment Variables).
  */
-import { handleContact, type ContactEnv } from "../server/contact";
+import { handleContact, type ContactEnv } from "../server/contact.js";
 
 const json = (status: number, body: unknown): Response => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
