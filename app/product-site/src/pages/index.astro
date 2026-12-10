@@ -1,6 +1,6 @@
 ---
 /**
- * The homepage: hero, the four parts of the product, capacity stats, the screenshot carousel,
+ * The homepage: hero, why we built it, the four parts of the product, capacity stats, the screenshot carousel,
  * the phone carousel, offline stocktake, why it costs nothing, the staff roster and messages, your data, questions and the closing call to action.
  * Capacity figures come from src/data/capacity.ts and screenshots from src/data/screens.ts.
  */
@@ -14,6 +14,7 @@ import Feature155 from "../components/library/Feature155.astro";
 import Faq2 from "../components/library/Faq2.astro";
 import CtaPanel from "../components/sections/CtaPanel.astro";
 import ScreenCarousel from "../components/sections/ScreenCarousel.astro";
+import WhyWeBuiltIt from "../components/sections/WhyWeBuiltIt.astro";
 import { site } from "../site.config";
 import { siteUrl } from "../lib/url";
 import { capacity, n } from "../data/capacity";
@@ -185,6 +186,7 @@ const staff: ComponentProps<typeof Feature155> = {
   <div data-section="2" style="display: contents">
     <Hero {...hero} />
   </div>
+  <WhyWeBuiltIt />
   <span id="features" aria-hidden="true"></span>
   <Feature155 {...pillars} />
   <div data-section="4" style="display: contents">

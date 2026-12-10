@@ -1,0 +1,45 @@
+---
+/**
+ * The "Why we built it" lead in on the homepage, straight after the hero, so visitors meet the
+ * people and the purpose before the product. Plain copy on the main surface, using the
+ * Feature155 spacing tokens and the shared page heading classes so it sits in the same rhythm as the sections around it.
+ */
+import Button from "../ui/Button.astro";
+---
+<section id="why-we-built-it" class="why-built">
+  <div class="why-built__container">
+    <p class="page-tagline">Why we built it</p>
+    <div class="why-built__copy">
+      <h2 class="page-heading font-display text-h2 text-ink">Made by volunteers, for the collections that hold our communities' stories</h2>
+      <p class="text-lg text-ink-secondary">Collection Manager Lite comes from a small team of volunteers who want to give back to their communities. We have nothing to sell.</p>
+      <p class="text-lg text-ink-secondary">Local historical societies, council heritage collections and volunteer run museums look after irreplaceable objects, yet many still rely on paper registers and spreadsheets, or on commercial systems that cost too much and do far more than they need.</p>
+      <p class="text-lg text-ink-secondary">We built Collection Manager Lite to help them care for and share their community's stories. It is free now and will stay free in the future, under an open source licence.</p>
+    </div>
+    <div class="why-built__actions">
+      <Button label="Read our story" href="/about/" variant="secondary" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-built {
+    padding: var(--space-section-vertical-l) var(--space-section-horizontal-l);
+    background: var(--bg-main);
+    border-bottom: 1px solid var(--line-soft, rgba(0, 0, 0, 0.08));
+  }
+  .why-built__container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-24, 24px);
+    width: 100%;
+    max-width: var(--size-container-l);
+    margin: 0 auto;
+  }
+  .why-built__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16, 16px);
+    max-width: 780px;
+  }
+</style>
