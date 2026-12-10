@@ -16,7 +16,7 @@ import { redirect } from '@sveltejs/kit';
 export async function GET({ url, locals }) {
 	if (!locals.user) redirect(303, '/admin/signin');
 	const { base, attention } = filtersFromUrl(url.searchParams, await locationOptions(), locals.user.role === 'admin');
-	const { header, count, chunks } = await exportObjects({ ...base, attention });
+	const { header, count, chunks } = await exportObjects({ ...base, attention }, locals.user.id);
 	await audit({ userId: locals.user.id, table: 'object', recordId: 'export', action: 'export', note: `${count} objects` });
 	const day = todayIn((await getSetting('regional')).timeZone);
 	// Streamed a chunk at a time, so very large collections never sit in memory as one file.

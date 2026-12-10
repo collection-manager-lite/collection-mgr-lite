@@ -5,7 +5,10 @@ import { planStories, readStoriesFile } from '../src/lib/server/import-stories.t
 
 const obj = (id: number, objectNumber: string, accessionNumber: string | null, title: string, status = 'accessioned') => ({ id, objectNumber, accessionNumber, title, status }) as never;
 const story = (id: number, objectId: number, title: string, sortOrder = 1) =>
-	({ id, objectId, title, body: 'Text', storyteller: null, sourceNote: null, featuredMediaId: null, sortOrder, visibility: 'private', restrictedReasonId: null, active: true }) as never;
+	({ id, objectId, title, body: 'Text', storyteller: null, sourceNote: null, featuredMediaId: null, sortOrder, visibility: 'private', restrictedReasonId: null, userFields: { 'UF-0009': 'Old' }, active: true }) as never;
+
+const storyField = (code: string, name: string, active = true) =>
+	({ id: Number(code.slice(3)), code, recordType: 'story', section: 'details', name, description: null, dataType: 'text', choices: [], required: false, showOnWebsite: false, showInApi: false, restricted: false, sortOrder: 10, active, legacyKey: null }) as never;
 
 function ctx(objects: { id: number; objectNumber: string; accessionNumber: string | null }[] = [], stories: [number, never[]][] = []): PlanContext {
 	const list = objects.length
@@ -20,7 +23,7 @@ function ctx(objects: { id: number; objectNumber: string; accessionNumber: strin
 		locations: new Map(),
 		byNumber: new Map(typed.map((o) => [o.objectNumber, o as never])),
 		byAccession: new Map(typed.filter((o) => o.accessionNumber).map((o) => [o.accessionNumber!.toLowerCase(), o as never])),
-		L: { label: new Map([[30, 'Privacy']]), labelList: new Map([[30, 'restricted_reason']]), location: new Map(), group: new Map(), party: new Map(), user: new Map(), rights: new Map() },
+		L: { label: new Map([[30, 'Privacy']]), labelList: new Map([[30, 'restricted_reason']]), location: new Map(), group: new Map(), party: new Map(), user: new Map(), rights: new Map(), userFields: [], storyFields: [storyField('UF-0009', 'Recorded by'), storyField('UF-0010', 'Old field', false)] },
 		stories: new Map(stories.length ? stories : [[1, [story(7, 1, 'Grandma', 2)]]]),
 		valuations: new Map(),
 		parts: new Map()
@@ -69,6 +72,17 @@ describe('Stories import plan', () => {
 		const same = planStories([{ objectNumber: 'OBJ-000001', title: 'Grandma', markdown: 'Text' }], ctx());
 		expect(same.counts).toMatchObject({ add: 0, update: 0, unchanged: 1 });
 		expect(same.plan.items).toEqual([]);
+	});
+
+	it('sets story user fields by code, skipping unknown and retired ones with a warning', () => {
+		readStoriesFile(file([{ objectNumber: 'OBJ-000001', title: 'Grandma', userFields: { 'UF-0009': 'New' } }]));
+		expect(() => readStoriesFile(file([{ objectNumber: 'OBJ-000001', title: 'Grandma', userFields: { Recorded: 'x' } }]))).toThrow(/property name/);
+		const p = planStories([{ objectNumber: 'OBJ-000001', title: 'Grandma', userFields: { 'UF-0009': 'New', 'UF-0010': 'x', 'UF-0099': 'y' } }], ctx());
+		expect(p.plan.problems).toEqual([]);
+		expect(p.plan.items[0].stories[0]).toEqual({ id: 7, set: { userFields: { 'UF-0009': 'New' } } });
+		expect(p.plan.warnings.map((w) => w.field)).toEqual(['userFields.UF-0010', 'userFields.UF-0099']);
+		const cleared = planStories([{ objectNumber: 'OBJ-000001', title: 'Grandma', userFields: { 'UF-0009': null } }], ctx());
+		expect(cleared.plan.items[0].stories[0].set).toEqual({ userFields: {} });
 	});
 
 	it('lists unknown, deleted and repeated objects and stories as problems', () => {

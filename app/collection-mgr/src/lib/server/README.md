@@ -9,7 +9,7 @@ Common patterns:
 - **Settings:** `getSetting()` and `saveSetting()` from `settings.ts`; never hard code a default ([ADR 0010](../../../../../docs/adr/0010-every-default-lives-in-the-settings-registry.md)).
 - **Rule errors:** each module exports a `...RuleError` class whose message is written for the person using the app.
 - **Background work:** queue it with `enqueue()` from `jobs.ts`; timers (`start...` functions) are started once from `hooks.server.ts`.
-- **Public output:** `site-data.ts` and `api.ts` read only the `public_*` views ([ADR 0007](../../../../../docs/adr/0007-public-output-reads-only-the-public-views.md)).
+- **Public output:** `site-data.ts` and `api.ts` read only the `public_*` views (user field names and types through `public_user_field`) ([ADR 0007](../../../../../docs/adr/0007-public-output-reads-only-the-public-views.md)).
 
 Each file opens with a header that explains its purpose and logic in more detail; this table is the map.
 
@@ -66,5 +66,6 @@ Each file opens with a header that explains its purpose and logic in more detail
 | `stories.ts` | Stories about an object: memories, oral history notes or research. |
 | `unavailability.ts` | Unavailable time: once (from a date and time to a date and time, or whole days) or weekly on chosen weekdays. |
 | `user-rules.ts` | Lockout safeguards for user management (pure functions, unit tested). |
+| `user-fields.ts` | User fields: the extra fields Admins add in Settings, User fields (definitions in `user_field`, values in each record's `user_fields` jsonb). |
 | `users.ts` | Staff user accounts managed in Settings, Users. |
 | `web-links.ts` | Website addresses for QR codes on labels. |

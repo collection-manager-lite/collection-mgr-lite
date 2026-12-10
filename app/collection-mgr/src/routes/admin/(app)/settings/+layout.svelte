@@ -8,7 +8,6 @@
 	const panels = [
 		{ href: '/admin/settings/backups', label: 'Backups' },
 		{ href: '/admin/settings/branding', label: 'Branding' },
-		{ href: '/admin/settings/custom-fields', label: 'Custom fields' },
 		{ href: '/admin/settings/defaults', label: 'Defaults and numbering' },
 		{ href: '/admin/settings/email', label: 'Email' },
 		{ href: '/admin/settings/features', label: 'Features' },
@@ -22,6 +21,7 @@
 		{ href: '/admin/settings/roster', label: 'Roster' },
 		{ href: '/admin/settings/security', label: 'Sign in security' },
 		{ href: '/admin/settings/stocktake', label: 'Stocktake' },
+		{ href: '/admin/settings/user-fields', label: 'User fields' },
 		{ href: '/admin/settings/users', label: 'Users' },
 		{ href: '/admin/settings/website', label: 'Website' }
 	];

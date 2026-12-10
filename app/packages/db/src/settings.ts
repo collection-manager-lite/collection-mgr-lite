@@ -114,21 +114,6 @@ export interface RecordDefaults {
 	countCacheSeconds: number;
 }
 
-export interface CustomField {
-	/** Empty label means the field is hidden everywhere. */
-	label: string;
-	showOnWebsite: boolean;
-	hint: string;
-}
-
-export interface CustomFieldSettings {
-	text1: CustomField;
-	text2: CustomField;
-	text3: CustomField;
-	date1: CustomField;
-	date2: CustomField;
-}
-
 export interface LicensingSettings {
 	/** Rights statement given to new media. */
 	defaultMediaRightsId: number | null;
@@ -311,7 +296,6 @@ export interface SettingsMap {
 	email: EmailSettings;
 	mediaSizes: MediaSizeSettings;
 	records: RecordDefaults;
-	customFields: CustomFieldSettings;
 	licensing: LicensingSettings;
 	system: SystemSettings;
 	website: WebsiteSettings;
@@ -401,13 +385,6 @@ export const settingDefaults: SettingsMap = {
 		valuationYears: 5,
 		pageSize: 25,
 		countCacheSeconds: 60
-	},
-	customFields: {
-		text1: { label: '', showOnWebsite: false, hint: '' },
-		text2: { label: '', showOnWebsite: false, hint: '' },
-		text3: { label: '', showOnWebsite: false, hint: '' },
-		date1: { label: '', showOnWebsite: false, hint: '' },
-		date2: { label: '', showOnWebsite: false, hint: '' }
 	},
 	licensing: {
 		defaultMediaRightsId: null,

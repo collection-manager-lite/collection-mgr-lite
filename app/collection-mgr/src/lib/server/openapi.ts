@@ -140,6 +140,7 @@ export function openApiDocument(origin: string, orgName: string) {
 						markdown: str,
 						html: { type: 'string', description: 'The Markdown as safe HTML; raw HTML in the text is escaped.' },
 						imageId: { ...intN, description: 'Id of one of the object images.' },
+						customFields: { type: 'array', description: 'Story user fields an Admin switched on for the open API.', items: { $ref: '#/components/schemas/UserField' } },
 						createdAt: str,
 						updatedAt: str
 					}
@@ -164,7 +165,7 @@ export function openApiDocument(origin: string, orgName: string) {
 								parts: { type: 'array', items: { type: 'object', properties: { number: str, link: str } } },
 								collection: { type: ['object', 'null'], properties: { id: { type: 'integer' }, name: str } },
 								onDisplayAt: strN,
-								customFields: { type: 'array', items: { type: 'object', properties: { label: str, value: str } } },
+								customFields: { type: 'array', description: 'User fields an Admin switched on for the open API.', items: { $ref: '#/components/schemas/UserField' } },
 								textRights: { $ref: '#/components/schemas/Rights' },
 								accessionedAt: strN,
 								images: { type: 'array', items: { $ref: '#/components/schemas/Image' } },
@@ -174,7 +175,18 @@ export function openApiDocument(origin: string, orgName: string) {
 						}
 					]
 				},
-				Collection: { type: 'object', properties: { id: { type: 'integer' }, name: str, description: strN, objectCount: { type: 'integer' }, updatedAt: str, links: { type: 'object', properties: { objects: str } } } },
+				Collection: { type: 'object', properties: { id: { type: 'integer' }, name: str, description: strN, customFields: { type: 'array', items: { $ref: '#/components/schemas/UserField' } }, objectCount: { type: 'integer' }, updatedAt: str, links: { type: 'object', properties: { objects: str } } } },
+				UserField: {
+					type: 'object',
+					description: 'One user field value. id is the permanent field code; dates are YYYY-MM-DD, numbers are numbers and a ticked Yes/No is true.',
+					properties: {
+						id: { type: 'string', example: 'UF-0001' },
+						label: str,
+						type: { type: 'string', enum: ['text', 'longtext', 'number', 'date', 'boolean', 'choice', 'link'] },
+						section: str,
+						value: { type: ['string', 'number', 'boolean'] }
+					}
+				},
 				Location: { type: 'object', properties: { id: { type: 'integer' }, name: str, kind: strN, objectCount: { type: 'integer' } } }
 			}
 		}

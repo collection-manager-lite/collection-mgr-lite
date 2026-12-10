@@ -4,7 +4,7 @@
  *
  * Like the website, it reads only the public views (public_object,
  * public_media, public_story, public_attachment, public_collection_group,
- * public_location), so Private and Restricted records, valuations, contact
+ * public_location, public_user_field), so Private and Restricted records, valuations, contact
  * details and staff notes can never be returned. Files are served through the
  * same views: an image or document that is not public is simply not found.
  *
@@ -19,12 +19,14 @@ import { Readable } from 'node:stream';
 import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
 import type { RequestEvent } from '@sveltejs/kit';
 import { describeSize, type Units } from '#lib/units.ts';
+import type { UserFieldRecord } from '#lib/user-fields.ts';
 import { typeLabel } from './attachments';
 import { audit } from './audit';
 import { db, schema } from './db';
 import { mediaPath } from './media';
 import { publicMarkdown } from './markdown';
 import { getSettings } from './settings';
+import { publicUserFields, type PublicUserField } from './user-fields';
 import { cached, countCacheSeconds } from './cache';
 
 type Row = Record<string, unknown>;
@@ -173,28 +175,21 @@ interface Ctx {
 	textRights: { label: string; code: string | null; url: string | null } | null;
 	websiteBase: string | null;
 	showDisplayLocation: boolean;
-	custom: { col: string; label: string }[];
+	/** User fields switched on for the open API, from the public view. */
+	fields: PublicUserField[];
 }
 
 async function context(origin: string): Promise<Ctx> {
-	const { regional, mediaSizes, licensing, website, features, site, customFields } = await getSettings('regional', 'mediaSizes', 'licensing', 'website', 'features', 'site', 'customFields');
+	const [{ regional, mediaSizes, licensing, website, features, site }, fieldDefs] = await Promise.all([
+		getSettings('regional', 'mediaSizes', 'licensing', 'website', 'features', 'site'),
+		publicUserFields()
+	]);
 	let textRights: Ctx['textRights'] = null;
 	if (licensing.objectTextRightsId) {
 		const [r] = await db().select().from(schema.rights).where(eq(schema.rights.id, licensing.objectTextRightsId));
 		if (r) textRights = { label: r.label, code: r.licenceCode, url: r.url };
 	}
 	const live = features.publicWebsite && site.currentBuildId !== null;
-	const custom = (
-		[
-			['custom_text_1', customFields.text1],
-			['custom_text_2', customFields.text2],
-			['custom_text_3', customFields.text3],
-			['custom_date_1', customFields.date1],
-			['custom_date_2', customFields.date2]
-		] as const
-	)
-		.filter(([, d]) => d.label && d.showOnWebsite)
-		.map(([col, d]) => ({ col, label: d.label }));
 	return {
 		origin,
 		units: regional.units as Units,
@@ -202,8 +197,19 @@ async function context(origin: string): Promise<Ctx> {
 		textRights,
 		websiteBase: live ? (website.siteUrl || origin).replace(/\/+$/, '') : null,
 		showDisplayLocation: website.showDisplayLocation,
-		custom
+		fields: fieldDefs.filter((f) => f.showInApi)
 	};
+}
+
+/**
+ * User field values for the API, in field order: code, name, data type, page section and the
+ * stored value (dates YYYY-MM-DD, numbers as numbers, Yes/No as true).
+ */
+function apiFields(c: Ctx, record: UserFieldRecord, values: unknown) {
+	const v = (values ?? {}) as Record<string, string | number | boolean>;
+	return c.fields
+		.filter((f) => f.recordType === record && v[f.code] !== undefined && v[f.code] !== null && v[f.code] !== '')
+		.map((f) => ({ id: f.code, label: f.name, type: f.dataType, section: f.section, value: v[f.code] }));
 }
 
 function image(m: Row, c: Ctx) {
@@ -411,7 +417,7 @@ export async function getObject(number: string, origin: string) {
 		parts: parts.map((p) => ({ number: String(p.object_number), link: objUrl(String(p.object_number)) })),
 		collection: groupRows[0] ? { id: Number(groupRows[0].id), name: String(groupRows[0].name) } : null,
 		onDisplayAt: c.showDisplayLocation ? s(r.display_location_name) : null,
-		customFields: c.custom.filter((f) => r[f.col] !== null && r[f.col] !== undefined && r[f.col] !== '').map((f) => ({ label: f.label, value: String(r[f.col]).slice(0, f.col.startsWith('custom_date') ? 10 : undefined) })),
+		customFields: apiFields(c, 'object', r.api_fields),
 		textRights: c.textRights,
 		accessionedAt: iso(r.accessioned_at),
 		images: media.map((m) => image(m, c)),
@@ -422,6 +428,7 @@ export async function getObject(number: string, origin: string) {
 			markdown: String(st.body ?? ''),
 			html: publicMarkdown(String(st.body ?? '')),
 			imageId: n(st.featured_media_id),
+			customFields: apiFields(c, 'story', st.api_fields),
 			createdAt: iso(st.created_at),
 			updatedAt: iso(st.updated_at)
 		})),
@@ -442,21 +449,23 @@ export async function getObject(number: string, origin: string) {
 
 /** Public collection groups with how many Public objects each holds. */
 export async function listCollections(origin: string) {
-	const [rows, counts] = await Promise.all([
-		db().execute(sql`SELECT g.id, g.name, g.description, g.updated_at FROM public_collection_group g ORDER BY g.name`) as unknown as Promise<Row[]>,
+	const [rows, counts, c] = await Promise.all([
+		db().execute(sql`SELECT g.id, g.name, g.description, g.updated_at, g.api_fields FROM public_collection_group g ORDER BY g.name`) as unknown as Promise<Row[]>,
 		// Object counts per collection are reused for a while (Settings, Defaults); the list of collections is live.
 		cached('api:collection-counts', async () => {
 			const r = (await db().execute(
 				sql`SELECT collection_group_id AS id, count(*)::int AS n FROM public_object WHERE collection_group_id IS NOT NULL GROUP BY collection_group_id`
 			)) as unknown as Row[];
 			return Object.fromEntries(r.map((x) => [Number(x.id), Number(x.n)])) as Record<number, number>;
-		}, await countCacheSeconds())
+		}, await countCacheSeconds()),
+		context(origin)
 	]);
 	return {
 		items: rows.map((g) => ({
 			id: Number(g.id),
 			name: String(g.name),
 			description: s(g.description),
+			customFields: apiFields(c, 'collection', g.api_fields),
 			objectCount: counts[Number(g.id)] ?? 0,
 			updatedAt: iso(g.updated_at),
 			links: { objects: `${origin}/api/v1/objects?collection=${Number(g.id)}` }
@@ -560,7 +569,7 @@ export async function iiifManifest(number: string, origin: string) {
 		['Materials', obj.materials.join(', ') || null],
 		['Dimensions', obj.dimensions.display],
 		['Credit line', obj.creditLine],
-		...obj.customFields.map((f): [string, string] => [f.label, f.value])
+		...obj.customFields.map((f): [string, string] => [f.label, f.type === 'boolean' ? (f.value === true ? 'Yes' : 'No') : String(f.value)])
 	];
 	// The manifest carries the licence for the object text; each canvas carries its own image licence.
 	const rights = obj.textRights?.url && IIIF_RIGHTS.test(obj.textRights.url) ? obj.textRights.url : null;

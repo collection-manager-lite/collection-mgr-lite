@@ -152,7 +152,7 @@ export function planStories(stories: Json[], ctx: PlanContext): StoriesPlan {
 			titlesInFile.set(obj.id, seen);
 		}
 
-		const set = storyChanges(st, existing, ctx.L, lookupRef, problem);
+		const set = storyChanges(st, existing, ctx.L, lookupRef, problem, (field, message) => warnings.push({ row, field, message }));
 		if (!existing && !('sortOrder' in set)) {
 			// Steps of 10, as when a story is added on the record page.
 			const next = nextOrder.get(obj.id) ?? Math.max(0, ...current.map((s) => s.sortOrder)) + 10;
@@ -201,9 +201,10 @@ export function planStories(stories: Json[], ctx: PlanContext): StoriesPlan {
 }
 
 /** What the plan needs from the database: the named objects and their stories. */
-export async function planStoriesFile(stories: Json[]) {
+export async function planStoriesFile(stories: Json[], role: string | null | undefined = null) {
 	const refs = stories.map((s) => ({ number: str(s.objectNumber), accessionNumber: str(s.objectNumber) ? null : str(s.accessionNumber) }));
-	return planStories(stories, await loadPlanContext(refs));
+	// The role decides which story user fields the file may set (restricted ones for Admins only).
+	return planStories(stories, await loadPlanContext(refs, role));
 }
 
 /** Stories an import added or changed, with their objects (for the result page). */

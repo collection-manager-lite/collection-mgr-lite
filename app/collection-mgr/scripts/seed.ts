@@ -117,15 +117,23 @@ try {
 		const rPrefix = numbering?.value?.receiptPrefix ?? 'R-';
 		const rDigits = numbering?.value?.receiptDigits ?? 6;
 
-		// Custom field labels, only where an Admin has not set them already.
-		const [cf] = await tx`SELECT value FROM setting WHERE key = 'customFields'`;
-		const fields = cf?.value ?? {};
-		const want: Record<string, string> = { text1: 'Fandom era', text2: 'Made by (fan)', date1: 'Last exhibited' };
-		let changed = false;
-		for (const [k, label] of Object.entries(want)) {
-			if (!fields[k]?.label) (fields[k] = { label, hint: '', showOnWebsite: k === 'text1' }), (changed = true);
-		}
-		if (changed) await tx`INSERT INTO setting (key, value) VALUES ('customFields', ${tx.json(fields)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+		// Sample user fields, added only when missing. legacy_key ties each to the old custom field
+		// slot the sample files use (custom_text_1 and so on), so the CSV and the Sci-Fi JSON fill them.
+		const want = [
+			{ key: 'text1', name: 'Fandom era', type: 'text', web: true, order: 10 },
+			{ key: 'text2', name: 'Made by (fan)', type: 'text', web: false, order: 20 },
+			{ key: 'date1', name: 'Last exhibited', type: 'date', web: false, order: 30 }
+		];
+		for (const f of want)
+			await tx`INSERT INTO user_field (record_type, section, name, data_type, show_on_website, show_in_api, sort_order, legacy_key)
+				VALUES ('object', 'more', ${f.name}, ${f.type}, ${f.web}, ${f.web}, ${f.order}, ${f.key}) ON CONFLICT (legacy_key) DO NOTHING`;
+		const codeOf = new Map<string, string>((await tx`SELECT code, legacy_key FROM user_field WHERE legacy_key IS NOT NULL`).map((r) => [r.legacy_key, r.code]));
+		const userFields = (r: Record<string, string>) => {
+			const out: Record<string, string> = {};
+			for (const [col, key] of [['custom_text_1', 'text1'], ['custom_text_2', 'text2'], ['custom_date_1', 'date1']])
+				if (r[col] && codeOf.get(key)) out[codeOf.get(key)!] = r[col];
+			return out;
+		};
 
 		// --- Objects ---------------------------------------------------------
 		const idByRef = new Map<string, number>();
@@ -194,9 +202,7 @@ try {
 				acquisition_date: r.acquisition_date || null,
 				title_transferred: accessioned,
 				accessioned_at: accessioned ? new Date(`${r.acquisition_date || r.entry_date}T10:00:00Z`) : null,
-				custom_text_1: r.custom_text_1 || null,
-				custom_text_2: r.custom_text_2 || null,
-				custom_date_1: r.custom_date_1 || null
+				user_fields: tx.json(userFields(r))
 			})} RETURNING id`;
 			idByRef.set(r.ref, row.id);
 			await tx`INSERT INTO movement (object_id, to_location_id, reason) VALUES (${row.id}, ${locationId}, 'Sample data')`;

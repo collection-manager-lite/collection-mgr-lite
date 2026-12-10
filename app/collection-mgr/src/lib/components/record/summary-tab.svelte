@@ -9,6 +9,8 @@
 	import { formatDay } from '#lib/format.ts';
 	import { describeSize } from '#lib/units.ts';
 	import type { RecordData } from './types.ts';
+	import UserFieldValues from '#lib/components/user-fields/user-field-values.svelte';
+	import { fieldsInSection } from '#lib/user-fields.ts';
 
 	let { data }: { data: RecordData } = $props();
 	const o = $derived(data.object);
@@ -29,19 +31,8 @@
 	const made = $derived(
 		[o.dateMade, (o.dateMadeFrom || o.dateMadeTo) && !(o.dateMadeFrom === o.dateMadeTo && o.dateMade === String(o.dateMadeFrom)) ? `(${o.dateMadeFrom ?? '?'} to ${o.dateMadeTo ?? '?'})` : ''].filter(Boolean).join(' ')
 	);
-	const custom = $derived(
-		(
-			[
-				['text1', o.customText1, false],
-				['text2', o.customText2, false],
-				['text3', o.customText3, false],
-				['date1', o.customDate1, true],
-				['date2', o.customDate2, true]
-			] as const
-		)
-			.filter(([k]) => data.display.customFields[k].label)
-			.map(([k, v, isDate]) => ({ label: data.display.customFields[k].label, value: isDate ? formatDay(v, df) : v }))
-	);
+	// Active user fields by section (retired ones are loaded for the History tab only).
+	const uf = (section: string) => fieldsInSection(data.userFields.filter((f) => f.active), 'object', section);
 </script>
 
 {#snippet field(label: string, value: string | null | undefined, wide = false)}
@@ -69,6 +60,7 @@
 					</dd>
 				</div>
 				{@render field('Inscriptions and marks', o.inscription, true)}
+				<UserFieldValues fields={[...uf('core'), ...uf('size')]} values={o.userFields} dateFormat={df} />
 			</dl>
 		</CollapsibleCard>
 
@@ -77,13 +69,14 @@
 				{@render field('Condition', lookup('condition', o.conditionId))}
 				{@render field('Checked on', formatDay(o.conditionDate, df))}
 				{@render field('Condition notes', o.conditionNote, true)}
+				<UserFieldValues fields={uf('condition')} values={o.userFields} dateFormat={df} />
 			</dl>
 		</CollapsibleCard>
 
-		{#if custom.length}
+		{#if uf('more').length}
 			<CollapsibleCard id="object.custom" title="More fields">
 				<dl class="grid gap-4 sm:grid-cols-2">
-					{#each custom as c (c.label)}{@render field(c.label, c.value)}{/each}
+					<UserFieldValues fields={uf('more')} values={o.userFields} dateFormat={df} />
 				</dl>
 			</CollapsibleCard>
 		{/if}
@@ -104,12 +97,18 @@
 					{@render field('Approval note', o.acquisitionNote, true)}
 				{/if}
 				{#if o.decisionNote}{@render field('Decision note', o.decisionNote, true)}{/if}
+				<UserFieldValues fields={uf('entry')} values={o.userFields} dateFormat={df} />
 			</dl>
 		</CollapsibleCard>
 
-		{#if o.notes}
+		{#if o.notes || uf('notes').length}
 			<CollapsibleCard id="object.notes" title="Staff notes">
-				<p class="text-sm whitespace-pre-line">{o.notes}</p>
+				{#if o.notes}<p class="text-sm whitespace-pre-line">{o.notes}</p>{/if}
+				{#if uf('notes').length}
+					<dl class="grid gap-4 sm:grid-cols-2 {o.notes ? 'mt-4' : ''}">
+						<UserFieldValues fields={uf('notes')} values={o.userFields} dateFormat={df} />
+					</dl>
+				{/if}
 			</CollapsibleCard>
 		{/if}
 	</div>

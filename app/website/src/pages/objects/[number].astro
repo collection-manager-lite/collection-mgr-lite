@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ObjectCard from '../../components/ObjectCard.astro';
-import { data, groupById, groupUrl, licenceText, markdown, objectByNumber, objectUrl, paragraphs, site, summary, url, type SiteObject } from '../../lib/data';
+import { data, groupById, groupUrl, licenceText, markdown, objectByNumber, objectUrl, paragraphs, site, summary, url, type SiteField, type SiteObject } from '../../lib/data';
 
 export function getStaticPaths() {
 	return data.objects.map((o) => ({ params: { number: o.number }, props: { object: o } }));
@@ -13,16 +13,23 @@ const parts = o.parts.map((n) => objectByNumber.get(n)).filter((x): x is SiteObj
 const main = o.images[0] ?? null;
 const pageUrl = Astro.site ? new URL(objectUrl(o.number), Astro.site).href : undefined;
 
-const facts: [string, string][] = [];
-if (o.objectType) facts.push(['Object type', o.objectType]);
-if (o.maker) facts.push(['Maker', o.maker]);
-if (o.dateMade) facts.push(['Date made', o.dateMade]);
-if (o.materials.length) facts.push(['Materials', o.materials.join(', ')]);
-if (o.size) facts.push(['Size', o.size]);
-if (o.dimensionsNote) facts.push(['Size note', o.dimensionsNote]);
-if (o.inscription) facts.push(['Inscription', o.inscription]);
-for (const c of o.custom) facts.push([c.label, c.value]);
-if (o.creditLine) facts.push(['Credit line', o.creditLine]);
+// [label, value, is a web link]. User fields sit beside the facts of the section an Admin chose:
+// Core record after Materials, Size after the size note, every other section after Inscription.
+const facts: [string, string, boolean][] = [];
+const userFacts = (sections: string[]) => {
+	for (const c of o.custom) if (sections.includes(c.section ?? 'more')) facts.push([c.label, c.value, !!c.link]);
+};
+if (o.objectType) facts.push(['Object type', o.objectType, false]);
+if (o.maker) facts.push(['Maker', o.maker, false]);
+if (o.dateMade) facts.push(['Date made', o.dateMade, false]);
+if (o.materials.length) facts.push(['Materials', o.materials.join(', '), false]);
+userFacts(['core']);
+if (o.size) facts.push(['Size', o.size, false]);
+if (o.dimensionsNote) facts.push(['Size note', o.dimensionsNote, false]);
+userFacts(['size']);
+if (o.inscription) facts.push(['Inscription', o.inscription, false]);
+userFacts(['condition', 'more', 'entry', 'notes']);
+if (o.creditLine) facts.push(['Credit line', o.creditLine, false]);
 
 const jsonLd = {
 	'@context': 'https://schema.org',
@@ -96,10 +103,10 @@ const jsonLd = {
 			{o.description && <div class="prose" set:html={paragraphs(o.description)} />}
 			{facts.length > 0 && (
 				<dl class="facts">
-					{facts.map(([k, v]) => (
+					{facts.map(([k, v, link]) => (
 						<>
 							<dt>{k}</dt>
-							<dd>{v}</dd>
+							<dd>{link ? <a href={v} rel="noopener nofollow">{v}</a> : v}</dd>
 						</>
 					))}
 				</dl>
@@ -123,10 +130,24 @@ const jsonLd = {
 			<h2 id="stories-heading">{o.stories.length === 1 ? 'Story' : 'Stories'}</h2>
 			{o.stories.map((st) => {
 				const img = st.imageId ? o.images.find((i) => i.id === st.imageId) : null;
+				// Story user fields: Details ones under the storyteller, the rest after the story text.
+				const storyFacts = (section: string) => (st.custom ?? []).filter((c) => (section === 'details' ? c.section === 'details' : c.section !== 'details'));
+				const factList = (list: SiteField[]) =>
+					list.length > 0 && (
+						<dl class="facts">
+							{list.map((c) => (
+								<>
+									<dt>{c.label}</dt>
+									<dd>{c.link ? <a href={c.value} rel="noopener nofollow">{c.value}</a> : c.value}</dd>
+								</>
+							))}
+						</dl>
+					);
 				return (
 					<article class="story" id={`story-${st.id}`}>
 						<h3>{st.title}</h3>
 						{st.storyteller && <p class="storyteller">{st.storyteller}</p>}
+						{factList(storyFacts('details'))}
 						{img && (
 							<figure class="story-figure">
 								<img src={url(img.medium)} alt={img.alt} width={img.width ?? undefined} height={img.height ?? undefined} loading="lazy" />
@@ -134,6 +155,7 @@ const jsonLd = {
 							</figure>
 						)}
 						<div class="prose" set:html={markdown(st.body)} />
+						{factList(storyFacts('more'))}
 					</article>
 				);
 			})}

@@ -17,6 +17,16 @@ const first = (page - 1) * perPage + 1;
 <div data-pagefind-body={page === 1 ? '' : undefined}>
 	<h1>{g.name}</h1>
 	{page === 1 && g.description && <div class="prose" set:html={paragraphs(g.description)} />}
+	{page === 1 && (g.custom ?? []).length > 0 && (
+		<dl class="facts">
+			{(g.custom ?? []).map((c) => (
+				<>
+					<dt>{c.label}</dt>
+					<dd>{c.link ? <a href={c.value} rel="noopener nofollow">{c.value}</a> : c.value}</dd>
+				</>
+			))}
+		</dl>
+	)}
 </div>
 <ViewList kind="objects" cols={OBJECT_COLS} heads={OBJECT_HEADS}>
 <p class="result-count" slot="count">

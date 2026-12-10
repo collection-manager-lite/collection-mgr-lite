@@ -10,6 +10,8 @@ import { likePattern, type DateRange, type SortDir } from '../table';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { dateRangeSql } from './objects';
+import { mergeUserFieldValues, userFieldChanges, userFieldsFromForm, type UserFieldValue } from '../user-fields';
+import { userFieldsFor } from './user-fields';
 
 const s = schema.story;
 /** Thrown when a story change breaks a rule; routes show its message to the person. */
@@ -25,6 +27,24 @@ export interface StoryInput {
 	featuredMediaId: number | null;
 	visibility: Visibility;
 	restrictedReasonId: number | null;
+	/**
+	 * User field values from the form, keyed by code; null clears a value.
+	 * Fields left out are kept, so a person who cannot see a restricted field
+	 * never clears it by saving.
+	 */
+	userFields?: Record<string, UserFieldValue | null>;
+}
+
+/**
+ * Read the story user fields a person may edit from a story form. Only
+ * active fields their role can see are read, so saving never clears a field
+ * they were not shown.
+ * @throws StoryRuleError when a value is not valid or a required field is empty.
+ */
+export async function storyUserFieldsFromForm(form: FormData, role: string | null | undefined): Promise<Record<string, UserFieldValue | null>> {
+	const r = userFieldsFromForm(form, await userFieldsFor('story', role));
+	if (r.errors.length) throw new StoryRuleError(r.errors.join(' '));
+	return r.values;
 }
 
 /** 200 000 characters is a long book chapter; more is almost certainly a mistake. */
@@ -36,7 +56,7 @@ async function writable(objectId: number) {
 	if (obj.status === 'deleted' || obj.status === 'exited') throw new StoryRuleError('This record is read only.');
 }
 
-async function clean(objectId: number, input: StoryInput): Promise<StoryInput> {
+async function clean(objectId: number, input: StoryInput): Promise<Omit<StoryInput, 'userFields'>> {
 	const title = input.title.trim();
 	if (!title) throw new StoryRuleError('Give the story a title.');
 	if (title.length > 200) throw new StoryRuleError('The title is too long (200 characters at most).');
@@ -67,11 +87,18 @@ export async function addStory(objectId: number, input: StoryInput, userId: stri
 	await writable(objectId);
 	const v = await clean(objectId, input);
 	const [{ top }] = await db().select({ top: max(s.sortOrder) }).from(s).where(eq(s.objectId, objectId));
+	const userFields = mergeUserFieldValues({}, input.userFields ?? {});
 	const [row] = await db()
 		.insert(s)
-		.values({ objectId, ...v, sortOrder: (top ?? 0) + 10, createdBy: userId, updatedBy: userId })
+		.values({ objectId, ...v, userFields, sortOrder: (top ?? 0) + 10, createdBy: userId, updatedBy: userId })
 		.returning({ id: s.id });
-	await audit({ userId, table: 'story', recordId: row.id, action: 'create', changes: diff(null, { objectId, title: v.title, visibility: v.visibility }) });
+	await audit({
+		userId,
+		table: 'story',
+		recordId: row.id,
+		action: 'create',
+		changes: { ...diff(null, { objectId, title: v.title, visibility: v.visibility }), ...userFieldChanges({}, userFields) }
+	});
 	return row.id;
 }
 
@@ -88,8 +115,10 @@ export async function updateStory(id: number, input: StoryInput, userId: string)
 	const v = await clean(row.objectId, input);
 	const before = Object.fromEntries(Object.keys(v).map((k) => [k, (row as Record<string, unknown>)[k]]));
 	const changes = diff(before, v as unknown as Record<string, unknown>);
+	const userFields = input.userFields ? mergeUserFieldValues(row.userFields, input.userFields) : row.userFields;
+	Object.assign(changes, userFieldChanges(row.userFields, userFields));
 	if (!Object.keys(changes).length) return;
-	await db().update(s).set({ ...v, updatedBy: userId, updatedAt: new Date() }).where(eq(s.id, id));
+	await db().update(s).set({ ...v, userFields, updatedBy: userId, updatedAt: new Date() }).where(eq(s.id, id));
 	// The body can be long: record that it changed, not the whole text twice.
 	if (changes.body) changes.body = { before: '(earlier text)', after: '(new text)' };
 	await audit({ userId, table: 'story', recordId: id, action: 'update', changes });
@@ -187,6 +216,7 @@ export async function storiesForObject(objectId: number, includeRetired = false)
 			visibility: s.visibility,
 			restrictedReasonId: s.restrictedReasonId,
 			active: s.active,
+			userFields: s.userFields,
 			updatedAt: s.updatedAt,
 			updatedByFirst: schema.user.firstName,
 			updatedByLast: schema.user.lastName
@@ -249,6 +279,7 @@ export async function listStories(page = 1, pageSize = 25, opts: StoryListOption
 				visibility: s.visibility,
 				restrictedReasonId: s.restrictedReasonId,
 				active: s.active,
+				userFields: s.userFields,
 				updatedAt: s.updatedAt,
 				objectId: o.id,
 				objectNumber: o.objectNumber,

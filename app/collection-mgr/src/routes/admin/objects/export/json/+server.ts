@@ -19,7 +19,7 @@ export async function GET({ url, locals }) {
     await locationOptions(),
     locals.user.role === "admin",
   );
-  const { count, pieces } = await exportObjectsJson({ ...base, attention });
+  const { count, pieces } = await exportObjectsJson({ ...base, attention }, locals.user.role);
   await audit({
     userId: locals.user.id,
     table: "object",

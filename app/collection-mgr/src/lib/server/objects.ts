@@ -16,6 +16,7 @@ import {
 import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { countIf } from './counts';
 import { likePattern, type DateRange, type SortDir } from '../table';
+import { mergeUserFieldValues, userFieldChanges, type UserFieldValue, type UserFieldValues } from '../user-fields';
 import { alias } from 'drizzle-orm/pg-core';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
@@ -469,11 +470,7 @@ export const EDITABLE_FIELDS = [
 	'visibility',
 	'restrictedReasonId',
 	'restrictedNote',
-	'customText1',
-	'customText2',
-	'customText3',
-	'customDate1',
-	'customDate2',
+	'userFields',
 	'entryReasonId',
 	'entryNote',
 	'acquisitionMethodId',
@@ -484,7 +481,10 @@ export const EDITABLE_FIELDS = [
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 export type ObjectPatch = Partial<Record<EditableField, unknown>>;
 
-/** Save catalogue changes to an object and record the change history. Deleted and exited objects are read only. */
+/**
+ * Save catalogue changes to an object and record the change history. Deleted and exited objects are read only.
+ * `userFields` holds only the user field values to change (code to value, null clears); the rest are kept.
+ */
 export async function updateObject(id: number, patch: ObjectPatch, userId: string) {
 	const [cur] = await db().select().from(o).where(eq(o.id, id));
 	if (!cur) throw new ObjectRuleError('Object not found.');
@@ -501,8 +501,15 @@ export async function updateObject(id: number, patch: ObjectPatch, userId: strin
 	const to = next.dateMadeTo as number | null | undefined;
 	if (from && to && from > to) throw new ObjectRuleError('"Made from" must be the same year as or before "made to".');
 
+	if ('userFields' in next) next.userFields = mergeUserFieldValues(cur.userFields, (next.userFields ?? {}) as Record<string, UserFieldValue | null>);
+
 	const before = Object.fromEntries(Object.keys(next).map((k) => [k, (cur as Record<string, unknown>)[k]]));
 	const changes = diff(before, next);
+	if ('userFields' in changes) {
+		// One history line per user field rather than the whole set of values.
+		delete changes.userFields;
+		Object.assign(changes, userFieldChanges(cur.userFields, next.userFields as UserFieldValues));
+	}
 	if (!Object.keys(changes).length) return false;
 	await db().update(o).set({ ...next, updatedBy: userId }).where(eq(o.id, id));
 	await audit({ userId, table: 'object', recordId: id, action: 'update', changes });

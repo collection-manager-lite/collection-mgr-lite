@@ -14,7 +14,7 @@ The machine readable definition is the JSON Schema at [`app/collection-mgr/src/l
   "version": 1,
   "exportedAt": "2026-12-03T22:30:00.000Z",
   "collection": "My Collection",
-  "customFieldLabels": { "text1": "Fandom era", "date1": "Last exhibited" },
+  "userFieldDefinitions": { "UF-0001": { "record": "object", "name": "Fandom era", "type": "text", "section": "more" } },
   "count": 1,
   "objects": [ { "number": "OBJ-000004", "title": "Tea set", "...": "..." } ]
 }
@@ -25,7 +25,7 @@ The machine readable definition is the JSON Schema at [`app/collection-mgr/src/l
 | `format` | Yes | Always `collection-mgr-lite.objects`. |
 | `version` | Yes | Always `1` for this format. A new version is published only for a change that would break existing files; new optional keys can be added within a version. |
 | `objects` | Yes | The objects, in catalogue order (accession number, then object number) on export. |
-| `exportedAt`, `collection`, `customFieldLabels`, `count` | No | Information about the export. Ignored on import. |
+| `exportedAt`, `collection`, `userFieldDefinitions`, `count` | No | Information about the export. `userFieldDefinitions` lists the object and story user fields (`record` says which). Ignored on import (`customFieldLabels` in older files too). |
 
 ## Conventions
 
@@ -56,13 +56,14 @@ The machine readable definition is the JSON Schema at [`app/collection-mgr/src/l
 | `parent`, `parts` | object numbers | Read only. |
 | `visibility` | `public`, `private`, `restricted` | Changeable. `restricted` needs `restrictedReason`. |
 | `restrictedReason` | text | Changeable. Restricted reasons pick list. |
-| `customFields` | `text1`, `text2`, `text3`, `date1`, `date2` | Changeable. Labels are in `customFieldLabels` at the top of the file. |
+| `userFields` | `{ "UF-0001": value }` | Changeable, each key on its own. Keys are the permanent codes of the user fields on objects (Settings, User fields); their names, data types and choices are in `userFieldDefinitions` at the top of the file. Text, long text, dates (YYYY-MM-DD), pick list choices and web links are text; numbers are numbers; a ticked Yes/No is `true`. `null` clears a value. Restricted fields are only exported to, and only changed for, Admins; unknown, restricted (for a User) and retired codes are skipped with a warning. |
+| `customFields` | `text1`, `text2`, `text3`, `date1`, `date2` | Only in files made before user fields (10 December 2026). On import each value goes to the user field that replaced that custom field. |
 | `entry` | `receiptNumber`, `date`, `reason`, `source`, `note`, `decision`, `decisionNote` | `reason` and `note` are changeable. `date` and `source` (a contact name) are used for new objects only. The rest is read only. |
 | `acquisition` | `method`, `source`, `date`, `note`, `titleTransferred`, `accessionedAt` | `method`, `date`, `note` and `titleTransferred` are changeable. `source` is used for new objects only. `accessionedAt` is read only. |
 | `exit` | object or `null` | Read only. |
 | `media` | list | Read only: id, kind, file name and path inside the media folder, type, size, checksum, width, height, primary, caption, alt text, visibility and rights. The files are not in the JSON; use Settings, Backups for those. |
 | `attachments` | list | Read only: id, title, description, file name, path, type, size, checksum, pages and visibility. |
-| `stories` | list | A story with an `id` updates that story; without one it is added (needs `title`). Keys: `title`, `storyteller`, `sourceNote`, `markdown`, `visibility`, `restrictedReason`, `sortOrder`. Stories left out are kept. |
+| `stories` | list | A story with an `id` updates that story; without one it is added (needs `title`). Keys: `title`, `storyteller`, `sourceNote`, `markdown`, `visibility`, `restrictedReason`, `sortOrder`, `userFields` (story user fields, keyed and typed as for objects). Stories left out are kept. |
 | `valuations` | list | A valuation with an `id` updates it; without one it is added (needs `amount` and `valuedOn`; `currency` defaults to Settings, Regional; `type` to insurance). Keys: `amount`, `currency`, `valuedOn`, `type` (`insurance`, `market`, `replacement`, `other`), `valuer`, `notes`. Valuations left out are kept. |
 | `movements` | list of `at`, `from`, `to`, `by`, `reason` | Read only. Location codes, oldest first. |
 | `procedures` | list of `type`, `at`, `date`, `by`, `notes` | Read only. Spectrum steps, oldest first. |

@@ -30,9 +30,9 @@ export async function locationOptions(): Promise<LocationOption[]> {
 	}));
 }
 
-/** Regional, records, custom field and numbering settings that pages need to show values. */
+/** Regional, records and numbering settings that pages need to show values. User fields come from user-fields.ts. */
 export async function displaySettings() {
-	const s = await getSettings('regional', 'records', 'customFields', 'numbering');
+	const s = await getSettings('regional', 'records', 'numbering');
 	return {
 		dateFormat: s.regional.dateFormat,
 		timeZone: s.regional.timeZone,
@@ -40,8 +40,7 @@ export async function displaySettings() {
 		currency: s.regional.currency,
 		waitingDays: s.records.waitingDays,
 		intakeLocationId: s.records.intakeLocationId,
-		pageSize: s.records.pageSize,
-		customFields: s.customFields
+		pageSize: s.records.pageSize
 	};
 }
 

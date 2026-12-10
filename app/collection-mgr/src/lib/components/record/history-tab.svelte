@@ -68,7 +68,12 @@
 		featuredMediaId: 'Featured image',
 		storyteller: 'Told by'
 	};
-	const label = (k: string) => FIELD[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ (\d)/, ' $1');
+	// User field changes are stored as "userFields.UF-0001"; show the field's name. Fields this person may not see
+	// (restricted ones, for a User) are left out of the list.
+	// Codes are unique across record types, so object and story fields share one map.
+	const userFieldName = $derived(new Map([...data.userFields, ...data.storyFields].map((f) => [`userFields.${f.code}`, f.name])));
+	const shownChange = (k: string) => !k.startsWith('userFields.') || userFieldName.has(k);
+	const label = (k: string) => userFieldName.get(k) ?? FIELD[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ (\d)/, ' $1');
 	const show = (v: unknown) => (v === null || v === undefined || v === '' ? 'empty' : Array.isArray(v) ? v.join(', ') || 'empty' : String(v));
 	const fmt = (d: Date | string) => formatDateTime(d, data.display.dateFormat, data.display.timeZone);
 </script>
@@ -99,7 +104,7 @@
 					<p class="text-muted-foreground">{c.firstName ? `${c.firstName} ${c.lastName}` : 'System'}, {fmt(c.at)}</p>
 					{#if c.changes && typeof c.changes === 'object'}
 						<ul class="mt-1 grid gap-0.5 text-xs">
-							{#each Object.entries(c.changes as Record<string, { before: unknown; after: unknown }>) as [k, v] (k)}
+							{#each Object.entries(c.changes as Record<string, { before: unknown; after: unknown }>).filter(([k]) => shownChange(k)) as [k, v] (k)}
 								<li><span class="font-medium">{label(k)}:</span> {show(v.before)} <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> {show(v.after)}</li>
 							{/each}
 						</ul>

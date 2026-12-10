@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { parseCsv, parseCsvRows, toCsv } from '../src/lib/csv.ts';
 import { autoMap, checkRows, importFields, mapRow, matchImages } from '../src/lib/import-fields.ts';
 
-const fields = importFields({ length: 'mm', weight: 'g' }, [{ key: 'custom_text_1', label: 'Era', date: false }]);
+const fields = importFields({ length: 'mm', weight: 'g' }, [
+	{ code: 'UF-0001', name: 'Era', dataType: 'text', choices: [], legacyKey: null },
+	{ code: 'UF-0002', name: 'Grade', dataType: 'choice', choices: ['Good', 'Poor'], legacyKey: 'text2' },
+	{ code: 'UF-0003', name: 'Exhibited', dataType: 'date', choices: [], legacyKey: null }
+]);
 const ctx = (mode: 'received' | 'accessioned' = 'accessioned') => ({
 	mode,
 	locationCodes: new Set(['STORE-A', 'HALL']),
@@ -25,7 +29,19 @@ describe('csv', () => {
 describe('import matching and checks', () => {
 	it('matches headings by key, template heading or alternative name', () => {
 		const m = autoMap(['Title', 'Location Code', 'Accession No', 'Height_mm', 'Artist', 'Era', 'Whatever'], fields);
-		expect(m).toEqual({ Title: 'title', 'Location Code': 'location_code', 'Accession No': 'accession_number', Height_mm: 'height', Artist: 'maker', Era: 'custom_text_1' });
+		expect(m).toEqual({ Title: 'title', 'Location Code': 'location_code', 'Accession No': 'accession_number', Height_mm: 'height', Artist: 'maker', Era: 'uf:UF-0001' });
+	});
+
+	it('matches user fields by name, by code, and by the old custom field heading they replaced', () => {
+		expect(autoMap(['UF-0003', 'custom_text_2'], fields)).toEqual({ 'UF-0003': 'uf:UF-0003', custom_text_2: 'uf:UF-0002' });
+	});
+
+	it('checks user field values against their data type', () => {
+		const base = { title: 'Cup', location_code: 'STORE-A', accession_number: '2026.1.1' };
+		const r = checkRows([{ ...base, 'uf:UF-0002': 'good', 'uf:UF-0003': '2026-02-30' }], fields, ctx());
+		expect(r.problems.map((p) => p.field)).toEqual(['Exhibited']);
+		const bad = checkRows([{ ...base, 'uf:UF-0002': 'Excellent' }], fields, ctx());
+		expect(bad.problems[0].message).toContain('not one of the choices');
 	});
 
 	it('passes a good row', () => {

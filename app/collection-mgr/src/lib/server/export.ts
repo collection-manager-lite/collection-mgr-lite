@@ -1,10 +1,12 @@
 /**
  * CSV export of the collection or any filtered Objects list, so nobody is
  * locked in. Columns match the CSV import template (so a file can go back
- * in), plus object number, status and location name. Valuations are left
- * out; contact details of sources are never included.
+ * in), plus object number, status and location name. User fields are
+ * columns headed by the field name. Valuations are left out; contact
+ * details of sources are never included.
  */
 import { mmToDisplay, gToDisplay, type Units } from '#lib/units.ts';
+import { csvUserFieldValue } from '#lib/user-fields.ts';
 import { inArray } from 'drizzle-orm';
 import { db, schema } from './db';
 import { currentFields } from './import';
@@ -18,10 +20,11 @@ const o = schema.object;
  * number), with no row limit. Rows come in chunks of 1,000 so a large
  * collection can be streamed without holding the whole file in memory.
  */
-export async function exportObjects(filters: ObjectFilters): Promise<{ header: string[]; count: number; chunks: () => AsyncGenerator<unknown[][]> }> {
+export async function exportObjects(filters: ObjectFilters, userId: string): Promise<{ header: string[]; count: number; chunks: () => AsyncGenerator<unknown[][]> }> {
 	const units = (await getSetting('regional')).units as Units;
 	// Image file names belong to an import zip, not to the record, so they are not exported.
-	const fields = (await currentFields()).filter((f) => f.key !== 'images');
+	// Restricted user fields are only in the fields list (and so the file) for Admins.
+	const fields = (await currentFields(userId)).filter((f) => f.key !== 'images');
 	const ids = await orderedIds(filters);
 	const [lookups, locations, groups, parties] = await Promise.all([
 		db().select({ id: schema.lookup.id, label: schema.lookup.label }).from(schema.lookup),
@@ -75,13 +78,9 @@ export async function exportObjects(filters: ObjectFilters): Promise<{ header: s
 					acquisition_date: r.acquisitionDate,
 					entry_date: r.entryDate,
 					entry_reason: label(r.entryReasonId),
-					notes: r.notes,
-					custom_text_1: r.customText1,
-					custom_text_2: r.customText2,
-					custom_text_3: r.customText3,
-					custom_date_1: r.customDate1,
-					custom_date_2: r.customDate2
+					notes: r.notes
 				};
+				for (const f of fields) if (f.userField) value[f.key] = csvUserFieldValue(f.userField, r.userFields[f.userField.code]);
 				rows.push([r.objectNumber, r.status, loc.get(r.currentLocationId)?.name ?? '', ...fields.map((f) => value[f.key] ?? '')]);
 			}
 			yield rows;

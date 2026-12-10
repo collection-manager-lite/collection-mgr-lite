@@ -1,6 +1,7 @@
 /** Rights statements, collection groups and valuations. */
 import { and, asc, count, desc, eq, ilike, inArray, isNull, max, ne, or, sql } from 'drizzle-orm';
 import { likePattern } from '../table';
+import { mergeUserFieldValues, userFieldChanges, type UserFieldValue } from '../user-fields';
 import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { findOrCreateParty, setCollectionGroup } from './objects';
@@ -95,6 +96,8 @@ export interface GroupInput {
 	acquisitionReference: string | null;
 	sourceName: string | null;
 	visibility: 'public' | 'private' | 'restricted';
+	/** User field values to change (code to value, null clears). Fields left out keep their values. */
+	userFields?: Record<string, UserFieldValue | null>;
 }
 
 /** Create (id null) or change a collection group. A new source name becomes a Contact. */
@@ -111,8 +114,9 @@ export async function saveGroup(id: number | null, input: GroupInput, userId: st
 	};
 	const g = schema.collectionGroup;
 	if (id === null) {
-		const [row] = await db().insert(g).values({ ...v, createdBy: userId, updatedBy: userId }).returning({ id: g.id });
-		await audit({ userId, table: 'collection_group', recordId: row.id, action: 'create', changes: diff(null, v) });
+		const userFields = mergeUserFieldValues({}, input.userFields ?? {});
+		const [row] = await db().insert(g).values({ ...v, userFields, createdBy: userId, updatedBy: userId }).returning({ id: g.id });
+		await audit({ userId, table: 'collection_group', recordId: row.id, action: 'create', changes: { ...diff(null, v), ...userFieldChanges({}, userFields) } });
 		return row.id;
 	}
 	const [cur] = await db().select().from(g).where(eq(g.id, id));
@@ -121,8 +125,10 @@ export async function saveGroup(id: number | null, input: GroupInput, userId: st
 		{ name: cur.name, description: cur.description, acquisitionReference: cur.acquisitionReference, sourcePartyId: cur.sourcePartyId, visibility: cur.visibility },
 		v
 	);
+	const userFields = input.userFields ? mergeUserFieldValues(cur.userFields, input.userFields) : cur.userFields;
+	Object.assign(changes, userFieldChanges(cur.userFields, userFields));
 	if (Object.keys(changes).length) {
-		await db().update(g).set({ ...v, updatedBy: userId }).where(eq(g.id, id));
+		await db().update(g).set({ ...v, userFields, updatedBy: userId }).where(eq(g.id, id));
 		await audit({ userId, table: 'collection_group', recordId: id, action: 'update', changes });
 	}
 	return id;
@@ -139,6 +145,7 @@ export async function getGroup(id: number) {
 			acquisitionReference: g.acquisitionReference,
 			visibility: g.visibility,
 			active: g.active,
+			userFields: g.userFields,
 			sourceName: schema.party.name
 		})
 		.from(g)

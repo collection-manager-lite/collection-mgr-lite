@@ -6,8 +6,8 @@ import { createBatch, currentFields, ImportRuleError, MAX_ROWS, MAX_ZIP_MB, rece
 import { displaySettings } from '#lib/server/page-data.ts';
 import { fail, redirect } from '@sveltejs/kit';
 
-export async function load() {
-	const [batches, fields, display] = await Promise.all([recentBatches(20, 'csv'), currentFields(), displaySettings()]);
+export async function load({ locals }) {
+	const [batches, fields, display] = await Promise.all([recentBatches(20, 'csv'), currentFields(locals.user?.id), displaySettings()]);
 	return { batches: batches.filter((b) => b.mode !== 'json'), fields: fields.map((f) => ({ header: f.header, hint: f.hint, required: f.requiredFor ?? [] })), display, maxRows: MAX_ROWS, maxZipMb: MAX_ZIP_MB };
 }
 

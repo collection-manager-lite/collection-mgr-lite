@@ -53,6 +53,7 @@ The file can be up to 20 MB. Unknown keys are refused, so a typo such as `titel`
 | `visibility` | `public`, `private`, `restricted` | New stories are Private when it is left out. A story is published only when it and its object are both Public. |
 | `restrictedReason` | text | Needed for Restricted. Restricted reasons pick list value, matched by name, added if missing. |
 | `sortOrder` | whole number | Optional order on the record, lowest first. New stories without one go after the object's other stories. |
+| `userFields` | `{ "UF-0007": value }` | Optional story user field values keyed by their permanent code (Settings, User fields), typed as in [object-json.md](object-json.md). `null` clears a value. Unknown, retired and (for a User) restricted codes are skipped with a warning. |
 
 On an update, only the keys in the file change; `null` (or an empty string) clears `storyteller` and `sourceNote`.
 

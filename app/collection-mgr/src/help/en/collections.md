@@ -14,7 +14,7 @@ Open **Collections**, choose **Add collection** and fill in the name, a descript
 
 ## Edit a group
 
-Choose **Edit** (or the group's name) in **Collections**. The page has the group's **Details** on one side and **Objects in this collection** on the other.
+Choose **Edit** (or the group's name) in **Collections**. The page has the group's **Details** on one side and **Objects in this collection** on the other. Any user fields an Admin has added to collections (Settings, User fields) are filled in with the details, under **More fields** when they were placed there.
 
 ## Add objects to a group
 

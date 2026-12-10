@@ -11,7 +11,7 @@ Open any object from a list or the search box at the top to see its record. Typi
 
 ## Tabs
 
-- **Summary:** the core record, how it came in, and any custom fields.
+- **Summary:** the core record, how it came in, and any user fields, each in the card an Admin chose.
 - **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
 - **Stories:** memories, oral history and research, written in a simple editor and shared on the website when Public. See [Stories](help:object-stories).
 - **Attachments:** documents such as deeds of gift and condition reports, with a built in PDF viewer. See [Attachments](help:object-attachments).

@@ -21,6 +21,7 @@ import { autoMap, checkRows, importFields, mapRow, matchImages, zipImageType, ty
 import { accessionSortKey, formatSequenceNumber, normaliseLocationCode } from '#lib/numbering.ts';
 import { todayIn } from '#lib/format.ts';
 import { displayToG, displayToMm, lengthUnit, weightUnit, type Units } from '#lib/units.ts';
+import { mergeUserFieldValues, parseUserFieldValue, type UserFieldValue } from '#lib/user-fields.ts';
 import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -33,6 +34,7 @@ import { MediaRuleError, uploadMedia } from './media';
 import { applyPlan, changedCount, JsonImportError, MAX_JSON_MB, planFile, readObjectsFile, undoJsonImport, type UndoRecord } from './import-json';
 import { MAX_STORIES_MB, planStoriesFile, readStoriesFile, storiesChangedCount } from './import-stories';
 import { getSettings } from './settings';
+import { userFieldsFor } from './user-fields';
 
 const ib = schema.importBatch;
 const o = schema.object;
@@ -135,20 +137,16 @@ interface StoredRows {
 	rows: Record<string, string>[];
 }
 
-/** Fields for the current settings (units in headings, labelled custom fields). */
-export async function currentFields(): Promise<ImportField[]> {
-	const { regional, customFields } = await getSettings('regional', 'customFields');
+/**
+ * Fields for the current settings (units in headings) and the active user fields on objects.
+ * Restricted user fields are included only when the person is an Admin, so a User can neither
+ * export nor import them.
+ */
+export async function currentFields(userId?: string | null): Promise<ImportField[]> {
+	const { regional } = await getSettings('regional');
 	const u = regional.units as Units;
-	const custom = [
-		{ key: 'custom_text_1', def: customFields.text1, date: false },
-		{ key: 'custom_text_2', def: customFields.text2, date: false },
-		{ key: 'custom_text_3', def: customFields.text3, date: false },
-		{ key: 'custom_date_1', def: customFields.date1, date: true },
-		{ key: 'custom_date_2', def: customFields.date2, date: true }
-	]
-		.filter((c) => c.def.label)
-		.map((c) => ({ key: c.key, label: c.def.label, date: c.date }));
-	return importFields({ length: lengthUnit(u), weight: weightUnit(u) }, custom);
+	const defs = await userFieldsFor('object', await roleOf(userId ?? null));
+	return importFields({ length: lengthUnit(u), weight: weightUnit(u) }, defs);
 }
 
 /** Save an uploaded CSV (or JSON) file, and optional images zip, as a new import batch, ready for column mapping and the dry run. */
@@ -169,7 +167,7 @@ export async function createBatch(file: File, mode: ImportMode, userId: string, 
 	const body = all.slice(1);
 	if (body.length > MAX_ROWS) throw new ImportRuleError(`The file has ${body.length} rows. Import at most ${MAX_ROWS} at a time.`);
 	const rows = body.map((r) => Object.fromEntries(headers.map((h, i) => [h, (r[i] ?? '').trim()])));
-	const mapping = autoMap(headers, await currentFields());
+	const mapping = autoMap(headers, await currentFields(userId));
 	const [row] = await db()
 		.insert(ib)
 		.values({ filename: file.name.slice(0, 200), mode, rowCount: rows.length, mapping, rows: { headers, rows } satisfies StoredRows, createdBy: userId })
@@ -232,10 +230,16 @@ export async function createStoriesBatch(file: File, userId: string): Promise<nu
 
 type Batch = NonNullable<Awaited<ReturnType<typeof getBatch>>>;
 const jsonObjects = (batch: Batch) => ((batch.rows as { objects?: Record<string, unknown>[] } | null)?.objects ?? []);
+/** Role of the person who uploaded a batch: restricted user fields are only imported for an Admin. */
+async function roleOf(userId: string | null) {
+	if (!userId) return null;
+	const [who] = await db().select({ role: schema.user.role }).from(schema.user).where(eq(schema.user.id, userId));
+	return who?.role ?? null;
+}
 
 /** The dry run of a JSON import: what would be added and changed, and any problems. Nothing is saved. */
 export async function jsonDryRun(batch: Batch) {
-	const plan = await planFile(jsonObjects(batch));
+	const plan = await planFile(jsonObjects(batch), await roleOf(batch.createdBy));
 	return {
 		counts: plan.counts,
 		follows: plan.follows.length,
@@ -256,7 +260,7 @@ const storyEntries = (batch: Batch) => ((batch.rows as { stories?: Record<string
 
 /** The dry run of a stories file: which stories would be added and changed, and any problems. Nothing is saved. */
 export async function storiesDryRun(batch: Batch) {
-	const { plan, preview, counts } = await planStoriesFile(storyEntries(batch));
+	const { plan, preview, counts } = await planStoriesFile(storyEntries(batch), await roleOf(batch.createdBy));
 	return {
 		counts,
 		problems: plan.problems.slice(0, 500),
@@ -284,7 +288,7 @@ export async function getBatch(id: number) {
 
 /** The dry run: mapped rows, problems and unknown location codes. Nothing is saved. */
 export async function dryRun(batch: NonNullable<Awaited<ReturnType<typeof getBatch>>>) {
-	const fields = await currentFields();
+	const fields = await currentFields(batch.createdBy);
 	const stored = (batch.rows ?? { headers: [], rows: [] }) as StoredRows;
 	const mapping = batch.mapping as Record<string, string>;
 	const mapped = stored.rows.map((r) => mapRow(r, mapping));
@@ -328,7 +332,7 @@ export async function dryRun(batch: NonNullable<Awaited<ReturnType<typeof getBat
 export async function saveMapping(id: number, mapping: Record<string, string>, mode: ImportMode) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import can no longer be changed.');
-	const fields = new Set((await currentFields()).map((f) => f.key));
+	const fields = new Set((await currentFields(batch.createdBy)).map((f) => f.key));
 	const headers = new Set(((batch.rows as StoredRows | null)?.headers ?? []).filter(Boolean));
 	const clean: Record<string, string> = {};
 	const used = new Set<string>();
@@ -363,7 +367,7 @@ export async function runImport(id: number, userId: string) {
 	try {
 		if (batch.mode === 'stories') {
 			// Planned again here, so the import works from the stories as they are now.
-			const { plan } = await planStoriesFile(storyEntries(batch));
+			const { plan } = await planStoriesFile(storyEntries(batch), await roleOf(batch.createdBy));
 			if (plan.problems.length) throw new Error('the file no longer passes the dry run; check it again');
 			const undo = await applyPlan(plan, batch, userId, 'Stories import');
 			await db().update(ib).set({ status: 'imported', importedCount: storiesChangedCount(undo), importedAt: new Date(), rows: null, undo }).where(eq(ib.id, id));
@@ -371,7 +375,7 @@ export async function runImport(id: number, userId: string) {
 		}
 		if (batch.mode === 'json') {
 			// Planned again here, so the import works from the records as they are now.
-			const plan = await planFile(jsonObjects(batch));
+			const plan = await planFile(jsonObjects(batch), await roleOf(batch.createdBy));
 			if (plan.problems.length || plan.unknownLocations.length) throw new Error('the file no longer passes the dry run; check it again');
 			const undo = await applyPlan(plan, batch, userId);
 			await db().update(ib).set({ status: 'imported', importedCount: changedCount(undo), importedAt: new Date(), rows: null, undo }).where(eq(ib.id, id));
@@ -457,6 +461,16 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 	const mode = batch.mode as ImportMode;
 	const today = todayIn(regional.timeZone);
 	const rows = stored.rows.map((r) => mapRow(r, mapping));
+	// User field columns are "uf:<code>"; the dry run has checked every value, so parsing here only normalises.
+	const userFields = (await currentFields(batch.createdBy)).filter((f) => f.userField);
+	const userFieldValues = (r: Record<string, string>) => {
+		const out: Record<string, UserFieldValue | null> = {};
+		for (const f of userFields) {
+			const p = parseUserFieldValue({ ...f.userField!, name: f.header }, r[f.key]);
+			if ('value' in p) out[f.userField!.code] = p.value;
+		}
+		return mergeUserFieldValues({}, out);
+	};
 
 	return db().transaction(async (tx) => {
 		const locs = await tx.select({ id: schema.location.id, code: schema.location.code }).from(schema.location).where(eq(schema.location.active, true));
@@ -562,11 +576,7 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 					currentLocationId: locationId,
 					visibility,
 					restrictedReasonId: visibility === 'restricted' ? restrictedReasonId : null,
-					customText1: r.custom_text_1 ?? null,
-					customText2: r.custom_text_2 ?? null,
-					customText3: r.custom_text_3 ?? null,
-					customDate1: r.custom_date_1 ?? null,
-					customDate2: r.custom_date_2 ?? null,
+					userFields: userFieldValues(r),
 					receiptNumber: receipt,
 					entryDate: r.entry_date ?? today,
 					entryReasonId: await lookup('entry_reason', r.entry_reason),
@@ -668,8 +678,8 @@ export async function batchObjects(id: number, limit = 50) {
 }
 
 /** Template: every field as a heading plus one example row using a real location code. */
-export async function templateCsv(): Promise<{ header: string[]; example: string[] }> {
-	const fields = await currentFields();
+export async function templateCsv(userId?: string | null): Promise<{ header: string[]; example: string[] }> {
+	const fields = await currentFields(userId);
 	const [loc] = await db().select({ code: schema.location.code }).from(schema.location).where(eq(schema.location.active, true)).orderBy(schema.location.sortOrder).limit(1);
 	const example: Record<string, string> = {
 		title: 'Tea cup, blue willow pattern',

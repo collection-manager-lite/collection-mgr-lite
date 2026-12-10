@@ -32,7 +32,7 @@ Running it again is safe: objects already loaded (same `ref`) are skipped. Sampl
 1. **Locations.** Each row in `locations.csv` is matched by code, then by name, so locations you already made (such as Intake) just get their code set. Missing ones are added. Parents must be listed before their children. This is the only route that adds locations from a file; the real import never does.
 2. **Checks every object row first.** If any row names a location code that does not exist, has no title, or is accessioned without an accession number, nothing is loaded and the problems are listed. This matches the import rule: one bad location rejects the whole batch.
 3. **Objects.** Object numbers and receipt numbers come from the usual sequences, using the prefixes in Settings. Objects that arrived together (same person and date) share one receipt. Pick list values (object type, materials, condition, entry reason, acquisition method, restricted reason), people and collection groups are matched by name and added when missing. Each object gets its first movement, its procedure history (entry, review, decision, accession) and an audit entry.
-4. **Custom field labels.** Fills in labels for custom text 1 and 2 and custom date 1 only where an Admin has not set them.
+4. **User fields.** Adds three sample user fields on objects (Fandom era, Made by (fan) and Last exhibited) only where they are missing. Each is tied to the old custom field column it replaced, so the sample files fill them.
 
 ## Columns in objects.csv
 
@@ -56,4 +56,4 @@ Running it again is safe: objects already loaded (same `ref`) are skipped. Sampl
 | `entry_date`, `entry_from`, `entry_reason` | How the object arrived. |
 | `decision` | `approved` or `declined` for objects under review. |
 | `acquisition_method`, `acquisition_date` | For accessioned objects. |
-| `custom_text_1`, `custom_text_2`, `custom_date_1` | Custom fields. |
+| `custom_text_1`, `custom_text_2`, `custom_date_1` | Values for the sample user fields Fandom era, Made by (fan) and Last exhibited. |

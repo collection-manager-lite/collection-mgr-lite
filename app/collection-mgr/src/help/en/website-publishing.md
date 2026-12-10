@@ -33,7 +33,7 @@ Only records that are safe to share:
 - Stories that are **Public** on a Public object, on the object's page and on a **Stories** page (the menu shows Stories only when there is at least one). See [Stories](help:object-stories).
 - Attachments that are **Public** on a Public object, as downloads on the object's page. See [Attachments](help:object-attachments).
 - "Currently on display at" for objects in a location marked as a public display.
-- Custom fields an Admin has labelled and ticked **Show on website**.
+- User fields an Admin has ticked **Show on website** (never restricted ones), on objects, collections and stories.
 
 Never published: Private and Restricted records, valuations, people's contact details, entry and acquisition notes, condition notes, story source notes and storage locations.
 

@@ -20,6 +20,8 @@ The list shows each story with its object, who told it, its visibility and when 
 4. Choose a **Featured image** from the object's images if you want one.
 5. Add a **Source note** (staff only) and choose the **Visibility**, then press **Save story**.
 
+Any user fields an Admin has added to stories (Settings, User fields) appear on the form too, in the section the Admin chose.
+
 The new story goes after the object's other stories. Change the order on the object's **Stories** tab.
 
 ## Edit or retire a story

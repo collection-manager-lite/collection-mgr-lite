@@ -32,7 +32,7 @@ Open **Objects**, **Import**, **Import JSON**, choose the file and press **Uploa
 | Kinds | Posters, lobby cards, scripts, action figures, toy and model ships, prop and costume replicas, trading cards, comics, books, fanzines, convention programmes, photographs, signed photographs, concept art, records and videos, lunchboxes, ceramics, badges, tickets, blueprints, games, food packaging, crew items and T-shirts |
 | Visibility | Mostly Public; Received objects and some others Private; 25 Restricted (Privacy, Donor condition, Security) with a note |
 | Extras | Stories on about 150 objects (Markdown), insurance and market valuations in AUD on about 365, staff notes, inscriptions, condition with notes, and dimensions in mm and g |
-| Custom fields | `text1` Fandom era, `text2` Made by (fan), `date1` Last exhibited, the labels the hitchhiker loader sets |
+| Custom fields | `customFields.text1` Fandom era, `text2` Made by (fan), `date1` Last exhibited. The file keeps the old custom field keys: the hitchhiker loader adds these three as user fields tied to those keys, so Import JSON fills them |
 
 New pick list values the import adds (on a fresh install): object types Model, Poster, Prop or replica, Sound or video recording and Toy or game; materials Cardboard, Electronics, Fibreglass, Resin, Rubber and Vinyl. Every entry note ends with `Sci-Fi sample data (SF-0001)` and so on, so the objects are easy to find.
 

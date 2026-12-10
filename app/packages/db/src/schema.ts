@@ -13,6 +13,8 @@
  * on objects.
  * Staff roster: roster_duty, roster_series, roster_entry, unavailability,
  * message, message_read and roster_notice, plus the Staff role.
+ * User fields: user_field definitions, with values in object.user_fields and
+ * collection_group.user_fields (replacing the five fixed custom fields).
  *
  * Hard rule: nothing is physically deleted. Records are retired with an
  * `active` flag (or a status), and the app's database role has no DELETE
@@ -234,6 +236,57 @@ export const lookup = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// User fields (Admin defined extra fields, no fixed limit)
+// ---------------------------------------------------------------------------
+
+/** What a user field holds. Mirrors USER_FIELD_TYPES in the staff app (src/lib/user-fields.ts). */
+export const userFieldTypeEnum = pgEnum('user_field_type', ['text', 'longtext', 'number', 'date', 'boolean', 'choice', 'link']);
+
+/** Which records a user field is on. More record types can be added to this enum later. */
+export const userFieldRecordEnum = pgEnum('user_field_record', ['object', 'collection', 'story']);
+
+/**
+ * One Admin defined field (the Team, 10 December 2026). Values live in the
+ * record's `user_fields` jsonb, keyed by `code`, which the database makes from
+ * the id (UF-0001) so it never changes. Fields are retired, never deleted, and
+ * a retired field keeps its values.
+ */
+export const userField = pgTable(
+	'user_field',
+	{
+		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+		code: text('code')
+			.notNull()
+			.generatedAlwaysAs(sql`'UF-' || lpad(id::text, 4, '0')`),
+		recordType: userFieldRecordEnum('record_type').notNull(),
+		/** Page section id (see USER_FIELD_SECTIONS in the staff app). */
+		section: text('section').notNull().default('more'),
+		name: text('name').notNull(),
+		description: text('description'),
+		dataType: userFieldTypeEnum('data_type').notNull(),
+		/** Pick list choices, for data type choice. */
+		choices: text('choices').array().notNull().default(sql`'{}'::text[]`),
+		required: boolean('required').notNull().default(false),
+		showOnWebsite: boolean('show_on_website').notNull().default(false),
+		showInApi: boolean('show_in_api').notNull().default(false),
+		/** Admins only, and never on the website or API whatever the switches say. */
+		restricted: boolean('restricted').notNull().default(false),
+		sortOrder: integer('sort_order').notNull().default(0),
+		active: boolean('active').notNull().default(true),
+		/** The fixed custom field slot this field replaced (text1 to date2), so old files still import. */
+		legacyKey: text('legacy_key'),
+		createdBy: text('created_by').references(() => user.id),
+		updatedBy: text('updated_by').references(() => user.id),
+		...timestamps
+	},
+	(t) => [
+		uniqueIndex('user_field_code_uq').on(t.code),
+		uniqueIndex('user_field_legacy_key_uq').on(t.legacyKey),
+		index('user_field_record_idx').on(t.recordType, t.active, t.sortOrder)
+	]
+);
+
+// ---------------------------------------------------------------------------
 // Audit log
 // ---------------------------------------------------------------------------
 
@@ -300,6 +353,8 @@ export const collectionGroup = pgTable('collection_group', {
 	acquisitionReference: text('acquisition_reference'),
 	visibility: visibilityEnum('visibility').notNull().default('private'),
 	active: boolean('active').notNull().default(true),
+	/** Values of the Admin defined user fields for collections, keyed by field code. See user_field. */
+	userFields: jsonb('user_fields').$type<Record<string, string | number | boolean>>().notNull().default({}),
 	createdBy: text('created_by').references(() => user.id),
 	updatedBy: text('updated_by').references(() => user.id),
 	...timestamps
@@ -367,11 +422,8 @@ export const object = pgTable(
 		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
 		restrictedNote: text('restricted_note'),
 
-		customText1: text('custom_text_1'),
-		customText2: text('custom_text_2'),
-		customText3: text('custom_text_3'),
-		customDate1: date('custom_date_1'),
-		customDate2: date('custom_date_2'),
+		/** Values of the Admin defined user fields, keyed by field code (UF-0001). See user_field. */
+		userFields: jsonb('user_fields').$type<Record<string, string | number | boolean>>().notNull().default({}),
 
 		// Object entry
 		receiptNumber: text('receipt_number'),
@@ -681,6 +733,8 @@ export const story = pgTable(
 		sortOrder: integer('sort_order').notNull().default(0),
 		visibility: visibilityEnum('visibility').notNull().default('private'),
 		restrictedReasonId: integer('restricted_reason_id').references(() => lookup.id),
+		/** Values of Admin defined user fields, keyed by field code (UF-0001). See user_field. */
+		userFields: jsonb('user_fields').$type<Record<string, string | number | boolean>>().notNull().default({}),
 		active: boolean('active').notNull().default(true),
 		createdBy: text('created_by').references(() => user.id),
 		updatedBy: text('updated_by').references(() => user.id),

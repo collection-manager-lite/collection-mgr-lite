@@ -6,7 +6,7 @@ In short, there are seven steps, and the order matters:
 
 1. **Install** the Docker container with one `data` folder ([step 1](#1-install-the-container)).
 2. **Finish the setup wizard**, which creates the first Admin and the mail settings ([step 2](#2-finish-the-setup-wizard)).
-3. **Set up your organisation:** branding, defaults and numbering, pick lists, custom fields and rights ([step 3](#3-set-up-your-organisation)).
+3. **Set up your organisation:** branding, defaults and numbering, pick lists, user fields and rights ([step 3](#3-set-up-your-organisation)).
 4. **Build the location tree.** This must happen before any import, because imports never create locations ([step 4](#4-build-the-location-tree)).
 5. **Add your staff** as Users or Admins ([step 5](#5-add-your-staff)).
 6. **Load your objects** from a spreadsheet (with an optional images zip), a JSON file, by hand, or try it first with sample data ([step 6](#6-load-your-objects)).
@@ -128,7 +128,7 @@ Everything here is in **Settings** (Admins only) and can be changed at any time.
 1. **Branding:** organisation name, logos (light and dark), header and accent colours, and the website footer text (for example an Acknowledgement of Country). The installed app's name, icon and colour come from here too.
 2. **Defaults and numbering:** units (metric to start), date format (YYYY-MM-DD to start), week start, time zone, currency for valuations, upload limit, object number prefix (OBJ-000123), receipt, loan and stocktake number prefixes, the visibility of new records (Private to start) and rows per page in tables. Set these **before importing**: measurements in a CSV are read in these units, and numbers use these prefixes. Changing a prefix later only affects new records.
 3. **Pick lists:** object types, materials, condition, restricted reasons, entry reasons, acquisition methods and exit reasons. Add your organisation's terms and retire the ones you don't use. Imports match values by name and add any that are missing, so tidying the lists first saves cleaning up near duplicates later.
-4. **Custom fields:** up to three text and two date fields. A field appears (on records and as a CSV import column) only once it has a label, so label them before you import if your spreadsheet has data for them.
+4. **User fields:** add as many extra fields as you need to objects, collections or stories (text, long text, number, date, Yes/No, pick list or web link), each in the page section you choose, and decide whether it is Admins only, on the website or in the open API. Add them before you import if your spreadsheet has data for them: each becomes a CSV import column headed by its name.
 5. **Licences and rights:** the default rights statement for new images, which imported images take too, and the licence for public object descriptions.
 6. **Media sizes:** the thumbnail, medium and large sizes made from each image. Before a big images zip import, raise **Images made at the same time** to the number of processors on your server.
 7. **Features:** the weekly reminder email to Admins about waiting objects (on to start).
@@ -173,7 +173,7 @@ Pick the route that fits what you have. All of them can be repeated, and every i
 ### CSV import
 
 1. Open **Objects**, press **Import**, then **Import CSV**, and press **Download template**. It lists every column the import understands, with an example row and the units from your Defaults in the headings.
-2. Fill it in with one object per row. Only `title` and `location_code` are required. Other columns include `accession_number`, `description`, `object_type`, `materials` and `subject_tags` (several values separated by semicolons), `maker`, dates (always YYYY-MM-DD), measurements, `condition`, `collection`, `visibility`, `source`, acquisition and entry details, `notes`, `images`, and any custom fields you labelled. Your own column headings work too; they are matched for you, and you can change the matching before importing.
+2. Fill it in with one object per row. Only `title` and `location_code` are required. Other columns include `accession_number`, `description`, `object_type`, `materials` and `subject_tags` (several values separated by semicolons), `maker`, dates (always YYYY-MM-DD), measurements, `condition`, `collection`, `visibility`, `source`, acquisition and entry details, `notes`, `images`, and any user fields you added. Your own column headings work too; they are matched for you, and you can change the matching before importing.
 3. Save it as CSV (in Excel: File, Save As, **CSV UTF-8**). A file can hold up to 5,000 rows and 10 MB; split bigger collections into several files.
 4. Choose what is in the file:
    - **Existing collection:** objects you already own. They come in as **Accessioned** and keep their accession numbers exactly as written.
@@ -282,7 +282,7 @@ Never use log only email on a server other people can reach. To test the phone c
 
 - [ ] Container running, `data` folder in place, HTTPS working on your domain
 - [ ] Setup wizard finished and a test email received
-- [ ] Branding, Defaults and numbering, Pick lists, Custom fields and Licences checked
+- [ ] Branding, Defaults and numbering, Pick lists, User fields and Licences checked
 - [ ] Location tree built, with codes that match your spreadsheet
 - [ ] At least two Admins, and staff invited
 - [ ] Database backed up, then objects imported and the dry run reviewed

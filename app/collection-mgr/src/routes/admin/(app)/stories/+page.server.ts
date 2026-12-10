@@ -5,17 +5,18 @@
 
 import { getLookups } from '#lib/server/lookups.ts';
 import { displaySettings, ids, optInt, optStr, str } from '#lib/server/page-data.ts';
-import { addStory, listStories, setStoriesActive, setStoriesVisibility, setStoryActive, STORY_SORTS, storyCounts, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
+import { addStory, listStories, setStoriesActive, setStoriesVisibility, setStoryActive, STORY_SORTS, storyCounts, storyUserFieldsFromForm, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
+import { userFieldsFor } from '#lib/server/user-fields.ts';
 import { parseDateRange, tableQuery } from '#lib/table.ts';
 import { fail } from '@sveltejs/kit';
 
-export async function load({ url }) {
+export async function load({ url, locals }) {
 	const display = await displaySettings();
 	const sp = url.searchParams;
 	const t = tableQuery(sp, STORY_SORTS, display.pageSize);
 	const retired = sp.get('retired') === '1';
 	const vis = sp.get('visibility');
-	const [list, counts, lookups] = await Promise.all([
+	const [list, counts, lookups, storyFields] = await Promise.all([
 		listStories(t.page, t.pageSize, {
 			retired,
 			objectLike: sp.get('object') ?? '',
@@ -28,9 +29,10 @@ export async function load({ url }) {
 			orderBy: t.sort ? { key: t.sort, dir: t.dir } : null
 		}),
 		storyCounts(),
-		getLookups(['restricted_reason'])
+		getLookups(['restricted_reason']),
+		userFieldsFor('story', locals.user?.role, true)
 	]);
-	return { list, counts, retired, display, reasons: lookups.restricted_reason };
+	return { list, counts, retired, display, reasons: lookups.restricted_reason, storyFields };
 }
 
 function storyInput(form: FormData): StoryInput {
@@ -84,13 +86,14 @@ export const actions = {
 		const form = await request.formData();
 		const storyId = optInt(form, 'storyId');
 		return run(async () => {
+			const input = { ...storyInput(form), userFields: await storyUserFieldsFromForm(form, locals.user?.role) };
 			if (storyId) {
-				await updateStory(storyId, storyInput(form), locals.user!.id);
+				await updateStory(storyId, input, locals.user!.id);
 				return 'Story saved.';
 			}
 			const objectId = optInt(form, 'objectId');
 			if (!objectId) throw new StoryRuleError('Choose the object the story is about.');
-			await addStory(objectId, storyInput(form), locals.user!.id);
+			await addStory(objectId, input, locals.user!.id);
 			return 'Story added.';
 		});
 	},

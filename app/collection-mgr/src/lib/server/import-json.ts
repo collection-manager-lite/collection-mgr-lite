@@ -9,8 +9,10 @@
  *     receipt number). A number that is not in the collection is a problem.
  *   - Only keys in the file change anything: a missing key leaves the field
  *     alone, and null clears it. Catalogue fields, collection, location (a
- *     move, written to the location history), visibility, custom fields,
- *     stories and valuations can change (the Team, 2026-12-03). Status,
+ *     move, written to the location history), visibility, user fields
+ *     (keyed by code; restricted ones only for an Admin; old customFields
+ *     keys go to the user field that replaced them), stories and
+ *     valuations can change (the Team, 2026-12-03 and 2026-12-10). Status,
  *     numbers, parts, media, attachments and history are read only, so
  *     Spectrum steps still happen through the actions on the record page.
  *   - Locations are matched by code and never created: one unknown or
@@ -35,6 +37,7 @@ import { audit, diff } from './audit';
 import { db, schema } from './db';
 import { catalogueRecord, JSON_FORMAT, JSON_VERSION, loadLookups, type Lookups } from './object-json';
 import { getSettings } from './settings';
+import { mergeUserFieldValues, parseUserFieldValue, userFieldChanges, type UserFieldDef, type UserFieldValue, type UserFieldValues } from '#lib/user-fields.ts';
 
 export const MAX_JSON_OBJECTS = 5000;
 export const MAX_JSON_MB = 50;
@@ -126,11 +129,6 @@ const FIELDS: [string, keyof ObjectRow, Kind][] = [
 	['visibility', 'visibility', 'visibility'],
 	['restrictedReason', 'restrictedReasonId', { lookup: 'restricted_reason' }],
 	['restrictedNote', 'restrictedNote', 'text'],
-	['customFields.text1', 'customText1', 'text'],
-	['customFields.text2', 'customText2', 'text'],
-	['customFields.text3', 'customText3', 'text'],
-	['customFields.date1', 'customDate1', 'date'],
-	['customFields.date2', 'customDate2', 'date'],
 	['entry.reason', 'entryReasonId', { lookup: 'entry_reason' }],
 	['entry.note', 'entryNote', 'text'],
 	['acquisition.method', 'acquisitionMethodId', { lookup: 'acquisition_method' }],
@@ -233,11 +231,54 @@ const LIST_NAMES: Record<LookupList, string> = {
 };
 
 /**
+ * Check user field values from a file against the fields a person may change.
+ * `input` holds [code, path in the file, raw value]. Unknown or hidden codes
+ * and retired fields are warnings (left out); a value of the wrong kind is a
+ * problem. Returns only the values that differ from `current`; null clears.
+ */
+export function planUserFields(
+	input: [string, string, unknown][],
+	defs: UserFieldDef[],
+	current: UserFieldValues,
+	records: string,
+	problem: (field: string, message: string) => void,
+	warn: (field: string, message: string) => void
+): Record<string, UserFieldValue | null> {
+	const changes: Record<string, UserFieldValue | null> = {};
+	for (const [code, path, raw] of input) {
+		const def = defs.find((f) => f.code === code);
+		if (!def) {
+			if (raw !== null && raw !== '') warn(path, `${code} is not a user field you can change on ${records}, so it is left out.`);
+			continue;
+		}
+		const parsed = parseUserFieldValue(def, raw);
+		if ('error' in parsed) {
+			problem(path, `${def.name}: ${parsed.error}`);
+			continue;
+		}
+		if ((current[code] ?? null) === parsed.value) continue;
+		if (!def.active) {
+			warn(path, `${def.name} (${code}) is retired, so it is left as it is. Restore it in Settings, User fields to change it.`);
+			continue;
+		}
+		changes[code] = parsed.value;
+	}
+	return changes;
+}
+
+/**
  * The columns a story in a file would change: on an existing story only what
  * differs, on a new one everything given. Shared by Import JSON and the
  * stories file import, so both treat stories the same way.
  */
-export function storyChanges(st: Json, existing: StoryRow | undefined, L: Lookups, lookupRef: (list: LookupList, label: string) => number | Ref, problem: (field: string, message: string) => void) {
+export function storyChanges(
+	st: Json,
+	existing: StoryRow | undefined,
+	L: Lookups,
+	lookupRef: (list: LookupList, label: string) => number | Ref,
+	problem: (field: string, message: string) => void,
+	warn: (field: string, message: string) => void = () => {}
+) {
 	const set: Record<string, unknown> = {};
 	const text = (k: string, col: keyof StoryRow) => {
 		if (!(k in st)) return;
@@ -266,6 +307,12 @@ export function storyChanges(st: Json, existing: StoryRow | undefined, L: Lookup
 	const sReason = 'restrictedReasonId' in set ? set.restrictedReasonId : existing?.restrictedReasonId;
 	if (sVis === 'restricted' && !sReason) problem('restrictedReason', 'Choose a reason for a Restricted story.');
 	if (sVis !== 'restricted' && sReason) set.restrictedReasonId = null;
+	if (st.userFields && typeof st.userFields === 'object') {
+		const current = (existing?.userFields ?? {}) as UserFieldValues;
+		const input = Object.entries(st.userFields as Json).map(([k, v]): [string, string, unknown] => [k, `userFields.${k}`, v]);
+		const changes = planUserFields(input, L.storyFields ?? [], current, 'stories', problem, warn);
+		if (Object.keys(changes).length) set.userFields = mergeUserFieldValues(current, changes);
+	}
 	return set;
 }
 
@@ -384,6 +431,23 @@ export function planImport(objects: Json[], ctx: PlanContext): Plan {
 			if (cur) item.changes.push(path);
 		}
 
+		// User fields, keyed by code. Files made before user fields have customFields.text1 and so on,
+		// which go to the user field that replaced that slot (legacyKey).
+		const ufIn: [string, string, unknown][] = [];
+		if (obj.userFields && typeof obj.userFields === 'object') for (const [k, v] of Object.entries(obj.userFields as Json)) ufIn.push([k, `userFields.${k}`, v]);
+		if (obj.customFields && typeof obj.customFields === 'object')
+			for (const [k, v] of Object.entries(obj.customFields as Json)) {
+				const def = ctx.L.userFields.find((f) => f.legacyKey === k);
+				if (def) ufIn.push([def.code, `customFields.${k}`, v]);
+				else if (v !== null && v !== '') warnings.push({ row, field: `customFields.${k}`, message: `No user field took over custom field ${k}, so its value is left out.` });
+			}
+		if (ufIn.length) {
+			const curValues = (cur?.userFields ?? {}) as UserFieldValues;
+			const ufChanges = planUserFields(ufIn, ctx.L.userFields, curValues, 'objects', problem, (field, message) => warnings.push({ row, field, message }));
+			if (cur) item.changes.push(...Object.keys(ufChanges).map((code) => ufIn.find(([c]) => c === code)![1]));
+			if (Object.keys(ufChanges).length) item.set.userFields = mergeUserFieldValues(curValues, ufChanges);
+		}
+
 		// Rules on the result
 		const after = <K extends keyof ObjectRow>(col: K): unknown => (col in item.set ? item.set[col] : cur ? cur[col] : null);
 		const title = String(after('title') ?? '');
@@ -423,7 +487,14 @@ export function planImport(objects: Json[], ctx: PlanContext): Plan {
 			const id = typeof st.id === 'number' ? st.id : null;
 			const existing = id ? curStories.find((s) => s.id === id) : undefined;
 			if (id && !existing) return problem(`${field}.id`, `Story ${id} is not a story of this object. Leave the id out to add a new story.`);
-			const set = storyChanges(st, existing, ctx.L, lookupRef, (k, m) => problem(`${field}.${k}`, m));
+			const set = storyChanges(
+				st,
+				existing,
+				ctx.L,
+				lookupRef,
+				(k, m) => problem(`${field}.${k}`, m),
+				(k, m) => warnings.push({ row, field: `${field}.${k}`, message: m })
+			);
 			if (Object.keys(set).length) {
 				item.stories.push({ id, set });
 				if (cur) item.changes.push(id ? `story ${id}` : 'new story');
@@ -520,12 +591,12 @@ export function planImport(objects: Json[], ctx: PlanContext): Plan {
 // ---------------------------------------------------------------------------
 
 /** Everything planImport needs from the database for these objects, read in a few queries. */
-export async function loadPlanContext(objects: Json[]): Promise<PlanContext> {
+export async function loadPlanContext(objects: Json[], role: string | null | undefined): Promise<PlanContext> {
 	const { regional, records, loans } = await getSettings('regional', 'records', 'loans');
 	const numbers = [...new Set(objects.map((x) => (typeof x.number === 'string' ? x.number.trim() : '')).filter(Boolean))];
 	const accessions = [...new Set(objects.map((x) => (typeof x.accessionNumber === 'string' ? x.accessionNumber.trim().toLowerCase() : '')).filter(Boolean))];
 	const [L, locs, lists] = await Promise.all([
-		loadLookups(),
+		loadLookups(role),
 		db().select({ id: schema.location.id, code: schema.location.code, active: schema.location.active }).from(schema.location),
 		db().select({ id: schema.lookup.id, list: schema.lookup.list }).from(schema.lookup)
 	]);
@@ -588,9 +659,12 @@ export async function loadPlanContext(objects: Json[]): Promise<PlanContext> {
 	};
 }
 
-/** Plan a JSON import (the dry run): what would be created, changed or refused. */
-export async function planFile(objects: Json[]) {
-	return planImport(objects, await loadPlanContext(objects));
+/**
+ * Plan a JSON import (the dry run): what would be created, changed or refused. `role` is the role of
+ * the person who uploaded the file: restricted user fields are only changed for an Admin.
+ */
+export async function planFile(objects: Json[], role: string | null | undefined) {
+	return planImport(objects, await loadPlanContext(objects, role));
 }
 
 // ---------------------------------------------------------------------------
@@ -690,7 +764,12 @@ export async function applyPlan(plan: Plan, batch: { id: number; filename: strin
 						.update(schema.story)
 						.set({ ...set, updatedBy: userId })
 						.where(eq(schema.story.id, s.id));
-					await log('story', s.id, 'update', diff(before, set));
+					const changes = diff(before, set);
+					if ('userFields' in changes) {
+						delete changes.userFields;
+						Object.assign(changes, userFieldChanges(cur.userFields, set.userFields as UserFieldValues));
+					}
+					await log('story', s.id, 'update', changes);
 					undo.stories.updated.push({ id: s.id, before });
 				} else {
 					const [row] = await tx
@@ -735,7 +814,12 @@ export async function applyPlan(plan: Plan, batch: { id: number; filename: strin
 						.update(o)
 						.set({ ...set, updatedBy: userId })
 						.where(eq(o.id, id));
-					await log('object', id, 'update', diff(before, set));
+					const changes = diff(before, set);
+					if ('userFields' in changes) {
+						delete changes.userFields;
+						Object.assign(changes, userFieldChanges(cur.userFields, set.userFields as UserFieldValues));
+					}
+					await log('object', id, 'update', changes);
 					undo.updated.push({ id, before });
 				}
 				if (item.moveTo) await move(id, cur.currentLocationId, item.moveTo, `JSON import`);

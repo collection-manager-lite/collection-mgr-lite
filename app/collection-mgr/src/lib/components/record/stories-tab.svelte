@@ -17,6 +17,9 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import Plus from '@lucide/svelte/icons/plus';
 	import StoryEditor from './story-editor.svelte';
+	import UserFieldInputs from '#lib/components/user-fields/user-field-inputs.svelte';
+	import UserFieldValues from '#lib/components/user-fields/user-field-values.svelte';
+	import { fieldsInSection, type UserFieldValues as Values } from '#lib/user-fields.ts';
 	import type { RecordData } from './types.ts';
 
 	let { data, readOnly }: { data: RecordData; readOnly: boolean } = $props();
@@ -32,13 +35,17 @@
 		featuredMediaId: string;
 		visibility: string;
 		restrictedReasonId: string;
+		userFields: Values;
 	} | null>(null);
+	// Retired fields still show their values on the list; only active ones are on the form.
+	const ufAll = (section: string) => fieldsInSection(data.storyFields, 'story', section);
+	const ufForm = (section: string) => ufAll(section).filter((f) => f.active);
 
 	const images = $derived(data.media.filter((m) => m.kind === 'image' && m.active));
 	const objectPublic = $derived(data.object.visibility === 'public');
 
 	function startNew() {
-		editing = { id: null, title: '', body: '', storyteller: '', sourceNote: '', featuredMediaId: '', visibility: 'private', restrictedReasonId: '' };
+		editing = { id: null, title: '', body: '', storyteller: '', sourceNote: '', featuredMediaId: '', visibility: 'private', restrictedReasonId: '', userFields: {} };
 		open = true;
 	}
 	function edit(s: S) {
@@ -50,7 +57,8 @@
 			sourceNote: s.sourceNote ?? '',
 			featuredMediaId: s.featuredMediaId ? String(s.featuredMediaId) : '',
 			visibility: s.visibility,
-			restrictedReasonId: s.restrictedReasonId ? String(s.restrictedReasonId) : ''
+			restrictedReasonId: s.restrictedReasonId ? String(s.restrictedReasonId) : '',
+			userFields: s.userFields
 		};
 		open = true;
 	}
@@ -101,6 +109,11 @@
 						</div>
 						{#if s.storyteller}<p class="text-sm text-muted-foreground">{s.storyteller}</p>{/if}
 						{#if s.body}<p class="text-sm">{excerpt(s.body)}</p>{/if}
+						{#if data.storyFields.length}
+							<dl class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+								<UserFieldValues fields={[...ufAll('details'), ...ufAll('more')]} values={s.userFields} dateFormat={data.display.dateFormat} hideEmpty />
+							</dl>
+						{/if}
 						<p class="text-xs text-muted-foreground">
 							Last changed {formatDateTime(s.updatedAt, data.display.dateFormat, data.display.timeZone)}{s.updatedByFirst ? ` by ${s.updatedByFirst} ${s.updatedByLast}` : ''}
 						</p>
@@ -144,11 +157,13 @@
 						<Input id="s-teller" name="storyteller" bind:value={editing.storyteller} placeholder="For example: As told by the donor's granddaughter" />
 						<p class="text-xs text-muted-foreground">Who told or wrote the story. Shown with it on the website.</p>
 					</div>
+					<UserFieldInputs fields={ufForm('details')} values={editing.userFields} dates={data.dates} columns={1} />
 					<div class="grid gap-2">
 						<span class="text-sm font-medium" id="s-body-label">Story</span>
 						<StoryEditor bind:value={editing.body} labelledby="s-body-label" />
 						<p class="text-xs text-muted-foreground">Use headings, bold, italics, lists, links and quotes. Saved as plain Markdown so it can be exported.</p>
 					</div>
+					<UserFieldInputs fields={ufForm('more')} values={editing.userFields} dates={data.dates} columns={1} />
 					<div class="grid gap-2">
 						<Label for="s-image">Featured image <span class="font-normal text-muted-foreground">(optional)</span></Label>
 						{#if images.length}

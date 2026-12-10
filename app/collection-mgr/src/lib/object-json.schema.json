@@ -10,17 +10,27 @@
     "version": { "const": 1, "description": "Version of this format. A new version is published if a change would break existing files." },
     "exportedAt": { "type": "string", "format": "date-time", "description": "When the file was made. Read only." },
     "collection": { "type": ["string", "null"], "description": "Organisation name from Settings, Branding. Read only." },
+    "userFieldDefinitions": {
+      "type": "object",
+      "description": "The user fields on objects and stories at the time of export, keyed by their code (UF-0001): the record they belong to, name, data type, page section, pick list choices, and whether the field is restricted (Admins only) or retired. Read only.",
+      "propertyNames": { "pattern": "^UF-[0-9]{4,}$" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "record": { "enum": ["object", "story"] },
+          "name": { "type": "string" },
+          "type": { "enum": ["text", "longtext", "number", "date", "boolean", "choice", "link"] },
+          "section": { "type": "string" },
+          "choices": { "type": "array", "items": { "type": "string" } },
+          "restricted": { "type": "boolean" },
+          "retired": { "type": "boolean" }
+        }
+      }
+    },
     "customFieldLabels": {
       "type": "object",
-      "description": "Labels of the custom fields at the time of export (only labelled fields). Read only.",
-      "properties": {
-        "text1": { "type": "string" },
-        "text2": { "type": "string" },
-        "text3": { "type": "string" },
-        "date1": { "type": "string" },
-        "date2": { "type": "string" }
-      },
-      "additionalProperties": false
+      "description": "Files made before user fields (10 December 2026) listed the labels of the five fixed custom fields here. Read only and ignored.",
+      "additionalProperties": { "type": "string" }
     },
     "count": { "type": "integer", "minimum": 0, "description": "Number of objects in the file. Read only." },
     "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } }
@@ -104,8 +114,15 @@
         "visibility": { "$ref": "#/$defs/visibility" },
         "restrictedReason": { "$ref": "#/$defs/text", "description": "Required when visibility is restricted. Restricted reasons pick list value, matched by name and added if missing." },
         "restrictedNote": { "$ref": "#/$defs/text" },
+        "userFields": {
+          "type": "object",
+          "description": "User field values keyed by field code (UF-0001), as listed in userFieldDefinitions. Text, long text, dates (YYYY-MM-DD), pick list choices and web links are strings, numbers are numbers, and Yes/No is true (false or null clears the tick). Only keys in the file change anything; null clears a value. Unknown or restricted codes are skipped with a warning.",
+          "propertyNames": { "pattern": "^UF-[0-9]{4,}$" },
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        },
         "customFields": {
           "type": "object",
+          "description": "Files made before user fields (10 December 2026) used text1 to text3 and date1 and date2. On import each value goes to the user field that replaced that custom field.",
           "additionalProperties": false,
           "properties": {
             "text1": { "$ref": "#/$defs/text" },
@@ -233,6 +250,12 @@
               "restrictedReason": { "$ref": "#/$defs/text" },
               "featuredMediaId": { "type": ["integer", "null"], "description": "Read only." },
               "sortOrder": { "type": "integer" },
+              "userFields": {
+                "type": "object",
+                "description": "Story user field values keyed by field code, as for objects. Only keys in the file change anything; null clears a value.",
+                "propertyNames": { "pattern": "^UF-[0-9]{4,}$" },
+                "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+              },
               "createdAt": { "$ref": "#/$defs/timestamp", "description": "Read only." },
               "updatedAt": { "$ref": "#/$defs/timestamp", "description": "Read only." }
             }

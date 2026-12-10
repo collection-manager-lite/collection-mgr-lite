@@ -97,7 +97,7 @@ Tables use `DataTable` from `#lib/components/data-table/` (built on the shadcn-s
 
 The staff app builds the website when someone presses **Publish website** (`src/lib/server/site.ts`):
 
-1. `site-data.ts` reads only the public view (`public_object`, `public_media`, `public_collection_group`, `public_location`, defined in `packages/db/migrations/0004_public_view.sql`, plus `public_story` and `public_attachment` in `0006_public_stories_attachments.sql`) into a snapshot. Never read base tables for website data.
+1. `site-data.ts` reads only the public view (`public_object`, `public_media`, `public_collection_group`, `public_location`, defined in `packages/db/migrations/0004_public_view.sql`, plus `public_story` and `public_attachment` in `0006_public_stories_attachments.sql`, and `public_user_field` with the `website_fields` columns in `0020_user_fields.sql`) into a snapshot. Never read base tables for website data.
 2. The Astro project in `app/website` is copied to `SITE_DIR/work/<build>` (files in `SITE_TEMPLATES_DIR` are copied over `src/` as overrides), the snapshot is written as `site-data.json`, and `astro build` writes to `SITE_DIR/builds/<build>`.
 3. Public image sizes and logos are copied in, Pagefind indexes the result, and the `current` link is switched to the new build (the old one becomes `previous` for rollback).
 4. `SITE_DIR/live` points at `current` only while the Public website switch is on. Caddy serves `live` and sends `/admin`, `/api` and `/healthz` to the app.

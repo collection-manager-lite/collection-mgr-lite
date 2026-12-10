@@ -44,7 +44,7 @@ Each row needs a `location_code`, such as `STORE-A`, from the codes in Locations
 - **Source** (donor or vendor) is matched to an existing person or organisation by name, or added.
 - **Materials** and **subject tags** can hold several values separated by semicolons.
 - **Measurements** use the units in Settings, Defaults (the template headings show them).
-- **Custom fields** appear as columns once an Admin has labelled them.
+- **User fields** appear as columns headed by the field's name (the system id, such as UF-0001, also matches). Values are checked against the field's type: dates as YYYY-MM-DD, Yes/No as Yes or No, and pick list values must be one of the choices. Restricted fields are only offered to Admins.
 - **Visibility** is Public, Private or Restricted; empty uses the default from Settings. Restricted rows need a restricted reason.
 
 ## Common problems

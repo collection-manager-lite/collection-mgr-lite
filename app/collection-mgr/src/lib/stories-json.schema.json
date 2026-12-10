@@ -35,7 +35,13 @@
         "markdown": { "type": ["string", "null"], "description": "The story text as Markdown: headings (##), paragraphs, lists, bold, italics and links." },
         "visibility": { "$ref": "#/$defs/visibility", "description": "New stories are Private when this is left out." },
         "restrictedReason": { "$ref": "#/$defs/text", "description": "Restricted reasons pick list value, needed for Restricted. Matched by name and added if missing." },
-        "sortOrder": { "type": "integer", "description": "Order on the record page, lowest first. New stories without one go after the object's other stories." }
+        "sortOrder": { "type": "integer", "description": "Order on the record page, lowest first. New stories without one go after the object's other stories." },
+        "userFields": {
+          "type": "object",
+          "description": "Story user field values keyed by field code (UF-0001), as listed in Settings, User fields. Only keys in the file change anything; null clears a value. Unknown, retired or restricted codes are skipped with a warning.",
+          "propertyNames": { "pattern": "^UF-[0-9]{4,}$" },
+          "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+        }
       }
     }
   }

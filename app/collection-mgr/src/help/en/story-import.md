@@ -37,6 +37,7 @@ Each story has:
 - `markdown`, the story text. Headings start with `##`, lists with `-`, and `**bold**` and `*italics*` work as in the editor.
 - `visibility`: `public`, `private` or `restricted`. New stories are Private when it is left out. Restricted needs a `restrictedReason`, matched by name in the Restricted reasons pick list and added if missing.
 - `sortOrder` (optional). Without it, new stories go after the object's other stories.
+- `userFields` (optional): story user field values keyed by their system id, such as `{ "UF-0007": "Recorded 2026-03-14" }`. The ids are listed in Settings, User fields. `null` clears a value. Unknown, retired and (for a User) restricted ids are skipped with a warning.
 
 ## How stories are matched
 

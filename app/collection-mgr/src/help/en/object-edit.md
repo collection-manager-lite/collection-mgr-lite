@@ -5,7 +5,7 @@ section: Everyday tasks
 order: 5
 spectrum: Cataloguing
 ---
-Choose **Edit** on a record to change it. The **core record** holds the fields most objects need: title, object type, description, maker, date made, materials, size, condition and current visibility. Open **More detail** for subject tags, inscriptions and marks, credit line, staff notes, entry and acquisition details and the custom fields an Admin has turned on.
+Choose **Edit** on a record to change it. The **core record** holds the fields most objects need: title, object type, description, maker, date made, materials, size, condition and current visibility. Open **More detail** for subject tags, inscriptions and marks, credit line, staff notes, entry and acquisition details. **User fields** an Admin has added (Settings, User fields) sit in the section they chose, with a hint under each; a red star marks a required one, and a lock marks one only Admins can see.
 
 ![Editing the core record of an object](screen:object-edit)
 

@@ -12,6 +12,8 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { withToast } from '#lib/forms.ts';
 	import { gToDisplay, lengthUnit, mmToDisplay, weightUnit } from '#lib/units.ts';
+	import UserFieldInputs from '#lib/components/user-fields/user-field-inputs.svelte';
+	import { fieldsInSection } from '#lib/user-fields.ts';
 
 	let { data } = $props();
 	// svelte-ignore state_referenced_locally
@@ -23,7 +25,7 @@
 	// svelte-ignore state_referenced_locally
 	let materials = $state<number[]>([...o.materialIds]);
 	const active = <T extends { active: boolean; id: number }>(list: T[], keep: (number | null)[] = []) => list.filter((x) => x.active || keep.includes(x.id));
-	const cf = $derived(data.display.customFields);
+	const uf = (section: string) => fieldsInSection(data.userFields, 'object', section);
 	const hint = 'text-xs text-muted-foreground';
 </script>
 
@@ -89,6 +91,7 @@
 			<datalist id="tag-list">{#each data.tagSuggestions as t (t)}<option value={t}></option>{/each}</datalist>
 			<p class={hint}>Separate tags with commas. Tags help people find related objects.</p>
 		</div>
+		<UserFieldInputs fields={uf('core')} values={o.userFields} dates={data.dates} />
 	</section>
 
 	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
@@ -103,6 +106,7 @@
 			<Label for="dimensionsNote">Size notes</Label>
 			<Input id="dimensionsNote" name="dimensionsNote" value={o.dimensionsNote ?? ''} placeholder="For example: diameter 120 mm; frame size given" />
 		</div>
+		<UserFieldInputs fields={uf('size')} values={o.userFields} dates={data.dates} />
 	</section>
 
 	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
@@ -124,31 +128,13 @@
 			<Label for="conditionNote">Condition notes</Label>
 			<Textarea id="conditionNote" name="conditionNote" value={o.conditionNote ?? ''} rows={2} placeholder="For example: small chip on rim, otherwise sound" />
 		</div>
+		<UserFieldInputs fields={uf('condition')} values={o.userFields} dates={data.dates} />
 	</section>
 
-	{#if cf.text1.label || cf.text2.label || cf.text3.label || cf.date1.label || cf.date2.label}
+	{#if uf('more').length}
 		<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 			<h2 class="text-lg font-semibold">More fields</h2>
-			<div class="grid gap-4 md:grid-cols-2">
-				{#each [['text1', 'customText1', o.customText1], ['text2', 'customText2', o.customText2], ['text3', 'customText3', o.customText3]] as const as [k, name, value] (k)}
-					{#if cf[k].label}
-						<div class="grid gap-2">
-							<Label for={name}>{cf[k].label}</Label>
-							<Input id={name} {name} value={value ?? ''} />
-							{#if cf[k].hint}<p class={hint}>{cf[k].hint}</p>{/if}
-						</div>
-					{/if}
-				{/each}
-				{#each [['date1', 'customDate1', o.customDate1], ['date2', 'customDate2', o.customDate2]] as const as [k, name, value] (k)}
-					{#if cf[k].label}
-						<div class="grid gap-2">
-							<Label for={name}>{cf[k].label}</Label>
-							<DatePicker id={name} {name} value={value ?? ''} {...data.dates} />
-							{#if cf[k].hint}<p class={hint}>{cf[k].hint}</p>{/if}
-						</div>
-					{/if}
-				{/each}
-			</div>
+			<UserFieldInputs fields={uf('more')} values={o.userFields} dates={data.dates} />
 		</section>
 	{/if}
 
@@ -180,7 +166,8 @@
 		</div>
 	</section>
 
-	<details class="group rounded-xl border bg-card shadow-xs">
+	<!-- Opened when it holds a required user field, so the browser can point to it if it is empty. -->
+	<details class="group rounded-xl border bg-card shadow-xs" open={[...uf('entry'), ...uf('notes')].some((f) => f.required) || undefined}>
 		<summary class="cursor-pointer list-none px-5 py-4 text-lg font-semibold">More detail <span class="text-sm font-normal text-muted-foreground">(groups, parts, credit line, marks, entry and acquisition)</span></summary>
 		<div class="grid gap-4 border-t p-5">
 			<div class="grid gap-4 md:grid-cols-2">
@@ -209,6 +196,7 @@
 					<Textarea id="notes" name="notes" value={o.notes ?? ''} rows={3} />
 					<p class={hint}>Never shown publicly.</p>
 				</div>
+				{#if uf('notes').length}<div class="md:col-span-2"><UserFieldInputs fields={uf('notes')} values={o.userFields} dates={data.dates} /></div>{/if}
 				<div class="grid gap-2">
 					<Label for="entryReasonId">Entry reason</Label>
 					<NativeSelect class="w-full" id="entryReasonId" name="entryReasonId" value={o.entryReasonId ? String(o.entryReasonId) : ''}>
@@ -240,6 +228,7 @@
 						<Switch name="titleTransferred" checked={o.titleTransferred} /> Transfer of title confirmed
 					</label>
 				{/if}
+				{#if uf('entry').length}<div class="md:col-span-2"><UserFieldInputs fields={uf('entry')} values={o.userFields} dates={data.dates} /></div>{/if}
 			</div>
 		</div>
 	</details>

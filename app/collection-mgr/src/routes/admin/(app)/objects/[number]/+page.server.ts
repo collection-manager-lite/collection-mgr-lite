@@ -38,7 +38,7 @@ import {
 } from '#lib/server/objects.ts';
 import { cancelExit, completeExit, reverseExit, startExit } from '#lib/server/exits.ts';
 import { currentLoanFor, loansForObject } from '#lib/server/loans.ts';
-import { addStory, moveStory, setStoryActive, storiesForObject, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
+import { addStory, moveStory, setStoryActive, storiesForObject, storyUserFieldsFromForm, StoryRuleError, updateStory, type StoryInput } from '#lib/server/stories.ts';
 import {
 	ATTACHMENT_ACCEPT,
 	AttachmentRuleError,
@@ -55,17 +55,18 @@ import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { objectWebUrl } from '#lib/qr.ts';
 import { publicNumbers, websiteLinkContext } from '#lib/server/web-links.ts';
+import { userFieldsFor } from '#lib/server/user-fields.ts';
 
 const TABS = ['summary', 'media', 'stories', 'attachments', 'location', 'history', 'valuations', 'parts'] as const;
 
-export async function load({ params, url }) {
+export async function load({ params, url, locals }) {
 	const rec = await getObjectByNumber(params.number);
 	if (!rec) error(404, `There is no object numbered ${params.number}.`);
 	const t = url.searchParams.get('tab');
 	const tab = (TABS as readonly string[]).includes(t ?? '') ? (t as (typeof TABS)[number]) : 'summary';
 	const id = rec.object.id;
 	const retired = url.searchParams.get('retired') === '1';
-	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans, stocktake] = await Promise.all([
+	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans, stocktake, userFields, storyFields] = await Promise.all([
 		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
 		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
@@ -77,11 +78,15 @@ export async function load({ params, url }) {
 		publicNumbers([rec.object.objectNumber]),
 		currentLoanFor(id),
 		loansForObject(id),
-		stocktakeInfoFor(id)
+		stocktakeInfoFor(id),
+		userFieldsFor('object', locals.user?.role, true),
+		userFieldsFor('story', locals.user?.role, true)
 	]);
 	return {
 		...rec,
 		...ctx,
+		userFields,
+		storyFields,
 		tab,
 		web: { url: objectWebUrl(links.base, rec.object.objectNumber), websiteOn: links.websiteOn, passesRule: onSite.has(rec.object.objectNumber) },
 		media,
@@ -180,11 +185,12 @@ export const actions = {
 		const id = await objectId(e);
 		const sid = optInt(form, 'storyId') ? await childOf(e, form, 'story') : null;
 		return run(async () => {
+			const input = { ...storyInput(form), userFields: await storyUserFieldsFromForm(form, e.locals.user?.role) };
 			if (sid) {
-				await updateStory(sid, storyInput(form), e.locals.user!.id);
+				await updateStory(sid, input, e.locals.user!.id);
 				return 'Story saved.';
 			}
-			await addStory(id, storyInput(form), e.locals.user!.id);
+			await addStory(id, input, e.locals.user!.id);
 			return 'Story added.';
 		});
 	},

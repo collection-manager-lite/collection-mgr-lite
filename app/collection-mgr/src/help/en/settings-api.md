@@ -15,7 +15,7 @@ Exactly what the public website shows, and nothing else:
 - Public stories, as Markdown and as ready to use HTML.
 - Public documents, such as PDFs, with their first page preview.
 - Public collections, and galleries or displays marked as public display locations.
-- Custom fields only when they are ticked to show on the website.
+- User fields only when **Show in the open API** is ticked in Settings, User fields (restricted fields never). Each has its system id, name, type, section and value.
 
 It never shares valuations, people's contact details, staff notes, sources or anything Private or Restricted. Like the website, it reads only the public view, so this cannot be switched on by mistake.
 

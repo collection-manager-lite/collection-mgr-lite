@@ -2,7 +2,7 @@
  * The website snapshot: everything the Astro build needs, read only from the
  * public view (public_object, public_media, public_collection_group,
  * public_location; see migration 0004; public_story and public_attachment,
- * see migration 0006). Nothing here may read the base tables
+ * see migration 0006; public_user_field, see migration 0020). Nothing here may read the base tables
  * for collection data, so Private and Restricted records, valuations, contact
  * details and staff notes can never reach the website.
  *
@@ -16,6 +16,8 @@ import { describeSize, type Units } from '#lib/units.ts';
 import { typeLabel } from './attachments';
 import { db, schema } from './db';
 import { getSettings } from './settings';
+import { publicUserFields } from './user-fields';
+import { displayUserFieldValue, safeLink, type UserFieldRecord } from '#lib/user-fields.ts';
 import { eq } from 'drizzle-orm';
 
 export interface SiteImage {
@@ -53,7 +55,8 @@ export interface SiteObject {
 	parts: string[];
 	group: number | null;
 	onDisplayAt: string | null;
-	custom: { label: string; value: string }[];
+	/** User fields switched on for the website, in section and field order. */
+	custom: SiteField[];
 	images: SiteImage[];
 	stories: SiteStory[];
 	attachments: SiteAttachment[];
@@ -68,6 +71,8 @@ export interface SiteStory {
 	storyteller: string | null;
 	/** Id of one of the object's public images, if one was chosen and is public. */
 	imageId: number | null;
+	/** User fields switched on for the website (section details or more). */
+	custom: SiteField[];
 	date: string;
 }
 
@@ -88,7 +93,18 @@ export interface SiteGroup {
 	id: number;
 	name: string;
 	description: string | null;
+	/** User fields on collections switched on for the website. */
+	custom: SiteField[];
 	objects: string[];
+}
+
+/** One user field value on the website. `section` decides where the page shows it; `link` marks a safe web address. */
+export interface SiteField {
+	code: string;
+	label: string;
+	value: string;
+	section: string;
+	link: boolean;
 }
 
 export interface SiteSnapshot {
@@ -148,14 +164,9 @@ const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 /** Read the public views into the snapshot the Astro website is built from, plus the media files to copy in. */
 export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: SiteFile[] }> {
-	const { branding, website, regional, customFields, licensing, mediaSizes } = await getSettings(
-		'branding',
-		'website',
-		'regional',
-		'customFields',
-		'licensing',
-		'mediaSizes'
-	);
+	const { branding, website, regional, licensing, mediaSizes } = await getSettings('branding', 'website', 'regional', 'licensing', 'mediaSizes');
+	// Only fields switched on for the website, from the public view (restricted and retired fields are never in it).
+	const fieldDefs = (await publicUserFields()).filter((f) => f.showOnWebsite);
 	const units = regional.units as Units;
 	const dateFormat = regional.dateFormat as DateFormat;
 
@@ -195,6 +206,19 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 		imagesByObject.set(Number(m.object_id), list);
 	}
 
+	/** Website user field values of one record, in section and field order, formatted for reading. */
+	const siteFields = (record: UserFieldRecord, values: unknown): SiteField[] => {
+		const v = (values ?? {}) as Record<string, string | number | boolean>;
+		const out: SiteField[] = [];
+		for (const f of fieldDefs) {
+			if (f.recordType !== record || v[f.code] === undefined) continue;
+			const value = displayUserFieldValue(f, v[f.code], (d) => formatDay(d, dateFormat));
+			if (!value) continue;
+			out.push({ code: f.code, label: f.name, value, section: f.section, link: f.dataType === 'link' && safeLink(value) });
+		}
+		return out;
+	};
+
 	const storiesByObject = new Map<number, SiteStory[]>();
 	for (const r of storyRows) {
 		const list = storiesByObject.get(Number(r.object_id)) ?? [];
@@ -204,6 +228,7 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 			body: String(r.body ?? ''),
 			storyteller: s(r.storyteller),
 			imageId: n(r.featured_media_id),
+			custom: siteFields('story', r.website_fields),
 			date: formatDay(new Date(String(r.created_at)).toISOString().slice(0, 10), dateFormat)
 		});
 		storiesByObject.set(Number(r.object_id), list);
@@ -235,22 +260,9 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 		attachmentsByObject.set(Number(r.object_id), list);
 	}
 
-	const customDefs = [
-		['custom_text_1', customFields.text1, false],
-		['custom_text_2', customFields.text2, false],
-		['custom_text_3', customFields.text3, false],
-		['custom_date_1', customFields.date1, true],
-		['custom_date_2', customFields.date2, true]
-	] as const;
-
 	const objects: SiteObject[] = objectRows.map((r) => {
 		const id = Number(r.id);
-		const custom: { label: string; value: string }[] = [];
-		for (const [col, def, isDate] of customDefs) {
-			const v = r[col];
-			if (v === null || v === undefined || v === '' || !def.label) continue;
-			custom.push({ label: def.label, value: isDate ? formatDay(String(v).slice(0, 10), dateFormat) : String(v) });
-		}
+		const custom = siteFields('object', r.website_fields);
 		const size = describeSize(
 			{ heightMm: n(r.height_mm), widthMm: n(r.width_mm), depthMm: n(r.depth_mm), weightG: n(r.weight_g) },
 			units
@@ -288,6 +300,7 @@ export async function buildSnapshot(): Promise<{ snapshot: SiteSnapshot; files: 
 		id: Number(g.id),
 		name: String(g.name),
 		description: s(g.description),
+		custom: siteFields('collection', g.website_fields),
 		objects: objects.filter((o) => o.group === Number(g.id)).map((o) => o.number)
 	}));
 

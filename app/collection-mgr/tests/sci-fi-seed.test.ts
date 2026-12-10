@@ -17,7 +17,7 @@ function emptyCollection(): PlanContext {
 		locations: new Map([...codes.map((c, i) => [c, { id: 100 + i, active: true }] as const), ['ON-LOAN', { id: 999, active: true }]]),
 		byNumber: new Map(),
 		byAccession: new Map(),
-		L: { label: new Map(), labelList: new Map(), location: new Map(), group: new Map(), party: new Map(), user: new Map(), rights: new Map() },
+		L: { label: new Map(), labelList: new Map(), location: new Map(), group: new Map(), party: new Map(), user: new Map(), rights: new Map(), userFields: [] },
 		stories: new Map(),
 		valuations: new Map(),
 		parts: new Map()

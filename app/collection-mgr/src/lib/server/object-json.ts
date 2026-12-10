@@ -7,7 +7,9 @@
  * Unlike the CSV export it is a staff copy of the whole record, so staff
  * notes and valuations are included. Contact details of people are never
  * included: only their names. Files (images, documents) are listed but not
- * included; full backups are in Settings, Backups.
+ * included; full backups are in Settings, Backups. User fields are keyed by
+ * their code (UF-0001), with their names listed once at the top; restricted
+ * ones are only in an Admin's export.
  *
  * Rows are read and written a chunk at a time so a very large collection is
  * streamed and never held in memory as one document.
@@ -16,6 +18,8 @@ import { asc, inArray } from 'drizzle-orm';
 import { db, schema } from './db';
 import { orderedIds, type ObjectFilters } from './objects';
 import { getSettings } from './settings';
+import { userFieldsFor } from './user-fields';
+import type { UserFieldDef } from '#lib/user-fields.ts';
 
 export const JSON_FORMAT = 'collection-mgr-lite.objects';
 export const JSON_VERSION = 1;
@@ -37,19 +41,26 @@ export interface Lookups {
 	rights: Map<number, { label: string; code: string | null; url: string | null; holder: string | null }>;
 	/** Pick list of each value (filled by the JSON import, which needs it). */
 	labelList?: Map<number, string>;
+	/** User fields on objects that this person may see, retired ones included (restricted ones for Admins only). */
+	userFields: UserFieldDef[];
+	/** User fields on stories, on the same terms. Optional so callers that never touch stories can leave it out. */
+	storyFields?: UserFieldDef[];
 }
 
 /**
- * Pick lists, locations, groups, contacts, users and rights by id, loaded once so an export or import does not query per object.
+ * Pick lists, locations, groups, contacts, users, rights and user fields, loaded once so an export or import does not query per object.
+ * `role` decides whether restricted user fields are included (Admins only).
  */
-export async function loadLookups(): Promise<Lookups> {
-	const [lookups, locations, groups, parties, users, rights] = await Promise.all([
+export async function loadLookups(role: string | null | undefined): Promise<Lookups> {
+	const [lookups, locations, groups, parties, users, rights, userFields, storyFields] = await Promise.all([
 		db().select({ id: schema.lookup.id, label: schema.lookup.label }).from(schema.lookup),
 		db().select({ id: schema.location.id, parentId: schema.location.parentId, code: schema.location.code, name: schema.location.name }).from(schema.location),
 		db().select({ id: schema.collectionGroup.id, name: schema.collectionGroup.name }).from(schema.collectionGroup),
 		db().select({ id: schema.party.id, name: schema.party.name }).from(schema.party),
 		db().select({ id: schema.user.id, first: schema.user.firstName, last: schema.user.lastName }).from(schema.user),
-		db().select().from(schema.rights)
+		db().select().from(schema.rights),
+		userFieldsFor('object', role, true),
+		userFieldsFor('story', role, true)
 	]);
 	const byId = new Map(locations.map((l) => [l.id, l]));
 	const pathOf = (id: number) => {
@@ -67,7 +78,9 @@ export async function loadLookups(): Promise<Lookups> {
 		group: new Map(groups.map((x) => [x.id, x.name])),
 		party: new Map(parties.map((x) => [x.id, x.name])),
 		user: new Map(users.map((u) => [u.id, `${u.first} ${u.last}`.trim()])),
-		rights: new Map(rights.map((r) => [r.id, { label: r.label, code: r.licenceCode, url: r.url, holder: r.holder }]))
+		rights: new Map(rights.map((r) => [r.id, { label: r.label, code: r.licenceCode, url: r.url, holder: r.holder }])),
+		userFields,
+		storyFields
 	};
 }
 
@@ -198,7 +211,7 @@ export function catalogueRecord(r: ObjectRow, L: Lookups) {
 		visibility: r.visibility,
 		restrictedReason: label(r.restrictedReasonId),
 		restrictedNote: r.restrictedNote,
-		customFields: { text1: r.customText1, text2: r.customText2, text3: r.customText3, date1: day(r.customDate1), date2: day(r.customDate2) },
+		userFields: Object.fromEntries(L.userFields.filter((f) => r.userFields[f.code] !== undefined).map((f) => [f.code, r.userFields[f.code]])),
 		entry: {
 			receiptNumber: r.receiptNumber,
 			date: day(r.entryDate),
@@ -278,6 +291,7 @@ function toRecord(r: ObjectRow, L: Lookups, x: Related): Record<string, unknown>
 			restrictedReason: label(s.restrictedReasonId),
 			featuredMediaId: s.featuredMediaId,
 			sortOrder: s.sortOrder,
+			userFields: Object.fromEntries((L.storyFields ?? []).filter((f) => s.userFields[f.code] !== undefined).map((f) => [f.code, s.userFields[f.code]])),
 			createdAt: isoTime(s.createdAt),
 			updatedAt: isoTime(s.updatedAt)
 		})),
@@ -302,20 +316,19 @@ function toRecord(r: ObjectRow, L: Lookups, x: Related): Record<string, unknown>
  * export), as the opening of the document, then a chunk of records at a
  * time, then the closing. Joined together the pieces are one JSON document.
  */
-export async function exportObjectsJson(filters: ObjectFilters): Promise<{ count: number; pieces: () => AsyncGenerator<string> }> {
+export async function exportObjectsJson(filters: ObjectFilters, role: string | null | undefined): Promise<{ count: number; pieces: () => AsyncGenerator<string> }> {
 	const ids = await orderedIds(filters);
-	const { branding, customFields } = await getSettings('branding', 'customFields');
-	const labels: Record<string, string> = {};
-	for (const [k, d] of Object.entries({ text1: customFields.text1, text2: customFields.text2, text3: customFields.text3, date1: customFields.date1, date2: customFields.date2 }))
-		if (d.label) labels[k] = d.label;
+	const { branding } = await getSettings('branding');
 	async function* pieces(): AsyncGenerator<string> {
-		const L = await loadLookups();
+		const L = await loadLookups(role);
 		const head = {
 			format: JSON_FORMAT,
 			version: JSON_VERSION,
 			exportedAt: new Date().toISOString(),
 			collection: branding.orgName || null,
-			customFieldLabels: labels,
+			userFieldDefinitions: Object.fromEntries(
+				[...L.userFields, ...(L.storyFields ?? [])].map((f) => [f.code, { record: f.recordType, name: f.name, type: f.dataType, section: f.section, ...(f.dataType === 'choice' ? { choices: f.choices } : {}), ...(f.restricted ? { restricted: true } : {}), ...(f.active ? {} : { retired: true }) }])
+			),
 			count: ids.length
 		};
 		// Open the document by hand so the objects array can be written as it is read.

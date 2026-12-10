@@ -4,10 +4,17 @@
  * tested; the database side is in server/import.ts.
  */
 import { validAccessionNumber, normaliseLocationCode } from './numbering.ts';
+import { parseUserFieldValue, USER_FIELD_TYPE_INFO, type UserFieldDef } from './user-fields.ts';
 
 export type ImportMode = 'received' | 'accessioned';
 
-export type FieldKind = 'text' | 'longtext' | 'number' | 'year' | 'date' | 'multi' | 'lookup' | 'location' | 'visibility' | 'accession' | 'group' | 'party';
+export type FieldKind = 'text' | 'longtext' | 'number' | 'year' | 'date' | 'multi' | 'lookup' | 'location' | 'visibility' | 'accession' | 'group' | 'party' | 'userfield';
+
+/** The parts of a user field definition CSV import needs. */
+export type ImportUserField = Pick<UserFieldDef, 'code' | 'name' | 'dataType' | 'choices' | 'legacyKey'>;
+
+/** Key of a user field in mapped rows: "uf:UF-0001". */
+export const userFieldKey = (code: string) => `uf:${code}`;
 
 export interface ImportField {
 	key: string;
@@ -19,10 +26,16 @@ export interface ImportField {
 	hint: string;
 	aliases?: string[];
 	requiredFor?: ImportMode[];
+	/** The user field this column fills (kind userfield). */
+	userField?: ImportUserField;
 }
 
-/** Measurements use the units chosen in Settings, Defaults; `unit` fills in the template heading. */
-export function importFields(units: { length: string; weight: string }, custom: { key: string; label: string; date: boolean }[]): ImportField[] {
+/**
+ * Measurements use the units chosen in Settings, Defaults; `unit` fills in the template heading.
+ * User fields come last, headed by their name and also matched by their code (and by the old
+ * custom_text_1 style heading when a field replaced one of the fixed custom fields).
+ */
+export function importFields(units: { length: string; weight: string }, userFields: ImportUserField[]): ImportField[] {
 	return [
 		{ key: 'title', header: 'title', kind: 'text', hint: 'Short name of the object. Required.', aliases: ['name', 'object name'], requiredFor: ['received', 'accessioned'] },
 		{ key: 'location_code', header: 'location_code', kind: 'location', hint: 'Code of an existing location, for example STORE-A. Required.', aliases: ['location', 'location code', 'current location'], requiredFor: ['received', 'accessioned'] },
@@ -55,16 +68,29 @@ export function importFields(units: { length: string; weight: string }, custom: 
 		{ key: 'entry_reason', header: 'entry_reason', kind: 'lookup', list: 'entry_reason', hint: 'For example Potential acquisition.' },
 		{ key: 'notes', header: 'notes', kind: 'longtext', hint: 'Staff only.', aliases: ['note', 'comments'] },
 		{ key: 'images', header: 'images', kind: 'text', hint: 'Image file names in the images zip, separated by semicolons. The first becomes the primary image. Empty: files named after the accession number are used.', aliases: ['image', 'files', 'filenames', 'image files', 'photos'] },
-		...custom.map(
-			(c): ImportField => ({
-				key: c.key,
-				header: c.label,
-				kind: c.date ? 'date' : 'text',
-				hint: c.date ? 'Custom date field, YYYY-MM-DD.' : 'Custom field.',
-				aliases: [c.key]
+		...userFields.map(
+			(f): ImportField => ({
+				key: userFieldKey(f.code),
+				header: f.name,
+				kind: 'userfield',
+				hint: userFieldHint(f),
+				aliases: [f.code, ...(f.legacyKey ? [LEGACY_HEADINGS[f.legacyKey] ?? f.legacyKey] : [])],
+				userField: f
 			})
 		)
 	];
+}
+
+/** Column headings the five fixed custom fields had before user fields (the Team, 10 December 2026). */
+const LEGACY_HEADINGS: Record<string, string> = { text1: 'custom_text_1', text2: 'custom_text_2', text3: 'custom_text_3', date1: 'custom_date_1', date2: 'custom_date_2' };
+
+function userFieldHint(f: ImportUserField) {
+	const base = `User field ${f.code} (${USER_FIELD_TYPE_INFO[f.dataType].label}).`;
+	if (f.dataType === 'date') return `${base} YYYY-MM-DD.`;
+	if (f.dataType === 'boolean') return `${base} Yes or No.`;
+	if (f.dataType === 'choice') return `${base} One of: ${f.choices.join('; ')}.`;
+	if (f.dataType === 'link') return `${base} A web address starting with https://.`;
+	return base;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -155,6 +181,11 @@ export function checkRows(rows: Record<string, string>[], fields: ImportField[],
 				case 'text':
 					if (v.length > 500) add(f.header, 'Too long (500 characters at most).');
 					break;
+				case 'userfield': {
+					const r = parseUserFieldValue({ ...f.userField!, name: f.header }, v);
+					if ('error' in r) add(f.header, r.error);
+					break;
+				}
 				case 'accession': {
 					const bad = validAccessionNumber(v);
 					if (bad) add(f.header, bad);

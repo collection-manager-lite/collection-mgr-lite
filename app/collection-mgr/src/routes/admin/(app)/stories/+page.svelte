@@ -5,6 +5,8 @@
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
 	import { DataTable, type DataColumn } from '#lib/components/data-table/index.ts';
 	import StoryEditor from '#lib/components/record/story-editor.svelte';
+	import UserFieldInputs from '#lib/components/user-fields/user-field-inputs.svelte';
+	import { fieldsInSection, type UserFieldValues } from '#lib/user-fields.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import EmptyState from '#lib/components/records/empty-state.svelte';
 	import ConfirmDialog from '#lib/components/records/confirm-dialog.svelte';
@@ -88,7 +90,9 @@
 		featuredMediaId: string;
 		visibility: string;
 		restrictedReasonId: string;
+		userFields: UserFieldValues;
 	} | null>(null);
+	const ufForm = (section: string) => fieldsInSection(data.storyFields, 'story', section).filter((f) => f.active);
 	let images = $state<Image[]>([]);
 
 	// The object picker (new stories only)
@@ -134,7 +138,7 @@
 	}
 
 	function startNew() {
-		editing = { id: null, object: null, objectReadOnly: false, title: '', body: '', storyteller: '', sourceNote: '', featuredMediaId: '', visibility: 'private', restrictedReasonId: '' };
+		editing = { id: null, object: null, objectReadOnly: false, title: '', body: '', storyteller: '', sourceNote: '', featuredMediaId: '', visibility: 'private', restrictedReasonId: '', userFields: {} };
 		images = [];
 		q = '';
 		search('');
@@ -151,7 +155,8 @@
 			sourceNote: r.sourceNote ?? '',
 			featuredMediaId: r.featuredMediaId ? String(r.featuredMediaId) : '',
 			visibility: r.visibility,
-			restrictedReasonId: r.restrictedReasonId ? String(r.restrictedReasonId) : ''
+			restrictedReasonId: r.restrictedReasonId ? String(r.restrictedReasonId) : '',
+			userFields: r.userFields
 		};
 		loadImages(r.objectId);
 		open = true;
@@ -374,11 +379,13 @@
 							<Input id="st-teller" name="storyteller" bind:value={editing.storyteller} placeholder="For example: As told by the donor's granddaughter" />
 							<p class="text-xs text-muted-foreground">Who told or wrote the story. Shown with it on the website.</p>
 						</div>
+						<UserFieldInputs fields={ufForm('details')} values={editing.userFields} dates={data.dates} columns={1} />
 						<div class="grid gap-2">
 							<span class="text-sm font-medium" id="st-body-label">Story</span>
 							<StoryEditor bind:value={editing.body} labelledby="st-body-label" />
 							<p class="text-xs text-muted-foreground">Use headings, bold, italics, lists, links and quotes. Saved as plain Markdown so it can be exported.</p>
 						</div>
+						<UserFieldInputs fields={ufForm('more')} values={editing.userFields} dates={data.dates} columns={1} />
 						<div class="grid gap-2">
 							<Label for="st-image">Featured image <span class="font-normal text-muted-foreground">(optional)</span></Label>
 							{#if images.length}

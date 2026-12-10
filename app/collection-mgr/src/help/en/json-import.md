@@ -15,7 +15,7 @@ Each object in the file has:
 - its numbers, status, title and every catalogue field, with dimensions in millimetres and grams and dates as YYYY-MM-DD, whatever your display settings
 - its location (code, name and full path) and collection
 - its whole (`parent`) and parts, by object number
-- visibility, the Restricted reason and note, and custom fields (their labels are listed once at the top of the file)
+- visibility, the Restricted reason and note, and user fields under **userFields**, keyed by their system id such as UF-0001 (their names and types are listed once at the top of the file; restricted fields only in an Admin's export)
 - entry, acquisition and exit details, with contacts by name only
 - images, audio, video and documents: file names, sizes, captions, rights and visibility. The files themselves are not in the JSON; full backups are in **Settings, Backups**
 - stories (as Markdown), valuations, location history and Spectrum steps
@@ -42,7 +42,7 @@ Open **Objects**, press **Import**, then **Import JSON**.
 
 Only what is in the file changes. Leave a field out to keep it as it is, or set it to `null` (or an empty text) to clear it. Objects that are the same as in the collection are left alone.
 
-- **Catalogue fields**, custom fields, entry reason and note, and acquisition method, date and note.
+- **Catalogue fields**, user fields (restricted ones only when an Admin imports; retired ones are left as they are), entry reason and note, and acquisition method, date and note. Files made before user fields still import: their customFields values go to the user field that replaced each old custom field.
 - **Collection**, matched by name and added if missing.
 - **Location**, by code only. A change is a move and is written to the location history. Imports never create locations: if any object names a code that does not exist or is retired, nothing is imported until the file is fixed.
 - **Visibility**. Restricted needs a `restrictedReason`.

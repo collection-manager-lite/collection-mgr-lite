@@ -19,6 +19,7 @@
 			object: 'Object',
 			media: 'Media',
 			lookup: 'Pick list value',
+			user_field: 'User field',
 			rights: 'Rights statement',
 			collection_group: 'Collection',
 			valuation: 'Valuation',
@@ -36,7 +37,6 @@
 			records: 'New record defaults',
 			system: 'Setup',
 			mediaSizes: 'Media sizes',
-			customFields: 'Custom fields',
 			licensing: 'Licence defaults',
 			website: 'Website settings'
 		};

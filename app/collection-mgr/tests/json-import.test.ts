@@ -35,11 +35,7 @@ const row = (over: Record<string, unknown> = {}) =>
 		visibility: 'private',
 		restrictedReasonId: null,
 		restrictedNote: null,
-		customText1: null,
-		customText2: null,
-		customText3: null,
-		customDate1: null,
-		customDate2: null,
+		userFields: {},
 		receiptNumber: null,
 		entryDate: null,
 		entryReasonId: null,
@@ -113,7 +109,12 @@ function ctx(): PlanContext {
 			group: new Map(),
 			party: new Map(),
 			user: new Map(),
-			rights: new Map()
+			rights: new Map(),
+			userFields: [
+				{ id: 1, code: 'UF-0001', recordType: 'object', section: 'more', name: 'Former owner', description: null, dataType: 'text', choices: [], required: false, showOnWebsite: false, showInApi: false, restricted: false, sortOrder: 10, active: true, legacyKey: 'text1' },
+				{ id: 2, code: 'UF-0002', recordType: 'object', section: 'more', name: 'Weight class', description: null, dataType: 'number', choices: [], required: false, showOnWebsite: false, showInApi: false, restricted: false, sortOrder: 20, active: true, legacyKey: null },
+				{ id: 3, code: 'UF-0003', recordType: 'object', section: 'more', name: 'Old field', description: null, dataType: 'text', choices: [], required: false, showOnWebsite: false, showInApi: false, restricted: false, sortOrder: 30, active: false, legacyKey: null }
+			]
 		},
 		stories: new Map([[1, [{ id: 7, objectId: 1, title: 'Grandma', body: 'Text', storyteller: null, sourceNote: null, featuredMediaId: null, sortOrder: 0, visibility: 'private', restrictedReasonId: null, active: true } as never]]]),
 		valuations: new Map(),
@@ -146,6 +147,22 @@ describe('JSON import plan', () => {
 		expect(p.counts).toEqual({ add: 0, update: 1, unchanged: 1 });
 		expect(p.items[0].set).toEqual({ heightMm: 70 });
 		expect(p.items[0].changes).toEqual(['dimensions.heightMm']);
+	});
+
+	it('changes user fields by code, keeps the others, and maps old custom fields to their user field', () => {
+		const ctxUF = ctx();
+		ctxUF.byNumber.set('OBJ-000001', { ...ctxUF.byNumber.get('OBJ-000001')!, userFields: { 'UF-0002': 4, 'UF-0009': 'secret' } });
+		const p = planImport([{ number: 'OBJ-000001', userFields: { 'UF-0002': '5', 'UF-0003': 'x', 'UF-0009': 'changed' }, customFields: { text1: 'Smith family' } }], ctxUF);
+		expect(p.problems).toEqual([]);
+		// UF-0009 is not visible to this person (restricted) and UF-0003 is retired: both left alone, with warnings.
+		expect(p.items[0].set).toEqual({ userFields: { 'UF-0001': 'Smith family', 'UF-0002': 5, 'UF-0009': 'secret' } });
+		expect(p.items[0].changes).toEqual(['userFields.UF-0002', 'customFields.text1']);
+		expect(p.warnings.map((w) => w.field)).toEqual(['userFields.UF-0003', 'userFields.UF-0009']);
+	});
+
+	it('refuses a user field value of the wrong type', () => {
+		const p = planImport([{ number: 'OBJ-000001', userFields: { 'UF-0002': 'heavy' } }], ctx());
+		expect(p.problems[0]).toMatchObject({ field: 'userFields.UF-0002' });
 	});
 
 	it('clears with null, adds new pick list values and collections as references', () => {

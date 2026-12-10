@@ -72,7 +72,7 @@ flowchart LR
 ## Rules the architecture enforces
 
 - **Nothing is deleted.** The app connects as a role with no DELETE permission on collection tables (`app/packages/db/sql/grants.sql`); records change status instead. CI checks the grant.
-- **Public only means Public.** The website builder and the open API read only the `public_*` views (defined in migrations `0004`, `0006`, `0008` and `0010`). Never read base tables for public output.
+- **Public only means Public.** The website builder and the open API read only the `public_*` views (defined in migrations `0004`, `0006`, `0008`, `0010` and `0020`). Never read base tables for public output.
 - **Defaults live in Settings.** Every default is registered in `app/packages/db/src/settings.ts` and read with `getSetting()`; pages never hard code them.
 - **Files live on disk.** Media and attachments are stored under `/data/media` by content hash; the database keeps paths and checksums only.
 - **One organisation per container.** Shared hosting runs one container per collection behind a proxy, so the app has no tenancy code.
@@ -84,6 +84,7 @@ flowchart LR
 | An object page or form | `src/routes/admin/(app)/objects/[number]/+page.server.ts`, then `src/lib/server/objects.ts` |
 | A table | `src/lib/components/data-table/` and `src/lib/table.ts` |
 | A setting or default | `app/packages/db/src/settings.ts`, then the page under `src/routes/admin/(app)/settings/` |
+| User fields (Admin defined extra fields) | `src/lib/user-fields.ts` (types, sections, value rules), `src/lib/server/user-fields.ts`, and `src/lib/components/user-fields/`; see [ADR 0017](docs/adr/0017-user-fields-in-jsonb.md) |
 | The database | `app/packages/db/src/schema.ts`, then `npm run db:generate` (see [docs/development.md](docs/development.md)) |
 | The public website | `src/lib/server/site.ts` and `site-data.ts`, then `app/website/src` |
 | The open API | `src/lib/server/api.ts` and `openapi.ts`, then `src/routes/api/v1` |

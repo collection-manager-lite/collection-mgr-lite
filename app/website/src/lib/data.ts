@@ -32,6 +32,8 @@ export interface SiteStory {
 	body: string;
 	storyteller: string | null;
 	imageId: number | null;
+	/** User fields switched on for the website; optional so older snapshots still build. */
+	custom?: SiteField[];
 	date: string;
 }
 export interface SiteAttachment {
@@ -66,7 +68,8 @@ export interface SiteObject {
 	parts: string[];
 	group: number | null;
 	onDisplayAt: string | null;
-	custom: { label: string; value: string }[];
+	/** User fields shown on the website; `section` says which part of the page they go with. */
+	custom: SiteField[];
 	images: SiteImage[];
 	stories: SiteStory[];
 	attachments: SiteAttachment[];
@@ -76,7 +79,17 @@ export interface SiteGroup {
 	id: number;
 	name: string;
 	description: string | null;
+	/** User fields on collections (older snapshots lack it). */
+	custom?: SiteField[];
 	objects: string[];
+}
+/** One user field value. Older snapshots have only label and value. */
+export interface SiteField {
+	code?: string;
+	label: string;
+	value: string;
+	section?: string;
+	link?: boolean;
 }
 export interface SiteSettings {
 	orgName: string;

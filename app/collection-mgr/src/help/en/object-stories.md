@@ -19,6 +19,8 @@ A story adds the human side to a record: how an object was used, who it belonged
 6. Add a **Source note** if you want to record where the story came from. This is for staff only and never published.
 7. Choose the **Visibility** and press **Save story**.
 
+If an Admin has added user fields to stories (Settings, User fields), they appear on the form: **Details** fields under **As told by**, and **More fields** after the story text. Values are shown on the story in the list, and on the website or in the open API only when the Admin has switched that on for the field.
+
 Stories are saved as Markdown, a plain text format, so they can be exported and reused without losing their formatting.
 
 ## Visibility and the website

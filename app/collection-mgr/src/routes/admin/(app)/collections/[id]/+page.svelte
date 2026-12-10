@@ -18,6 +18,8 @@
 	import { withToast } from '#lib/forms.ts';
 	import { Selection } from '#lib/selection.svelte.ts';
 	import Plus from '@lucide/svelte/icons/plus';
+	import UserFieldInputs from '#lib/components/user-fields/user-field-inputs.svelte';
+	import { fieldsInSection } from '#lib/user-fields.ts';
 
 	let { data } = $props();
 	const g = $derived(data.group);
@@ -28,6 +30,7 @@
 	let busy = $state(false);
 	let removing = $state(false);
 	const hint = 'text-xs text-muted-foreground';
+	const uf = (section: string) => fieldsInSection(data.userFields, 'collection', section);
 	const statusLabels: Record<string, string> = { received: 'Received', under_review: 'Under review', accessioned: 'Accessioned', exited: 'Exited' };
 
 	const columns: DataColumn<Row>[] = [
@@ -129,6 +132,11 @@
 					<option value="private">Private (staff only)</option>
 				</NativeSelect>
 			</div>
+			<UserFieldInputs fields={uf('details')} values={g.userFields} dates={data.dates} columns={1} />
+			{#if uf('more').length}
+				<h3 class="border-t pt-4 font-semibold">More fields</h3>
+				<UserFieldInputs fields={uf('more')} values={g.userFields} dates={data.dates} columns={1} />
+			{/if}
 			<div class="flex flex-wrap justify-between gap-2 border-t pt-4">
 				<Button type="submit" variant="ghost" formaction={g.active ? '?/retire' : '?/restore'} class={g.active ? 'text-destructive' : ''}>{g.active ? 'Retire' : 'Restore'}</Button>
 				<Button type="submit" disabled={busy}>Save</Button>
