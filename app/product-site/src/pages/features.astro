@@ -25,6 +25,24 @@ const groups = [
     ],
   },
   {
+    id: "user-fields",
+    tagline: "User fields",
+    heading: "A system that grows with your collection",
+    text: "Need to record something the standard record does not cover? An Admin adds a user field in Settings and staff can use it straight away. No new software build, no developer and no upgrade needed.",
+    image: "/screens/user-fields.webp",
+    alt: "Settings, User fields, listing extra fields for objects, collections and stories",
+    items: [
+      ["Unlimited fields", "Add as many fields as you need to objects, collections and stories, and change them as your needs change."],
+      ["Seven field types", "Text, long text, number, date, yes or no, pick list and web link. A short hint under each field helps everyone fill it in the same way."],
+      ["Where you want it", "Choose the section of the record each field sits in, its order and whether it is required."],
+      ["Website and API", "Choose per field whether it shows on the public website and in the open API. Only Public records are ever shared."],
+      ["Restricted fields", "Mark a field Admins only for sensitive notes. It is never shown on the website or in the API."],
+      ["Safe to rename", "Every field has a permanent id such as UF-0001, so renaming a field never breaks imports, exports or the API."],
+      ["In imports and exports", "User fields are included in CSV and JSON import and export, so bulk edits and data moves keep them."],
+      ["Retire, never delete", "Retire a field you no longer need. It leaves the forms, website and API, but its data is kept and returns if you restore it."],
+    ],
+  },
+  {
     id: "digital-assets",
     tagline: "Digital asset management",
     heading: "Images, video and documents on every record",
@@ -110,7 +128,7 @@ const groups = [
 <Page title="Features: Collection Manager Lite" description="Collection management, digital asset management, a public website and an open API, in one free app.">
   <header class="flex max-w-[760px] flex-col gap-5 pb-8">
     <p class="page-tagline">Features</p>
-    <h1 class="page-heading font-display text-h1 text-ink">Four tools in one free app, and more</h1>
+    <h1 class="page-heading font-display text-h1 text-ink">Four tools in one free app, built to grow with you</h1>
     <p class="text-xl text-ink-secondary">Collection management, digital asset management, a public website and an open API, built to work together and simple enough for a volunteer team. Optional extras add a staff roster and in-app messages.</p>
     <nav aria-label="Feature groups" class="flex flex-wrap gap-2 pt-2">
       {groups.map((g) => <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href={`#${g.id}`}>{g.tagline}</a>)}

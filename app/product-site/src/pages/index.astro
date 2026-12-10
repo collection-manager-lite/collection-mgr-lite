@@ -1,7 +1,7 @@
 ---
 /**
  * The homepage: hero, why we built it, the four parts of the product, capacity stats, the screenshot carousel,
- * the phone carousel, offline stocktake, why it costs nothing, the staff roster and messages, your data, questions and the closing call to action.
+ * the phone carousel, user fields, offline stocktake, why it costs nothing, the staff roster and messages, your data, questions and the closing call to action.
  * Capacity figures come from src/data/capacity.ts and screenshots from src/data/screens.ts.
  */
 import type { ComponentProps } from "astro/types";
@@ -36,6 +36,10 @@ import iconWifiOff from "lucide-static/icons/wifi-off.svg?raw";
 import iconSmartphone from "lucide-static/icons/smartphone.svg?raw";
 import iconCloudUpload from "lucide-static/icons/cloud-upload.svg?raw";
 import iconRefreshCw from "lucide-static/icons/refresh-cw.svg?raw";
+import iconSprout from "lucide-static/icons/sprout.svg?raw";
+import iconListPlus from "lucide-static/icons/list-plus.svg?raw";
+import iconLock from "lucide-static/icons/lock.svg?raw";
+import iconFingerprint from "lucide-static/icons/fingerprint.svg?raw";
 import iconCalendarDays from "lucide-static/icons/calendar-days.svg?raw";
 import iconRepeat from "lucide-static/icons/repeat.svg?raw";
 import iconCalendarClock from "lucide-static/icons/calendar-clock.svg?raw";
@@ -134,6 +138,7 @@ const faq: ComponentProps<typeof Faq2> = {
     { question: "Is it really free?", answer: "Yes. Collection Manager Lite is free and open source software under the GNU Affero General Public License v3. There is no paid edition, no subscription and no user limit.", open: true },
     { question: "What does it cost to run?", answer: `Only your hosting. It runs in one Docker container on a small server; the capacity figures on this site were measured on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB of memory. Photo storage is usually the largest cost, at roughly ${capacity.photoMbPerObject} MB per object.` },
     { question: "Can you help us host it?", answer: "Yes. If you would rather not run a server yourself, contact us. We can help you set up your own copy, or arrange economical hosting for you if needed." },
+    { question: "What if we need to record something extra?", answer: "Add a user field. An Admin can add as many fields as you need to objects, collections and stories in Settings, User fields, choose where they appear and who can see them. There is no new software build and no developer involved." },
     { question: "Can someone help us get started?", answer: "Yes. If you need help with data preparation, moving records from a spreadsheet or an old system, or setting up the app, contact us. We can put you in touch with someone local to you who may be able to assist." },
     { question: "Who is it for?", answer: "Small and medium collections: local and regional museums, council heritage collections, historical societies, galleries, archives, schools and private collectors who need proper records without a commercial suite." },
     { question: "How does it relate to Spectrum?", answer: "Its workflows are inspired by the Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake). It is not a Spectrum Compliant system and is not endorsed by Collections Trust, which publishes Spectrum." },
@@ -163,6 +168,22 @@ const jsonLd: Record<string, unknown>[] = [
     offers: { "@type": "Offer", price: "0", priceCurrency: "AUD" },
   },
 ];
+
+const userFields: ComponentProps<typeof Feature155> = {
+  tagline: "Grows with you",
+  heading: "Add the fields you need, without a developer",
+  description: "Every collection records something the standard record does not cover. With user fields, an Admin adds them in Settings in a minute. No new software build, no developer and no upgrade needed, so the app grows with your collection.",
+  features: [
+    { icon: iconListPlus, title: "As many as you need", text: "Add unlimited fields to objects, collections and stories: text, long text, number, date, yes or no, pick list or web link." },
+    { icon: iconSprout, title: "Placed where they belong", text: "Choose the section of the page each field sits in, its order and whether it is required. Staff see it straight away." },
+    { icon: iconLock, title: "You decide who sees it", text: "Show a field on the website and in the open API, keep it for staff, or restrict it to Admins so it is never public." },
+    { icon: iconFingerprint, title: "Safe to rename", text: "Each field has a permanent id, so renaming it never breaks CSV or JSON imports, exports or the API. Retire a field and its data is kept." },
+  ],
+  primaryLabel: "See how it works",
+  primaryHref: "/features/#user-fields",
+  secondaryLabel: "Product info",
+  secondaryHref: "/product/",
+};
 
 const staff: ComponentProps<typeof Feature155> = {
   surface: "tertiary",
@@ -195,6 +216,8 @@ const staff: ComponentProps<typeof Feature155> = {
   </div>
   <ScreenCarousel id="screens" tagline="See it in action" heading="Sample screens" description="Real screens from the staff app and the public website it builds. Swipe, scroll or use the arrows." screens={screens} />
   <ScreenCarousel id="devices" kind="phone" tagline="Responsive design" heading="Works on every device" description="The same app on a desktop, a tablet or a phone. Catalogue at your desk, check a loan in the store room and stocktake a shelf with your phone camera, even without signal." screens={phoneScreens} />
+  <span id="user-fields" aria-hidden="true"></span>
+  <Feature155 {...userFields} />
   <span id="offline" aria-hidden="true"></span>
   <Feature155 {...offline} />
   <Feature155 {...why} />

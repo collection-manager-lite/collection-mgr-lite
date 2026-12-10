@@ -14,6 +14,7 @@ export const screens: Screen[] = [
   { src: "/screens/stocktake.webp", area: "Collection management", title: "Stocktake", caption: "Scan a room with a phone; misplaced and missing objects are flagged for review." },
   { src: "/screens/collection.webp", area: "Collection management", title: "Collections", caption: "Group objects by the collection they arrived in." },
   { src: "/screens/labels.webp", area: "Collection management", title: "Barcode labels", caption: "Print Code 128 or QR labels on standard Avery sheets." },
+  { src: "/screens/user-fields.webp", area: "Collection management", title: "User fields", caption: "Add the fields your collection needs in Settings. No developer or new software build needed." },
   { src: "/screens/object-media.webp", area: "Digital assets", title: "Images and media", caption: "Images, video and PDF attachments, each with its own visibility and rights." },
   { src: "/screens/import.webp", area: "Digital assets", title: "Bring your data", caption: "Import a spreadsheet and a zip of images, with a dry run before anything changes." },
   { src: "/screens/website-home.webp", area: "Public website", title: "Your public website", caption: "A fast static site of your Public records, published with one click." },
