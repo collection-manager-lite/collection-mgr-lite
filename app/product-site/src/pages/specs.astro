@@ -1,0 +1,110 @@
+---
+/**
+ * Technical specifications: the published JSON formats for objects and stories, each with its
+ * JSON Schema (served from the staff app's own copy by src/pages/specs/*.schema.json.ts) and a
+ * small made up sample file in public/specs/ that validates against it.
+ */
+import Page from "../layouts/Page.astro";
+import Button from "../components/ui/Button.astro";
+
+const formats = [
+  {
+    id: "objects",
+    name: "Objects JSON",
+    format: "collection-mgr-lite.objects",
+    text: "Full object records: catalogue details, measurements, condition, location, collection, visibility, user fields, entry and acquisition, stories and valuations. Export JSON writes it and Import JSON reads it, so the same file can go out, be changed by a person, a script or another system, and come back in as an update.",
+    schema: "/specs/objects-v1.schema.json",
+    sample: "/specs/sample-objects.json",
+    sampleNote: "Three made up objects that validate against the schema. Its location codes (HALL and STORE) must exist in your collection before it will import.",
+    facts: [
+      ["Matching", "By object number, then accession number. A record with neither is added as a new object."],
+      ["Partial updates", "Keys left out stay as they are; null clears a value. Unknown keys are refused, so typos are caught."],
+      ["Units and dates", "Millimetres and grams, YYYY-MM-DD dates and UTC times, whatever the display settings."],
+      ["User fields", "Values keyed by permanent codes such as UF-0001, so renaming a field never breaks a file."],
+      ["Limits", "Up to 5,000 objects and 50 MB per import. Exports of a whole collection have no limit."],
+    ],
+  },
+  {
+    id: "stories",
+    name: "Stories JSON",
+    format: "collection-mgr-lite.stories",
+    text: "Stories on their own: rich text in Markdown, a storyteller, a staff only source note, visibility and story user fields. Import stories adds or updates stories on objects already in the collection and never changes the objects themselves.",
+    schema: "/specs/stories-v1.schema.json",
+    sample: "/specs/sample-stories.json",
+    sampleNote: "Three made up stories that validate against the schema. They belong to the objects in the objects sample, so import that first.",
+    facts: [
+      ["Matching", "Each story names its object by object number or accession number. A story with the same title updates rather than duplicates."],
+      ["Markdown", "Headings, paragraphs, lists, bold, italics, links and quotes."],
+      ["Visibility", "New stories are Private unless the file says otherwise. A story is published only when it and its object are both Public."],
+      ["Safe to rerun", "Running the same file twice changes nothing."],
+      ["Limits", "Up to 5,000 stories and 20 MB per import."],
+    ],
+  },
+];
+
+const common = [
+  ["JSON Schema 2020-12", "Each format has a machine readable schema. The app checks every file against it before anything else, and you can use the same schema in your own tools."],
+  ["Versioned", "Every file states its format and version. A new version is published only for a change that would break existing files; new optional keys can be added within a version."],
+  ["Dry run and undo", "Every import shows a dry run first, saves in one transaction and can be undone. Nothing is ever physically deleted."],
+  ["Staff copies", "Exports include staff notes and valuations, so keep them as carefully as your records. Contact details are never exported, only names."],
+];
+---
+<Page title="Technical specifications: Collection Manager Lite" description="The JSON formats Collection Manager Lite uses to import and export objects and stories, with their JSON Schemas and sample files.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Technical specifications</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Open formats for your data</h1>
+    <p class="text-xl text-ink-secondary">Collection Manager Lite reads and writes plain JSON with published schemas, so you can move records in and out, edit them in bulk or connect another system without asking us.</p>
+    <nav aria-label="Formats" class="flex flex-wrap gap-2 pt-2">
+      {formats.map((f) => <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href={`#${f.id}`}>{f.name}</a>)}
+    </nav>
+  </header>
+
+  {formats.map((f) => (
+    <section id={f.id} class="spec-format grid gap-8 border-t border-line-soft py-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <div class="flex flex-col gap-5">
+        <h2 class="page-heading font-display text-h2 text-ink">{f.name}</h2>
+        <p class="text-lg text-ink-secondary">{f.text}</p>
+        <p class="text-md text-ink-secondary">Format <code class="spec-code">{f.format}</code>, version <code class="spec-code">1</code>.</p>
+        <div class="flex flex-wrap gap-3">
+          <Button label="Download sample" href={f.sample} download={f.sample.split("/").pop()} />
+          <Button label="View JSON Schema" href={f.schema} variant="secondary" />
+        </div>
+        <p class="text-sm text-ink-secondary">{f.sampleNote}</p>
+      </div>
+      <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {f.facts.map(([term, detail]) => (
+          <div class="flex flex-col gap-1">
+            <dt class="text-md font-semibold text-ink">{term}</dt>
+            <dd class="m-0 text-md text-ink-secondary">{detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+
+  <section class="border-t border-line-soft py-12">
+    <h2 class="page-heading font-display text-h3 text-ink">True of both formats</h2>
+    <ul class="mt-6 grid gap-6 sm:grid-cols-2">
+      {common.map(([title, text]) => (
+        <li class="flex flex-col gap-1 rounded-lg border border-line bg-surface p-5">
+          <h3 class="text-lg font-semibold text-ink">{title}</h3>
+          <p class="text-md text-ink-secondary">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="flex flex-col items-start gap-5 border-t border-line-soft pt-12">
+    <h2 class="page-heading font-display text-h3 text-ink">Moving from another system?</h2>
+    <p class="max-w-[640px] text-lg text-ink-secondary">Tell us what you use today. We can point you at the right format, or put you in touch with someone local who may be able to help prepare your data.</p>
+    <div class="flex flex-wrap gap-3">
+      <Button label="Ask about implementation help" href="/contact/?topic=implementation" />
+      <Button label="Product info" href="/product/" variant="secondary" />
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  .spec-format { scroll-margin-top: 80px; }
+  .spec-code { font-family: var(--font-mono, monospace); font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft, rgba(29, 106, 133, 0.08)); color: var(--ink-main, inherit); }
+</style>

@@ -1,0 +1,38 @@
+{
+  "format": "collection-mgr-lite.stories",
+  "version": 1,
+  "createdAt": "2026-12-11T00:00:00.000Z",
+  "collection": "Riverbend Historical Society (made up sample data)",
+  "count": 3,
+  "stories": [
+    {
+      "accessionNumber": "2026.1.1",
+      "objectTitle": "Brass ship's bell from the river ferry Marigold",
+      "title": "Three bells for the last ferry",
+      "storyteller": "A former ferry deckhand",
+      "sourceNote": "Made up sample story.",
+      "markdown": "## Three bells for the last ferry\n\nThe last crossing of the night was always rung with **three bells**, so anyone still on the far bank knew to run.\n\n- One bell: leaving now\n- Two bells: coming in to land\n- Three bells: last ferry of the night",
+      "visibility": "public",
+      "userFields": { "UF-0004": "2026-04-12" }
+    },
+    {
+      "accessionNumber": "2026.1.2",
+      "objectTitle": "Hand stitched sampler quilt, Riverbend Country Women's group",
+      "title": "Thirty squares, thirty hands",
+      "storyteller": "A member of the group",
+      "sourceNote": "Made up sample story.",
+      "markdown": "## Thirty squares, thirty hands\n\nEach member stitched one square at home over the winter. The squares were joined in the church hall over two Saturdays, with *a great deal of tea*.",
+      "visibility": "public"
+    },
+    {
+      "accessionNumber": "2026.1.1",
+      "objectTitle": "Brass ship's bell from the river ferry Marigold",
+      "title": "Polishing day",
+      "storyteller": "A museum volunteer",
+      "sourceNote": "Made up sample story. Staff only.",
+      "markdown": "The bell is polished once a year, on the Saturday before the river festival.",
+      "visibility": "private",
+      "sortOrder": 2
+    }
+  ]
+}
