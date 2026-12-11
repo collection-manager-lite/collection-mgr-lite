@@ -57,6 +57,34 @@ A phone layout is not needed beyond what the import pages already do: this is a 
 
 eHive object number becomes our **accession number**, kept exactly as written, as CSV import already does for legacy numbers. Every imported object gets a new permanent object number from our sequence. The eHive record id goes into a system created user field **eHive record id** (text, More fields section, not on the website or API) so re-runs and image matching never depend on a number a person can edit.
 
+### What is known about the column headings
+
+A web search (the Team, 11 December 2026) found no published sample of an eHive Detail CSV: no eHive help page, GitHub repository, open data portal or other vendor's migration guide shows one. What eHive's field help does publish is each field's label and its **Field ID**, the system name used in searches and in the API (for example `medium_description: copper`). The CSV headings are expected to be one or the other, so the importer recognises a column by **either the label or the Field ID**, ignoring case, spaces, slashes and punctuation, and the Admin confirms or changes every match in step 2.
+
+| Label in eHive | Field ID | Visibility in eHive | Limit and format |
+| --- | --- | --- | --- |
+| Object number | `object_number` | Public | Text, 50 characters. eHive suggests up to four parts separated by full stops (`BFM.2017.26.3`) and a range for parts (`BFM.2017.26.3.1-4`). |
+| Name/title | `name` | Public | Text, 1,000 characters, often "Noun, qualifier" (`Tin, Baking Powder`). |
+| Public description (About this object) | `web_public_description` | Public | Text, 65,000 characters. |
+| Brief description | `brief_description` | **Private** | Text, 65,000 characters. |
+| Creator (or Maker), Creator role | `primary_creator_maker`, `primary_creator_maker_role` | Public | Held together as one field set. |
+| Date made | `date_made` | Public | Free text. |
+| Period | `period` | Public | Pick list, 200 characters. |
+| Place made | `place_made` | Public | Pick list, 200 characters. |
+| Medium and materials | `medium_description` | Public | Text, 1,000 characters, **one material per line**, sometimes as a hierarchy (`organic, processed material, textile, silk`). |
+| Measurements | `measurement_description` | Public | Text, 1,000 characters, eHive's recommended form is `h 295 mm x w 22 mm` or `h 13 mm x w 35 mm x d 10 mm` (also `l` for length). |
+| Accession date | `accession_date` | **Private** | Text, 40 characters, YYYY-MM-DD recommended but not enforced. |
+
+Consequences for the build:
+
+- **Materials:** split on new lines and on the report's repeating delimiter. For a hierarchy, keep only the last term (`silk`) as the pick list value, and keep the full text in a Materials note user field, so nothing is lost.
+- **Measurements:** the parser targets eHive's own `h ... x w ... x d ...` pattern with `mm`, `cm` or `m`, and `l` as length (stored as width when no width is given, with a warning). Anything else stays as text in the dimensions note.
+- **Accession date:** parsed when it is YYYY-MM-DD, YYYY-MM or YYYY; any other text goes to Staff notes with a warning.
+- **Object number ranges** such as `BFM.2017.26.3.1-4` are kept as written; the dry run flags them as "a range, possibly a set of parts".
+- **Fixture:** the test fixture is a synthetic CSV with headings by label and a second copy by Field ID, so both forms are covered until a real file confirms which eHive uses.
+
+Sources: eHive field help for [Object number](https://help.ehive.com/field-help/object/object-number.htm), [Name/title](https://help.ehive.com/field-help/object/name.htm), [Public description](https://help.ehive.com/field-help/object/web-public-description.htm), [Brief description](https://help.ehive.com/field-help/object/brief-description.htm), [Creator](https://help.ehive.com/field-help/object/primary-creator-maker.htm), [Period](https://help.ehive.com/field-help/object/period.htm), [Place made](https://help.ehive.com/field-help/object/place-made.htm), [Medium and materials](https://help.ehive.com/field-help/object/medium-description.htm), [Measurements](https://help.ehive.com/field-help/object/measurement-description.htm), [Accession date](https://help.ehive.com/field-help/object/accession-date.htm); [report types](https://help.ehive.com/report-types.htm); [API object record structure](https://developers.ehive.com/object-records/).
+
 ### Core and detail fields
 
 | eHive field | Our field | Notes |
@@ -174,7 +202,7 @@ Every batch is in the audit log; records Undo restores changed fields and marks 
 
 ## 9. Open questions
 
-1. **A real eHive detail report.** eHive does not publish its report column headings. The column mapping must be checked against a real Detail CSV (and ideally the XML) from a friendly museum, with permission, before building. Can the Team obtain one?
+1. **A real eHive detail report.** eHive does not publish its report column headings, and a web search found no public sample (11 December 2026); the importer matches by label or Field ID meanwhile (section 3). The column mapping must be checked against a real Detail CSV (and ideally the XML) from a friendly museum, with permission, before building. Can the Team obtain one?
 2. ~~Re-run default.~~ Decided: eHive wins for mapped fields by default (the Team, 11 December 2026).
 3. **Deaccessioned records.** Skip (recommended for v1) or import and complete the exit?
 4. **Private images.** Ask Vernon Systems whether they provide a bulk media export for a departing or dual running customer, or accept manual download plus zip?
