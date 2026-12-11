@@ -144,7 +144,7 @@ PDFs, audio and video attached in eHive are listed as not imported in v1 (open q
 ## 6. Re-runs, running both systems and updates
 
 - **Matching:** eHive record id user field first, then accession number. Records matched by neither are added.
-- **Policy (step 4):** **eHive wins for mapped fields** (recommended while eHive is still the system of record) or **Only fill empty fields** (once staff are editing here). Either way, unmapped fields and anything edited only here are never touched, and the dry run lists every change before it happens.
+- **Policy (step 4):** **eHive wins for mapped fields** is the default (the Team decided, 11 December 2026), because eHive is still the system of record while a museum runs both. **Only fill empty fields** is the other choice, for once staff are editing here. Either way, unmapped fields and anything edited only here are never touched, and the dry run lists every change before it happens.
 - **Records gone from eHive** are never deleted here; the dry run lists them as "not in this file".
 - **Stories and valuations** created by the importer carry a fixed title or eHive date so a re-run updates them rather than adding duplicates (story match by title already exists).
 - **Running both:** a museum can re-export from eHive weekly and re-import, then switch to "Only fill empty fields", then stop. There is no live two way sync, and nothing is ever written back to eHive.
@@ -175,7 +175,7 @@ Every batch is in the audit log; records Undo restores changed fields and marks 
 ## 9. Open questions
 
 1. **A real eHive detail report.** eHive does not publish its report column headings. The column mapping must be checked against a real Detail CSV (and ideally the XML) from a friendly museum, with permission, before building. Can the Team obtain one?
-2. **Re-run default.** "eHive wins" or "Only fill empty fields" as the default for a second run?
+2. ~~Re-run default.~~ Decided: eHive wins for mapped fields by default (the Team, 11 December 2026).
 3. **Deaccessioned records.** Skip (recommended for v1) or import and complete the exit?
 4. **Private images.** Ask Vernon Systems whether they provide a bulk media export for a departing or dual running customer, or accept manual download plus zip?
 5. **Courtesy note to Vernon Systems** before promoting the feature, as with Collections Trust?
