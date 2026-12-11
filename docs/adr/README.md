@@ -25,3 +25,4 @@ The product scope and the full decision log are in the [design plan](../../plans
 | [15](0015-one-container-per-organisation.md) | One container per organisation | Accepted | 2026-12-03 |
 | [16](0016-demo-mode-for-a-public-demo-server.md) | Demo mode for a public demo server | Accepted | 2026-12-07 |
 | [17](0017-user-fields-in-jsonb.md) | User fields defined in a table, values in jsonb | Accepted | 2026-12-10 |
+| [18](0018-imports-from-other-systems-translate-to-objects-json.md) | Imports from other systems translate to objects JSON | Accepted | 2026-12-11 |

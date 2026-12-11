@@ -1,6 +1,6 @@
-# eHive Importer: Design (Draft v0.1)
+# eHive Importer: Design (v1.0)
 
-Design only, not built. Drafted 11 December 2026 at the Team's request. Read with [design-plan-v1.0.md](design-plan-v1.0.md), [data-model.md](data-model.md) and [docs/object-json.md](../docs/object-json.md).
+Built 11 December 2026 from this design, before a real eHive report was available (the Team decided to build from the spec). What was built differs from the draft only where section 10 says so. Drafted 11 December 2026 at the Team's request. Read with [design-plan-v1.0.md](design-plan-v1.0.md), [data-model.md](data-model.md) and [docs/object-json.md](../docs/object-json.md).
 
 ## Answer
 
@@ -183,7 +183,7 @@ PDFs, audio and video attached in eHive are listed as not imported in v1 (open q
 | --- | --- |
 | Unmapped location value | Blocks the import until mapped (step 3), as for every import. |
 | Blank or duplicate eHive object number in the file | Problem on that record; the whole file is held back, as JSON import does. |
-| Accession number already used by an object not from eHive | Problem; the Admin decides (rename in eHive or here) before importing. |
+| Accession number already used by an object here | The record matches that object and updates it, as JSON import does; the dry run lists it as an update. |
 | Column type mismatch for a user field (a date that is not a date) | Warning; value goes to Staff notes instead. |
 | Unknown file, wrong delimiter, Core or Public view instead of Detail | Refused at upload with a plain message saying which report to make. |
 | eHive API 401 or keys disabled | Media batch pauses with "Check the API keys"; records already imported are unaffected. |
@@ -199,6 +199,15 @@ Every batch is in the audit log; records Undo restores changed fields and marks 
 - **XLSX:** CSV only in v1. If XLSX support is wanted later, use an MIT licensed reader (exceljs); avoid anything incompatible with AGPL-3.0.
 - **Docs and help:** help topic "Moving from eHive", [docs/getting-started.md](../docs/getting-started.md) (bootstrapping data) and an ADR for "imports translate into objects JSON".
 - **Tests:** a fixture eHive detail CSV (synthetic, never a museum's real data in the repo), parsers for dates and measurements, and a re-run test that changes nothing the second time.
+
+## 10. As built (11 December 2026)
+
+- **Where:** Objects, Import, Import from eHive (Admins only): `/admin/import/ehive`, `src/lib/ehive.ts` (field list, recognition, parsers, converter), `src/lib/server/import-ehive.ts` (batches, mapping, dry run, images), help topic `ehive-import`, [ADR 0018](../docs/adr/0018-imports-from-other-systems-translate-to-objects-json.md).
+- **Mapping:** every column can go to one of 38 fixed targets (the import field layout), an existing user field, or a new user field (text, long text, number or date) named after the column. The last saved eHive mapping is offered again instead of a settings group, so no new setting was needed.
+- **Re-runs:** visibility is set on the first import only, so publishing choices made here survive a re-run. Valuations with the same date and amount are not added twice.
+- **Images:** zip only. Fetching public images through the eHive API is **not built**: it cannot be tested without a museum's API keys, and the zip covers public and private records alike.
+- **Not built yet:** XLSX reports, eHive acquisition records, PDFs and audio from eHive, completing exits for deaccessioned records (they are left out, or brought in as Accessioned).
+- **Tests:** `tests/ehive.test.ts` (parsers, recognition by label and Field ID, converter, image matching) and `tests/ehive-import.db.test.ts` (upload to Undo against a real database).
 
 ## 9. Open questions
 

@@ -166,6 +166,7 @@ Pick the route that fits what you have. All of them can be repeated, and every i
 | You have | Use |
 | --- | --- |
 | A spreadsheet of an existing catalogue or a batch of arrivals | [CSV import](#csv-import), optionally with an [images zip](#adding-images-with-a-zip) |
+| A collection in eHive | [Import from eHive](#import-from-ehive) |
 | Records from another system or a script, or changes to objects you already have | [JSON import](#json-import) |
 | A few objects | **Object entry, New entry** in the app |
 | Nothing yet, and you want to try the app | [Sample data](#sample-data) |
@@ -191,6 +192,18 @@ If an import went wrong, open it from **Recent imports** and press **Undo this i
 Put the photos in a zip file and choose it in **Images zip** when you upload the CSV. A zip can be up to 500 MB; for more, split the CSV and its images into batches. JPEG, PNG, WebP, TIFF, AVIF, GIF and HEIC are used.
 
 Each row finds its images either from an `images` column (file names separated by semicolons) or, when that is empty, by accession number: `1987.12.3.jpg` first, then files such as `1987.12.3-2.jpg` or `1987.12.3_back.jpg`. The first image becomes the primary image. The dry run shows how many images matched and lists any that matched no row. Images take the object's visibility and the default rights statement, and their sizes are made in the background.
+
+### Import from eHive
+
+For a collection catalogued in eHive (Admins only).
+
+1. In eHive, open **Total object records**, press **Create Report**, choose **CSV**, the **Detail** view and the **Pipe (|)** delimiter, and download the report when it is ready. Up to 5,000 records go in one import; for more, make a report for each part of the collection.
+2. Here, open **Objects**, **Import**, **Import from eHive** and upload the report.
+3. Choose where each eHive column goes (suggestions are filled in), a location code for each eHive location, and the options (visibility, deaccessioned records, what wins on a later import). Press **Save and check**. New user fields you chose are made at this point.
+4. Read the dry run, then press **Import**. eHive's object number becomes the accession number; every object gets a new object number.
+5. Add images on the same page from a zip, with files named after the accession number or the eHive record id. eHive reports hold no images.
+
+Import a newer report later to update the same objects. Undo works as for JSON. The help topic **Importing from eHive** has the details.
 
 ### JSON import
 

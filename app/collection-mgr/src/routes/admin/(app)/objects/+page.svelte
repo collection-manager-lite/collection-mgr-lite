@@ -23,6 +23,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Download from '@lucide/svelte/icons/download';
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import DatabaseZap from '@lucide/svelte/icons/database-zap';
 	import FileJson from '@lucide/svelte/icons/file-braces';
 	import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -184,6 +185,11 @@
 				<DropdownMenu.Item>
 					{#snippet child({ props })}<a {...props} href="/admin/import/stories"><BookOpen /> Import stories <span class="ml-auto text-xs text-muted-foreground">JSON</span></a>{/snippet}
 				</DropdownMenu.Item>
+				{#if isAdmin}
+					<DropdownMenu.Item>
+						{#snippet child({ props })}<a {...props} href="/admin/import/ehive"><DatabaseZap /> Import from eHive <span class="ml-auto text-xs text-muted-foreground">CSV report</span></a>{/snippet}
+					</DropdownMenu.Item>
+				{/if}
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 		<Button variant="outline" href="/admin/labels{page.url.search}" title="Print barcode labels for every object matching the current filters"><Tag /> Print labels</Button>

@@ -54,7 +54,7 @@ jobs:
       - name: Database tests (stocktake sync, as the app role)
         env:
           TEST_DATABASE_URL: postgres://cml_app:cml_app@localhost:5432/collection
-        run: npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts
+        run: npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts tests/ehive-import.db.test.ts
       - name: Build
         run: npm run build
 

@@ -12,6 +12,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 export async function load({ params }) {
 	const batch = await getBatch(Number(params.id));
 	if (!batch) error(404, 'Import not found.');
+	if (batch.mode === 'ehive') redirect(303, `/admin/import/ehive/${batch.id}`);
 	const json = batch.mode === 'json';
 	const stories = batch.mode === 'stories';
 	const done = batch.status === 'imported' || batch.status === 'undone';

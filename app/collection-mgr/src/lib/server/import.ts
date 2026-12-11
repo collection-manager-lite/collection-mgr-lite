@@ -15,6 +15,9 @@
  *   as media after the rows are saved. The first match becomes primary.
  *   4. Undo: the whole batch is marked Deleted (logical delete) and its
  *      accession numbers are freed so a corrected file can be imported again.
+ *
+ * JSON, stories and eHive batches share this module's batch handling (start, run, undo, cancel);
+ * their planning lives in import-json.ts, import-stories.ts and import-ehive.ts.
  */
 import { parseCsvRows } from '#lib/csv.ts';
 import { autoMap, checkRows, importFields, mapRow, matchImages, zipImageType, type ImportField, type ImportMode } from '#lib/import-fields.ts';
@@ -349,7 +352,16 @@ export async function saveMapping(id: number, mapping: Record<string, string>, m
 export async function startImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'checked') throw new ImportRuleError('This import has already run or was cancelled.');
-	const check = batch.mode === 'json' ? await jsonDryRun(batch) : batch.mode === 'stories' ? await storiesDryRun(batch) : await dryRun(batch);
+	const check =
+		batch.mode === 'ehive'
+			? await (await import('./import-ehive')).ehiveDryRun(batch)
+			: batch.mode === 'json'
+				? await jsonDryRun(batch)
+				: batch.mode === 'stories'
+					? await storiesDryRun(batch)
+					: await dryRun(batch);
+	if (!check) throw new ImportRuleError('Save the mapping first, then check the dry run.');
+	if ('unmapped' in check && (check.unmapped as unknown[]).length) throw new ImportRuleError('Some eHive locations have no location code yet. Choose one for each on the Locations step.');
 	if (check.unknownLocations.length) throw new ImportRuleError('Some location codes do not exist, so nothing can be imported. Fix the file or ask an Admin to add the locations.');
 	if (!check.ok) throw new ImportRuleError(check.problemCount ? 'Fix the problems listed first.' : 'Nothing in this file would change anything.');
 	await db().update(ib).set({ status: 'running', error: null }).where(and(eq(ib.id, id), eq(ib.status, 'checked')));
@@ -371,6 +383,11 @@ export async function runImport(id: number, userId: string) {
 			if (plan.problems.length) throw new Error('the file no longer passes the dry run; check it again');
 			const undo = await applyPlan(plan, batch, userId, 'Stories import');
 			await db().update(ib).set({ status: 'imported', importedCount: storiesChangedCount(undo), importedAt: new Date(), rows: null, undo }).where(eq(ib.id, id));
+			return;
+		}
+		if (batch.mode === 'ehive') {
+			// Converted and planned again here, so the import works from the records as they are now.
+			await (await import('./import-ehive')).runEhiveImport(batch, userId);
 			return;
 		}
 		if (batch.mode === 'json') {
@@ -605,12 +622,12 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 export async function undoImport(id: number, userId: string) {
 	const batch = await getBatch(id);
 	if (!batch || batch.status !== 'imported') throw new ImportRuleError('Only a finished import can be undone.');
-	if (batch.mode === 'json' || batch.mode === 'stories') {
+	if (batch.mode === 'json' || batch.mode === 'stories' || batch.mode === 'ehive') {
 		// Claim the batch first so pressing Undo twice cannot put things back twice.
 		const [claimed] = await db().update(ib).set({ status: 'undone', undoneAt: new Date(), undoneBy: userId }).where(and(eq(ib.id, id), eq(ib.status, 'imported'))).returning({ id: ib.id });
 		if (!claimed) throw new ImportRuleError('Only a finished import can be undone.');
 		try {
-			await undoJsonImport(id, batch.undo as UndoRecord, userId, batch.mode === 'stories' ? 'Stories import' : 'JSON import');
+			await undoJsonImport(id, batch.undo as UndoRecord, userId, batch.mode === 'stories' ? 'Stories import' : batch.mode === 'ehive' ? 'eHive import' : 'JSON import');
 		} catch (e) {
 			await db().update(ib).set({ status: 'imported', undoneAt: null, undoneBy: null }).where(eq(ib.id, id));
 			throw e;
@@ -646,7 +663,7 @@ export async function cancelBatch(id: number, userId: string) {
 }
 
 /** Recent imports, newest first; optionally only one kind (csv covers received and accessioned). */
-export async function recentBatches(limit = 20, kind?: 'csv' | 'json' | 'stories') {
+export async function recentBatches(limit = 20, kind?: 'csv' | 'json' | 'stories' | 'ehive') {
 	return db()
 		.select({
 			id: ib.id,

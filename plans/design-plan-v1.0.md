@@ -396,7 +396,7 @@ Phase 0 also sets up the help framework and its build check, so every later feat
 
 **Object handling (backlog).** Staff can flag an object as hazardous, needing special handling (for example asbestos, radioactive material, sharp edges or heavy items), with a short handling note. Barcode labels for a flagged object show a hazard icon. Not built yet; detail to be added before building (the Team, 4 December 2026).
 
-**eHive importer (designed, not built).** An Admin only Import from eHive page that turns an eHive Detail CSV report into objects JSON and runs it through the existing JSON import (dry run, upsert, Undo), with saved column and location mappings, and a separate images step from a zip or the eHive API for public records. Design and open questions in [ehive-importer-design.md](ehive-importer-design.md) (the Team, 11 December 2026).
+**eHive importer (built 11 December 2026).** An Admin only Import from eHive page that turns an eHive Detail CSV report into objects JSON and runs it through the existing JSON import (dry run, upsert, Undo), with saved column and location mappings, and a separate images step from a zip (fetching images through the eHive API is not built). Design and open questions in [ehive-importer-design.md](ehive-importer-design.md) (the Team, 11 December 2026).
 
 **Staff roster ("Stage 3", built 5 December 2026).** A simple roster of who is on which duty and when, for small teams of staff and volunteers. Requirements and answers to the clarifying questions from the Team, 5 December 2026. Built as described below; the notes after the list record choices made while building.
 

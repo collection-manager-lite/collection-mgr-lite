@@ -35,6 +35,7 @@ Each file opens with a header that explains its purpose and logic in more detail
 | `exits.ts` | Object exit (Spectrum: Object exit). |
 | `export.ts` | CSV export of the collection or any filtered Objects list, so nobody is locked in. |
 | `ical.ts` | iCalendar (RFC 5545) feed of one person's roster entries, for Google, Apple or Outlook calendars. |
+| `import-ehive.ts` | Import from eHive: an eHive CSV report (Detail view) is mapped column by column and location by location by an Admin, converted to objects JSON and run through the JSON import; images follow from a zip. |
 | `import-json.ts` | JSON import: the file made by Export JSON (or written by hand or another system in the same format, see src/lib/object-json.schema.json) adds new objects and updates existing ones. |
 | `import-stories.ts` | Stories file import: a JSON file of stories (src/lib/stories-json.schema.json) adds stories to objects already in the collection, or updates their stories. |
 | `import.ts` | CSV import (Spectrum: Object entry, or moving an existing collection in). |

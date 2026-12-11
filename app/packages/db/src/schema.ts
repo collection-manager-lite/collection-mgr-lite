@@ -690,11 +690,11 @@ export const importBatch = pgTable('import_batch', {
 	id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
 	status: importStatusEnum('status').notNull().default('checked'),
 	filename: text('filename').notNull(),
-	/** received (new arrivals) or accessioned (existing collection being moved in), json (a JSON objects file: adds and updates), or stories (a JSON stories file). */
+	/** received (new arrivals) or accessioned (existing collection being moved in), json (a JSON objects file: adds and updates), stories (a JSON stories file) or ehive (an eHive CSV report, see app/collection-mgr/src/lib/server/import-ehive.ts). */
 	mode: text('mode').notNull(),
 	rowCount: integer('row_count').notNull().default(0),
 	importedCount: integer('imported_count').notNull().default(0),
-	/** { csvColumn: fieldKey } */
+	/** CSV: { csvColumn: fieldKey }. eHive: the EhiveConfig (columns, locations, options, rights, images). */
 	mapping: jsonb('mapping').notNull().default({}),
 	/** Parsed rows waiting to be imported (cleared once imported). A JSON import keeps { objects: [...] } here, a stories import { stories: [...] }. */
 	rows: jsonb('rows'),

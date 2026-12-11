@@ -67,7 +67,7 @@ flowchart LR
 2. `hooks.server.ts` runs its handles in order: security headers, session lookup (staff paths only; `/api/v1` never looks up a session), the anonymous body limit, then the guard that sends people to setup or sign in and enforces roles.
 3. The route's `+page.server.ts` or `+server.ts` validates the form or query and calls one or more functions in `src/lib/server`.
 4. Server modules read and write through Drizzle (`db()` in `src/lib/server/db.ts`). Every create, edit and status change also writes an `audit_log` row through `audit()`.
-5. Slow work (image sizes, PDF previews, CSV imports, publishing) is put on a pg-boss queue and done by a worker in the same Node process.
+5. Slow work (image sizes, PDF previews, CSV, JSON and eHive imports, publishing) is put on a pg-boss queue and done by a worker in the same Node process.
 
 ## Rules the architecture enforces
 
