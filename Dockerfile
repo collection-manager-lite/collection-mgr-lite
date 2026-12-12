@@ -31,7 +31,10 @@ ENV APP_VERSION=${APP_VERSION} \
     NODE_ENV=production \
     DATA_DIR=/data \
     MEDIA_DIR=/data/media \
-    PORT=3000
+    PORT=3000 \
+    XDG_CACHE_HOME=/tmp/cache
+# XDG_CACHE_HOME gives fontconfig (used by sharp to draw sample image text) a
+# writable cache, so it does not warn "No writable cache directories".
 
 # poppler-utils makes the first page preview of PDF attachments (pdftoppm, pdfinfo),
 # ffmpeg takes poster frames from videos, unzip unpacks full backups on restore,
