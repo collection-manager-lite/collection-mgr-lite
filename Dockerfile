@@ -25,7 +25,7 @@ FROM caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84
 FROM ${NODE_IMAGE} AS node
 
 # ---- Runtime ---------------------------------------------------------------
-FROM postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+FROM postgres:19-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
 ARG APP_VERSION=0.1.0
 ENV APP_VERSION=${APP_VERSION} \
     NODE_ENV=production \
