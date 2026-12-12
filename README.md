@@ -18,7 +18,7 @@ Large commercial collection management systems are powerful but complex and cost
 - Barcode and QR code labels on Avery label sheets
 - Sortable, filterable tables that remember each person's view
 - A static public collections website, built with Astro from published objects, with search, preview and rollback
-- An optional read only open API with IIIF manifests
+- An optional read only open API with IIIF manifests and Dublin Core records
 - CSV import (with an optional images zip) and CSV export
 - Nightly backups, full backup download and restore
 - Plain language in-app help on every page
@@ -39,7 +39,7 @@ Large commercial collection management systems are powerful but complex and cost
 - **Phase 0 (Foundations):** the Docker image, database and migrations, passwordless sign in, the first run setup wizard, users and roles, Admin settings (branding, email, features, defaults and numbering), the location tree, the dashboard and the in-app help system.
 - **Phase 1 (Core records):** object entry, accessioning, cataloguing, moves and media.
 - **Phase 2 (Publish):** the static public website (publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and export, video poster frames, and backups and restore.
-- **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys), IIIF manifests, loans in and out with Contacts, and stocktake (inventory) with offline phone scanning.
+- **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys), IIIF manifests, Dublin Core records (added 12 December 2026), loans in and out with Contacts, and stocktake (inventory) with offline phone scanning.
 - **Added along the way:** barcode and QR code labels, sortable and filterable tables with date range filters, a calendar date picker that follows the Regional date format, weekly reminder emails about waiting objects, and an About page with the licence.
 - **Not built yet:** the Admin statistics dashboard and object handling (hazard flag) are on the backlog; aggregator exports such as Trove are out of scope.
 
@@ -50,6 +50,7 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 - [Develop locally](docs/development.md)
 - [Architecture](ARCHITECTURE.md), [contributing and code documentation](CONTRIBUTING.md) and [decision records](docs/adr/README.md)
 - [Objects JSON format](docs/object-json.md) (Export JSON and Import JSON)
+- [Dublin Core in the open API](docs/dublin-core.md) (mapping and formats)
 
 ## Licence
 

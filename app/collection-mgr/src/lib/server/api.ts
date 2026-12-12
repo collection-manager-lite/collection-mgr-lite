@@ -10,6 +10,10 @@
  *
  * Requests are limited per minute (per address, or per key) and keys are
  * optional unless Settings, Open API says they are required.
+ *
+ * Besides its own JSON, the API speaks two standards: IIIF Presentation 3.0 manifests for
+ * image viewers, and Simple Dublin Core records (JSON-LD or oai_dc XML, mapped in
+ * dublin-core.ts) for library and archive tools.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -28,6 +32,7 @@ import { publicMarkdown } from './markdown';
 import { getSettings } from './settings';
 import { publicUserFields, type PublicUserField } from './user-fields';
 import { cached, countCacheSeconds } from './cache';
+import { dublinCoreJson, dublinCoreListXml, dublinCoreRecord, dublinCoreXml, type DcFormat, type DcSource } from './dublin-core';
 
 type Row = Record<string, unknown>;
 const s = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
@@ -36,7 +41,7 @@ const iso = (v: unknown) => (v ? new Date(String(v)).toISOString() : null);
 
 const IMAGE_MIME: Record<string, string> = { webp: 'image/webp', jpeg: 'image/jpeg', jpg: 'image/jpeg', avif: 'image/avif', png: 'image/png' };
 
-export const API_VERSION = '1.0.0';
+export const API_VERSION = '1.1.0';
 export const MAX_PAGE_SIZE = 100;
 
 const CORS = {
@@ -53,6 +58,13 @@ export function apiJson(data: unknown, status = 200, extra: Record<string, strin
 		// Links in the answer use the address the request came to, so a shared cache must keep
 		// one copy per address (security review L1, the Team, 5 December 2026).
 		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status === 200 ? 'public, max-age=60' : 'no-store', Vary: 'Host, X-Forwarded-Host', ...CORS, ...extra }
+	});
+}
+
+/** An XML answer from the open API, with the same CORS and cache headers as JSON. */
+export function apiXml(text: string, extra: Record<string, string> = {}) {
+	return new Response(text, {
+		headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=60', Vary: 'Host, X-Forwarded-Host, Accept', ...CORS, ...extra }
 	});
 }
 
@@ -250,6 +262,7 @@ function summary(r: Row, primary: Row | undefined, c: Ctx) {
 		links: {
 			self: `${c.origin}/api/v1/objects/${encodeURIComponent(number)}`,
 			iiifManifest: primary ? `${c.origin}/api/v1/iiif/${encodeURIComponent(number)}/manifest` : null,
+			dublinCore: `${c.origin}/api/v1/dublin-core/${encodeURIComponent(number)}`,
 			website: c.websiteBase ? `${c.websiteBase}/objects/${encodeURIComponent(number)}/` : null
 		}
 	};
@@ -326,9 +339,11 @@ async function searchCandidates(term: string): Promise<SQL> {
 	return sql`o.id = ANY (ARRAY(${sql.join(arms, sql` UNION `)}))`;
 }
 
-/** One page of Public objects for the open API, read through the public views only. */
-export async function listObjects(query: ObjectQuery, origin: string) {
-	const c = await context(origin);
+/**
+ * One page of Public object rows matching a query, with the total and page count. Shared by
+ * the JSON objects list and the Dublin Core list so both search and page the same way.
+ */
+async function findObjects(query: ObjectQuery) {
 	const where: SQL[] = [sql`true`];
 	if (query.q) {
 		const q = like(query.q);
@@ -359,25 +374,41 @@ export async function listObjects(query: ObjectQuery, origin: string) {
 		return r.total;
 	}, await countCacheSeconds());
 	const rows = (await db().execute(sql`SELECT * FROM public_object o WHERE ${cond} ORDER BY ${order} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`)) as unknown as Row[];
-	const ids = rows.map((r) => Number(r.id));
-	const primaries = ids.length
+	return { total, rows, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+/** The primary public image of each object, by object id (one query for the whole page). */
+async function primaryImages(ids: number[]) {
+	const rows = ids.length
 		? ((await db().execute(
 				sql`SELECT DISTINCT ON (object_id) id, object_id FROM public_media WHERE object_id IN (${sql.join(ids.map((i) => sql`${i}`), sql`, `)}) ORDER BY object_id, is_primary DESC, sort_order, id`
 			)) as unknown as Row[])
 		: [];
-	const byObject = new Map(primaries.map((p) => [Number(p.object_id), p]));
-	const pages = Math.max(1, Math.ceil(total / pageSize));
+	return new Map(rows.map((p) => [Number(p.object_id), p]));
+}
+
+/** Previous and next page addresses for a list, keeping the query and any extra parameters. */
+function pageLinks(path: string, query: ObjectQuery, page: number, pages: number, extra: Record<string, string> = {}) {
 	const link = (pg: number) => {
-		const u = new URL(`${origin}/api/v1/objects`);
+		const u = new URL(path);
 		for (const [k, v] of Object.entries({ ...query, page: pg })) if (v !== null && v !== undefined && v !== false && !(k === 'sort' && v === 'accession') && !(k === 'pageSize' && v === 20)) u.searchParams.set(k, String(v));
+		for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
 		return u.toString();
 	};
+	return { self: link(page), next: page < pages ? link(page + 1) : null, prev: page > 1 ? link(page - 1) : null };
+}
+
+/** One page of Public objects for the open API, read through the public views only. */
+export async function listObjects(query: ObjectQuery, origin: string) {
+	const c = await context(origin);
+	const { total, rows, page, pageSize, pages } = await findObjects(query);
+	const byObject = await primaryImages(rows.map((r) => Number(r.id)));
 	return {
 		total,
 		page,
 		pageSize,
 		pages,
-		links: { self: link(page), next: page < pages ? link(page + 1) : null, prev: page > 1 ? link(page - 1) : null },
+		links: pageLinks(`${origin}/api/v1/objects`, query, page, pages),
 		items: rows.map((r) => summary(r, byObject.get(Number(r.id)), c))
 	};
 }
@@ -633,4 +664,96 @@ export async function iiifCollection(origin: string) {
 		label: lang(branding.orgName),
 		items: rows.map((r) => ({ id: `${origin}/api/v1/iiif/${encodeURIComponent(String(r.object_number))}/manifest`, type: 'Manifest', label: lang(String(r.title)) }))
 	};
+}
+
+// ---------------------------------------------------------------------------
+// Dublin Core (Simple Dublin Core as JSON-LD or oai_dc XML; mapping in dublin-core.ts)
+// ---------------------------------------------------------------------------
+
+const objectApiUrl = (origin: string, num: string) => `${origin}/api/v1/objects/${encodeURIComponent(num)}`;
+
+/** One Public object as a Dublin Core answer in the asked for format, or null when it is not Public. */
+export async function dublinCoreObject(number: string, origin: string, format: DcFormat) {
+	const [obj, { branding }] = await Promise.all([getObject(number, origin), getSettings('branding')]);
+	if (!obj) return null;
+	const record = dublinCoreRecord({
+		number: obj.number,
+		accessionNumber: obj.accessionNumber,
+		title: obj.title,
+		objectType: obj.objectType,
+		maker: obj.maker,
+		dateMade: obj.dateMade,
+		description: obj.description,
+		inscription: obj.inscription,
+		materials: obj.materials,
+		tags: obj.tags,
+		dimensions: obj.dimensions.display,
+		dimensionsNote: obj.dimensions.note,
+		creditLine: obj.creditLine,
+		textRights: obj.textRights,
+		collection: obj.collection?.name ?? null,
+		parentUrl: obj.parent?.link ?? null,
+		partUrls: obj.parts.map((p) => p.link),
+		iiifManifest: obj.links.iiifManifest,
+		apiUrl: obj.links.self,
+		websiteUrl: obj.links.website,
+		publisher: branding.orgName
+	});
+	const vary = { Vary: 'Host, X-Forwarded-Host, Accept' };
+	return format === 'xml' ? apiXml(dublinCoreXml(record)) : apiJson(dublinCoreJson(record, obj.links.self), 200, vary);
+}
+
+/**
+ * A page of Public objects as Dublin Core, searched and paged exactly like /api/v1/objects.
+ * Collections, wholes and parts for the whole page are read in three queries, not per object.
+ */
+export async function dublinCoreList(query: ObjectQuery, origin: string, format: DcFormat) {
+	const [c, { branding }, found] = await Promise.all([context(origin), getSettings('branding'), findObjects(query)]);
+	const { total, rows, page, pageSize, pages } = found;
+	const ids = rows.map((r) => Number(r.id));
+	const list = (v: number[]) => sql.join(v.map((i) => sql`${i}`), sql`, `);
+	const groupIds = [...new Set(rows.map((r) => Number(r.collection_group_id)).filter((v) => v > 0))];
+	const parentIds = [...new Set(rows.map((r) => Number(r.parent_id)).filter((v) => v > 0))];
+	const [primaries, groups, parents, parts] = (await Promise.all([
+		primaryImages(ids),
+		groupIds.length ? db().execute(sql`SELECT id, name FROM public_collection_group WHERE id IN (${list(groupIds)})`) : Promise.resolve([]),
+		parentIds.length ? db().execute(sql`SELECT id, object_number FROM public_object WHERE id IN (${list(parentIds)})`) : Promise.resolve([]),
+		ids.length ? db().execute(sql`SELECT parent_id, object_number FROM public_object WHERE parent_id IN (${list(ids)}) ORDER BY accession_sort_key NULLS LAST, object_number`) : Promise.resolve([])
+	])) as [Map<number, Row>, Row[], Row[], Row[]];
+	const groupName = new Map(groups.map((g) => [Number(g.id), String(g.name)]));
+	const parentNumber = new Map(parents.map((p) => [Number(p.id), String(p.object_number)]));
+	const partsOf = new Map<number, string[]>();
+	for (const p of parts) partsOf.set(Number(p.parent_id), [...(partsOf.get(Number(p.parent_id)) ?? []), objectApiUrl(origin, String(p.object_number))]);
+	const items = rows.map((r) => {
+		const id = Number(r.id);
+		const sum = summary(r, primaries.get(id), c);
+		const parent = parentNumber.get(Number(r.parent_id));
+		const source: DcSource = {
+			number: sum.number,
+			accessionNumber: sum.accessionNumber,
+			title: sum.title,
+			objectType: sum.objectType,
+			maker: sum.maker,
+			dateMade: sum.dateMade,
+			description: s(r.description),
+			inscription: s(r.inscription),
+			materials: (r.materials as string[]) ?? [],
+			tags: (r.subject_tags as string[]) ?? [],
+			dimensions: describeSize({ heightMm: n(r.height_mm), widthMm: n(r.width_mm), depthMm: n(r.depth_mm), weightG: n(r.weight_g) }, c.units) || null,
+			dimensionsNote: s(r.dimensions_note),
+			creditLine: s(r.credit_line),
+			textRights: c.textRights,
+			collection: groupName.get(Number(r.collection_group_id)) ?? null,
+			parentUrl: parent ? objectApiUrl(origin, parent) : null,
+			partUrls: partsOf.get(id) ?? [],
+			iiifManifest: sum.links.iiifManifest,
+			apiUrl: sum.links.self,
+			websiteUrl: sum.links.website,
+			publisher: branding.orgName
+		};
+		return { id: sum.links.self, record: dublinCoreRecord(source) };
+	});
+	const links = pageLinks(`${origin}/api/v1/dublin-core`, query, page, pages, format === 'xml' ? { format: 'xml' } : {});
+	if (format === 'xml') return apiXml(dublinCoreListXml(items.map((i) => i.record), { total, page, pageSize, pages, next: links.next, prev: links.prev }));
+	return apiJson({ total, page, pageSize, pages, links, items: items.map((i) => dublinCoreJson(i.record, i.id)) }, 200, { Vary: 'Host, X-Forwarded-Host, Accept' });
 }

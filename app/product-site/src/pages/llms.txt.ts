@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
 
 > ${site.product.description}
 
-Free and open source (GNU AGPL v3). Collection management with workflows inspired by Spectrum 5.1 (not a Spectrum Compliant system), digital asset management, a static public website and a read only open API with IIIF. One Docker container. About ${n(capacity.comfortableObjects)} objects with every page under ${capacity.fastSeconds} s on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB (measured ${capacity.measured}).
+Free and open source (GNU AGPL v3). Collection management with workflows inspired by Spectrum 5.1 (not a Spectrum Compliant system), digital asset management, a static public website and a read only open API with IIIF and Dublin Core. One Docker container. About ${n(capacity.comfortableObjects)} objects with every page under ${capacity.fastSeconds} s on ${capacity.server.cpus} vCPUs and ${capacity.server.ramGb} GB (measured ${capacity.measured}).
 
 ## Pages
 

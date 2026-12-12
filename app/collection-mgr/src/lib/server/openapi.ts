@@ -1,5 +1,6 @@
 /** The OpenAPI 3.1 description of the open API, served at /api/v1/openapi.json. */
 import { API_VERSION, MAX_PAGE_SIZE } from './api';
+import { DC_ELEMENTS } from './dublin-core';
 
 const str = { type: 'string' };
 const strN = { type: ['string', 'null'] };
@@ -12,6 +13,21 @@ const errors = {
 	'404': { description: 'Not found, or the open API is switched off.', content: json(errorRef) },
 	'429': { description: 'Too many requests. Wait for the number of seconds in Retry-After.', content: json(errorRef) }
 };
+
+const listParams = [
+	{ name: 'q', in: 'query', description: 'Words to find in the title, description, maker, numbers, type, materials or tags.', schema: str },
+	{ name: 'type', in: 'query', description: 'Object type, exactly (ignoring capitals).', schema: str },
+	{ name: 'maker', in: 'query', description: 'Part of the maker name.', schema: str },
+	{ name: 'collection', in: 'query', description: 'Collection id, from /collections.', schema: { type: 'integer' } },
+	{ name: 'hasImages', in: 'query', description: 'Only objects with at least one public image.', schema: { type: 'boolean' } },
+	{ name: 'updatedSince', in: 'query', description: 'Only objects changed since this date or time (ISO 8601). Useful for harvesting.', schema: { type: 'string', format: 'date-time' } },
+	{ name: 'sort', in: 'query', schema: { type: 'string', enum: ['accession', 'updated', 'title'], default: 'accession' } },
+	{ name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+	{ name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: MAX_PAGE_SIZE, default: 20 } }
+];
+
+const formatParam = { name: 'format', in: 'query', description: 'json (JSON-LD, the default) or xml (oai_dc). Without it, an Accept header asking for XML and not JSON gives XML.', schema: { type: 'string', enum: ['json', 'xml'], default: 'json' } };
+const dcContent = (schema: unknown) => ({ 'application/json': { schema }, 'application/xml': { schema: { type: 'string', description: 'oai_dc XML (http://www.openarchives.org/OAI/2.0/oai_dc/).' } } });
 
 /** The OpenAPI 3.1 description of the open API, with this installation's address and name. */
 export function openApiDocument(origin: string, orgName: string) {
@@ -31,15 +47,7 @@ export function openApiDocument(origin: string, orgName: string) {
 				get: {
 					summary: 'List public objects',
 					parameters: [
-						{ name: 'q', in: 'query', description: 'Words to find in the title, description, maker, numbers, type, materials or tags.', schema: str },
-						{ name: 'type', in: 'query', description: 'Object type, exactly (ignoring capitals).', schema: str },
-						{ name: 'maker', in: 'query', description: 'Part of the maker name.', schema: str },
-						{ name: 'collection', in: 'query', description: 'Collection id, from /collections.', schema: { type: 'integer' } },
-						{ name: 'hasImages', in: 'query', description: 'Only objects with at least one public image.', schema: { type: 'boolean' } },
-						{ name: 'updatedSince', in: 'query', description: 'Only objects changed since this date or time (ISO 8601). Useful for harvesting.', schema: { type: 'string', format: 'date-time' } },
-						{ name: 'sort', in: 'query', schema: { type: 'string', enum: ['accession', 'updated', 'title'], default: 'accession' } },
-						{ name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
-						{ name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: MAX_PAGE_SIZE, default: 20 } }
+						...listParams
 					],
 					responses: { '200': { description: 'A page of objects.', content: json({ $ref: '#/components/schemas/ObjectPage' }) }, '400': { description: 'A parameter is not valid.', content: json(errorRef) }, ...errors }
 				}
@@ -67,6 +75,21 @@ export function openApiDocument(origin: string, orgName: string) {
 					responses: { '200': { description: 'IIIF Manifest, one canvas per public image.', content: { 'application/ld+json': {} } }, ...errors }
 				}
 			},
+			'/dublin-core': {
+				get: {
+					summary: 'List public objects as Simple Dublin Core records',
+					description: 'Takes the same search, filter and paging parameters as /objects. In XML the records sit in a records element whose attributes give total, page, pageSize, pages, next and prev.',
+					parameters: [...listParams, formatParam],
+					responses: { '200': { description: 'A page of Dublin Core records.', content: dcContent({ $ref: '#/components/schemas/DublinCorePage' }) }, '400': { description: 'A parameter is not valid.', content: json(errorRef) }, ...errors }
+				}
+			},
+			'/dublin-core/{number}': {
+				get: {
+					summary: 'One public object as a Simple Dublin Core record',
+					parameters: [{ name: 'number', in: 'path', required: true, schema: str }, formatParam],
+					responses: { '200': { description: 'The record.', content: dcContent({ $ref: '#/components/schemas/DublinCore' }) }, '400': { description: 'format is not json or xml.', content: json(errorRef) }, ...errors }
+				}
+			},
 			'/media/{id}/{size}': {
 				get: {
 					summary: 'A public image file',
@@ -89,7 +112,7 @@ export function openApiDocument(origin: string, orgName: string) {
 			schemas: {
 				Error: { type: 'object', properties: { error: { type: 'object', properties: { status: { type: 'integer' }, message: str } } } },
 				Rights: { type: ['object', 'null'], properties: { label: str, code: strN, url: strN, holder: strN } },
-				Links: { type: 'object', properties: { self: str, iiifManifest: { ...strN, description: 'IIIF Presentation 3.0 manifest, when the object has public images.' }, website: { ...strN, description: 'The object page on the public website, when it is published.' } } },
+				Links: { type: 'object', properties: { self: str, iiifManifest: { ...strN, description: 'IIIF Presentation 3.0 manifest, when the object has public images.' }, dublinCore: { ...str, description: 'The object as a Simple Dublin Core record.' }, website: { ...strN, description: 'The object page on the public website, when it is published.' } } },
 				ObjectSummary: {
 					type: 'object',
 					properties: {
@@ -185,6 +208,26 @@ export function openApiDocument(origin: string, orgName: string) {
 						type: { type: 'string', enum: ['text', 'longtext', 'number', 'date', 'boolean', 'choice', 'link'] },
 						section: str,
 						value: { type: ['string', 'number', 'boolean'] }
+					}
+				},
+				DublinCore: {
+					type: 'object',
+					description: 'Simple Dublin Core (DCMI Element Set 1.1) as JSON-LD. Each element present is a list of strings; empty elements are left out.',
+					properties: {
+						'@context': { type: 'object', example: { '@vocab': 'http://purl.org/dc/elements/1.1/' } },
+						'@id': { type: 'string', description: 'The object address in this API.' },
+						...Object.fromEntries(DC_ELEMENTS.map((e) => [e, { type: 'array', items: str }]))
+					}
+				},
+				DublinCorePage: {
+					type: 'object',
+					properties: {
+						total: { type: 'integer' },
+						page: { type: 'integer' },
+						pageSize: { type: 'integer' },
+						pages: { type: 'integer' },
+						links: { type: 'object', properties: { self: str, next: strN, prev: strN } },
+						items: { type: 'array', items: { $ref: '#/components/schemas/DublinCore' } }
 					}
 				},
 				Location: { type: 'object', properties: { id: { type: 'integer' }, name: str, kind: strN, objectCount: { type: 'integer' } } }

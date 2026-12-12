@@ -2,7 +2,8 @@
 /**
  * Technical specifications: the published JSON formats for objects and stories, each with its
  * JSON Schema (served from the staff app's own copy by src/pages/specs/*.schema.json.ts) and a
- * small made up sample file in public/specs/ that validates against it.
+ * small made up sample file in public/specs/ that validates against it. Also the Dublin Core
+ * mapping the open API uses (kept in step with src/lib/server/dublin-core.ts in the staff app).
  */
 import Page from "../layouts/Page.astro";
 import Button from "../components/ui/Button.astro";
@@ -42,6 +43,22 @@ const formats = [
   },
 ];
 
+// Keep in step with dublinCoreRecord in app/collection-mgr/src/lib/server/dublin-core.ts.
+const dublinCore = [
+  ["title", "Title"],
+  ["creator", "Maker"],
+  ["subject", "Tags"],
+  ["description", "Description, then the inscription"],
+  ["publisher", "Your organisation name (Settings, Branding)"],
+  ["date", "Date made, as written"],
+  ["type", "PhysicalObject (DCMI Type), then the object type"],
+  ["format", "Materials, measurements and the measurements note"],
+  ["identifier", "Website page, API address, object number and accession number"],
+  ["relation", "Collection, the whole it is part of, its parts and its IIIF manifest"],
+  ["rights", "Object text licence (label and address) and credit line"],
+  ["contributor, source, language, coverage", "Left out: there is no matching field"],
+];
+
 const common = [
   ["JSON Schema 2020-12", "Each format has a machine readable schema. The app checks every file against it before anything else, and you can use the same schema in your own tools."],
   ["Versioned", "Every file states its format and version. A new version is published only for a change that would break existing files; new optional keys can be added within a version."],
@@ -49,13 +66,14 @@ const common = [
   ["Staff copies", "Exports include staff notes and valuations, so keep them as carefully as your records. Contact details are never exported, only names."],
 ];
 ---
-<Page title="Technical specifications: Collection Manager Lite" description="The JSON formats Collection Manager Lite uses to import and export objects and stories, with their JSON Schemas and sample files.">
+<Page title="Technical specifications: Collection Manager Lite" description="The JSON formats Collection Manager Lite uses to import and export objects and stories, with their JSON Schemas and sample files, and the Dublin Core mapping of its open API.">
   <header class="flex max-w-[760px] flex-col gap-5 pb-10">
     <p class="page-tagline">Technical specifications</p>
     <h1 class="page-heading font-display text-h1 text-ink">Open formats for your data</h1>
     <p class="text-xl text-ink-secondary">Collection Manager Lite reads and writes plain JSON with published schemas, so you can move records in and out, edit them in bulk or connect another system without asking us.</p>
     <nav aria-label="Formats" class="flex flex-wrap gap-2 pt-2">
       {formats.map((f) => <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href={`#${f.id}`}>{f.name}</a>)}
+      <a class="rounded-full border border-line px-4 py-2 text-md text-ink hover:border-line-accent hover:bg-accent-soft" href="#dublin-core">Dublin Core</a>
     </nav>
   </header>
 
@@ -92,6 +110,23 @@ const common = [
         </li>
       ))}
     </ul>
+  </section>
+
+  <section id="dublin-core" class="spec-format grid gap-8 border-t border-line-soft py-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+    <div class="flex flex-col gap-5">
+      <h2 class="page-heading font-display text-h2 text-ink">Dublin Core</h2>
+      <p class="text-lg text-ink-secondary">When the open API is switched on, every Public object is also available as a Simple Dublin Core record (the 15 elements of the DCMI Element Set 1.1), so library, archive and repository tools can read it without learning our own JSON.</p>
+      <p class="text-md text-ink-secondary">JSON-LD at <code class="spec-code">/api/v1/dublin-core/&#123;number&#125;</code>, or oai_dc XML with <code class="spec-code">format=xml</code> or an <code class="spec-code">Accept: application/xml</code> header. <code class="spec-code">/api/v1/dublin-core</code> lists them, with the same search, filters and paging as the objects list.</p>
+      <p class="text-sm text-ink-secondary">Only what the public website shows is included. User fields are not mapped, because their meaning differs from one collection to the next; they stay in the API's own JSON.</p>
+    </div>
+    <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      {dublinCore.map(([term, detail]) => (
+        <div class="flex flex-col gap-1">
+          <dt class="text-md font-semibold text-ink"><code class="spec-code">{term}</code></dt>
+          <dd class="m-0 text-md text-ink-secondary">{detail}</dd>
+        </div>
+      ))}
+    </dl>
   </section>
 
   <section class="flex flex-col items-start gap-5 border-t border-line-soft pt-12">

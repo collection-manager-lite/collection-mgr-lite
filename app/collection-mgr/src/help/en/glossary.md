@@ -17,6 +17,8 @@ standalone: true
 
 **Deaccession:** formally removing an object from the collection.
 
+**Dublin Core:** a widely used standard set of 15 descriptive elements (title, creator, date and so on) that library, archive and repository tools understand. The open API offers each Public object as a Dublin Core record.
+
 **Exited:** the status of an object that has left the collection, through return, disposal or transfer, or a borrowed object going back to its lender. The record is kept, read only.
 
 **Loan in, loan out:** borrowing objects from a lender, or lending your objects to a borrower, for a set time. See [Loans in and out](help:loans).

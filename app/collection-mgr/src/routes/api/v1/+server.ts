@@ -19,6 +19,7 @@ export const GET = (event) =>
 				collections: `${o}/api/v1/collections`,
 				locations: `${o}/api/v1/locations`,
 				iiifCollection: `${o}/api/v1/iiif/collection`,
+				dublinCore: `${o}/api/v1/dublin-core`,
 				openapi: `${o}/api/v1/openapi.json`,
 				docs: `${o}/api/v1/docs`
 			}

@@ -51,10 +51,10 @@ jobs:
           if PGPASSWORD=cml_app psql -h localhost -U cml_app -d collection -c "DELETE FROM location" 2>/dev/null; then
             echo "The app role must not be able to delete collection data"; exit 1
           fi
-      - name: Database tests (stocktake sync and eHive import, as the app role)
+      - name: Database tests (stocktake sync, eHive import and Dublin Core, as the app role)
         env:
           TEST_DATABASE_URL: postgres://cml_app:cml_app@localhost:5432/collection
-        run: npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts tests/ehive-import.db.test.ts
+        run: npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts tests/ehive-import.db.test.ts tests/dublin-core.db.test.ts
       - name: Build
         run: npm run build
 

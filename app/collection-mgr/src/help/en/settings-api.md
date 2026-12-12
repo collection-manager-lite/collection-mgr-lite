@@ -1,6 +1,6 @@
 ---
 title: Open API
-summary: Sharing Public objects as data with other websites and aggregators, with limits and optional keys.
+summary: Sharing Public objects as data (JSON, IIIF and Dublin Core) with other websites and aggregators, with limits and optional keys.
 section: Admin guide
 order: 61
 ---
@@ -50,6 +50,33 @@ When the API is on, every Public object with Public images also has a **IIIF man
 
 The images are the Large size from Media sizes; there is no zooming image server. Creative Commons and RightsStatements.org licences are passed on in the form IIIF expects; other rights statements show as text.
 
+## Dublin Core for libraries and archives
+
+When the API is on, every Public object is also available as a **Dublin Core** record, the simple standard of 15 elements (title, creator, subject, date and so on) that library catalogues, archives and repositories read. You do not need to do anything: the record is made from the same Public details the website shows.
+
+- One object: `/api/v1/dublin-core/{object number}`
+- A list, searched and paged like the objects list: `/api/v1/dublin-core`
+
+The answer is JSON by default. Add `?format=xml` for the XML form (oai_dc) that most library tools expect.
+
+How your fields fill the elements:
+
+| Dublin Core | From |
+| --- | --- |
+| Title | Title |
+| Creator | Maker |
+| Subject | Tags |
+| Description | Description, then the inscription |
+| Publisher | Your organisation name, from Settings, Branding |
+| Date | Date made, as you wrote it |
+| Type | "PhysicalObject", then the object type |
+| Format | Materials, measurements and the measurements note |
+| Identifier | Website page (when published), API address, object number and accession number |
+| Relation | Collection, the object it is part of, its parts and its IIIF manifest |
+| Rights | Object text licence (Settings, Licensing) and credit line |
+
+Contributor, Source, Language and Coverage are left out because there is no matching field. User fields are not included in Dublin Core, even when they are shown in the API, because each collection uses them for different things.
+
 ## For developers
 
-The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser. Records are always current; the `total` of a list and the object counts of collections and locations can be up to a minute behind (set in Settings, Defaults). Each object also links to its IIIF manifest.
+The main addresses are `/api/v1/objects` (searchable with `q`, filterable, 20 a page and up to 100), `/api/v1/objects/{number}`, `/api/v1/collections` and `/api/v1/locations`. Use `sort=updated` with `updatedSince` to collect only what changed. Answers are JSON, and any website may call the API from a browser. Records are always current; the `total` of a list and the object counts of collections and locations can be up to a minute behind (set in Settings, Defaults). Each object also links to its IIIF manifest and its Dublin Core record.
