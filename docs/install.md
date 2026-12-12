@@ -108,6 +108,8 @@ It adds five locations and 24 objects. Running it twice is safe. See `app/collec
 
 For a larger test of Import JSON, import `app/collection-mgr/seed/sci-fi/sci-fi-objects.json` (2,000 objects, needs the hitchhiker locations) from **Objects**, **Import**, **Import JSON**. Then import `app/collection-mgr/seed/sci-fi/sci-fi-stories.json` (250 more stories for those objects) from **Stories**, **Import stories**.
 
+To give the sample objects pictures, run `docker exec collection-mgr cml-seed-images`, then `docker compose restart` so the image sizes are made. Some Sci-Fi objects get openly licensed stand in pictures from Wikimedia Commons (needs internet access); the rest get drawn ones. See `app/collection-mgr/seed/README.md`.
+
 ## Settings you can pass to the container
 
 Only addresses, secrets and database memory are set this way, because they are needed before the app starts. Everything else is configured by an Admin in the app's Settings.

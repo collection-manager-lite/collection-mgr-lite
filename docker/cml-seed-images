@@ -1,0 +1,4 @@
+#!/bin/sh
+# Give every sample object a picture (openly licensed where listed, otherwise drawn). See
+# app/collection-mgr/seed/README.md. Runs as the app's user so the files it stores belong to the app.
+exec gosu cml node /opt/cml/collection-mgr/scripts/seed-images.ts "$@"

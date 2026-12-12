@@ -34,9 +34,10 @@ ENV APP_VERSION=${APP_VERSION} \
     PORT=3000
 
 # poppler-utils makes the first page preview of PDF attachments (pdftoppm, pdfinfo),
-# ffmpeg takes poster frames from videos, unzip unpacks full backups on restore.
+# ffmpeg takes poster frames from videos, unzip unpacks full backups on restore,
+# fonts-dejavu-core gives the drawn sample images (cml-seed-images) their lettering.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends poppler-utils ffmpeg unzip \
+ && apt-get install -y --no-install-recommends poppler-utils ffmpeg unzip fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
@@ -49,14 +50,14 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages ./packages
 COPY --from=build /app/collection-mgr/package.json ./collection-mgr/package.json
 COPY --from=build /app/collection-mgr/build ./collection-mgr/build
-COPY --from=build /app/collection-mgr/scripts/recover.ts /app/collection-mgr/scripts/seed.ts ./collection-mgr/scripts/
-COPY --from=build /app/collection-mgr/src/lib/numbering.ts /app/collection-mgr/src/lib/csv.ts ./collection-mgr/src/lib/
+COPY --from=build /app/collection-mgr/scripts/recover.ts /app/collection-mgr/scripts/seed.ts /app/collection-mgr/scripts/seed-images.ts ./collection-mgr/scripts/
+COPY --from=build /app/collection-mgr/src/lib/numbering.ts /app/collection-mgr/src/lib/csv.ts /app/collection-mgr/src/lib/sample-image.ts ./collection-mgr/src/lib/
 COPY --from=build /app/collection-mgr/seed ./collection-mgr/seed
 COPY --from=build /app/website ./website
 COPY LICENSE ./LICENSE
 COPY docker/Caddyfile docker/entrypoint.sh ./docker/
-COPY docker/cml-recover docker/cml-seed docker/cml-restore /usr/local/bin/
-RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed /usr/local/bin/cml-restore
+COPY docker/cml-recover docker/cml-seed docker/cml-seed-images docker/cml-restore /usr/local/bin/
+RUN chmod +x ./docker/entrypoint.sh /usr/local/bin/cml-recover /usr/local/bin/cml-seed /usr/local/bin/cml-seed-images /usr/local/bin/cml-restore
 
 VOLUME ["/data"]
 EXPOSE 80 443

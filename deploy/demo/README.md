@@ -69,6 +69,13 @@ You need: the DNS name pointing at the server, nginx, certbot (`apt install cert
 
    Then in the browser, **Objects**, **Import**, **Import JSON** with `app/collection-mgr/seed/sci-fi/sci-fi-objects.json`, and **Stories**, **Import stories** with `sci-fi-stories.json` from the same folder.
 
+   Then give every sample object a picture and restart so the image sizes are made:
+
+   ```
+   docker exec collection-mgr-demo cml-seed-images
+   docker compose restart
+   ```
+
 8. **Add the demo account:** **Settings**, **Users**, add a user with the email in `DEMO_USER_EMAIL` (`demo@dat3.app`), name "Demo Visitor", role **User**. No invitation is sent.
 
 9. **Optional:** set Branding, switch on the public website (Settings, Website) and press **Publish website**, switch on the open API.

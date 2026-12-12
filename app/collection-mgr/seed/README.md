@@ -27,6 +27,20 @@ You can also pass the full path of your own folder instead of a name.
 
 Running it again is safe: objects already loaded (same `ref`) are skipped. Sample objects carry `Sample data (<ref>)` in their entry note so they are easy to find.
 
+## Pictures for the sample objects
+
+After loading the hitchhiker set and importing the Sci-Fi file, give every sample object a picture:
+
+```
+docker exec collection-mgr cml-seed-images     (Docker; then docker compose restart)
+npm run seed:images                             (development, from app/collection-mgr)
+```
+
+- **Openly licensed stand ins.** [sample-images.json](sample-images.json) matches about 230 Sci-Fi objects to 81 public domain, CC0, CC BY and CC BY-SA pictures on Wikimedia Commons: 1927 *Metropolis* posters and programme pages, *The War of the Worlds* illustrations by Henrique Alvim Corrêa and Warwick Goble, *Flash Gordon*, *Forbidden Planet* and *The Day the Earth Stood Still* posters and stills, plus generic cinema tickets, records, videotapes and mugs. They are stand ins, not photos of the invented objects. Each is downloaded (re-encoded, metadata removed), its caption names the file, author, licence and source page, and its rights statement is set to the licence (added to the rights list when missing).
+- **Drawn pictures for the rest.** Every other sample object, and any licensed picture that cannot be downloaded, gets an original card in its theme's colours with an outline of its kind and its title (`src/lib/sample-image.ts`), marked CC0. Nothing in them is copied from any film or series.
+- Only sample objects (entry note `Sample data (...)` or `Sci-Fi sample data (...)`) with no media are touched, so running it again is safe. `--drawn-only` skips the downloads.
+- The app makes the thumbnail and display sizes in the background after its next start, so restart the container afterwards.
+
 ## What it does
 
 1. **Locations.** Each row in `locations.csv` is matched by code, then by name, so locations you already made (such as Intake) just get their code set. Missing ones are added. Parents must be listed before their children. This is the only route that adds locations from a file; the real import never does.

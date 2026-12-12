@@ -227,6 +227,15 @@ It adds five locations and 24 objects in different stages. Running it twice is s
 
 For a bigger test, load the Hitchhiker's Guide set first (for its locations), then import [app/collection-mgr/seed/sci-fi/sci-fi-objects.json](../app/collection-mgr/seed/sci-fi/sci-fi-objects.json) with **Objects**, **Import**, **Import JSON**. It adds 2,000 objects in a new Sci-Fi collection and can be undone from **Recent JSON imports**. After that, open **Stories**, press **Import stories** and upload [sci-fi-stories.json](../app/collection-mgr/seed/sci-fi/sci-fi-stories.json) from the same folder to add 250 more stories to those objects (it needs the objects imported first, because it finds them by accession number). See [its README](../app/collection-mgr/seed/sci-fi/README.md).
 
+To give every sample object a picture, run this after loading the sample data, then restart so the app makes the thumbnail and display sizes:
+
+```
+docker exec collection-mgr cml-seed-images
+docker compose restart
+```
+
+About 230 Sci-Fi objects get an openly licensed stand in picture (public domain or Creative Commons, from Wikimedia Commons, with its licence and credit on the image record); every other sample object gets an original drawn picture with its title. It needs internet access for the licensed pictures and draws the rest if it cannot reach them. It only touches sample objects without media, so running it again is safe.
+
 ### After loading
 
 - Check **Objects** and the dashboard cards, which show what is waiting at each stage.
