@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
@@ -24,6 +24,14 @@
 		u.searchParams.delete('page');
 		goto(u.pathname + u.search, { reset: false });
 	}
+	// While image sizes are being made, refresh the counts every 10 seconds so the progress bar moves.
+	$effect(() => {
+		if (!data.counts.pending) return;
+		const t = setInterval(() => invalidateAll(), 10_000);
+		return () => clearInterval(t);
+	});
+	const sizesTotal = $derived(data.counts.pending + data.counts.ready + data.counts.failed);
+	const sizesDone = $derived(data.counts.ready + data.counts.failed);
 	const rightsCode = (id: number | null) => data.rights.find((r) => r.id === id)?.licenceCode ?? data.rights.find((r) => r.id === id)?.label;
 	const chips = $derived([
 		{ key: 'no-rights', label: 'No rights statement', n: data.counts.noRights },
@@ -42,6 +50,18 @@
 <IntroBanner id="media">
 	Add media from an object's record, on its Media tab. This page shows everything in one place so you can fix missing rights and alt text.
 </IntroBanner>
+
+{#if data.counts.pending > 0}
+	<section class="mb-4 rounded-xl border bg-card p-4 text-sm shadow-xs" aria-live="polite">
+		<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+			<span class="font-medium">Making image sizes: {sizesDone.toLocaleString()} of {sizesTotal.toLocaleString()} done</span>
+			<span class="text-muted-foreground">{data.counts.pending.toLocaleString()} waiting. This page updates by itself.</span>
+		</div>
+		<div class="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Image sizes made" aria-valuemin={0} aria-valuemax={sizesTotal} aria-valuenow={sizesDone}>
+			<div class="h-full rounded-full bg-primary transition-all" style="width: {sizesTotal ? (100 * sizesDone) / sizesTotal : 0}%"></div>
+		</div>
+	</section>
+{/if}
 
 <section class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm shadow-xs">
 	<span class="flex items-center gap-2 font-medium">Public website <Badge variant={data.features.publicWebsite ? 'success' : 'secondary'}>{data.features.publicWebsite ? 'On' : 'Off'}</Badge></span>

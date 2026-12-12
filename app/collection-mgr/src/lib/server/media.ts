@@ -415,7 +415,9 @@ export async function mediaAttentionCounts() {
 			total: countIf(sql`true`),
 			noRights: countIf(isNull(m.rightsId)),
 			noAlt: countIf(and(eq(m.kind, 'image'), or(isNull(m.altText), eq(m.altText, '')))),
-			failed: countIf(eq(m.derivativeStatus, 'failed'))
+			failed: countIf(eq(m.derivativeStatus, 'failed')),
+			pending: countIf(eq(m.derivativeStatus, 'pending')),
+			ready: countIf(eq(m.derivativeStatus, 'ready'))
 		})
 		.from(m)
 		.innerJoin(o, eq(o.id, m.objectId))

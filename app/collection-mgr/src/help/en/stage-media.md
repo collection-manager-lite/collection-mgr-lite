@@ -19,6 +19,6 @@ Upload images, audio and video on an object's Media tab. Smaller image sizes are
 
 ## The Media page
 
-Open it from **Media** in the menu, just below **Objects**. The Media page shows every image, audio and video file. Search by object, caption or file name, and use the chips to find what needs work: **No rights statement**, **Missing alt text**, **Image sizes failed** (shown only when there are some) and **Public objects with no image**. Click a picture to open its object's Media tab. Rights statements come from [Licences and rights](help:settings-licences).
+Open it from **Media** in the menu, just below **Objects**. The Media page shows every image, audio and video file. Search by object, caption or file name, and use the chips to find what needs work: **No rights statement**, **Missing alt text**, **Image sizes failed** (shown only when there are some) and **Public objects with no image**. While new images are being made into smaller sizes, a **Making image sizes** bar at the top shows how many are done and how many are waiting, and updates every 10 seconds until they are all made. To make more at once, raise **Images made at the same time** in [Media sizes](help:settings-media-sizes). Click a picture to open its object's Media tab. Rights statements come from [Licences and rights](help:settings-licences).
 
 Press **Publish website** to build the public website from your Public objects; see [Publishing the website](help:website-publishing).
