@@ -15,6 +15,8 @@ export const QUEUE_PUBLISH = 'site-publish';
 export const QUEUE_IMPORT = 'csv-import';
 export const QUEUE_ATTACHMENT_PREVIEW = 'attachment-preview';
 const QUEUES = [QUEUE_DERIVATIVES, QUEUE_PUBLISH, QUEUE_IMPORT, QUEUE_ATTACHMENT_PREVIEW];
+/** Most image workers Settings, Media sizes can ask for. */
+const MAX_WORKERS = 8;
 
 let boss: PgBoss | null = null;
 let starting: Promise<PgBoss | null> | null = null;
@@ -49,7 +51,10 @@ export async function startJobs(): Promise<PgBoss | null> {
 	starting = (async () => {
 		try {
 			// The pgboss schema is created by the migration (owned by the app role), so pg-boss never needs database level rights.
-			const b = new PgBoss({ ...options(), schema: 'pgboss', max: 3, createSchema: false });
+			// Every worker polls on its own connection, so the pool covers the most image workers (8), the other
+			// queues and pg-boss maintenance. A smaller pool made workers wait out the 10 second connect timeout
+			// ("timeout exceeded when trying to connect") once Settings asked for several image workers.
+			const b = new PgBoss({ ...options(), schema: 'pgboss', max: MAX_WORKERS + QUEUES.length + 2, createSchema: false });
 			b.on('error', (err) => console.error('[jobs]', err.message));
 			await b.start();
 			for (const q of QUEUES) {
@@ -77,7 +82,7 @@ export async function startJobs(): Promise<PgBoss | null> {
 
 /** Image sizes run on as many workers as Settings, Media sizes asks for. */
 async function workDerivatives(b: PgBoss, workers: number) {
-	const localConcurrency = Math.min(8, Math.max(1, Math.round(workers) || 1));
+	const localConcurrency = Math.min(MAX_WORKERS, Math.max(1, Math.round(workers) || 1));
 	await b.work(QUEUE_DERIVATIVES, { batchSize: 1, localConcurrency }, async (jobs) => {
 		for (const job of jobs) await handlers[QUEUE_DERIVATIVES]?.(job.data);
 	});
