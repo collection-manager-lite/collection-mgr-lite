@@ -8,6 +8,7 @@
  * screenshots (screens.ts) and the product facts (product.ts).
  */
 import { loadConfig } from "./config/schema.js";
+import { DEMO_URL } from "./data/nav.js";
 
 export const site = loadConfig({
   product: {
@@ -23,8 +24,9 @@ export const site = loadConfig({
   layout: "product",
 
   cta: {
-    primary: { type: "link", label: "Explore the features", href: "/features/" },
-    secondary: { type: "link", label: "Get in touch", href: "/contact/" },
+    // The live demo opens in a new tab; visitors press Try the demo there, no account needed.
+    primary: { type: "demo", label: "Try the demo", provider: "link", url: DEMO_URL },
+    secondary: { type: "link", label: "Explore the features", href: "/features/" },
   },
 
   leads: {

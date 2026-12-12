@@ -1,7 +1,11 @@
+/** The public demo of the staff app: sign in with Try the demo; it resets every night (deploy/demo). */
+export const DEMO_URL = "https://collection-mgr-demo.dat3.app/admin/signin";
+
 /** The site's pages, as the navbar and the footer link to them. */
 export const nav = [
   { label: "Features", href: "/features/" },
   { label: "Product info", href: "/product/" },
   { label: "Licence", href: "/licence/" },
   { label: "About", href: "/about/" },
+  { label: "Demo", href: DEMO_URL },
 ];

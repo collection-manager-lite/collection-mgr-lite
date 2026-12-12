@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 import { absolute as url } from "../lib/url";
 import { site } from "../site.config";
 import { capacity, n } from "../data/capacity";
+import { DEMO_URL } from "../data/nav";
 
 export const GET: APIRoute = () => {
   const body = `# ${site.product.name}
@@ -19,6 +20,7 @@ Free and open source (GNU AGPL v3). Collection management with workflows inspire
 - [Licence](${url("/licence/")})
 - [About](${url("/about/")})
 - [Contact](${url("/contact/")})
+- [Live demo of the staff app](${DEMO_URL}): press Try the demo; no account needed, resets every night
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

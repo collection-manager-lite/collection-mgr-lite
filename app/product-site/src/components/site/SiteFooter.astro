@@ -5,6 +5,7 @@
  */
 import CompanyLogo from "../library/CompanyLogo.astro";
 import { site } from "../../site.config";
+import { DEMO_URL } from "../../data/nav";
 
 const product = [
   { label: "Features", href: "/features/" },
@@ -12,6 +13,7 @@ const product = [
   { label: "Product info", href: "/product/" },
   { label: "Capacity", href: "/product/#capacity" },
   { label: "Technical specifications", href: "/specs/" },
+  { label: "Live demo", href: DEMO_URL },
 ];
 const project = [
   { label: "About", href: "/about/" },
