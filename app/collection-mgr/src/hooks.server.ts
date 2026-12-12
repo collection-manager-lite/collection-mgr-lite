@@ -22,7 +22,7 @@ import { building } from '$app/env';
 import { auth, type SessionUser } from '#lib/server/auth.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { error, redirect } from '@sveltejs/kit';
-import { startJobs, stopJobs } from '#lib/server/jobs.ts';
+import { derivativeQueueIdle, startJobs, stopJobs } from '#lib/server/jobs.ts';
 import { sweepPendingDerivatives } from '#lib/server/media.ts';
 import { sweepPendingPreviews } from '#lib/server/attachments.ts';
 import { recoverSite, startAutoPublish } from '#lib/server/site.ts';
@@ -185,6 +185,14 @@ export const init: ServerInit = async () => {
 			if (b) {
 				await sweepPendingDerivatives();
 				await sweepPendingPreviews();
+				// Images left pending with an idle queue lost their job (it failed after its retries,
+				// for example while the database was busy), so queue them again every 5 minutes.
+				setInterval(() => {
+					void derivativeQueueIdle()
+						.then((idle) => (idle ? sweepPendingDerivatives() : 0))
+						.then((n) => n && console.log(`[jobs] queued ${n} images still waiting for sizes`))
+						.catch((e) => console.error('[jobs]', e));
+				}, 5 * 60_000).unref();
 			}
 			await recoverSite();
 			startAutoPublish();

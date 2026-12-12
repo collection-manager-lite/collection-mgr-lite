@@ -95,6 +95,17 @@ export async function setDerivativeWorkers(workers: number) {
 	await workDerivatives(boss, workers);
 }
 
+/**
+ * True when the image sizes queue has nothing waiting, retrying or running.
+ * Used by the stuck image check: media still marked pending while the queue is idle lost their job
+ * (for example after it used up its retries) and need queueing again.
+ */
+export async function derivativeQueueIdle(): Promise<boolean> {
+	if (!boss) return false;
+	const q = await boss.getQueue(QUEUE_DERIVATIVES);
+	return !!q && q.queuedCount + q.activeCount === 0;
+}
+
 /** Queue a job. Returns false when the queue is not running (the caller can run the work directly). */
 export async function enqueue(queue: string, data: Record<string, unknown>, key?: string): Promise<boolean> {
 	const b = boss ?? (await startJobs());
