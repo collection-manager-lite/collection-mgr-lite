@@ -183,6 +183,9 @@ export async function posterFrame(videoPath: string): Promise<Buffer> {
 export async function makeDerivatives(mediaId: number) {
 	const [row] = await db().select().from(m).where(eq(m.id, mediaId));
 	if (!row || (row.kind !== 'image' && row.kind !== 'video')) return;
+	// Every way of asking for sizes marks the item pending first, so a job for an item that is already
+	// ready is a duplicate (from a start up sweep after a restart, for example) and has nothing to do.
+	if (row.derivativeStatus === 'ready') return;
 	const sizes = await getSetting('mediaSizes');
 	try {
 		const input = row.kind === 'video' ? await posterFrame(mediaPath(row.originalPath)) : await readFile(mediaPath(row.originalPath));
