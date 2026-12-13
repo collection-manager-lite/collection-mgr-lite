@@ -45,6 +45,23 @@
 	import { clearTable, loadTable, patchTable } from './storage.ts';
 	import type { DataColumn, ServerPage } from './types.ts';
 
+	/**
+	 * Table cells do not wrap by default, so a cell held to a max width spills its text into the
+	 * next column. Cells that truncate stay on one line; any other capped cell (usually a title)
+	 * wraps inside its own column instead. Fix for long object titles (the Team, 13 December 2026).
+	 */
+	function cellClasses(colClass?: string, cellClass?: string): string {
+		const capped = /(^|\s)max-w-/.test(cellClass ?? '') && !/(^|\s)truncate(\s|$)/.test(cellClass ?? '');
+		return cn(colClass, cellClass, capped && 'min-w-48 whitespace-normal break-words');
+	}
+
+	/** Shows the whole text on hover when a truncated cell is cut off. */
+	function showFullText(e: MouseEvent) {
+		const td = e.currentTarget as HTMLElement;
+		if (td.scrollWidth > td.clientWidth) td.title = td.textContent?.trim() ?? '';
+		else td.removeAttribute('title');
+	}
+
 	interface Props {
 		/** Unique per table (and per tab, when tabs change the columns). Used to remember the view. */
 		id: string;
@@ -460,7 +477,7 @@
 						<Table.Row class={rowClass?.(r.original)}>
 							{#each r.getVisibleCells() as c (c.id)}
 								{@const col = colById(c.column.id)}
-								<Table.Cell class={cn(col?.class, col?.cellClass)}>
+								<Table.Cell class={cellClasses(col?.class, col?.cellClass)} onmouseenter={col?.cellClass?.includes('truncate') ? showFullText : undefined}>
 									<FlexRender content={c.column.columnDef.cell} context={c.getContext()} />
 								</Table.Cell>
 							{/each}

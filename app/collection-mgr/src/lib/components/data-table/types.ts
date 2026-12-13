@@ -32,6 +32,10 @@ export interface DataColumn<T> {
 	hideable?: boolean;
 	/** Classes for both the heading and the cells, for example "hidden md:table-cell". */
 	class?: string;
+	/**
+	 * Classes for the cells only. A max width ("max-w-72") makes long text wrap inside the column;
+	 * add "truncate" to keep it on one line instead, with the full text shown on hover.
+	 */
 	cellClass?: string;
 }
 

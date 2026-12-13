@@ -27,6 +27,8 @@ On a phone, the filter buttons sit above the list.
 
 Press **Columns** to hide columns you do not need, and use **Rows per page** under the table to show 10, 25, 50 or 100 rows. An Admin sets the starting number of rows in [Defaults and numbering](help:settings-defaults).
 
+Long titles wrap onto a second line inside their own column. Some shorter columns, such as Location or From, stay on one line and end in "..." when the text is too long: rest the pointer on the cell to read all of it.
+
 ## Your view is remembered
 
 Each table remembers its sort, filters, hidden columns and rows per page for you, on this computer or device, so it looks the same when you come back to it or reload the page. On the Objects page the search box, status and collection group are remembered too.
