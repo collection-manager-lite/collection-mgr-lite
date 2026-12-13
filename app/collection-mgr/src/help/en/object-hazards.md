@@ -13,11 +13,15 @@ Some objects can hurt the people who handle them: asbestos in an old heater, rad
 3. Add **Handling notes** for anything specific to this object, for example "radium paint on the dial; keep handling short".
 4. Choose **Save record**.
 
+![The Handling section of the edit page, with two hazards ticked and handling notes](screen:object-edit-handling)
+
 To clear the warning, untick every hazard and save. Every change is kept in the change log on the History tab.
 
 ## What people see
 
 - **On the record:** a yellow **Warning: Hazardous object** box at the top of the page, for every user who can open it. It lists each hazard with its handling note from the Hazard types list, then the object's own handling notes. A **Hazardous** badge sits beside the status.
+
+![The warning at the top of a hazardous object's record](screen:object-hazard-warning)
 - **On the Summary tab:** the **Handling** card lists the hazards and notes, and the hazard icon shows beside the barcode.
 - **On the Objects page:** a small warning triangle before the title, and a **Hazardous** button that shows only hazardous objects (when there are any).
 - **On labels:** a yellow warning triangle on the left of the label, on every label sheet, with or without the QR code. See [Barcode labels](help:object-labels).
@@ -27,6 +31,8 @@ Hazards are for staff. They are never shown on the public website or in the open
 ## Hazard types
 
 The list of hazards is a pick list that Admins look after in **Settings**, **Pick lists**, **Hazard types**. It starts with common museum hazards, such as asbestos, lead, arsenic or pesticide residue, mercury, radioactive (ionising) material, firearms and ammunition, cellulose nitrate film, sharp, heavy and fragile objects. Each type has a short **handling note** that appears in the warning. See [Pick lists](help:settings-pick-lists).
+
+![Settings, Pick lists showing the Hazard types with their handling notes](screen:settings-hazard-types)
 
 The starting notes are general reminders, not safety advice for a particular object. Follow your organisation's work health and safety procedures, and get specialist advice for asbestos, radioactive material, firearms and unknown chemicals.
 

@@ -36,6 +36,10 @@ const desktop = [
   ['stocktake', `/admin/stocktake/${ST}`],
   ['stocktake-print', `/admin/stocktake/${ST}/print`],
   ['labels', '/admin/labels?ids=15,1,2,4,5,6'],
+  ['object-hazard-warning', `/admin/objects/${OBJ}`],
+  ['object-edit-handling', `/admin/objects/${OBJ}/edit`, { scrollTo: '#hazardNote' }],
+  ['settings-hazard-types', '/admin/settings/pick-lists?list=hazard'],
+  ['labels-hazard', '/admin/labels?ids=15,8,16,1,2,6'],
   ['import', '/admin/import'],
   ['locations', '/admin/locations'],
   ['website-publish', '/admin/website'],
@@ -95,6 +99,7 @@ async function shoot(kind, [name, path, opt = {}]) {
     await p.addStyleTag({ content: '[data-sonner-toaster]{display:none!important}' });
     if (opt.help) await p.locator('button[aria-label^="Help:"]').first().click();
     if (opt.click) await p.locator(opt.click).first().click();
+    if (opt.scrollTo) await p.locator(opt.scrollTo).first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(1200);
     mkdirSync(join(OUT, kind), { recursive: true });
     await p.screenshot({ path: join(OUT, kind, `${name}.png`) });

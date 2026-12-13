@@ -19,7 +19,9 @@ A QR code only opens a page once the object is on the website: the public websit
 
 Each label shows the title, the barcode and the object number, with the accession number beside it once the object has one, and a QR code on the left. Long titles are cut short to fit.
 
-Labels for **hazardous objects** (any hazard ticked under Handling) also have a yellow warning triangle on the far left, on every sheet, so whoever picks up the box or bag is warned. See [Hazardous objects](help:object-hazards).
+Labels for **hazardous objects** (any hazard ticked under Handling) also have a yellow warning triangle on the far left, on every sheet, so whoever picks up the box or bag is warned. Their QR code is a little smaller to make room, so the barcode stays the same width. See [Hazardous objects](help:object-hazards).
+
+![Labels with the hazard icon on the three hazardous objects](screen:labels-hazard)
 
 ## The Print labels page
 
