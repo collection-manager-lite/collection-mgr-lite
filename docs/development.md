@@ -115,7 +115,7 @@ See `docker/entrypoint.sh` for start up (database, migrations, setup code) and `
 
 ## Releases
 
-Pushing a version tag on a commit that is on `main` builds the Docker image and publishes it to GitHub Container Registry as `ghcr.io/kevinjread/collection-mgr-lite`. The workflow is `.github/workflows/release.yml`.
+Pushing a version tag on a commit that is on `main` builds the Docker image and publishes it to GitHub Container Registry as `ghcr.io/collection-manager-lite/collection-mgr-lite`. The workflow is `.github/workflows/release.yml`.
 
 To cut a release:
 

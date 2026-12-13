@@ -389,7 +389,7 @@ export const settingDefaults: SettingsMap = {
 	licensing: {
 		defaultMediaRightsId: null,
 		objectTextRightsId: null,
-		sourceCodeUrl: 'https://github.com/kevinJread/collection-mgr-lite'
+		sourceCodeUrl: 'https://github.com/collection-manager-lite/collection-mgr-lite'
 	},
 	system: {
 		setupComplete: false,

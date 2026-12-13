@@ -15,7 +15,7 @@ New here? [Getting started](getting-started.md) walks through a clean install, t
 1. Get the code and go into its folder:
 
    ```
-   git clone https://github.com/kevinJread/collection-mgr-lite.git
+   git clone https://github.com/collection-manager-lite/collection-mgr-lite.git
    cd collection-mgr-lite
    ```
 
@@ -71,10 +71,10 @@ docker compose up -d --build
 
 ### Using the published image instead of building
 
-Each release is also published as a ready built image for amd64 and arm64 at `ghcr.io/kevinjread/collection-mgr-lite`, so you can skip the build. In `docker-compose.yml`, set the image and remove the `build: .` line:
+Each release is also published as a ready built image for amd64 and arm64 at `ghcr.io/collection-manager-lite/collection-mgr-lite`, so you can skip the build. In `docker-compose.yml`, set the image and remove the `build: .` line:
 
 ```
-    image: ghcr.io/kevinjread/collection-mgr-lite:1.2.3
+    image: ghcr.io/collection-manager-lite/collection-mgr-lite:1.2.3
 ```
 
 Use a version number such as `1.2.3` rather than `latest`, so upgrades happen only when you choose. To upgrade, change the number and run:
