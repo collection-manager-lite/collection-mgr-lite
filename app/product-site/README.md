@@ -28,7 +28,8 @@ Run these in `app/product-site` (it is a standalone package, not part of the `/a
 | Capacity figures (every number on the site) | `src/data/capacity.ts` |
 | Carousel screenshots and captions | `src/data/screens.ts`, images in `public/screens/` |
 | Navbar links | `src/data/nav.ts` |
-| Pages | `src/pages/` (home, features, product, licence, about, contact, privacy, thanks, 404) |
+| Changelog entries (one per release, newest first) | `src/data/changelog.ts` |
+| Pages | `src/pages/` (home, features, product, licence, about, changelog, contact, privacy, thanks, 404) |
 | Screenshot carousel | `src/components/sections/ScreenCarousel.astro` |
 | Colours (light and dark) | `src/styles/presets.css` (the `ocean` preset, retuned to the app's teal) |
 | Visual polish | `src/styles/craft.css`, see `DESIGN.md` |
@@ -41,6 +42,10 @@ Edit `src/data/capacity.ts` only. The home page stats, the product info table, t
 ## Updating screenshots
 
 Screenshots are WebP files in `public/screens/`: desktop shots cropped to 16:10 at 1600 px wide, phone shots 600 px wide. Add or reorder them in `src/data/screens.ts`.
+
+## Adding a changelog entry
+
+Every tagged release gets an entry (CLAUDE.md rule 14). Add it at the top of `src/data/changelog.ts`: the version, the date (YYYY-MM-DD), a short plain title and one paragraph written for museum staff rather than developers. The Changelog page and `llms.txt` read from that file.
 
 ## The contact form
 

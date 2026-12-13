@@ -1,0 +1,32 @@
+---
+/**
+ * Changelog: what changed in each tagged release, in plain language for non-technical readers.
+ * Entries live only in src/data/changelog.ts (newest first); this page just lays them out.
+ */
+import Page from "../layouts/Page.astro";
+import { changelog } from "../data/changelog";
+
+/** "0.5.3, 0.5.2 and 0.5.1" style label for an entry that groups several versions. */
+const versionLabel = (versions: string[]): string =>
+  versions.length === 1 ? `Version ${versions[0]}` : `Versions ${versions.slice(0, -1).join(", ")} and ${versions.at(-1)}`;
+---
+<Page title="Changelog: Collection Manager Lite" description="What is new in each release of Collection Manager Lite, in plain language.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Changelog</p>
+    <h1 class="page-heading font-display text-h1 text-ink">What's new</h1>
+    <p class="text-xl text-ink-secondary">Every release of Collection Manager Lite, newest first: new features, improvements and fixes, in plain language.</p>
+  </header>
+
+  <ol class="flex max-w-[760px] flex-col border-t border-line-soft">
+    {changelog.map((entry) => (
+      <li id={`v${entry.versions[0]}`} class="flex flex-col gap-3 border-b border-line-soft py-10">
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-secondary">
+          <span class="rounded-full border border-line bg-surface px-3 py-0.5 font-semibold text-ink">{versionLabel(entry.versions)}</span>
+          <time datetime={entry.date}>{entry.date}</time>
+        </p>
+        <h2 class="text-h3 font-semibold text-ink">{entry.title}</h2>
+        <p class="text-lg text-ink-secondary">{entry.summary}</p>
+      </li>
+    ))}
+  </ol>
+</Page>

@@ -4,6 +4,7 @@ import { absolute as url } from "../lib/url";
 import { site } from "../site.config";
 import { capacity, n } from "../data/capacity";
 import { DEMO_URL } from "../data/nav";
+import { changelog } from "../data/changelog";
 
 export const GET: APIRoute = () => {
   const body = `# ${site.product.name}
@@ -19,6 +20,7 @@ Free and open source (GNU AGPL v3). Collection management with workflows inspire
 - [Product info](${url("/product/")})
 - [Licence](${url("/licence/")})
 - [About](${url("/about/")})
+- [Changelog](${url("/changelog/")}): what changed in each release${changelog[0] ? `; latest is ${changelog[0].versions[0]} (${changelog[0].date}), ${changelog[0].title}` : ""}
 - [Contact](${url("/contact/")})
 - [Live demo of the staff app](${DEMO_URL}): press Try the demo; no account needed, resets every night
 `;

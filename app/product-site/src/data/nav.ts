@@ -7,5 +7,6 @@ export const nav = [
   { label: "Product info", href: "/product/" },
   { label: "Licence", href: "/licence/" },
   { label: "About", href: "/about/" },
+  { label: "Changelog", href: "/changelog/" },
   { label: "Demo", href: DEMO_URL },
 ];
