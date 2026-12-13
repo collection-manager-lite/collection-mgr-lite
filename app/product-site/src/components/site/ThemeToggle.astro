@@ -1,6 +1,6 @@
 ---
 /**
- * The light/dark switch in the navbar (brand.themeToggle). "icon" sits in the bar from 768px,
+ * The light/dark switch in the navbar (brand.themeToggle). "icon" sits in the bar from 1200px (with the bar links, Navbar2),
  * "row" in the mobile menu panel. Both flip <html data-theme>; the choice is saved in
  * localStorage under smoketest:theme only while it differs from what the site would show anyway
  * (brand.theme, or the device's setting for "system"): the cookie policy lists it.
@@ -98,7 +98,7 @@ const { variant = "icon" } = Astro.props;
     transform: none;
   }
 
-  /* In the bar: a 44px square, from 768px (the mobile bar has no room; the panel has the row). */
+  /* In the bar: a 44px square, from 1200px (below that the menu panel has the row). */
   .theme-switch--icon {
     display: none;
     width: 44px;
@@ -110,7 +110,7 @@ const { variant = "icon" } = Astro.props;
     background: var(--bg-secondary);
     color: var(--text-main);
   }
-  @media (min-width: 768px) {
+  @media (min-width: 1200px) {
     .theme-switch--icon {
       display: inline-flex;
     }
