@@ -11,8 +11,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown in the staff app under About, or the image tag you run (for example 0.5.6).
-      placeholder: 0.5.6
+      description: Shown in the staff app under About, or the image tag you run (for example 0.6.0).
+      placeholder: 0.6.0
     validations:
       required: true
   - type: dropdown

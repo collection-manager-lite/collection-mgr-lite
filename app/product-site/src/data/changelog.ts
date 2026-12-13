@@ -23,6 +23,13 @@ export interface ChangelogEntry {
 /** Every release so far, newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    versions: ["0.6.0"],
+    date: "2026-12-13",
+    title: "Hazard warnings for objects that need careful handling",
+    summary:
+      "You can now flag an object with one or more hazards, such as asbestos, lead, sharp edges or a heavy lift, picked from a list your Admin looks after (15 common hazards are already there, each with a handling note). Anyone who opens a flagged object sees a clear \"Warning: Hazardous object\" at the top with the handling notes, its barcode labels print with a yellow warning triangle, and the Objects list can show only objects with hazards, only those without, or one kind of hazard. Hazards stay inside the staff app and never appear on the public website. Long object titles in lists now wrap neatly instead of running into the next column.",
+  },
+  {
     versions: ["0.5.6"],
     date: "2026-12-13",
     title: "A new home for the project",
