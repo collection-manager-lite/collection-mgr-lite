@@ -25,7 +25,7 @@ You need: the DNS name pointing at the server, nginx, certbot (`apt install cert
 1. **Sign in to the image registry** (skip once the package is public):
 
    ```
-   docker login ghcr.io -u kevinJread
+   docker login ghcr.io -u YOUR_GITHUB_USERNAME
    ```
 
    Paste the token as the password.
