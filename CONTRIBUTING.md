@@ -140,3 +140,4 @@ Never skip, disable or delete a test to make a check pass. If a check fails for 
 ## Licence
 
 By contributing you agree that your work is released under the project's licence, [AGPL-3.0-only](LICENSE), © 2026 The Collection Mgr - Lite Team, and you confirm this for each commit with the DCO sign-off above.
+
