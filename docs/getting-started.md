@@ -31,7 +31,7 @@ Collection Manager Lite is one Docker container holding the app, its PostgreSQL 
 
 ### Option A: the published image (recommended)
 
-Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/collection-manager-lite/collection-mgr-lite`, tagged with its version number (for example `0.2.0`), the minor version (`0.2`) and `latest`. Find the newest version under the repository's **Packages**, `collection-mgr-lite`.
+Each release is published as a ready built image for amd64 and arm64 at `ghcr.io/collection-manager-lite/collection-mgr-lite`, tagged with its version number (for example `0.5.6`), the minor version (`0.5`) and `latest`. The image is public, so no GitHub account or sign in is needed to pull it. Find the newest version under the repository's **Packages**, `collection-mgr-lite`.
 
 1. Make a folder for the installation and go into it:
 
@@ -39,12 +39,12 @@ Each release is published as a ready built image for amd64 and arm64 at `ghcr.io
    mkdir collection-mgr && cd collection-mgr
    ```
 
-2. Create `docker-compose.yml` with this content, using the newest version in place of `0.2.0` and your domain in `SITE_ADDRESS`:
+2. Create `docker-compose.yml` with this content, using the newest version in place of `0.5.6` and your domain in `SITE_ADDRESS`:
 
    ```yaml
    services:
      collection-mgr:
-       image: ghcr.io/collection-manager-lite/collection-mgr-lite:0.2.0
+       image: ghcr.io/collection-manager-lite/collection-mgr-lite:0.5.6
        container_name: collection-mgr
        restart: unless-stopped
        stop_grace_period: 30s
@@ -65,8 +65,6 @@ Each release is published as a ready built image for amd64 and arm64 at `ghcr.io
    ```
    docker compose up -d
    ```
-
-**The image is private for now.** Until the project owner makes the package public, `docker compose up` stops with an "unauthorized" or "denied" error for anyone not signed in to GitHub with access to the repository. If that happens, either sign in first with `docker login ghcr.io` (your GitHub username and a personal access token with the `read:packages` scope), or use Option B.
 
 ### Option B: build from the source code
 

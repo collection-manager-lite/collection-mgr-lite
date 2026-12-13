@@ -20,23 +20,15 @@ The owner signs in as an Admin with `cml-recover` (below), which prints a one ti
 
 ## Setting it up
 
-You need: the DNS name pointing at the server, nginx, certbot (`apt install certbot python3-certbot-nginx`), rsync, and a GitHub personal access token (classic) with only the `read:packages` scope while the image is private.
+You need: the DNS name pointing at the server, nginx, certbot (`apt install certbot python3-certbot-nginx`), and rsync. The image is public, so no registry sign in is needed.
 
-1. **Sign in to the image registry** (skip once the package is public):
-
-   ```
-   docker login ghcr.io -u YOUR_GITHUB_USERNAME
-   ```
-
-   Paste the token as the password.
-
-2. **Copy this folder to the server**, for example to `/opt/collection-mgr-demo`. From a computer with the repository:
+1. **Copy this folder to the server**, for example to `/opt/collection-mgr-demo`. From a computer with the repository:
 
    ```
    scp -r deploy/demo root@SERVER:/opt/collection-mgr-demo
    ```
 
-3. **Start the container** on the server:
+2. **Start the container** on the server:
 
    ```
    cd /opt/collection-mgr-demo
@@ -44,7 +36,7 @@ You need: the DNS name pointing at the server, nginx, certbot (`apt install cert
    docker compose logs | grep "setup code"
    ```
 
-4. **Set up nginx and HTTPS:**
+3. **Set up nginx and HTTPS:**
 
    ```
    cp nginx.conf /etc/nginx/sites-available/collection-mgr-demo
@@ -53,15 +45,15 @@ You need: the DNS name pointing at the server, nginx, certbot (`apt install cert
    certbot --nginx -d collection-mgr-demo.dat3.app
    ```
 
-5. **Finish the setup wizard** at `https://collection-mgr-demo.dat3.app` with the setup code. Use your own email as the first Admin. Skip the email step (the demo never sends email).
+4. **Finish the setup wizard** at `https://collection-mgr-demo.dat3.app` with the setup code. Use your own email as the first Admin. Skip the email step (the demo never sends email).
 
-6. **Sign in as Admin** with a code printed on the server:
+5. **Sign in as Admin** with a code printed on the server:
 
    ```
    docker exec -it collection-mgr-demo cml-recover your.email@example.org
    ```
 
-7. **Load the sample data.** On the server:
+6. **Load the sample data.** On the server:
 
    ```
    docker exec collection-mgr-demo cml-seed hitchhiker
@@ -76,19 +68,19 @@ You need: the DNS name pointing at the server, nginx, certbot (`apt install cert
    docker compose restart
    ```
 
-8. **Add the demo account:** **Settings**, **Users**, add a user with the email in `DEMO_USER_EMAIL` (`demo@dat3.app`), name "Demo Visitor", role **User**. No invitation is sent.
+7. **Add the demo account:** **Settings**, **Users**, add a user with the email in `DEMO_USER_EMAIL` (`demo@dat3.app`), name "Demo Visitor", role **User**. No invitation is sent.
 
-9. **Optional:** set Branding, switch on the public website (Settings, Website) and press **Publish website**, switch on the open API.
+8. **Optional:** set Branding, switch on the public website (Settings, Website) and press **Publish website**, switch on the open API.
 
-10. **Check the demo:** sign out, then press **Try the demo**.
+9. **Check the demo:** sign out, then press **Try the demo**.
 
-11. **Save the starting copy:**
+10. **Save the starting copy:**
 
     ```
     /opt/collection-mgr-demo/save-golden.sh
     ```
 
-12. **Reset every night** at 17:00 UTC (3 or 4 AM in Sydney):
+11. **Reset every night** at 17:00 UTC (3 or 4 AM in Sydney):
 
     ```
     echo '0 17 * * * root /opt/collection-mgr-demo/reset-demo.sh >> /var/log/collection-mgr-demo-reset.log 2>&1' > /etc/cron.d/collection-mgr-demo

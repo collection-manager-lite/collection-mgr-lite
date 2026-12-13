@@ -144,4 +144,4 @@ What gets published:
 
 The version without the `v` is passed to the build as `APP_VERSION`, which Settings, About shows. A tag on a commit that is not on `main` fails the run and publishes nothing. To redo a failed release, fix the problem on `main`, then delete and recreate the tag on the new commit (`git tag -d v1.2.3`, `git push origin :refs/tags/v1.2.3`, then tag again).
 
-Packages from a private repository are private. Before others can pull the image without signing in, an owner sets the package to public under the repository's **Packages**, `collection-mgr-lite`, **Package settings**, **Change visibility**.
+The package `ghcr.io/collection-manager-lite/collection-mgr-lite` is public (since 13 December 2026), so anyone can pull it without signing in. A new package starts out private, so if the image is ever renamed, an owner sets it to public under the organisation's **Packages**, `collection-mgr-lite`, **Package settings**, **Change visibility**.
