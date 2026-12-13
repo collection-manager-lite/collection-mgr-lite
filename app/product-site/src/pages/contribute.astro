@@ -1,0 +1,60 @@
+---
+/**
+ * Contribute: how anyone can help, from reporting a problem to sending a code change.
+ * The plain language version of CONTRIBUTING.md and SECURITY.md; keep it in step with
+ * them in the same commit (CLAUDE.md rule 15, the Team, 13 December 2026).
+ */
+import Page from "../layouts/Page.astro";
+import { REPO_URL } from "../data/nav";
+
+const ways = [
+  ["Report a problem", "Something not working? Tell us what you did, what you expected and what happened.", `${REPO_URL}/issues/new?template=bug_report.yml`, "Report a problem"],
+  ["Suggest a feature", "Describe the problem you face in your collection. There may be more than one way to solve it.", `${REPO_URL}/issues/new?template=feature_request.yml`, "Suggest a feature"],
+  ["Improve the help and docs", "Spotted a confusing step or a missing answer? Small wording fixes are some of the most useful changes.", `${REPO_URL}/tree/main/docs`, "Browse the docs"],
+  ["Send a code change", "Developers can fix bugs or build features and send them as a pull request for the Team to review.", `${REPO_URL}/blob/main/CONTRIBUTING.md`, "Read the contributing guide"],
+];
+
+const steps = [
+  ["Talk first for anything big", "For a new feature, open a Feature idea and agree the direction with the Team before you start. Small fixes can go straight to a pull request."],
+  ["Fork and branch", "Fork the repository to your own GitHub account and make a branch for your change, one change per branch."],
+  ["Sign off every commit", "Commit with "git commit -s". The sign-off confirms you have the right to give the change under the AGPL (the Developer Certificate of Origin). You keep your copyright."],
+  ["Open a pull request", "Open it against main and fill in the checklist. Automatic checks run the tests, lint, build and security scans."],
+  ["Review", "The Team reviews it and may ask for changes. Push more commits to the same branch to answer."],
+  ["Merge and release", "The Team squash merges it into main. It ships in the next release, and the Team writes the changelog entry."],
+];
+---
+<Page title="Contribute: Collection Manager Lite" description="How to help with Collection Manager Lite: report a problem, suggest a feature, improve the help or send a code change.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Contribute</p>
+    <h1 class="page-heading font-display text-h1 text-ink">Help make it better</h1>
+    <p class="text-xl text-ink-secondary">Collection Manager Lite is free and open source, built by the Team and anyone who wants to help. You do not need to be a developer: museum staff and volunteers who report problems and suggest ideas shape it just as much.</p>
+    <p class="text-lg"><a class="font-semibold text-ink underline underline-offset-4" href={REPO_URL}>View the source code on GitHub</a></p>
+  </header>
+
+  <div class="grid gap-6 border-t border-line-soft py-12 sm:grid-cols-2">
+    {ways.map(([title, text, href, cta]) => (
+      <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6">
+        <h2 class="text-lg font-semibold text-ink">{title}</h2>
+        <p class="text-md text-ink-secondary">{text}</p>
+        <a class="mt-auto w-fit text-md font-semibold text-ink underline underline-offset-4" href={href}>{cta}</a>
+      </div>
+    ))}
+  </div>
+
+  <article class="legal-prose max-w-[760px]">
+    <h2>Before you start</h2>
+    <p>Reporting a problem or suggesting a feature needs a free GitHub account. Please leave out private collection details and people's contact details, because issues are public.</p>
+
+    <h2>How a code change reaches a release</h2>
+    <ol>
+      {steps.map(([title, text]) => <li><strong>{title}.</strong> {text}</li>)}
+    </ol>
+    <p>Nothing reaches the main code until the Team has reviewed and merged it, so it is safe to open a pull request early and ask for feedback. The full guide, including how the code is documented and the checks to run, is in <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING.md</a>.</p>
+
+    <h2>Found a security problem?</h2>
+    <p>Please do not open a public issue. Report it privately through GitHub instead: <a href={`${REPO_URL}/security/advisories/new`}>report a vulnerability</a>. Only the Team can see it. The <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a> explains what happens next.</p>
+
+    <h2>The licence</h2>
+    <p>Everything you contribute is released under the same licence as the rest of the project, the <a href="/licence/">GNU AGPL v3</a>, so every collection can benefit from it.</p>
+  </article>
+</Page>

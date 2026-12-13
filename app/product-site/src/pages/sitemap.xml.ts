@@ -2,7 +2,7 @@
 import type { APIRoute } from "astro";
 import { absolute, siteUrl } from "../lib/url";
 
-const PAGES = ["/", "/features/", "/product/", "/specs/", "/licence/", "/about/", "/changelog/", "/contact/", "/privacy/"];
+const PAGES = ["/", "/features/", "/product/", "/specs/", "/licence/", "/about/", "/changelog/", "/contribute/", "/contact/", "/privacy/"];
 
 export const GET: APIRoute = () => {
   if (!siteUrl) console.warn("\n[product-site] product.url is a placeholder (example.com): sitemap.xml lists no pages until you set it in src/site.config.ts.");

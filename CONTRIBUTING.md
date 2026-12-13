@@ -20,6 +20,8 @@ Collection Manager Lite takes community changes as pull requests. Nothing reache
 6. **Review.** The Team may comment, ask for changes or suggest a different approach. Push more commits to the same branch to answer; there is no need to open a new pull request.
 7. **Merge.** When the checks are green and the review is done, the Team merges with **Squash and merge**, so your change lands on `main` as one tidy commit. It ships in the next tagged release, and the Team writes the plain language changelog entry at release time, so you do not need to.
 
+The product site's [Contribute page](https://collection-mgr.dat3.app/contribute/) explains this flow for non developers; keep the two in step (CLAUDE.md rule 15).
+
 Found a security problem? Do not open an issue or pull request; follow [SECURITY.md](SECURITY.md) instead.
 
 ## Developer Certificate of Origin (DCO)

@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 import { absolute as url } from "../lib/url";
 import { site } from "../site.config";
 import { capacity, n } from "../data/capacity";
-import { DEMO_URL } from "../data/nav";
+import { DEMO_URL, REPO_URL } from "../data/nav";
 import { changelog } from "../data/changelog";
 
 export const GET: APIRoute = () => {
@@ -21,6 +21,8 @@ Free and open source (GNU AGPL v3). Collection management with workflows inspire
 - [Licence](${url("/licence/")})
 - [About](${url("/about/")})
 - [Changelog](${url("/changelog/")}): what changed in each release${changelog[0] ? `; latest is ${changelog[0].versions[0]} (${changelog[0].date}), ${changelog[0].title}` : ""}
+- [Contribute](${url("/contribute/")}): how to report a problem, suggest a feature or send a code change
+- [Source code on GitHub](${REPO_URL}): AGPL-3.0-only
 - [Contact](${url("/contact/")})
 - [Live demo of the staff app](${DEMO_URL}): press Try the demo; no account needed, resets every night
 `;

@@ -29,7 +29,7 @@ Run these in `app/product-site` (it is a standalone package, not part of the `/a
 | Carousel screenshots and captions | `src/data/screens.ts`, images in `public/screens/` |
 | Navbar links | `src/data/nav.ts` |
 | Changelog entries (one per release, newest first) | `src/data/changelog.ts` |
-| Pages | `src/pages/` (home, features, product, licence, about, changelog, contact, privacy, thanks, 404) |
+| Pages | `src/pages/` (home, features, product, licence, about, changelog, contribute, contact, privacy, thanks, 404) |
 | Screenshot carousel | `src/components/sections/ScreenCarousel.astro` |
 | Colours (light and dark) | `src/styles/presets.css` (the `ocean` preset, retuned to the app's teal) |
 | Visual polish | `src/styles/craft.css`, see `DESIGN.md` |
@@ -42,6 +42,10 @@ Edit `src/data/capacity.ts` only. The home page stats, the product info table, t
 ## Updating screenshots
 
 Screenshots are WebP files in `public/screens/`: desktop shots cropped to 16:10 at 1600 px wide, phone shots 600 px wide. Add or reorder them in `src/data/screens.ts`.
+
+## Keeping the Contribute page current
+
+`src/pages/contribute.astro` is the plain language version of [CONTRIBUTING.md](../../CONTRIBUTING.md) and [SECURITY.md](../../SECURITY.md) (CLAUDE.md rule 15). When either changes, update this page in the same commit. The repository link comes from `REPO_URL` in `src/data/nav.ts`.
 
 ## Adding a changelog entry
 
