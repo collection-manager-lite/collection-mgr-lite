@@ -57,6 +57,12 @@ jobs:
         run: npm test -w collection-mgr -- tests/stocktake-sync.db.test.ts tests/ehive-import.db.test.ts tests/dublin-core.db.test.ts
       - name: Build
         run: npm run build
+      # The product site is not an npm workspace and Vercel only builds it after a
+      # push to main, so build it here too: a broken page then fails the pull
+      # request instead of silently failing the production deploy (the Team, 13 December 2026).
+      - name: Product site build
+        working-directory: app/product-site
+        run: npm ci && npm run build
 
   docker:
     name: Docker image
