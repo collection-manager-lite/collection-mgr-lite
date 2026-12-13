@@ -1,7 +1,9 @@
 ---
 /**
  * Navbar 2: logo left, links centred (one with a dropdown), one action right.
- * Below 768px the action stays in the bar beside a menu button that toggles the links panel.
+ * Below 1200px the action stays in the bar beside a menu button that toggles the links panel.
+ * The site has seven links, so tablets and unfolded foldable phones (768px to 1199px) wrap or
+ * overflow the bar; they get the menu button too (the Team, 13 December 2026).
  * Slots: "actions" goes before the action buttons, "menu" at the end of the mobile panel.
  */
 import Button from "./Button.astro";
@@ -268,7 +270,7 @@ const {
     pointer-events: none;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1200px) {
     .navbar-2__bar {
       gap: var(--space-32);
       padding: 0 var(--space-section-horizontal-l);
