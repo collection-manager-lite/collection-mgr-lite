@@ -23,7 +23,7 @@ To clear the warning, untick every hazard and save. Every change is kept in the 
 
 ![The warning at the top of a hazardous object's record](screen:object-hazard-warning)
 - **On the Summary tab:** the **Handling** card lists the hazards and notes, and the hazard icon shows beside the barcode.
-- **On the Objects page:** a small warning triangle before the title, and a **Hazardous** button that shows only hazardous objects (when there are any).
+- **On the Objects page:** a small warning triangle before the title and a **Hazards** column. Use the filter in the Hazards column heading to show objects with **Any hazard**, with **No hazards**, or with one hazard type, such as Asbestos. The **Hazardous** button above the list is a shortcut for Any hazard. Exports and label printing from the list follow the same filter, so you can print labels for every hazardous object at once.
 - **On labels:** a yellow warning triangle on the left of the label, on every label sheet, with or without the QR code. See [Barcode labels](help:object-labels).
 
 Hazards are for staff. They are never shown on the public website or in the open API, even when the object is Public.

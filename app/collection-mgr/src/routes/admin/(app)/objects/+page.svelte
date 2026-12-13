@@ -78,6 +78,18 @@
 				{ value: 'restricted', label: 'Restricted' }
 			]
 		},
+		{
+			id: 'hazards',
+			header: 'Hazards',
+			filter: 'select',
+			options: [
+				{ value: 'with', label: 'Any hazard' },
+				{ value: 'without', label: 'No hazards' },
+				...data.lookups.hazard.filter((h) => h.active).map((h) => ({ value: String(h.id), label: h.label }))
+			],
+			class: 'hidden md:table-cell',
+			cellClass: 'w-0 text-center'
+		},
 		data.status === 'collection'
 			? {
 					id: 'record',
@@ -121,6 +133,7 @@
 	{:else if id === 'type'}<span class={r.objectType ? '' : 'text-muted-foreground'}>{r.objectType ?? 'Not set'}</span>
 	{:else if id === 'location'}{locPath(r.locationId)}
 	{:else if id === 'visibility'}<VisibilityBadge value={r.visibility} />
+	{:else if id === 'hazards'}{#if r.hazardous}<HazardIcon label="Hazardous" class="h-4 w-[1.1rem]" />{:else}<span class="text-muted-foreground" aria-label="No hazards">-</span>{/if}
 	{:else if id === 'record'}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{:else}<Badge variant="outline">Complete</Badge>{/if}
 	{:else if id === 'status'}<StatusBadge status={r.status} decision={r.decision} /> <LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if r.missingAt}<Badge variant="destructive">Missing</Badge>{/if}
 	{/if}
@@ -242,9 +255,9 @@
 		{/if}
 		{#if data.counts.hazardous || data.filters.hazardous}
 			<button
-				class={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1', data.filters.hazardous ? 'border-black bg-[#FFF4BF] text-black' : 'hover:bg-muted')}
-				aria-pressed={!!data.filters.hazardous}
-				onclick={() => setParam('hazardous', data.filters.hazardous ? null : '1')}><HazardIcon class="h-3.5 w-4" /> Hazardous ({data.counts.hazardous})</button
+				class={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1', data.filters.hazardous === true ? 'border-black bg-[#FFF4BF] text-black' : 'hover:bg-muted')}
+				aria-pressed={data.filters.hazardous === true}
+				onclick={() => setParam('hazards', data.filters.hazardous === true ? null : 'with')}><HazardIcon class="h-3.5 w-4" /> Hazardous ({data.counts.hazardous})</button
 			>
 		{/if}
 	</div>
@@ -268,7 +281,7 @@
 		{cell}
 		{head}
 		server={data.list}
-		remember={['q', 'status', 'group', 'attention', 'missing', 'hazardous']}
+		remember={['q', 'status', 'group', 'attention', 'missing']}
 		noun="objects"
 		{mobile}
 		{empty}

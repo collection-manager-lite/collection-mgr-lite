@@ -42,7 +42,10 @@ export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[],
 		titleLike: sp.get('title') ?? '',
 		state: isObjectStatus(sp.get('state')) && STATUS_SETS[status].includes(sp.get('state') as ObjectStatus) ? (sp.get('state') as ObjectStatus) : null,
 		missing,
-		hazardous: sp.get('hazardous') === '1',
+		// Hazards column filter (with any, without, or one hazard type by id) and the Hazardous chip,
+		// which sets the same parameter.
+		hazardous: sp.get('hazards') === 'with' ? true : sp.get('hazards') === 'without' ? false : null,
+		hazardId: Number(sp.get('hazards')) || null,
 		record: sp.get('record') === 'complete' || sp.get('record') === 'incomplete' ? (sp.get('record') as 'complete' | 'incomplete') : null
 	};
 	const att: ObjectFilters['attention'] = attention === 'missing-core' || attention === 'no-image' ? attention : null;

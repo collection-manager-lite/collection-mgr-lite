@@ -34,7 +34,7 @@ export async function load({ url, locals }) {
 			.limit(1);
 		if (hit && (hit.status !== 'deleted' || locals.user?.role === 'admin')) redirect(303, `/admin/objects/${encodeURIComponent(hit.objectNumber)}`);
 	}
-	const ctx = await formContext(['object_type', 'restricted_reason']);
+	const ctx = await formContext(['object_type', 'restricted_reason', 'hazard']);
 	const { status, loc, base, attention } = filtersFromUrl(url.searchParams, ctx.locations, locals.user?.role === 'admin');
 	const sp = url.searchParams;
 	const t = tableQuery(sp, OBJECT_SORTS, (await getSetting('records')).pageSize);

@@ -691,8 +691,10 @@ export interface ObjectFilters {
 	record?: 'complete' | 'incomplete' | null;
 	/** Only objects marked Missing by a stocktake. */
 	missing?: boolean;
-	/** Only objects with one or more hazards (Handling). */
-	hazardous?: boolean;
+	/** true: only objects with one or more hazards (Handling); false: only objects with none. */
+	hazardous?: boolean | null;
+	/** Only objects with this hazard type (lookup id). */
+	hazardId?: number | null;
 	/** Date filters from table headings. Moments are compared as days in `timeZone`. */
 	receivedRange?: DateRange | null;
 	decidedRange?: DateRange | null;
@@ -703,7 +705,7 @@ export interface ObjectFilters {
 }
 
 /** Columns an object table can sort by. */
-export const OBJECT_SORTS = ['number', 'title', 'type', 'location', 'visibility', 'status', 'record', 'party', 'received', 'decided', 'accessioned', 'parts'] as const;
+export const OBJECT_SORTS = ['number', 'title', 'type', 'location', 'visibility', 'status', 'record', 'hazards', 'party', 'received', 'decided', 'accessioned', 'parts'] as const;
 export type ObjectSortKey = (typeof OBJECT_SORTS)[number];
 const OBJECT_STATUSES: ObjectStatus[] = ['received', 'under_review', 'accessioned', 'exited', 'deleted'];
 /** True for one of the object status values. */
@@ -754,7 +756,9 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	])
 		if (cond) where.push(cond);
 	if (f.missing) where.push(isNotNull(o.missingAt));
-	if (f.hazardous) where.push(sql`cardinality(${o.hazardIds}) > 0`);
+	if (f.hazardous === true) where.push(sql`cardinality(${o.hazardIds}) > 0`);
+	if (f.hazardous === false) where.push(sql`cardinality(${o.hazardIds}) = 0`);
+	if (f.hazardId) where.push(sql`${o.hazardIds} @> ARRAY[${f.hazardId}]::integer[]`);
 	if (f.record === 'incomplete') where.push(incompleteSql);
 	if (f.record === 'complete') where.push(sql`NOT ${incompleteSql}`);
 	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);
@@ -788,6 +792,7 @@ export async function listObjects(f: ObjectFilters) {
 		visibility: [o.visibility],
 		status: [o.status],
 		record: [incompleteSql],
+		hazards: [sql`cardinality(${o.hazardIds}) > 0`],
 		party: [sql`lower(${schema.party.name})`],
 		received: [o.entryDate],
 		decided: [o.decisionAt],

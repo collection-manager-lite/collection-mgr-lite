@@ -55,6 +55,8 @@ run('hazard flags (database)', () => {
 		expect(Object.keys(log.changes).sort()).toEqual(['hazardIds', 'hazardNote']);
 		const ids = await objects.matchingIds({ statuses: ['accessioned'], hazardous: true, q: `HZ${tag}` }, 10);
 		expect(ids).toEqual([objectId]);
+		expect(await objects.matchingIds({ statuses: ['accessioned'], hazardous: false, q: `HZ${tag}` }, 10)).toEqual([]);
+		expect(await objects.matchingIds({ statuses: ['accessioned'], hazardId: hazardIds[0], q: `HZ${tag}` }, 10)).toEqual([objectId]);
 	});
 
 	it('never puts hazards in the public view', async () => {
