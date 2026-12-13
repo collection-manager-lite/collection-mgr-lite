@@ -5,7 +5,7 @@
 # server can reach it except through nginx.
 services:
   collection-mgr:
-    image: ghcr.io/kevinjread/collection-mgr-lite:0.3.0
+    image: ghcr.io/kevinjread/collection-mgr-lite:0.5.5
     container_name: collection-mgr-demo
     restart: unless-stopped
     stop_grace_period: 30s
