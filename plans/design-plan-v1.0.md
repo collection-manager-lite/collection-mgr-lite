@@ -203,7 +203,7 @@ A Help Centre page lists every topic with search, and also covers getting starte
 
 1. Help topics are Markdown files in the repository (`app/collection-mgr/src/help/en/<topic>.md`), versioned with the code, so help changes travel in the same commit as the feature.
 2. Every page and card declares its help topic id. An automated test fails the build if a declared topic has no file, or a topic file is orphaned.
-3. The project's definition of done for any user facing change, written in CLAUDE.md, includes updating its help topic, empty state and field hints in the same commit. A pull request template with a "Help updated" checkbox will follow if the project moves to pull requests.
+3. The project's definition of done for any user facing change, written in CLAUDE.md, includes updating its help topic, empty state and field hints in the same commit. Community pull requests use a template with a "Help updated" checkbox (the Team, 13 December 2026).
 4. Help topics sit in a language folder (`en`), so they can be translated later. UI labels are not yet in translation files.
 5. Once releases are tagged, each release's notes will link to the help topics that changed, so users can see what is new.
 
@@ -483,7 +483,7 @@ Every design question raised has been answered; the table records each decision,
 | Backups (Phase 2) | Nightly database dumps on at install (hour and days kept set in Settings, Backups). Full backups download as a zip and are not stored. Restore runs at container start, after a safety dump, and rolls back on failure. Backups do not carry the secrets, so a restore onto a new server needs the mail password entered again. |
 | Barcode labels | Code 128 from the object number (not the accession number, which can change), drawn as SVG by the app with no extra library. QR codes added beside the barcode (the Team, 3 December 2026), linking to the object's website page and drawn with the MIT licensed qrcode-generator library. Built in Avery sheets plus one Admin defined sheet; the default sheet is L7160 (the Team's request, 3 December 2026; layout choices made while building). |
 | App updates (Phase 2) | Open staff tabs check for a new version every minute and reload instead of showing an error after an update. |
-| Ways of working | Commit straight to main for now; standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
+| Ways of working | The Team commits straight to main; community contributors open pull requests from a fork with a DCO sign-off, reviewed and squash merged by the Team (CONTRIBUTING.md). Standing rules for contributors and Claude are in CLAUDE.md at the repo root. |
 | Code documentation | Every TypeScript module opens with a purpose and logic header; exported functions and classes carry TSDoc; comments explain why and mark shortcuts `TODO(debt):`; big choices are recorded as Architecture Decision Records in docs/adr; ARCHITECTURE.md, CONTRIBUTING.md and folder READMEs give new developers the map. `npm run lint` (ESLint with eslint-plugin-jsdoc and a module header rule) enforces headers and TSDoc in CI (the Team, 5 December 2026). |
 | Admin dashboard | Stays on the backlog: a summary of activity statistics for Admins; detail to be added later (the Team, 4 December 2026). |
 | Aggregator exports | Out of scope, for example Trove feeds (the Team, 4 December 2026). |

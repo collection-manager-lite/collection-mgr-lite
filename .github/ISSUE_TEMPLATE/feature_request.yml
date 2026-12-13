@@ -1,0 +1,44 @@
+name: Feature idea
+description: Suggest a new feature or a change to how something works.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. Collection Manager Lite aims to stay simple for small museums, councils and private collections, so the Team weighs each idea against that. Please describe the problem first; there may be more than one way to solve it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: When we receive a donation of 50 photographs, we have to ...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you imagine it working in the staff app or on the public website.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would use it?
+      multiple: true
+      options:
+        - Admins
+        - Users (staff and volunteers)
+        - Website visitors
+        - Developers using the open API
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How you manage today (optional)
+      description: Workarounds, or how another system handles it.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Helping build it
+      options:
+        - label: I would like to work on this myself (the Team will agree the approach with you first)

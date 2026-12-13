@@ -8,9 +8,37 @@ Thank you for helping. This guide covers how to set up, how to make a change, an
 2. Set up a machine with [docs/development.md](docs/development.md) (Node 22.12 or newer, PostgreSQL 16, `npm install` in `/app`).
 3. If you are less than 95% sure what is wanted, ask the Team first (CLAUDE.md rule 7).
 
+## How a change reaches main
+
+Collection Manager Lite takes community changes as pull requests. Nothing reaches `main` until the Team has reviewed and merged it, so it is safe to open a pull request early and ask for feedback.
+
+1. **Talk first for anything big.** For a new feature or a change to how something works, open an issue (Feature idea) and wait for the Team to agree the direction. Small fixes, typos and help improvements can go straight to a pull request.
+2. **Fork and branch.** Fork the repository to your own account, then make a branch for your change, for example `fix-loan-due-date` or `feature-hazard-flag`. Keep one change per branch.
+3. **Commit with a sign-off.** Use `git commit -s` for every commit (see [Developer Certificate of Origin](#developer-certificate-of-origin-dco) below).
+4. **Run the checks** in [Checks before you commit](#checks-before-you-commit).
+5. **Open a pull request against `main`.** Fill in the template. CI runs the tests, lint, type check, build, Docker image, security checks and the sign-off check automatically.
+6. **Review.** The Team may comment, ask for changes or suggest a different approach. Push more commits to the same branch to answer; there is no need to open a new pull request.
+7. **Merge.** When the checks are green and the review is done, the Team merges with **Squash and merge**, so your change lands on `main` as one tidy commit. It ships in the next tagged release, and the Team writes the plain language changelog entry at release time, so you do not need to.
+
+Found a security problem? Do not open an issue or pull request; follow [SECURITY.md](SECURITY.md) instead.
+
+## Developer Certificate of Origin (DCO)
+
+Every commit in a pull request must be signed off. A sign-off is one line at the end of the commit message:
+
+```
+Signed-off-by: Your Name <you@example.com>
+```
+
+It means you agree to the [Developer Certificate of Origin 1.1](https://developercertificate.org/): you wrote the change, or otherwise have the right to submit it under the project's licence (AGPL-3.0-only). It is a lighter promise than a contributor licence agreement and you keep the copyright in your work.
+
+- **Add it automatically:** `git commit -s`. The name and email come from your git settings (`git config user.name` and `git config user.email`), and the email must match the commit's author email.
+- **Forgot it?** For the last commit run `git commit --amend -s --no-edit`. For several commits run `git rebase --signoff main` (or `git rebase --signoff HEAD~3` for the last three). Then `git push --force-with-lease` to your branch.
+- **The check:** the **DCO sign-off** job on every pull request lists any commit that is missing a matching sign-off.
+
 ## Making a change
 
-- **Branches:** commit straight to `main` for now (no pull requests). This may change as more people join.
+- **Branches:** the Team commits straight to `main`. Everyone else sends changes as a pull request from a fork (see below).
 - **Commit messages:** say what changed and why, in plain words. No em dashes, and no `Co-Authored-By`, `Claude-Session` or other attribution lines.
 - **Credit:** when a plan, doc, help topic or comment records a decision, write "the Team" (for example "(the Team, 5 December 2026)"), never a person's name.
 - **Help ships with the feature:** every user facing change updates its help topic in `app/collection-mgr/src/help/en`, its empty state text and its field hints in the same commit.
@@ -95,7 +123,7 @@ A change that adds, replaces or reverses an architectural choice (a new service,
 
 ## Checks before you commit
 
-Run these from `/app`; CI runs them all on every push to `main`:
+Run these from `/app`; CI runs them all on every push to `main` and on every pull request:
 
 ```
 npm run lint              # module headers and TSDoc
@@ -109,4 +137,4 @@ Never skip, disable or delete a test to make a check pass. If a check fails for 
 
 ## Licence
 
-By contributing you agree that your work is released under the project's licence, [AGPL-3.0-only](LICENSE), © 2026 The Collection Mgr - Lite Team.
+By contributing you agree that your work is released under the project's licence, [AGPL-3.0-only](LICENSE), © 2026 The Collection Mgr - Lite Team, and you confirm this for each commit with the DCO sign-off above.

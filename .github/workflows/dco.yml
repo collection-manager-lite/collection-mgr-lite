@@ -1,0 +1,53 @@
+name: DCO
+
+# Checks that every commit in a pull request carries a Developer Certificate of
+# Origin sign-off ("Signed-off-by: Name <email>") whose email matches the
+# commit's author. Contributors add it with `git commit -s`; see CONTRIBUTING.md,
+# Developer Certificate of Origin (the Team, 13 December 2026).
+# Runs on pull_request (not pull_request_target), so code from a fork never gets
+# a write token or secrets. Merge commits are skipped; the Team squash merges.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check every commit is signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author_email=$(git log -1 --format='%ae' "$sha")
+            author_name=$(git log -1 --format='%an' "$sha")
+            subject=$(git log -1 --format='%s' "$sha")
+            # Dependabot signs its own commits; it is not a person who can agree to the DCO.
+            case "$author_name" in *'[bot]') echo "skip $sha (bot: $author_name)"; continue ;; esac
+            if git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" \
+                | grep -qiF "<$author_email>"; then
+              echo "ok   $sha $subject"
+            else
+              echo "::error::Commit ${sha:0:12} \"$subject\" has no Signed-off-by line for its author <$author_email>."
+              missing=$((missing + 1))
+            fi
+          done
+          if [ "$missing" -gt 0 ]; then
+            echo ""
+            echo "$missing commit(s) need a sign-off. Add one with:"
+            echo "  git rebase --signoff $BASE"
+            echo "  git push --force-with-lease"
+            echo "See CONTRIBUTING.md, Developer Certificate of Origin."
+            exit 1
+          fi
+          echo "Every commit is signed off."

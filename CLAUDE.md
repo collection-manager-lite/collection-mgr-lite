@@ -55,7 +55,7 @@ AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICE
 
 ## Ways of working
 
-- Commit straight to `main` for now (no pull requests). This may change once the project has more contributors.
+- The Team commits straight to `main`. Community contributors send pull requests from a fork, signed off under the DCO (`git commit -s`), and the Team squash merges them after review; see [CONTRIBUTING.md](CONTRIBUTING.md) (the Team, 13 December 2026).
 - Write clear commit messages that say what changed and why.
 - **No co-author trailers.** Do not add `Co-Authored-By`, `Claude-Session` or any other Claude co-author or attribution lines to commits (the Team, 2026-12-03).
 - Built together by the Team as a project; no time estimates.

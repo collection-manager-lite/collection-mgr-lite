@@ -48,7 +48,8 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 - [Getting started](docs/getting-started.md): a clean install and loading your first data, step by step
 - [Install with Docker](docs/install.md): reference for container settings, proxies and recovery
 - [Develop locally](docs/development.md)
-- [Architecture](ARCHITECTURE.md), [contributing and code documentation](CONTRIBUTING.md) and [decision records](docs/adr/README.md)
+- [Architecture](ARCHITECTURE.md), [contributing (pull requests, DCO sign-off and code documentation)](CONTRIBUTING.md) and [decision records](docs/adr/README.md)
+- [Security policy](SECURITY.md): how to report a security problem privately
 - [Objects JSON format](docs/object-json.md) (Export JSON and Import JSON)
 - [Dublin Core in the open API](docs/dublin-core.md) (mapping and formats)
 

@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in Collection Manager Lite does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Please do not report security problems here; see SECURITY.md instead.
+        Leave out private collection details, people's contact details and anything else you would not want public.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the staff app under About, or the image tag you run (for example 0.5.6).
+      placeholder: 0.5.6
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Staff app
+        - Public website
+        - Open API or IIIF
+        - Install, upgrade or backups
+        - Imports or exports
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to Objects
+        2. Click ...
+        3. See the error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include any error message. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Windows 11, Safari on iPhone
+  - type: textarea
+    id: logs
+    attributes:
+      label: Container log (optional)
+      description: Output of `docker logs collection-mgr` around the time of the problem. Remove any email addresses or codes.
+      render: text

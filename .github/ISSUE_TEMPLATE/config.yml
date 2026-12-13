@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/collection-manager-lite/collection-mgr-lite/security/advisories/new
+    about: Please report security problems privately, never in a public issue. See SECURITY.md.
+  - name: Getting started guide
+    url: https://github.com/collection-manager-lite/collection-mgr-lite/blob/main/docs/getting-started.md
+    about: Step by step install and first data. Many install questions are answered here.
