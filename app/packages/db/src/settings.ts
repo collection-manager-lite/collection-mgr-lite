@@ -202,6 +202,8 @@ export interface LabelSettings {
 	showAccessionNumber: boolean;
 	/** QR code linking to the object's page on the public website, beside the barcode. */
 	showQrCode: boolean;
+	/** Hazard warning sign on the left of labels for objects with one or more hazards (the Team, 13 December 2026). */
+	showHazardIcon: boolean;
 	/** Moves everything on the page right (x) and down (y), in mm, for printers that print slightly off. */
 	nudgeX: number;
 	nudgeY: number;
@@ -429,6 +431,7 @@ export const settingDefaults: SettingsMap = {
 		showTitle: true,
 		showAccessionNumber: true,
 		showQrCode: true,
+		showHazardIcon: true,
 		nudgeX: 0,
 		nudgeY: 0
 	},

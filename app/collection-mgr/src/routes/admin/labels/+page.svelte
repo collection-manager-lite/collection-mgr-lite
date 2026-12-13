@@ -10,6 +10,7 @@
 	import { code128Bars, code128Svg, canEncode } from '#lib/barcode.ts';
 	import { PAGE_SIZES, perSheet, placeLabels } from '#lib/labels.ts';
 	import { objectWebUrl, qrSvg } from '#lib/qr.ts';
+	import { HAZARD_ICON_RATIO, hazardIconSvg } from '#lib/hazard-icon.ts';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Printer from '@lucide/svelte/icons/printer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -27,7 +28,9 @@
 		sheetId: data.sheets.some((s) => s.id === data.settings.defaultSheet) ? data.settings.defaultSheet : data.sheets[0].id,
 		showTitle: data.settings.showTitle,
 		showAccession: data.settings.showAccessionNumber,
-		showQr: data.settings.showQrCode
+		showQr: data.settings.showQrCode,
+		// Older saved settings have no hazard switch; the icon is on unless an Admin turned it off.
+		showHazard: data.settings.showHazardIcon !== false
 	}));
 	let sheetId = $state(start.sheetId);
 	let skip = $state(0);
@@ -35,6 +38,8 @@
 	let showTitle = $state(start.showTitle);
 	let showAccession = $state(start.showAccession);
 	let showQr = $state(start.showQr);
+	let showHazard = $state(start.showHazard);
+	const hazardCount = $derived(data.objects.filter((o) => o.hazardous).length);
 	/** QR codes need a little height to scan with a phone. */
 	const MIN_QR_LABEL_MM = 18;
 
@@ -56,6 +61,20 @@
 	const qrSide = $derived(qrOn ? Math.min(sheet.height - pad * 2, (sheet.width - pad * 2) * 0.38) : 0);
 	const qrGap = $derived(qrOn ? pad : 0);
 	const innerW = $derived(sheet.width - pad * 2 - qrSide - qrGap);
+	// Hazard sign on the far left of hazardous objects' labels: as tall as fits, but never more
+	// than about an eighth of the label's width or 12 mm wide, so the barcode keeps room to scan
+	// even with a QR code beside it (a 63.5 mm wide L7160 label gets an 8 mm sign).
+	const hazardOn = $derived(showHazard && hazardCount > 0);
+	const hazardW = $derived(hazardOn ? Math.min((sheet.height - pad * 2) * 0.75 * HAZARD_ICON_RATIO, sheet.width * 0.13, 12) : 0);
+	const hazardGap = $derived(hazardOn ? pad : 0);
+	/**
+	 * QR code side on one label. On a hazardous label the QR code gives up the sign's room (down to
+	 * 60% of its size), so the barcode stays as wide as on the other labels and still scans.
+	 */
+	const qrFor = (hazardous: boolean) => (hazardous && hazardOn && qrOn ? Math.max(qrSide - hazardW - hazardGap, qrSide * 0.6) : qrSide);
+	/** Room left for the barcode on one label. */
+	const textW = (hazardous: boolean) => (hazardous && hazardOn ? innerW + qrSide - qrFor(true) - hazardW - hazardGap : innerW);
+	const hazardSvg = hazardIconSvg('Hazardous object');
 	const font = $derived(Math.min(3.6, Math.max(1.7, sheet.height * 0.075)));
 	const titleLines = $derived(sheet.height < 25 ? 1 : 2);
 
@@ -79,8 +98,8 @@
 		return hit;
 	}
 	const widest = $derived(Math.max(0, ...data.objects.map((o) => barcode(o.objectNumber).modules)));
-	const tooDense = $derived(widest > 0 && innerW / widest < MIN_MODULE_MM);
-	const barWidth = (modules: number) => Math.min(innerW, modules * MAX_MODULE_MM);
+	const tooDense = $derived(widest > 0 && textW(hazardCount > 0) / widest < MIN_MODULE_MM);
+	const barWidth = (modules: number, hazardous: boolean) => Math.min(textW(hazardous), modules * MAX_MODULE_MM);
 
 	async function print() {
 		// Note the print in the change log, then open the browser's print dialog.
@@ -133,6 +152,7 @@
 				<label class="flex items-center gap-2"><Switch bind:checked={showTitle} /> Title</label>
 				<label class="flex items-center gap-2"><Switch bind:checked={showAccession} /> Accession number</label>
 				<label class="flex items-center gap-2"><Switch bind:checked={showQr} /> QR code</label>
+				{#if hazardCount}<label class="flex items-center gap-2"><Switch bind:checked={showHazard} /> Hazard icon</label>{/if}
 			</div>
 		</div>
 	</header>
@@ -146,6 +166,15 @@
 				<Alert variant="warning" class="mb-4">
 					<TriangleAlert />
 					<p>These labels are narrow for the barcode, so some scanners may struggle. Try a wider label, or test one sheet first.</p>
+				</Alert>
+			{/if}
+			{#if hazardCount && !showHazard}
+				<Alert variant="warning" class="mb-4">
+					<TriangleAlert />
+					<p>
+						{hazardCount} of these objects {hazardCount === 1 ? 'is' : 'are'} hazardous, but the hazard icon is turned off, so {hazardCount === 1 ? 'its label does' : 'their labels do'} not
+						warn people. Turn on Hazard icon to print the warning triangle.
+					</p>
 				</Alert>
 			{/if}
 			{#if showQr && !qrFits}
@@ -210,8 +239,11 @@
 								class="label absolute flex overflow-hidden"
 								style="left:{p.x + data.settings.nudgeX}mm;top:{p.y + data.settings.nudgeY}mm;width:{sheet.width}mm;height:{sheet.height}mm;padding:{pad}mm;font-size:{font}mm;line-height:1.15"
 							>
+								{#if hazardOn && o.hazardous}
+									<div class="shrink-0 self-center" style="width:{hazardW}mm;height:{hazardW / HAZARD_ICON_RATIO}mm;margin-right:{hazardGap}mm">{@html hazardSvg}</div>
+								{/if}
 								{#if qrOn}
-									<div class="shrink-0 self-center" style="width:{qrSide}mm;height:{qrSide}mm;margin-right:{qrGap}mm">{@html qr(o.objectNumber)}</div>
+									<div class="shrink-0 self-center" style="width:{qrFor(o.hazardous)}mm;height:{qrFor(o.hazardous)}mm;margin-right:{qrGap}mm">{@html qr(o.objectNumber)}</div>
 								{/if}
 								<div class="flex min-w-0 flex-1 flex-col">
 									{#if showTitle}
@@ -219,7 +251,7 @@
 									{/if}
 									<div class="flex min-h-0 flex-1 items-center justify-center" style="padding:{font * 0.25}mm 0">
 										{#if bc.svg}
-											<div style="width:{barWidth(bc.modules)}mm;height:100%">{@html bc.svg}</div>
+											<div style="width:{barWidth(bc.modules, o.hazardous)}mm;height:100%">{@html bc.svg}</div>
 										{:else}
 											<span class="text-[0.8em]">No barcode: number has unusual characters</span>
 										{/if}

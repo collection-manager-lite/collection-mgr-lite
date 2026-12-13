@@ -70,6 +70,8 @@ export async function exportObjects(filters: ObjectFilters, userId: string): Pro
 					condition: label(r.conditionId),
 					condition_note: r.conditionNote,
 					condition_date: r.conditionDate,
+					hazards: r.hazardIds.map((h) => L.get(h) ?? '').filter(Boolean),
+					hazard_note: r.hazardNote,
 					collection: r.collectionGroupId ? G.get(r.collectionGroupId) : '',
 					visibility: cap(r.visibility),
 					restricted_reason: label(r.restrictedReasonId),

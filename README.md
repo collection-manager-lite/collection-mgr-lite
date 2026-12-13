@@ -40,8 +40,8 @@ Large commercial collection management systems are powerful but complex and cost
 - **Phase 1 (Core records):** object entry, accessioning, cataloguing, moves and media.
 - **Phase 2 (Publish):** the static public website (publish, preview, rollback, search, zip download), stories, attachments with PDF preview, object exit, CSV import and export, video poster frames, and backups and restore.
 - **Phase 3 (Extend):** the opt in open API (`/api/v1`, with an OpenAPI description, limits and optional keys), IIIF manifests, Dublin Core records (added 12 December 2026), loans in and out with Contacts, and stocktake (inventory) with offline phone scanning.
-- **Added along the way:** barcode and QR code labels, sortable and filterable tables with date range filters, a calendar date picker that follows the Regional date format, weekly reminder emails about waiting objects, and an About page with the licence.
-- **Not built yet:** the Admin statistics dashboard and object handling (hazard flag) are on the backlog; aggregator exports such as Trove are out of scope.
+- **Added along the way:** hazard flags for objects that need special handling (a warning on the record and a hazard icon on labels, 13 December 2026), barcode and QR code labels, sortable and filterable tables with date range filters, a calendar date picker that follows the Regional date format, weekly reminder emails about waiting objects, and an About page with the licence.
+- **Not built yet:** the Admin statistics dashboard is on the backlog; aggregator exports such as Trove are out of scope.
 
 See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data model](plans/data-model.md) for the database.
 

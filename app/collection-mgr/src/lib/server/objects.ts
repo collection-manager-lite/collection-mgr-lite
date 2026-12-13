@@ -449,6 +449,8 @@ export const EDITABLE_FIELDS = [
 	'description',
 	'objectTypeId',
 	'materialIds',
+	'hazardIds',
+	'hazardNote',
 	'subjectTags',
 	'maker',
 	'dateMade',
@@ -689,6 +691,8 @@ export interface ObjectFilters {
 	record?: 'complete' | 'incomplete' | null;
 	/** Only objects marked Missing by a stocktake. */
 	missing?: boolean;
+	/** Only objects with one or more hazards (Handling). */
+	hazardous?: boolean;
 	/** Date filters from table headings. Moments are compared as days in `timeZone`. */
 	receivedRange?: DateRange | null;
 	decidedRange?: DateRange | null;
@@ -750,6 +754,7 @@ function filterWhere(f: ObjectFilters): SQL | undefined {
 	])
 		if (cond) where.push(cond);
 	if (f.missing) where.push(isNotNull(o.missingAt));
+	if (f.hazardous) where.push(sql`cardinality(${o.hazardIds}) > 0`);
 	if (f.record === 'incomplete') where.push(incompleteSql);
 	if (f.record === 'complete') where.push(sql`NOT ${incompleteSql}`);
 	if (f.attention === 'waiting') where.push(sql`${o.entryDate} < (current_date - ${f.waitingDays ?? 30}::int)`);
@@ -823,7 +828,8 @@ export async function listObjects(f: ObjectFilters) {
 				parts: o.partsCount,
 				loanNumber: currentLoanNumberSql(o.id),
 				loanDirection: currentLoanDirectionSql(o.id),
-				missingAt: o.missingAt
+				missingAt: o.missingAt,
+				hazardous: sql<boolean>`cardinality(${o.hazardIds}) > 0`
 			})
 			.from(o)
 			.leftJoin(typeL, eq(typeL.id, o.objectTypeId))

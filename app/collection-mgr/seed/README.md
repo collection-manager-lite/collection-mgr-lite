@@ -45,7 +45,7 @@ npm run seed:images                             (development, from app/collectio
 
 1. **Locations.** Each row in `locations.csv` is matched by code, then by name, so locations you already made (such as Intake) just get their code set. Missing ones are added. Parents must be listed before their children. This is the only route that adds locations from a file; the real import never does.
 2. **Checks every object row first.** If any row names a location code that does not exist, has no title, or is accessioned without an accession number, nothing is loaded and the problems are listed. This matches the import rule: one bad location rejects the whole batch.
-3. **Objects.** Object numbers and receipt numbers come from the usual sequences, using the prefixes in Settings. Objects that arrived together (same person and date) share one receipt. Pick list values (object type, materials, condition, entry reason, acquisition method, restricted reason), people and collection groups are matched by name and added when missing. Each object gets its first movement, its procedure history (entry, review, decision, accession) and an audit entry.
+3. **Objects.** Object numbers and receipt numbers come from the usual sequences, using the prefixes in Settings. Objects that arrived together (same person and date) share one receipt. Pick list values (object type, materials, condition, hazard types, entry reason, acquisition method, restricted reason), people and collection groups are matched by name and added when missing. Each object gets its first movement, its procedure history (entry, review, decision, accession) and an audit entry.
 4. **User fields.** Adds three sample user fields on objects (Fandom era, Made by (fan) and Last exhibited) only where they are missing. Each is tied to the old custom field column it replaced, so the sample files fill them.
 
 ## Columns in objects.csv
@@ -62,6 +62,7 @@ npm run seed:images                             (development, from app/collectio
 | `date_made_from`, `date_made_to` | Years, for searching and sorting. |
 | `height_mm`, `width_mm`, `depth_mm`, `weight_g` | Always stored in millimetres and grams; shown in the units chosen in Settings. |
 | `condition`, `condition_note` | Condition is a pick list value. |
+| `hazards`, `hazard_note` | Hazard types separated by semicolons, and handling notes (three sample objects are hazardous). |
 | `location_code` | Must already exist (or be in `locations.csv`). |
 | `part_of_ref` | The `ref` of the whole object this row is a part of. |
 | `collection_group` | Group name. |

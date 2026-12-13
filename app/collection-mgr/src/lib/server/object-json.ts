@@ -206,6 +206,8 @@ export function catalogueRecord(r: ObjectRow, L: Lookups) {
 		inscription: r.inscription,
 		notes: r.notes,
 		condition: { label: label(r.conditionId), note: r.conditionNote, date: day(r.conditionDate) },
+		hazards: r.hazardIds.map((h) => L.label.get(h)).filter((x): x is string => !!x),
+		hazardNote: r.hazardNote,
 		location: { code: loc?.code ?? '', name: loc?.name ?? null, path: loc?.path ?? null },
 		collection: r.collectionGroupId ? { id: r.collectionGroupId, name: L.group.get(r.collectionGroupId) ?? '' } : null,
 		visibility: r.visibility,

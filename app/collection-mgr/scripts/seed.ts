@@ -173,6 +173,9 @@ try {
 				description: r.description || null,
 				object_type_id: await lookup('object_type', r.object_type),
 				material_ids: await Promise.all(r.materials.split(';').filter(Boolean).map((m) => lookup('material', m.trim()))),
+				// Hazard types come from sql/seed-hazard-types.sql; unknown names are added like other pick lists.
+				hazard_ids: await Promise.all((r.hazards ?? '').split(';').filter(Boolean).map((h) => lookup('hazard', h.trim()))),
+				hazard_note: r.hazard_note || null,
 				subject_tags: r.subject_tags.split(';').map((t) => t.trim()).filter(Boolean),
 				maker: r.maker || null,
 				date_made: r.date_made || null,

@@ -67,7 +67,7 @@ export async function load({ params, url, locals }) {
 	const id = rec.object.id;
 	const retired = url.searchParams.get('retired') === '1';
 	const [ctx, media, moves, valuations, changes, stories, attachments, links, onSite, loan, loans, stocktake, userFields, storyFields] = await Promise.all([
-		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason']),
+		formContext(['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'exit_reason', 'hazard']),
 		mediaForObject(id, retired && tab === 'media'),
 		recentMoves({ objectId: id, limit: 100 }),
 		valuationsFor(id),

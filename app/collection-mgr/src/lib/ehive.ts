@@ -58,6 +58,8 @@ export const EHIVE_TARGETS: EhiveTargetInfo[] = [
 	{ id: 'conditionLabel', label: 'Condition (pick list)', group: 'Location and condition', single: true },
 	{ id: 'conditionNote', label: 'Condition note', group: 'Location and condition' },
 	{ id: 'conditionDate', label: 'Condition date', group: 'Location and condition', single: true },
+	{ id: 'hazards', label: 'Hazards (Hazard types pick list)', group: 'Location and condition', single: true },
+	{ id: 'hazardNote', label: 'Handling notes', group: 'Location and condition' },
 	{ id: 'acquisitionDate', label: 'Acquisition date', group: 'Acquisition and valuation', single: true },
 	{ id: 'acquisitionNote', label: 'Acquisition note', group: 'Acquisition and valuation' },
 	{ id: 'valuationAmount', label: 'Valuation amount', group: 'Acquisition and valuation', single: true },
@@ -227,7 +229,9 @@ export const EHIVE_FIELDS: EhiveField[] = [
 	{ label: 'Risk assessment date', target: nf('date') },
 	{ label: 'Risk assessment notes', target: nf('longtext') },
 	{ label: 'Risk factor', target: nf('text') },
-	{ label: 'Handling details', target: nf('longtext') },
+	// Handling details become the object's handling notes (shown with its hazards) (the Team, 13 December 2026).
+	{ label: 'Handling details', aliases: ['Handling notes', 'Handling'], target: 'hazardNote' },
+	{ label: 'Hazards', aliases: ['Hazard', 'Hazardous materials'], target: 'hazards' },
 	{ label: 'Conservation priority', target: nf('text') },
 	{ label: 'Proposed treatment description', target: 'notes' },
 	{ label: 'Proposed treatment date', target: 'notes' },
@@ -649,6 +653,10 @@ export function convertEhiveRows(
 			obj.materials = terms;
 			if (terms.join('|') !== materials.join('|')) notes.push(line(lab(by.get('materials')![0]), materials.join('; ')));
 		}
+		const hazards = [...new Set(split(one(r, 'hazards')))];
+		if (hazards.length) obj.hazards = hazards;
+		const hazardNote = joinLines(r, 'hazardNote');
+		if (hazardNote) obj.hazardNote = hazardNote;
 		const collection = one(r, 'collection');
 		if (collection) obj.collection = { name: split(collection)[0] ?? collection };
 

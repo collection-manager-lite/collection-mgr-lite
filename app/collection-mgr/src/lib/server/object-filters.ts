@@ -42,6 +42,7 @@ export function filtersFromUrl(sp: URLSearchParams, locations: LocationOption[],
 		titleLike: sp.get('title') ?? '',
 		state: isObjectStatus(sp.get('state')) && STATUS_SETS[status].includes(sp.get('state') as ObjectStatus) ? (sp.get('state') as ObjectStatus) : null,
 		missing,
+		hazardous: sp.get('hazardous') === '1',
 		record: sp.get('record') === 'complete' || sp.get('record') === 'incomplete' ? (sp.get('record') as 'complete' | 'incomplete') : null
 	};
 	const att: ObjectFilters['attention'] = attention === 'missing-core' || attention === 'no-image' ? attention : null;

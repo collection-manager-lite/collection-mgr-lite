@@ -5,6 +5,8 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { NativeSelect } from '#lib/components/ui/native-select/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import HazardIcon from '#lib/components/records/hazard-icon.svelte';
 	import { withToast } from '#lib/forms.ts';
 	import { goto } from '$app/navigation';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -36,11 +38,20 @@
 					<Button type="submit" name="direction" value="up" variant="ghost" size="icon" disabled={i === 0} aria-label="Move {v.label} up"><ChevronUp /></Button>
 					<Button type="submit" name="direction" value="down" variant="ghost" size="icon" disabled={i === activeValues.length - 1} aria-label="Move {v.label} down"><ChevronDown /></Button>
 				</form>
-				<form method="POST" action="?/rename" use:enhance={quiet} class="flex min-w-48 flex-1 gap-2">
-					<input type="hidden" name="id" value={v.id} />
-					<Input name="label" value={v.label} aria-label="Name of {v.label}" />
-					<Button type="submit" variant="outline" size="sm">Rename</Button>
-				</form>
+				{#if info.hasNote}
+					<form method="POST" action="?/rename" use:enhance={quiet} class="grid min-w-48 flex-1 gap-2 sm:grid-cols-[minmax(10rem,1fr)_2fr_auto] sm:items-start">
+						<input type="hidden" name="id" value={v.id} />
+						<Input name="label" value={v.label} aria-label="Name of {v.label}" />
+						<Textarea name="note" value={v.note ?? ''} rows={2} maxlength={data.noteMax} placeholder="{info.noteLabel} (optional)" aria-label="{info.noteLabel} for {v.label}" />
+						<Button type="submit" variant="outline" size="sm">Save</Button>
+					</form>
+				{:else}
+					<form method="POST" action="?/rename" use:enhance={quiet} class="flex min-w-48 flex-1 gap-2">
+						<input type="hidden" name="id" value={v.id} />
+						<Input name="label" value={v.label} aria-label="Name of {v.label}" />
+						<Button type="submit" variant="outline" size="sm">Rename</Button>
+					</form>
+				{/if}
 				<form method="POST" action="?/retire" use:enhance={quiet}>
 					<input type="hidden" name="id" value={v.id} />
 					<Button type="submit" variant="ghost" size="sm">Retire</Button>
@@ -51,11 +62,23 @@
 		{/each}
 	</ul>
 
-	<form bind:this={addForm} method="POST" action="?/add" use:enhance={withToast({ onSuccess: () => addForm?.reset() })} class="flex flex-wrap gap-2">
+	<form bind:this={addForm} method="POST" action="?/add" use:enhance={withToast({ onSuccess: () => addForm?.reset() })} class="flex flex-wrap items-start gap-2">
 		<input type="hidden" name="list" value={data.list} />
 		<Input name="label" required placeholder="New value" class="max-w-sm" aria-label="New value" />
+		{#if info.hasNote}
+			<Textarea name="note" rows={2} maxlength={data.noteMax} placeholder="{info.noteLabel} (optional)" class="max-w-xl min-w-64 flex-1" aria-label="{info.noteLabel} for the new value" />
+		{/if}
 		<Button type="submit">Add</Button>
 	</form>
+	{#if data.list === 'hazard'}
+		<p class="flex items-start gap-2 text-sm text-muted-foreground">
+			<HazardIcon class="mt-0.5 size-5 shrink-0" />
+			<span>
+				The handling note appears in the warning at the top of every object with that hazard, so keep it short and practical. Staff choose hazards when editing an object,
+				under Handling. Hazards are never shown on the public website or in the open API.
+			</span>
+		</p>
+	{/if}
 
 	{#if retired.length}
 		<div>

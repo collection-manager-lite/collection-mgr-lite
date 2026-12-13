@@ -37,7 +37,7 @@ Column lists show the important fields; every table also has `id` (identity) and
 
 | Table | Purpose | Key fields | Relationships |
 | --- | --- | --- | --- |
-| `object` | One collection item or assembly, through its whole life | `object_number`, `accession_number`, `accession_sort_key`, `status`, `title`, `description`, `object_type_id`, `material_ids` (array), `subject_tags` (array), `maker`, `date_made` (free text) with `date_made_from` and `date_made_to` (years), `height_mm`, `width_mm`, `depth_mm`, `weight_g`, `dimensions_note`, `credit_line`, `inscription`, `condition_id`, `condition_note`, `condition_date`, `notes`, `visibility`, `restricted_reason_id`, `restricted_note`, `user_fields` (jsonb of user field values keyed by field code, see `user_field`) | `parent_id` to `object` (assemblies), `collection_group_id`, `current_location_id`, lookups for type, materials, condition and reasons |
+| `object` | One collection item or assembly, through its whole life | `object_number`, `accession_number`, `accession_sort_key`, `status`, `title`, `description`, `object_type_id`, `material_ids` (array), `hazard_ids` (array of hazard type lookups, staff only), `hazard_note` (handling notes, staff only), `subject_tags` (array), `maker`, `date_made` (free text) with `date_made_from` and `date_made_to` (years), `height_mm`, `width_mm`, `depth_mm`, `weight_g`, `dimensions_note`, `credit_line`, `inscription`, `condition_id`, `condition_note`, `condition_date`, `notes`, `visibility`, `restricted_reason_id`, `restricted_note`, `user_fields` (jsonb of user field values keyed by field code, see `user_field`) | `parent_id` to `object` (assemblies), `collection_group_id`, `current_location_id`, lookups for type, materials, hazards, condition and reasons |
 | | Object entry | `receipt_number`, `entry_date`, `entry_reason_id`, `entry_party_id`, `entry_note` | `party` |
 | | Acquisition decision and accessioning | `decision` (approved, declined), `decision_at`, `decision_by`, `decision_note`, `acquisition_method_id`, `acquisition_party_id`, `acquisition_date`, `acquisition_note`, `title_transferred`, `accessioned_at`, `accessioned_by` | `party`, `user` |
 | | Object exit | `exit_started_at`, `exit_started_by`, `exit_reason_id`, `exit_party_id`, `exit_date`, `exit_authorised_by`, `exit_note`, `exited_at`, `exited_by`, `status_before_exit` | `party`, `user`, `lookup` (exit reason) |
@@ -89,10 +89,12 @@ The History tab on an object shows its procedure events plus audit rows for the 
 | --- | --- | --- |
 | `location` | User defined tree of places | `parent_id`, `code` (short, unique ignoring case, used in CSV files and on labels), `name`, `kind` (site, building, room, display, storage, unit), `description`, `sort_order`, `is_public_display`, `active` |
 | `party` | Contacts: people and organisations (donors, vendors, owners, borrowers, lenders), managed on the Contacts page | `name`, `kind` (person, organisation, unknown), `email`, `phone`, `address`, `notes` (all staff only), `active` |
-| `lookup` | Every Admin managed pick list | `list`, `label` (unique within a list), `sort_order`, `active` |
+| `lookup` | Every Admin managed pick list | `list`, `label` (unique within a list), `note` (optional; the handling note for hazard types), `sort_order`, `active` |
 | `rights` | Reusable rights statements | `label`, `licence_code`, `url`, `holder`, `notes`, `sort_order`, `active` |
 
-`lookup.list` is one of: object_type, material, condition, restricted_reason, exit_reason, acquisition_method, entry_reason. Retired values stay on old records.
+`lookup.list` is one of: object_type, material, condition, restricted_reason, exit_reason, acquisition_method, entry_reason, hazard. Retired values stay on old records.
+
+Hazards (the Team, 13 December 2026): `object.hazard_ids` holds any number of `hazard` lookups, so an object has many hazard types and a type is on many objects (the same array pattern as materials, with GIN index `object_hazards_idx`). Any hazard makes the object hazardous: a warning on the record, a filter on the Objects list and a hazard icon on its labels. The starting Hazard types are added by `packages/db/sql/seed-hazard-types.sql`, which `migrate.ts` runs after the migrations because Postgres will not use an enum value in the transaction that added it; it only adds them when the list has no hazard types at all. Hazards and handling notes are staff only and are not in any public view.
 
 ### User fields
 
@@ -225,12 +227,12 @@ Migrations run automatically when the container starts, after an automatic datab
 | 0018_staff_roster | Role `staff`; `user.can_manage_roster`, `roster_notify`, `roster_reminder`, `calendar_feed_hash`; `roster_duty` (seeded), `roster_series`, `roster_entry`, `unavailability`, `message`, `message_read`, `roster_notice` |
 | 0019_sign_in_limits | `sign_in_limit` (sign in code limits); `grants.sql` lets the app delete its old rows |
 | 0020_user_fields | `user_field` and enums `user_field_type`, `user_field_record`; `object.user_fields`, `collection_group.user_fields` and `story.user_fields`; each old custom field slot with a label or a value becomes a user field (unlabelled ones retired) with its values moved, then `custom_text_1` to `3` and `custom_date_1` and `2` and the `customFields` setting are removed; public views rebuilt with `website_fields` and `api_fields`, function `public_user_fields`, view `public_user_field`; `website_custom_field_shown` dropped |
+| 0021_hazards | Pick list `hazard` (enum value), `lookup.note`, `object.hazard_ids` and `object.hazard_note`, GIN index `object_hazards_idx`. The starting Hazard types come from `sql/seed-hazard-types.sql`, run after the migrations |
 
 ## 8. Not built yet
 
 - Attachments on `procedure_event` and `valuation` rows (the design allows a supporting document; today documents go on the object's Attachments tab).
 - The Admin statistics dashboard: on the backlog; it would read existing tables and need no new ones.
 - Aggregator exports (Trove and similar): out of scope (the Team, 4 December 2026).
-- Object handling (hazard flag with a handling note, hazard icon on labels): on the backlog (the Team, 4 December 2026); it would add columns to `object`.
 
 Barcode and QR code labels, table views and the date picker add no tables: label settings live in the `labels` setting group, label prints and CSV and JSON exports are written to `audit_log`, and each person's table view is kept in their browser.

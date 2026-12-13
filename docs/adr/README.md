@@ -27,3 +27,4 @@ The product scope and the full decision log are in the [design plan](../../plans
 | [17](0017-user-fields-in-jsonb.md) | User fields defined in a table, values in jsonb | Accepted | 2026-12-10 |
 | [18](0018-imports-from-other-systems-translate-to-objects-json.md) | Imports from other systems translate to objects JSON | Accepted | 2026-12-11 |
 | [19](0019-dublin-core-in-the-open-api.md) | Dublin Core in the open API | Accepted | 2026-12-12 |
+| [20](0020-seeds-that-use-new-enum-values-run-after-migrations.md) | Seeds that use new enum values run after migrations | Accepted | 2026-12-13 |

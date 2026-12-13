@@ -7,11 +7,13 @@ spectrum: Cataloguing
 ---
 Open any object from a list or the search box at the top to see its record. Typing or scanning an exact object number into the search box opens the record straight away. The header shows its object number, accession number, status, visibility and current location.
 
+If the object has any hazards, a yellow **Warning: Hazardous object** box at the top lists them with their handling notes, for every user. Read it before you handle the object. See [Hazardous objects](help:object-hazards).
+
 ![The Summary tab of an object record](screen:object-record)
 
 ## Tabs
 
-- **Summary:** the core record, how it came in, and any user fields, each in the card an Admin chose.
+- **Summary:** the core record, condition, handling (hazards), how it came in, and any user fields, each in the card an Admin chose.
 - **Media:** images, audio and video. Upload files here, choose the primary image and edit captions, alt text and rights. On a phone you can take a photo straight from the camera.
 - **Stories:** memories, oral history and research, written in a simple editor and shared on the website when Public. See [Stories](help:object-stories).
 - **Attachments:** documents such as deeds of gift and condition reports, with a built in PDF viewer. See [Attachments](help:object-attachments).

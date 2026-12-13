@@ -55,6 +55,8 @@
 	const FIELD: Record<string, string> = {
 		objectTypeId: 'Object type',
 		materialIds: 'Materials',
+		hazardIds: 'Hazards',
+		hazardNote: 'Handling notes',
 		subjectTags: 'Subject tags',
 		heightMm: 'Height (mm)',
 		widthMm: 'Width (mm)',
@@ -75,6 +77,10 @@
 	const shownChange = (k: string) => !k.startsWith('userFields.') || userFieldName.has(k);
 	const label = (k: string) => userFieldName.get(k) ?? FIELD[k] ?? k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).replace(/ (\d)/, ' $1');
 	const show = (v: unknown) => (v === null || v === undefined || v === '' ? 'empty' : Array.isArray(v) ? v.join(', ') || 'empty' : String(v));
+	// Pick list id arrays are stored as ids; show their names (retired ones included).
+	const ID_LISTS: Record<string, 'material' | 'hazard'> = { materialIds: 'material', hazardIds: 'hazard' };
+	const showChange = (k: string, v: unknown) =>
+		ID_LISTS[k] && Array.isArray(v) ? show(v.map((id) => data.lookups[ID_LISTS[k]].find((x) => x.id === id)?.label ?? `#${id}`)) : show(v);
 	const fmt = (d: Date | string) => formatDateTime(d, data.display.dateFormat, data.display.timeZone);
 </script>
 
@@ -105,7 +111,7 @@
 					{#if c.changes && typeof c.changes === 'object'}
 						<ul class="mt-1 grid gap-0.5 text-xs">
 							{#each Object.entries(c.changes as Record<string, { before: unknown; after: unknown }>).filter(([k]) => shownChange(k)) as [k, v] (k)}
-								<li><span class="font-medium">{label(k)}:</span> {show(v.before)} <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> {show(v.after)}</li>
+								<li><span class="font-medium">{label(k)}:</span> {showChange(k, v.before)} <span aria-hidden="true">&rarr;</span><span class="sr-only">to</span> {showChange(k, v.after)}</li>
 							{/each}
 						</ul>
 					{/if}

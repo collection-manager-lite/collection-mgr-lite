@@ -19,12 +19,14 @@ A QR code only opens a page once the object is on the website: the public websit
 
 Each label shows the title, the barcode and the object number, with the accession number beside it once the object has one, and a QR code on the left. Long titles are cut short to fit.
 
+Labels for **hazardous objects** (any hazard ticked under Handling) also have a yellow warning triangle on the far left, on every sheet, so whoever picks up the box or bag is warned. See [Hazardous objects](help:object-hazards).
+
 ## The Print labels page
 
 - **Label sheet:** pick the sheet in your printer. The code is printed on the packet, for example L7160. Laser (L) and inkjet (J) sheets with the same number, such as L7160 and J8160, have the same layout.
 - **Skip used labels:** on a part used sheet, enter how many labels are already gone. They are counted across the top row first, left to right. The skipped spaces show striped in the preview.
 - **Copies of each:** print more than one label for every object, for example one for the object and one for its box.
-- **Title**, **Accession number** and **QR code** switches choose what goes on the labels this time. QR codes are left off labels under 18 mm high (such as L7656) because phones cannot read them that small.
+- **Title**, **Accession number** and **QR code** switches choose what goes on the labels this time. When any of the objects is hazardous, a **Hazard icon** switch appears too; it starts on, and the page warns you if you turn it off. QR codes are left off labels under 18 mm high (such as L7656) because phones cannot read them that small.
 
 ![The Print labels page, with QR and barcode labels on an Avery sheet](screen:labels)
 

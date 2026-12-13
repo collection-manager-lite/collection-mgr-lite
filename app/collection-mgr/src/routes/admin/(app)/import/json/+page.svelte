@@ -48,7 +48,7 @@
 	<summary class="cursor-pointer font-semibold">What an import can change</summary>
 	<dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
 		<dt class="font-medium">Catalogue fields</dt>
-		<dd class="text-muted-foreground">Title, description, object type, materials, tags, maker, dates, dimensions (millimetres and grams), credit line, inscription, condition, notes, custom fields, entry reason and note, acquisition method, date and note.</dd>
+		<dd class="text-muted-foreground">Title, description, object type, materials, tags, maker, dates, dimensions (millimetres and grams), credit line, inscription, condition, hazards and handling notes, notes, custom fields, entry reason and note, acquisition method, date and note.</dd>
 		<dt class="font-medium">Collection</dt>
 		<dd class="text-muted-foreground">Matched by name and added if missing. Parts go with their whole.</dd>
 		<dt class="font-medium">Location</dt>

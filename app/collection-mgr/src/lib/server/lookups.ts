@@ -1,6 +1,8 @@
 /**
- * Pick lists (object type, materials, condition and the various reasons) that Admins manage in
- * Settings, Pick lists. Items are retired, never deleted, so old records keep their values.
+ * Pick lists (object type, materials, condition, hazard types and the various reasons) that Admins
+ * manage in Settings, Pick lists. Items are retired, never deleted, so old records keep their values.
+ * Lists marked `hasNote` also keep a short note per item: hazard types use it for the handling
+ * note shown in an object's hazard warning (the Team, 13 December 2026).
  */
 
 import { and, asc, eq, inArray, max } from 'drizzle-orm';
@@ -14,12 +16,22 @@ export interface LookupItem {
 	label: string;
 	active: boolean;
 	sortOrder: number;
+	/** Handling note (hazard types) or null. */
+	note: string | null;
 }
 
-export const LOOKUP_LISTS: { list: LookupList; label: string; hint: string }[] = [
+/** The lists Admins manage, in menu order. `hasNote` lists show a note box for each item. */
+export const LOOKUP_LISTS: { list: LookupList; label: string; hint: string; hasNote?: boolean; noteLabel?: string }[] = [
 	{ list: 'object_type', label: 'Object types', hint: 'What kind of thing an object is.' },
 	{ list: 'material', label: 'Materials', hint: 'What objects are made of. An object can have several.' },
 	{ list: 'condition', label: 'Condition', hint: 'Labels for the condition of an object, best first.' },
+	{
+		list: 'hazard',
+		label: 'Hazard types',
+		hint: 'Hazards that need special handling. An object can have several; any of them shows a warning on the record and a hazard icon on its labels.',
+		hasNote: true,
+		noteLabel: 'Handling note'
+	},
 	{ list: 'entry_reason', label: 'Entry reasons', hint: 'Why an object has come in, chosen in Object entry.' },
 	{ list: 'acquisition_method', label: 'Acquisition methods', hint: 'How an object was acquired, chosen when accessioning.' },
 	{ list: 'restricted_reason', label: 'Restricted reasons', hint: 'Why a record is Restricted. Shown as a warning to staff.' },
@@ -34,21 +46,22 @@ export async function getLookups(lists: LookupList[]): Promise<Record<LookupList
 			list: schema.lookup.list,
 			label: schema.lookup.label,
 			active: schema.lookup.active,
-			sortOrder: schema.lookup.sortOrder
+			sortOrder: schema.lookup.sortOrder,
+			note: schema.lookup.note
 		})
 		.from(schema.lookup)
 		.where(inArray(schema.lookup.list, lists))
 		.orderBy(asc(schema.lookup.sortOrder), asc(schema.lookup.label));
 	const out = Object.fromEntries(lists.map((l) => [l, [] as LookupItem[]])) as Record<LookupList, LookupItem[]>;
-	for (const r of rows) out[r.list].push({ id: r.id, label: r.label, active: r.active, sortOrder: r.sortOrder });
+	for (const r of rows) out[r.list].push({ id: r.id, label: r.label, active: r.active, sortOrder: r.sortOrder, note: r.note });
 	return out;
 }
 
 /** Thrown when a pick list change breaks a rule; routes show its message to the person. */
 export class LookupRuleError extends Error {}
 
-/** Add an item to the end of a pick list. Duplicates are refused. */
-export async function addLookup(list: LookupList, label: string, userId: string) {
+/** Add an item to the end of a pick list, with an optional note (hazard types). Duplicates are refused. */
+export async function addLookup(list: LookupList, label: string, userId: string, note?: string | null) {
 	const l = label.trim();
 	if (!l) throw new LookupRuleError('Enter a value.');
 	const existing = await db()
@@ -59,18 +72,36 @@ export async function addLookup(list: LookupList, label: string, userId: string)
 	const [{ m }] = await db().select({ m: max(schema.lookup.sortOrder) }).from(schema.lookup).where(eq(schema.lookup.list, list));
 	const [row] = await db()
 		.insert(schema.lookup)
-		.values({ list, label: l, sortOrder: (m ?? 0) + 10 })
+		.values({ list, label: l, note: cleanNote(note), sortOrder: (m ?? 0) + 10 })
 		.returning();
-	await audit({ userId, table: 'lookup', recordId: row.id, action: 'create', changes: diff(null, { list, label: l }) });
+	await audit({ userId, table: 'lookup', recordId: row.id, action: 'create', changes: diff(null, { list, label: l, note: row.note }) });
 	return row;
 }
 
-/** Rename a pick list item; records that use it show the new name. */
-export async function renameLookup(id: number, label: string, userId: string) {
+/** Longest note kept; notes are a sentence or two, shown in a warning box. */
+export const LOOKUP_NOTE_MAX = 500;
+
+function cleanNote(note: string | null | undefined) {
+	const n = (note ?? '').trim().slice(0, LOOKUP_NOTE_MAX);
+	return n || null;
+}
+
+/**
+ * Rename a pick list item; records that use it show the new name. When `note` is given
+ * (lists with notes), the note is saved too; an empty note clears it.
+ */
+export async function renameLookup(id: number, label: string, userId: string, note?: string | null) {
 	const l = label.trim();
 	if (!l) throw new LookupRuleError('Enter a value.');
 	const [cur] = await db().select().from(schema.lookup).where(eq(schema.lookup.id, id));
 	if (!cur) throw new LookupRuleError('Value not found.');
+	if (note !== undefined) {
+		const n = cleanNote(note);
+		if (n !== cur.note) {
+			await db().update(schema.lookup).set({ note: n }).where(eq(schema.lookup.id, id));
+			await audit({ userId, table: 'lookup', recordId: id, action: 'update', changes: diff({ note: cur.note }, { note: n }) });
+		}
+	}
 	if (cur.label === l) return;
 	const clash = await db()
 		.select({ id: schema.lookup.id })

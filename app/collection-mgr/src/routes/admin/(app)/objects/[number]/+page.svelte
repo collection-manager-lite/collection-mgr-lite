@@ -34,6 +34,8 @@
 	import Printer from '@lucide/svelte/icons/printer';
 	import Tag from '@lucide/svelte/icons/tag';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import HazardWarning from '#lib/components/records/hazard-warning.svelte';
+	import HazardIcon from '#lib/components/records/hazard-icon.svelte';
 
 	let { data } = $props();
 	const o = $derived(data.object);
@@ -54,6 +56,8 @@
 	const exitReason = $derived(data.lookups.exit_reason?.find((r) => r.id === o.exitReasonId)?.label);
 	const returnReasonId = $derived(data.lookups.exit_reason?.find((r) => r.active && /return/i.test(r.label))?.id ?? null);
 	const reason = $derived(data.lookups.restricted_reason.find((r) => r.id === o.restrictedReasonId)?.label);
+	// Hazards in pick list order; retired types still show, because the object is still hazardous.
+	const hazards = $derived(data.lookups.hazard.filter((h) => o.hazardIds.includes(h.id)));
 
 	const stageCrumb = $derived(
 		borrowed && o.status !== 'exited'
@@ -138,12 +142,17 @@
 	<span>Object <span class="font-semibold">{o.objectNumber}</span></span>
 	<StatusBadge status={o.status} decision={o.decision} />
 	<VisibilityBadge value={o.visibility} {reason} />
+	{#if hazards.length}<a href="#hazard-warning-title" class="inline-flex items-center gap-1 rounded-md border border-black bg-[#FFCC00] px-1.5 py-0.5 text-xs font-semibold text-black"><HazardIcon class="h-3 w-3.5" /> Hazardous</a>{/if}
 	{#if data.loan}<LoanBadge direction={data.loan.direction} number={data.loan.loanNumber} href="/admin/loans/{data.loan.id}" />{/if}
 	{#if data.stocktake.missing}<a href={data.stocktake.missing.stocktakeId ? `/admin/stocktake/${data.stocktake.missing.stocktakeId}` : undefined}><Badge variant="destructive">Missing</Badge></a>{/if}
 	{#if data.stocktake.lastChecked}
 		<span class="text-muted-foreground">Last checked <a href="/admin/stocktake/{data.stocktake.lastChecked.stocktakeId}" class="hover:underline">{formatDate(data.stocktake.lastChecked.at, data.display.dateFormat, data.display.timeZone)}</a></span>
 	{/if}
 </div>
+
+{#if hazards.length}
+	<HazardWarning {hazards} note={o.hazardNote} class="mb-4" />
+{/if}
 
 {#if data.stocktake.missing && !readOnly}
 	<Alert variant="destructive" class="mb-4">

@@ -217,7 +217,8 @@ export const lookupListEnum = pgEnum('lookup_list', [
 	'restricted_reason',
 	'exit_reason',
 	'acquisition_method',
-	'entry_reason'
+	'entry_reason',
+	'hazard'
 ]);
 
 
@@ -228,6 +229,11 @@ export const lookup = pgTable(
 		id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
 		list: lookupListEnum('list').notNull(),
 		label: text('label').notNull(),
+		/**
+		 * Optional guidance shown with the value. Hazard types use it for the handling note
+		 * staff see in the object's warning (the Team, 13 December 2026).
+		 */
+		note: text('note'),
 		sortOrder: integer('sort_order').notNull().default(0),
 		active: boolean('active').notNull().default(true),
 		...timestamps
@@ -394,6 +400,14 @@ export const object = pgTable(
 		description: text('description'),
 		objectTypeId: integer('object_type_id').references(() => lookup.id),
 		materialIds: integer('material_ids').array().notNull().default(sql`'{}'::integer[]`),
+		/**
+		 * Hazard types (lookup list "hazard") that need special handling. Staff only: never in the
+		 * public view, website or open API. Any value shows a warning on the record and a hazard
+		 * icon on its labels (the Team, 13 December 2026).
+		 */
+		hazardIds: integer('hazard_ids').array().notNull().default(sql`'{}'::integer[]`),
+		/** Free text handling instructions for this object's hazards. Staff only. */
+		hazardNote: text('hazard_note'),
 		subjectTags: text('subject_tags').array().notNull().default(sql`'{}'::text[]`),
 		maker: text('maker'),
 		/** Free text, for example "about 1920s". */
@@ -505,6 +519,8 @@ export const object = pgTable(
 		// Open API keyword search finds objects by type or material name through these.
 		index('object_type_idx').on(t.objectTypeId),
 		index('object_materials_idx').using('gin', t.materialIds),
+		// Objects list filter "Hazardous" (hazard_ids <> '{}') and filtering by one hazard.
+		index('object_hazards_idx').using('gin', t.hazardIds),
 		check('object_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
 		check('object_accessioned_has_number', sql`${t.status} <> 'accessioned' OR ${t.accessionNumber} IS NOT NULL`),
 		check('object_restricted_has_reason', sql`${t.visibility} <> 'restricted' OR ${t.restrictedReasonId} IS NOT NULL`)

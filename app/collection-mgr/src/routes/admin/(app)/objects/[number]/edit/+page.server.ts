@@ -1,7 +1,7 @@
 /**
  * Edit the catalogue fields of one object. Measurements are typed in the chosen units and
  * stored in millimetres and grams; "part of" accepts an object or accession number. User fields
- * appear in the section an Admin chose (Settings, User fields).
+ * appear in the section an Admin chose (Settings, User fields). Hazards (Handling) are staff only.
  */
 
 import { getObjectByNumber, ObjectRuleError, updateObject, type ObjectPatch } from '#lib/server/objects.ts';
@@ -53,6 +53,8 @@ export const actions = {
 			description: optStr(form, 'description'),
 			objectTypeId: optInt(form, 'objectTypeId'),
 			materialIds: form.getAll('materialIds').map(Number).filter(Number.isInteger),
+			hazardIds: [...new Set(form.getAll('hazardIds').map(Number).filter(Number.isInteger))],
+			hazardNote: optStr(form, 'hazardNote'),
 			subjectTags: [...new Set(str(form, 'subjectTags').split(',').map((t) => t.trim()).filter(Boolean))],
 			maker: optStr(form, 'maker'),
 			dateMade: optStr(form, 'dateMade'),

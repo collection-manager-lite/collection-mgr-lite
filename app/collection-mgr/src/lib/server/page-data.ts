@@ -45,7 +45,7 @@ export async function displaySettings() {
 }
 
 /** Pick lists, locations, groups, rights and display settings for an object form, loaded together. */
-export async function formContext(lists: LookupList[] = ['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method']) {
+export async function formContext(lists: LookupList[] = ['object_type', 'material', 'condition', 'restricted_reason', 'entry_reason', 'acquisition_method', 'hazard']) {
 	const [lookups, locations, groups, rights, display] = await Promise.all([
 		getLookups(lists),
 		locationOptions(),

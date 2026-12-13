@@ -11,11 +11,13 @@
 	import type { RecordData } from './types.ts';
 	import UserFieldValues from '#lib/components/user-fields/user-field-values.svelte';
 	import { fieldsInSection } from '#lib/user-fields.ts';
+	import HazardIcon from '#lib/components/records/hazard-icon.svelte';
 
 	let { data }: { data: RecordData } = $props();
 	const o = $derived(data.object);
 	const lookup = (list: keyof RecordData['lookups'], id: number | null) => (id ? (data.lookups[list].find((x) => x.id === id)?.label ?? '') : '');
 	const materials = $derived(o.materialIds.map((id) => lookup('material', id)).filter(Boolean));
+	const hazards = $derived(data.lookups.hazard.filter((h) => o.hazardIds.includes(h.id)).map((h) => h.label));
 	const size = $derived(describeSize(o, data.display.units));
 	const barcode = $derived(code128Svg(o.objectNumber, { label: `Barcode for object number ${o.objectNumber}` }));
 	const qr = $derived(qrSvg(data.web.url, { label: `QR code linking to ${data.web.url}` }));
@@ -70,6 +72,18 @@
 				{@render field('Checked on', formatDay(o.conditionDate, df))}
 				{@render field('Condition notes', o.conditionNote, true)}
 				<UserFieldValues fields={uf('condition')} values={o.userFields} dateFormat={df} />
+			</dl>
+		</CollapsibleCard>
+
+		<CollapsibleCard id="object.handling" title="Handling">
+			<dl class="grid gap-4 sm:grid-cols-2">
+				<div>
+					<dt class="text-xs font-medium text-muted-foreground">Hazards</dt>
+					<dd class="mt-0.5 flex items-center gap-1.5 text-sm {hazards.length ? '' : 'text-muted-foreground'}">
+						{#if hazards.length}<HazardIcon class="h-4 w-[1.1rem] shrink-0" />{hazards.join(', ')}{:else}None recorded{/if}
+					</dd>
+				</div>
+				{@render field('Handling notes', o.hazardNote, true)}
 			</dl>
 		</CollapsibleCard>
 
@@ -136,7 +150,10 @@
 		{#if barcode}
 			<div class="rounded-xl border bg-card p-4 shadow-xs">
 				<p class="mb-2 text-xs text-muted-foreground">Barcode</p>
-				<div class="h-16 rounded-md bg-white px-2 py-1.5">{@html barcode}</div>
+				<div class="flex h-16 items-center gap-2 rounded-md bg-white px-2 py-1.5">
+					{#if hazards.length}<HazardIcon label="Hazardous object" class="h-11 w-12 shrink-0" />{/if}
+					<div class="h-full min-w-0 flex-1">{@html barcode}</div>
+				</div>
 				<p class="mt-1 text-center font-mono text-sm">{o.objectNumber}</p>
 				<div class="mt-4 flex items-start gap-3 border-t pt-4">
 					<div class="size-24 shrink-0 rounded-md bg-white p-1">{@html qr}</div>

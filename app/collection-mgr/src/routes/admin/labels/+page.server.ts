@@ -1,5 +1,6 @@
 /**
  * Printable barcode and QR labels for the selected or filtered objects, on the chosen sheet.
+ * Hazardous objects (any hazard) get the hazard warning sign on the left when the hazard icon is on.
  * Action `printed` records the print in the change history.
  */
 
@@ -12,7 +13,7 @@ import { locationOptions } from '#lib/server/page-data.ts';
 import { getSetting } from '#lib/server/settings.ts';
 import { publicNumbers, websiteLinkContext } from '#lib/server/web-links.ts';
 import { redirect } from '@sveltejs/kit';
-import { and, asc, inArray, ne } from 'drizzle-orm';
+import { and, asc, inArray, ne, sql } from 'drizzle-orm';
 
 /** More than this and the browser struggles to lay out the print preview. */
 const MAX_LABELS = 2000;
@@ -38,7 +39,7 @@ export async function load({ url, locals }) {
 	ids = ids.slice(0, MAX_LABELS);
 	const objects = ids.length
 		? await db()
-				.select({ id: o.id, objectNumber: o.objectNumber, accessionNumber: o.accessionNumber, title: o.title })
+				.select({ id: o.id, objectNumber: o.objectNumber, accessionNumber: o.accessionNumber, title: o.title, hazardous: sql<boolean>`cardinality(${o.hazardIds}) > 0` })
 				.from(o)
 				.where(and(inArray(o.id, ids), ne(o.status, 'deleted')))
 				.orderBy(asc(o.accessionSortKey), asc(o.objectNumber))

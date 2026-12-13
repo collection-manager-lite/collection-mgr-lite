@@ -48,6 +48,8 @@ The machine readable definition is the JSON Schema at [`app/collection-mgr/src/l
 | `objectType` | text | Changeable. Object types pick list, matched by name, added if missing. |
 | `materials` | list of text | Changeable. Materials pick list, matched by name, added if missing. |
 | `tags` | list of text | Changeable. Free text subject tags. |
+| `hazards` | list of text | Changeable. Hazard types pick list, matched by name, added if missing. Staff only (never on the website or in the open API). Any hazard shows a warning on the record and a hazard icon on labels. |
+| `hazardNote` | text | Changeable. Handling notes for the hazards, staff only. |
 | `yearFrom`, `yearTo` | whole number | Changeable. `yearFrom` cannot be after `yearTo`. |
 | `dimensions` | `heightMm`, `widthMm`, `depthMm`, `weightG` (numbers), `note` | Changeable, each key on its own. |
 | `condition` | `label`, `note`, `date` | Changeable. `label` is from the Condition pick list. |

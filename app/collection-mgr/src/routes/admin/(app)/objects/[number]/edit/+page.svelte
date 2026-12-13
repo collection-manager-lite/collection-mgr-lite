@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DatePicker from '#lib/components/date-picker.svelte';
 	import { enhance } from '$app/forms';
-	import { PageHeader } from '#lib/components/help/index.ts';
+	import { HelpButton, PageHeader } from '#lib/components/help/index.ts';
 	import Breadcrumb from '#lib/components/records/breadcrumb.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
@@ -14,6 +14,8 @@
 	import { gToDisplay, lengthUnit, mmToDisplay, weightUnit } from '#lib/units.ts';
 	import UserFieldInputs from '#lib/components/user-fields/user-field-inputs.svelte';
 	import { fieldsInSection } from '#lib/user-fields.ts';
+	import HazardIcon from '#lib/components/records/hazard-icon.svelte';
+	import { page } from '$app/state';
 
 	let { data } = $props();
 	// svelte-ignore state_referenced_locally
@@ -24,6 +26,8 @@
 	let visibility = $state(o.visibility);
 	// svelte-ignore state_referenced_locally
 	let materials = $state<number[]>([...o.materialIds]);
+	// svelte-ignore state_referenced_locally
+	let hazards = $state<number[]>([...o.hazardIds]);
 	const active = <T extends { active: boolean; id: number }>(list: T[], keep: (number | null)[] = []) => list.filter((x) => x.active || keep.includes(x.id));
 	const uf = (section: string) => fieldsInSection(data.userFields, 'object', section);
 	const hint = 'text-xs text-muted-foreground';
@@ -129,6 +133,37 @@
 			<Textarea id="conditionNote" name="conditionNote" value={o.conditionNote ?? ''} rows={2} placeholder="For example: small chip on rim, otherwise sound" />
 		</div>
 		<UserFieldInputs fields={uf('condition')} values={o.userFields} dates={data.dates} />
+	</section>
+
+	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+		<div class="flex items-center justify-between gap-2">
+			<h2 class="flex items-center gap-2 text-lg font-semibold">{#if hazards.length}<HazardIcon class="h-5 w-6" />{/if} Handling</h2>
+			<HelpButton helpTopic="object-hazards" label="Help with hazards" class="size-7" />
+		</div>
+		<fieldset class="grid gap-2">
+			<legend class="mb-1 text-sm font-medium">Hazards</legend>
+			{#if active(data.lookups.hazard, o.hazardIds).length}
+				<div class="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+					{#each active(data.lookups.hazard, o.hazardIds) as h (h.id)}
+						<label class="flex items-center gap-2 text-sm">
+							<Checkbox checked={hazards.includes(h.id)} onCheckedChange={(v) => (hazards = v ? [...hazards, h.id] : hazards.filter((x) => x !== h.id))} />
+							{h.label}{#if !h.active}<span class="text-muted-foreground">(retired)</span>{/if}
+						</label>
+					{/each}
+				</div>
+			{:else}
+				<p class={hint}>
+					There are no hazard types yet. {#if page.data.user?.role === 'admin'}Add them in <a class="underline" href="/admin/settings/pick-lists?list=hazard">Settings, Pick lists</a>.{:else}An Admin can add them in Settings, Pick lists.{/if}
+				</p>
+			{/if}
+			{#each hazards as id (id)}<input type="hidden" name="hazardIds" value={id} />{/each}
+			<p class={hint}>Tick anything that makes this object hazardous to handle. Every user sees a warning on the record, and its labels print with a hazard icon. Hazards are staff only.</p>
+		</fieldset>
+		<div class="grid gap-2">
+			<Label for="hazardNote">Handling notes</Label>
+			<Textarea id="hazardNote" name="hazardNote" value={o.hazardNote ?? ''} rows={2} placeholder="For example: radium paint on the dial; handle with gloves and keep handling short" />
+			<p class={hint}>Shown in the warning with the hazards. Each hazard type's own handling note is shown too.</p>
+		</div>
 	</section>
 
 	{#if uf('more').length}

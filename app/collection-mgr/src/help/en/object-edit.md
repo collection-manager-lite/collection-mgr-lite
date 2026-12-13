@@ -16,6 +16,7 @@ Choose **Edit** on a record to change it. The **core record** holds the fields m
 - **Size** is entered in the units chosen in Settings and stored in millimetres and grams, so changing units later never changes your data.
 - **Condition** comes from a pick list; **Checked on** records when you looked.
 - **Visibility:** Public objects can appear on the website and in the open API. Private objects are staff only. Restricted objects are staff only and need a reason, such as cultural sensitivity or privacy.
+- **Handling:** tick any **hazards**, such as asbestos or lead, and add handling notes. Everyone then sees a warning on the record and labels print with a hazard icon; see [Hazardous objects](help:object-hazards).
 - **Part of** links this object to the whole it belongs to, such as a cup that is part of a tea set.
 
 Choose **Save record**. Every change is kept in the change log on the History tab.

@@ -22,7 +22,7 @@ export interface ImportField {
 	header: string;
 	kind: FieldKind;
 	/** Pick list for lookup fields. */
-	list?: 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'acquisition_method' | 'entry_reason';
+	list?: 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'acquisition_method' | 'entry_reason' | 'hazard';
 	hint: string;
 	aliases?: string[];
 	requiredFor?: ImportMode[];
@@ -58,6 +58,8 @@ export function importFields(units: { length: string; weight: string }, userFiel
 		{ key: 'condition', header: 'condition', kind: 'lookup', list: 'condition', hint: 'Matched to the Condition pick list.' },
 		{ key: 'condition_note', header: 'condition_note', kind: 'text', hint: 'Staff only.' },
 		{ key: 'condition_date', header: 'condition_date', kind: 'date', hint: 'YYYY-MM-DD.' },
+		{ key: 'hazards', header: 'hazards', kind: 'multi', list: 'hazard', hint: 'Hazard types, separated by semicolons, for example Asbestos; Lead. New names are added to the Hazard types pick list. Staff only.', aliases: ['hazard', 'hazardous', 'handling hazards'] },
+		{ key: 'hazard_note', header: 'hazard_note', kind: 'text', hint: 'Handling notes for the hazards. Staff only.', aliases: ['handling note', 'handling notes', 'handling'] },
 		{ key: 'collection', header: 'collection', kind: 'group', hint: 'Collection group name; new names are added.', aliases: ['collection group', 'group'] },
 		{ key: 'visibility', header: 'visibility', kind: 'visibility', hint: 'Public, Private or Restricted. Empty means the default from Settings.' },
 		{ key: 'restricted_reason', header: 'restricted_reason', kind: 'lookup', list: 'restricted_reason', hint: 'Needed when visibility is Restricted.' },

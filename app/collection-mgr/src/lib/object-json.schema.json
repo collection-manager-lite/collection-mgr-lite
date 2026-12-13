@@ -58,6 +58,8 @@
         "objectType": { "$ref": "#/$defs/text", "description": "Object type pick list value, matched by name and added if missing." },
         "materials": { "type": "array", "items": { "type": "string" }, "description": "Materials pick list values, matched by name and added if missing." },
         "tags": { "type": "array", "items": { "type": "string" }, "description": "Subject tags (free text)." },
+        "hazards": { "type": "array", "items": { "type": "string" }, "description": "Hazard types pick list values (staff only), matched by name and added if missing. Any hazard shows a warning on the record and a hazard icon on its labels." },
+        "hazardNote": { "$ref": "#/$defs/text", "description": "Handling notes for the hazards (staff only)." },
         "maker": { "$ref": "#/$defs/text" },
         "dateMade": { "$ref": "#/$defs/text", "description": "Free text, for example about 1920s." },
         "yearFrom": { "type": ["integer", "null"] },

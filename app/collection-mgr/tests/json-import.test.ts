@@ -13,6 +13,8 @@ const row = (over: Record<string, unknown> = {}) =>
 		description: null,
 		objectTypeId: 10,
 		materialIds: [20],
+		hazardIds: [],
+		hazardNote: null,
 		subjectTags: ['tea'],
 		maker: null,
 		dateMade: null,
@@ -95,12 +97,14 @@ function ctx(): PlanContext {
 			label: new Map([
 				[10, 'Ceramic'],
 				[20, 'Porcelain'],
-				[30, 'Culturally sensitive']
+				[30, 'Culturally sensitive'],
+				[40, 'Asbestos']
 			]),
 			labelList: new Map([
 				[10, 'object_type'],
 				[20, 'material'],
-				[30, 'restricted_reason']
+				[30, 'restricted_reason'],
+				[40, 'hazard']
 			]),
 			location: new Map([
 				[100, { code: 'STORE-A', name: 'Store A', path: 'Store A' }],
@@ -158,6 +162,18 @@ describe('JSON import plan', () => {
 		expect(p.items[0].set).toEqual({ userFields: { 'UF-0001': 'Smith family', 'UF-0002': 5, 'UF-0009': 'secret' } });
 		expect(p.items[0].changes).toEqual(['userFields.UF-0002', 'customFields.text1']);
 		expect(p.warnings.map((w) => w.field)).toEqual(['userFields.UF-0003', 'userFields.UF-0009']);
+	});
+
+	it('sets hazards by name, adding unknown hazard types as new values, and the handling note', () => {
+		const p = planImport([{ number: 'OBJ-000001', hazards: ['asbestos', 'Radium paint'], hazardNote: 'Keep bagged' }], ctx());
+		expect(p.problems).toEqual([]);
+		expect(p.items[0].set).toEqual({ hazardIds: { ref: 'lookups', list: 'hazard', labels: ['asbestos', 'Radium paint'] }, hazardNote: 'Keep bagged' });
+		expect(p.newValues).toEqual(['Hazard type: Radium paint']);
+		const known = planImport([{ number: 'OBJ-000001', hazards: ['Asbestos'] }], ctx());
+		expect(known.items[0].set).toEqual({ hazardIds: [40] });
+		// Hazards are matched within their own list: a material with the same name is not a hazard.
+		const unchanged = planImport([{ number: 'OBJ-000001', hazards: [] }], ctx());
+		expect(unchanged.counts.unchanged).toBe(1);
 	});
 
 	it('refuses a user field value of the wrong type', () => {

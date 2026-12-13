@@ -45,7 +45,7 @@ Each file opens with a header that explains its purpose and logic in more detail
 | `loans.ts` | Loans in and out (Spectrum: Loans in, Loans out), simplified. |
 | `location-tree.ts` | Pure helpers for the location tree (unit tested). |
 | `locations.ts` | The location hierarchy (Admin only). |
-| `lookups.ts` | Pick lists (object type, materials, condition and the various reasons) that Admins manage in Settings, Pick lists. |
+| `lookups.ts` | Pick lists (object type, materials, condition, hazard types with their handling notes, and the various reasons) that Admins manage in Settings, Pick lists. |
 | `markdown.ts` | Safe Markdown rendering for public output (stories in the open API). |
 | `media.ts` | Media files for objects. |
 | `messages.ts` | Roster messages. |

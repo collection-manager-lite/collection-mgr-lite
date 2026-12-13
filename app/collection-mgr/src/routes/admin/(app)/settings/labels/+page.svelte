@@ -99,6 +99,14 @@
 				></span
 			>
 		</label>
+		<label class="flex items-start gap-3 text-sm">
+			<Switch name="showHazardIcon" checked={l.showHazardIcon} class="mt-0.5" />
+			<span
+				><span class="font-medium">Hazard icon</span><br /><span class="text-muted-foreground"
+					>A yellow warning triangle on the left of the label when the object has any hazard (chosen when editing the object, under Handling). Recommended, so anyone picking it up is warned.</span
+				></span
+			>
+		</label>
 	</section>
 
 	<section class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">

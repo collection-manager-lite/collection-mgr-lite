@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HazardIcon from '#lib/components/records/hazard-icon.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { IntroBanner, PageHeader } from '#lib/components/help/index.ts';
@@ -114,7 +115,7 @@
 			<span class="block text-xs {r.accessionNumber ? 'text-muted-foreground' : 'font-medium'}">{r.objectNumber}</span>
 		</a>
 	{:else if id === 'title'}
-		<a href="/admin/objects/{r.objectNumber}" class="font-medium hover:underline">{r.title}</a>
+		{#if r.hazardous}<HazardIcon label="Hazardous object" class="mr-1 inline-block h-3.5 w-4 align-[-2px]" />{/if}<a href="/admin/objects/{r.objectNumber}" class="font-medium hover:underline">{r.title}</a>
 		{#if r.parts}<span class="text-xs text-muted-foreground"> Assembly, {r.parts} parts</span>{/if}
 		{#if r.parentId}<span class="text-xs text-muted-foreground"> Part</span>{/if}
 	{:else if id === 'type'}<span class={r.objectType ? '' : 'text-muted-foreground'}>{r.objectType ?? 'Not set'}</span>
@@ -132,7 +133,7 @@
 				<Checkbox checked={sel.has(r.id)} onCheckedChange={(v) => sel.toggle(r.id, !!v)} aria-label="Select {r.objectNumber}" />
 				<Thumb mediaId={r.primaryMediaId} class="size-12" />
 				<a href="/admin/objects/{r.objectNumber}" class="min-w-0 flex-1">
-					<span class="block truncate font-medium">{r.title}</span>
+					<span class="flex items-center gap-1 truncate font-medium">{#if r.hazardous}<HazardIcon label="Hazardous object" class="h-3.5 w-4 shrink-0" />{/if}<span class="truncate">{r.title}</span></span>
 					<span class="block text-sm text-muted-foreground">{r.accessionNumber ?? r.objectNumber}</span>
 					<span class="mt-1 flex gap-1"><VisibilityBadge value={r.visibility} /><LoanBadge direction={r.loanDirection} number={r.loanNumber} />{#if r.missingAt}<Badge variant="destructive">Missing</Badge>{/if}{#if incomplete(r)}<Badge variant="warning">Incomplete</Badge>{/if}</span>
 				</a>
@@ -239,6 +240,13 @@
 				onclick={() => setParam('missing', data.filters.missing ? null : '1')}>Missing ({data.counts.missing})</button
 			>
 		{/if}
+		{#if data.counts.hazardous || data.filters.hazardous}
+			<button
+				class={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1', data.filters.hazardous ? 'border-black bg-[#FFF4BF] text-black' : 'hover:bg-muted')}
+				aria-pressed={!!data.filters.hazardous}
+				onclick={() => setParam('hazardous', data.filters.hazardous ? null : '1')}><HazardIcon class="h-3.5 w-4" /> Hazardous ({data.counts.hazardous})</button
+			>
+		{/if}
 	</div>
 
 	{#if sel.count > 0}
@@ -260,7 +268,7 @@
 		{cell}
 		{head}
 		server={data.list}
-		remember={['q', 'status', 'group', 'attention', 'missing']}
+		remember={['q', 'status', 'group', 'attention', 'missing', 'hazardous']}
 		noun="objects"
 		{mobile}
 		{empty}

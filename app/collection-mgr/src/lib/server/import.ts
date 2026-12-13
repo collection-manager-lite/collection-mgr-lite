@@ -559,6 +559,8 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 			const visibility = vis === 'restricted' && !restrictedReasonId ? 'private' : vis;
 			const materialIds: number[] = [];
 			for (const m of (r.materials ?? '').split(';').map((x) => x.trim()).filter(Boolean)) materialIds.push((await lookup('material', m))!);
+			const hazardIds: number[] = [];
+			for (const h of (r.hazards ?? '').split(';').map((x) => x.trim()).filter(Boolean)) hazardIds.push((await lookup('hazard', h))!);
 			const sourceId = await party(r.source);
 			const accessioned = mode === 'accessioned';
 			const objectNumber = await nextNumber();
@@ -573,6 +575,8 @@ async function importRows(batch: NonNullable<Awaited<ReturnType<typeof getBatch>
 					description: r.description ?? null,
 					objectTypeId: await lookup('object_type', r.object_type),
 					materialIds,
+					hazardIds: [...new Set(hazardIds)],
+					hazardNote: r.hazard_note ?? null,
 					subjectTags: (r.subject_tags ?? '').split(';').map((x) => x.trim()).filter(Boolean),
 					maker: r.maker ?? null,
 					dateMade: r.date_made ?? null,

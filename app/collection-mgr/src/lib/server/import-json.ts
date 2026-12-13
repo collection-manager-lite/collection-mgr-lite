@@ -48,7 +48,7 @@ export type StoryRow = typeof schema.story.$inferSelect;
 type ValuationRow = typeof schema.valuation.$inferSelect;
 type Tx = Parameters<Parameters<ReturnType<typeof db>['transaction']>[0]>[0];
 export type Json = Record<string, unknown>;
-export type LookupList = 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'entry_reason' | 'acquisition_method';
+export type LookupList = 'object_type' | 'material' | 'condition' | 'restricted_reason' | 'entry_reason' | 'acquisition_method' | 'hazard';
 
 /** Thrown when a JSON import file cannot be read or used; routes show its message to the person. */
 export class JsonImportError extends Error {}
@@ -125,6 +125,8 @@ const FIELDS: [string, keyof ObjectRow, Kind][] = [
 	['condition.label', 'conditionId', { lookup: 'condition' }],
 	['condition.note', 'conditionNote', 'text'],
 	['condition.date', 'conditionDate', 'date'],
+	['hazards', 'hazardIds', { lookups: 'hazard' }],
+	['hazardNote', 'hazardNote', 'text'],
 	['collection', 'collectionGroupId', 'group'],
 	['visibility', 'visibility', 'visibility'],
 	['restrictedReason', 'restrictedReasonId', { lookup: 'restricted_reason' }],
@@ -227,7 +229,8 @@ const LIST_NAMES: Record<LookupList, string> = {
 	condition: 'Condition',
 	restricted_reason: 'Restricted reason',
 	entry_reason: 'Entry reason',
-	acquisition_method: 'Acquisition method'
+	acquisition_method: 'Acquisition method',
+	hazard: 'Hazard type'
 };
 
 /**
