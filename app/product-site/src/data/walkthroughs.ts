@@ -3,7 +3,7 @@
  *
  * Each entry points at an MP4 and a poster image in public/videos/. The steps list repeats the
  * on-screen captions as text, so the page works without sound or video and search engines can
- * read it. Videos are recorded from the sample data with Playwright and ffmpeg; the recording
+ * read it. Videos are recorded from the sample data (or an empty database for first-use setup) with Playwright and ffmpeg; the recording
  * script lives in the project files (videos/source), not in this package.
  */
 
@@ -27,6 +27,28 @@ export interface Walkthrough {
 
 /** Newest first. */
 export const walkthroughs: Walkthrough[] = [
+  {
+    id: "first-use-setup",
+    title: "First-use setup",
+    summary: "Set up a fresh install, sign in for the first time, and get your branding, defaults, locations and staff ready.",
+    video: "/videos/first-use-setup.mp4",
+    poster: "/videos/first-use-setup-poster.webp",
+    duration: "2:32",
+    steps: [
+      "A new install opens the setup wizard, which has four short steps.",
+      "Organisation: enter the setup code, which whoever installed the app finds in the server log, and your organisation's name.",
+      "First Admin: your name and email address. You sign in with this address; there are no passwords.",
+      "Email: your mail server details, which your IT provider or email host can give you. Send a test email and check it arrives before you go on.",
+      "Finish: check the details and finish setup.",
+      "Sign in with your email address. The app emails you a 6 digit code each time.",
+      "The dashboard is empty to start with.",
+      "In Settings, Branding, add your logo and header colour, and website footer text such as an Acknowledgement of Country. They show in the header straight away.",
+      "In Settings, Defaults and numbering, check the units (metric), date format (YYYY-MM-DD), time zone, currency and number prefixes before you import any objects.",
+      "Every object needs a location, so build the location tree next. Intake and On loan are built in. Add a building, then use Inside to add rooms, shelves and boxes. Turn on Public display for places visitors can see.",
+      "In Settings, Users, invite your staff. Each person signs in with their own email. Have at least two Admins, so someone can always get in.",
+      "Next: pick lists and user fields, then import or add your collection. The Getting started guide has every step.",
+    ],
+  },
   {
     id: "user-fields",
     title: "User fields",
