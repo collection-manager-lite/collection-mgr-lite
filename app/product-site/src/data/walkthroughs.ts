@@ -25,7 +25,7 @@ export interface Walkthrough {
   steps: string[];
 }
 
-/** Newest first. */
+/** In the order a new museum would use them: setup first, then the core workflow, then features. */
 export const walkthroughs: Walkthrough[] = [
   {
     id: "first-use-setup",
@@ -47,6 +47,31 @@ export const walkthroughs: Walkthrough[] = [
       "Every object needs a location, so build the location tree next. Intake and On loan are built in. Add a building, then use Inside to add rooms, shelves and boxes. Turn on Public display for places visitors can see.",
       "In Settings, Users, invite your staff. Each person signs in with their own email. Have at least two Admins, so someone can always get in.",
       "Next: pick lists and user fields, then import or add your collection. The Getting started guide has every step.",
+    ],
+  },
+  {
+    id: "object-lifecycle",
+    title: "An object's journey",
+    summary: "Follow one object from the front desk to the collection: record its arrival, add photos and a deed of gift, approve it, accession it and give it a home.",
+    video: "/videos/object-lifecycle.mp4",
+    poster: "/videos/object-lifecycle-poster.webp",
+    duration: "2:22",
+    steps: [
+      "Everything that comes through the door starts in Object entry. Press Record a new entry.",
+      "Who brought it: their name, and optionally an email and phone number. Contact details stay private to staff.",
+      "When it arrived, why, and where it is now. New arrivals usually wait in Intake.",
+      "What arrived: a title and object type are enough for now. Record the entry and the object gets its permanent object number straight away.",
+      "On the Media tab, upload one or more images. The first becomes the primary image.",
+      "Give each file a caption, alt text and a rights statement. Files start Private; make the main photo Public so it can show on your website.",
+      "On the Attachments tab, add documents such as a signed deed of gift. Attachments are private by default and PDFs get a preview.",
+      "When you are ready to consider it, press Start review, then Decide. The decision is saved in the object's history with an optional note.",
+      "Approve to keep it. Decline would start returning it to the owner.",
+      "Press Accession. A number is proposed as Year.Acquisition.Item, and you can change it if you need to.",
+      "Record how it was acquired. The donor is filled in from Object entry. Confirm the transfer of title once the deed of gift is signed.",
+      "Optionally group objects into a collection, then accession it. It is now part of the collection.",
+      "On the Location tab, move it out of Intake to where it will live. Every move is kept in its location history.",
+      "To show it on your website, change its visibility to Public.",
+      "Entry, photos, documents, decision and accession, all in one record.",
     ],
   },
   {
