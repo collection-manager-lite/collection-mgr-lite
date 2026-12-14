@@ -15,6 +15,17 @@
 
 	let { data, readOnly }: { data: RecordData; readOnly: boolean } = $props();
 	let form = $state<HTMLFormElement | null>(null);
+	/**
+	 * Clears the amount, valuer and notes after a valuation is added. A full form.reset() also
+	 * emptied the date picker's state, so the next valuation could not be saved without a reload;
+	 * the currency, date and type stay as they were, ready for the next entry.
+	 */
+	function clearForNext() {
+		for (const n of ['amount', 'valuer', 'notes']) {
+			const el = form?.elements.namedItem(n);
+			if (el instanceof HTMLInputElement) el.value = '';
+		}
+	}
 	const typeLabel = (t: string) => data.valuationTypes.find((x) => x.value === t)?.label ?? t;
 	type Valuation = RecordData['valuations'][number];
 	// The list arrives newest first, so the first active one is the latest, whatever order it is shown in.
@@ -49,7 +60,7 @@
 		<Lock class="size-4" /> Valuations are for staff only. They never appear on the website or in the API, whatever the object's visibility.
 	</p>
 	{#if !readOnly}
-		<form bind:this={form} method="POST" action="?/valuationAdd" use:enhance={withToast({ onSuccess: () => form?.reset() })} class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
+		<form bind:this={form} method="POST" action="?/valuationAdd" use:enhance={withToast({ onSuccess: clearForNext })} class="grid gap-4 rounded-xl border bg-card p-5 shadow-xs">
 			<h2 class="font-semibold">Add a valuation</h2>
 			<div class="grid gap-4 md:grid-cols-4">
 				<div class="grid gap-2">

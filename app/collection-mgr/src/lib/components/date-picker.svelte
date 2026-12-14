@@ -138,7 +138,8 @@
 		<input type="hidden" {name} value={value ?? ''} />
 	{/if}
 	{#if required && name}
-		<!-- Lets the browser stop the form when a required date is empty. -->
-		<input tabindex="-1" aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-0" value={value ?? ''} required />
+		<!-- Lets the browser stop the form when a required date is empty. defaultValue keeps it filled after
+		     form.reset(), which forms that stay open for the next entry (such as Add a valuation) call. -->
+		<input tabindex="-1" aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-0" value={value ?? ''} defaultValue={value ?? ''} required />
 	{/if}
 </div>
