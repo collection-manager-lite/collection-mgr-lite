@@ -29,7 +29,8 @@ Run these in `app/product-site` (it is a standalone package, not part of the `/a
 | Carousel screenshots and captions | `src/data/screens.ts`, images in `public/screens/` |
 | Navbar links | `src/data/nav.ts` |
 | Changelog entries (one per release, newest first) | `src/data/changelog.ts` |
-| Pages | `src/pages/` (home, features, product, licence, about, changelog, contribute, contact, privacy, thanks, 404) |
+| Walkthrough videos and their text versions | `src/data/walkthroughs.ts`, files in `public/videos/` |
+| Pages | `src/pages/` (home, features, walkthroughs, product, licence, about, changelog, contribute, contact, privacy, thanks, 404) |
 | Screenshot carousel | `src/components/sections/ScreenCarousel.astro` |
 | Colours (light and dark) | `src/styles/presets.css` (the `ocean` preset, retuned to the app's teal) |
 | Visual polish | `src/styles/craft.css`, see `DESIGN.md` |

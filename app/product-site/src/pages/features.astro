@@ -31,6 +31,7 @@ const groups = [
     heading: "A system that grows with your collection",
     text: "Need to record something the standard record does not cover? An Admin adds a user field in Settings and staff can use it straight away. No new software build, no developer and no upgrade needed.",
     image: "/screens/user-fields.webp",
+    walkthrough: "/walkthroughs/#user-fields",
     alt: "Settings, User fields, listing extra fields for objects, collections and stories",
     items: [
       ["Unlimited fields", "Add as many fields as you need to objects, collections and stories, and change them as your needs change."],
@@ -144,6 +145,7 @@ const groups = [
           <p class="page-tagline">{g.tagline}</p>
           <h2 class="page-heading font-display text-h2 text-ink">{g.heading}</h2>
           <p class="text-lg text-ink-secondary">{g.text}</p>
+          {g.walkthrough && <a class="w-fit text-md font-semibold text-ink underline underline-offset-4" href={g.walkthrough}>Watch the walkthrough video</a>}
         </div>
         <ul class="grid gap-5 sm:grid-cols-2">
           {g.items.map(([title, text]) => (

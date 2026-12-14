@@ -1,0 +1,42 @@
+---
+/**
+ * Walkthroughs: short captioned videos showing how to use features of the staff app.
+ * Entries live only in src/data/walkthroughs.ts; this page lays them out with a text version
+ * of each video beside it (added at the Team's request, 14 December 2026).
+ */
+import Page from "../layouts/Page.astro";
+import { walkthroughs } from "../data/walkthroughs";
+import { DEMO_URL } from "../data/nav";
+---
+<Page title="Walkthroughs: Collection Manager Lite" description="Short videos showing how to use Collection Manager Lite, step by step.">
+  <header class="flex max-w-[760px] flex-col gap-5 pb-10">
+    <p class="page-tagline">Walkthroughs</p>
+    <h1 class="page-heading font-display text-h1 text-ink">See how it works</h1>
+    <p class="text-xl text-ink-secondary">Short videos of the staff app, each showing one job from start to finish. They have on-screen captions and no sound, so you can watch them anywhere. Want to try it yourself? <a class="font-semibold text-ink underline underline-offset-4" href={DEMO_URL}>Open the live demo</a>.</p>
+  </header>
+
+  {walkthroughs.map((w) => (
+    <section id={w.id} class="grid gap-10 border-t border-line-soft py-12 lg:grid-cols-[3fr_2fr] lg:items-start">
+      <figure class="m-0 overflow-hidden rounded-lg border border-line bg-surface">
+        <video class="block h-auto w-full" controls playsinline preload="none" poster={w.poster} width="1920" height="1080" aria-label={`${w.title} walkthrough video`}>
+          <source src={w.video} type="video/mp4" />
+          <a href={w.video}>Download the {w.title} video (MP4)</a>
+        </video>
+      </figure>
+      <div class="flex flex-col gap-5">
+        <div class="flex flex-col gap-3">
+          <h2 class="page-heading font-display text-h2 text-ink">{w.title}</h2>
+          <p class="text-sm text-ink-secondary">Video, {w.duration}</p>
+          <p class="text-lg text-ink-secondary">{w.summary}</p>
+        </div>
+        <details class="rounded-lg border border-line bg-surface p-5" open>
+          <summary class="cursor-pointer text-md font-semibold text-ink">What the video shows</summary>
+          <ol class="mt-4 flex flex-col gap-2 text-md text-ink-secondary">
+            {w.steps.map((s, i) => <li class="grid grid-cols-[1.75rem_1fr]"><span class="font-semibold text-ink">{i + 1}.</span><span>{s}</span></li>)}
+          </ol>
+        </details>
+        {w.feature && <a class="w-fit text-md font-semibold text-ink underline underline-offset-4" href={w.feature}>More about {w.title.toLowerCase()}</a>}
+      </div>
+    </section>
+  ))}
+</Page>

@@ -17,6 +17,7 @@ Free and open source (GNU AGPL v3). Collection management with workflows inspire
 
 - [Home](${url("/")})
 - [Features](${url("/features/")})
+- [Walkthroughs](${url("/walkthroughs/")}): short captioned videos of the staff app, with a text version of each
 - [Product info](${url("/product/")})
 - [Licence](${url("/licence/")})
 - [About](${url("/about/")})

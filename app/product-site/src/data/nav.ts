@@ -7,6 +7,7 @@ export const REPO_URL = "https://github.com/collection-manager-lite/collection-m
 /** The site's pages, as the navbar and the footer link to them. */
 export const nav = [
   { label: "Features", href: "/features/" },
+  { label: "Walkthroughs", href: "/walkthroughs/" },
   { label: "Product info", href: "/product/" },
   { label: "Licence", href: "/licence/" },
   { label: "About", href: "/about/" },
