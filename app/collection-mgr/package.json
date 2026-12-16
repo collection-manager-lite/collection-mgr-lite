@@ -51,7 +51,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/table-core": "^8.21.3",
     "@types/node": "^22.10.0",
-    "@types/nodemailer": "^6.4.17",
+    "@types/nodemailer": "^8.0.2",
     "@types/yauzl": "^3.4.0",
     "@types/yazl": "^3.3.1",
     "bits-ui": "^2.22.0",
