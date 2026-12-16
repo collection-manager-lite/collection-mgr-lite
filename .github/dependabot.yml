@@ -10,10 +10,28 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Major versions that need a planned upgrade, not a bot pull request (the Team, 16 December 2026):
+    # @types/node follows the Node major the image runs; TypeScript 7 (the native compiler) is a deliberate upgrade, tested by hand with
+    # svelte-check and typescript-eslint; tailwind-variants follows shadcn-svelte; TanStack
+    # Table 9 changes the API the DataTable component uses.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: tailwind-variants
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@tanstack/table-core'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    # A new PostgreSQL major needs pg_upgrade of every museum's /data/db, so it is a planned
+    # release with upgrade steps in docs/install.md, never a bot pull request.
+    ignore:
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -8,9 +8,11 @@ import Page from "../layouts/Page.astro";
 import { REPO_URL } from "../data/nav";
 
 const ways = [
+  ["Ask a question", "Not sure how to do something? Ask in Discussions, where the answer helps the next person too.", `${REPO_URL}/discussions/categories/q-a`, "Ask in Discussions"],
   ["Report a problem", "Something not working? Tell us what you did, what you expected and what happened.", `${REPO_URL}/issues/new?template=bug_report.yml`, "Report a problem"],
   ["Suggest a feature", "Describe the problem you face in your collection. There may be more than one way to solve it.", `${REPO_URL}/issues/new?template=feature_request.yml`, "Suggest a feature"],
   ["Improve the help and docs", "Spotted a confusing step or a missing answer? Small wording fixes are some of the most useful changes.", `${REPO_URL}/tree/main/docs`, "Browse the docs"],
+  ["Pick a first issue", "Issues labelled good first issue are small and well described, a friendly way to make your first change.", `${REPO_URL}/labels/good%20first%20issue`, "See good first issues"],
   ["Send a code change", "Developers can fix bugs or build features and send them as a pull request for the Team to review.", `${REPO_URL}/blob/main/CONTRIBUTING.md`, "Read the contributing guide"],
 ];
 
@@ -43,7 +45,13 @@ const steps = [
 
   <article class="legal-prose max-w-[760px]">
     <h2>Before you start</h2>
-    <p>Reporting a problem or suggesting a feature needs a free GitHub account. Please leave out private collection details and people's contact details, because issues are public.</p>
+    <p>Reporting a problem or suggesting a feature needs a free GitHub account. Please leave out private collection details and people's contact details, because issues and discussions are public. Read the guides first: many install questions are answered in the <a href={`${REPO_URL}/blob/main/docs/getting-started.md`}>getting started guide</a>, and <a href={`${REPO_URL}/blob/main/SUPPORT.md`}>getting help</a> lists every way to ask.</p>
+
+    <h2>Be kind</h2>
+    <p>Everyone taking part agrees to the <a href={`${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`}>Code of Conduct</a>, based on the Contributor Covenant. If someone's behaviour worries you, tell the Team privately through the <a href="/contact/">contact form</a>, starting your message with "Code of conduct".</p>
+
+    <h2>Who decides</h2>
+    <p>The Team maintains the project and decides in the open, in issues and discussions. Regular contributors can be invited to help triage and later to maintain. <a href={`${REPO_URL}/blob/main/GOVERNANCE.md`}>GOVERNANCE.md</a> explains how, and the <a href={`${REPO_URL}#roadmap`}>roadmap</a> shows what comes next.</p>
 
     <h2>How a code change reaches a release</h2>
     <ol>
@@ -52,7 +60,7 @@ const steps = [
     <p>Nothing reaches the main code until the Team has reviewed and merged it, so it is safe to open a pull request early and ask for feedback. The full guide, including how the code is documented and the checks to run, is in <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING.md</a>.</p>
 
     <h2>Found a security problem?</h2>
-    <p>Please do not open a public issue. Report it privately through GitHub instead: <a href={`${REPO_URL}/security/advisories/new`}>report a vulnerability</a>. Only the Team can see it. The <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a> explains what happens next.</p>
+    <p>Please do not open a public issue. Report it privately through GitHub instead: <a href={`${REPO_URL}/security/advisories/new`}>report a vulnerability</a>. Only the Team can see it. The <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a> explains what is in scope and what happens next.</p>
 
     <h2>The licence</h2>
     <p>Everything you contribute is released under the same licence as the rest of the project, the <a href="/licence/">GNU AGPL v3</a>, so every collection can benefit from it.</p>

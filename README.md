@@ -53,6 +53,25 @@ See the [design plan](plans/design-plan-v1.0.md) for the roadmap and the [data m
 - [Objects JSON format](docs/object-json.md) (Export JSON and Import JSON)
 - [Dublin Core in the open API](docs/dublin-core.md) (mapping and formats)
 
+## Roadmap
+
+A short view of where the project is heading. The [design plan](plans/design-plan-v1.0.md) has the detail, and ideas are talked through in [Discussions](https://github.com/collection-manager-lite/collection-mgr-lite/discussions/categories/ideas) before they are built.
+
+- **Now:** keeping dependencies current, and opening the project to contributors (Discussions, good first issues, the Code of Conduct and governance).
+- **Next:** more offline phone tasks alongside stocktake scanning, such as looking an object up by scanning its label, recording moves and condition checks, and taking photos.
+- **Later:** an Admin statistics dashboard.
+- **Not planned:** aggregator exports (such as Trove), a paid edition, and anything that keeps a museum's data outside its own server.
+
+Want to help? Look for issues labelled [good first issue](https://github.com/collection-manager-lite/collection-mgr-lite/labels/good%20first%20issue).
+
+## Community
+
+- [Contributing](CONTRIBUTING.md): how to report problems, suggest features and send changes
+- [Getting help](SUPPORT.md): where to ask questions ([Discussions](https://github.com/collection-manager-lite/collection-mgr-lite/discussions))
+- [Code of Conduct](CODE_OF_CONDUCT.md): how we treat each other
+- [Governance](GOVERNANCE.md): who decides and how
+- [Security policy](SECURITY.md): how to report a security problem privately
+
 ## Licence
 
 © 2026 The Collection Mgr - Lite Team.

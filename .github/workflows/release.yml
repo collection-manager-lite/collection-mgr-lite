@@ -110,3 +110,35 @@ jobs:
             echo "${{ steps.meta.outputs.tags }}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # A GitHub Release for every tag, so people can watch the repository for releases and
+  # security advisories can point at one. The text comes from the product site changelog
+  # (.github/scripts/release-notes.mjs). Only this job can write to the repository.
+  github-release:
+    name: GitHub Release
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Create or update the release from the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node .github/scripts/release-notes.mjs "$TAG" > notes.txt
+          title="$TAG: $(head -n 1 notes.txt)"
+          tail -n +2 notes.txt > notes.md
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" --notes-file notes.md $prerelease
+          else
+            gh release create "$TAG" --verify-tag --title "$title" --notes-file notes.md $prerelease
+          fi

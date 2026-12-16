@@ -7,6 +7,7 @@ body:
       value: |
         Thank you for reporting a problem. Please do not report security problems here; see SECURITY.md instead.
         Leave out private collection details, people's contact details and anything else you would not want public.
+        By taking part you agree to the [Code of Conduct](https://github.com/collection-manager-lite/collection-mgr-lite/blob/main/CODE_OF_CONDUCT.md). Questions are best asked in [Discussions](https://github.com/collection-manager-lite/collection-mgr-lite/discussions/categories/q-a).
   - type: input
     id: version
     attributes:

@@ -135,7 +135,7 @@ To cut a release:
    git push origin v1.2.3
    ```
 
-4. Watch the **Release image** run under the repository's Actions tab. It checks the tag is on `main`, builds and health checks the image, then publishes it for amd64 and arm64 (arm64 is built under emulation, so it takes a while).
+4. Watch the **Release image** run under the repository's Actions tab. It checks the tag is on `main`, builds and health checks the image, then publishes it for amd64 and arm64 (arm64 is built under emulation, so it takes a while). When the image is published, the **GitHub Release** job creates a Release for the tag, titled and described from the changelog entry (`.github/scripts/release-notes.mjs`). It fails if no changelog entry lists the version, so add the entry first.
 
 What gets published:
 

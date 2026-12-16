@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/collection-manager-lite/collection-mgr-lite/discussions/categories/q-a
+    about: How do I...? Ask in Discussions (Q&A), where the answer helps the next person too.
+  - name: Talk through an idea
+    url: https://github.com/collection-manager-lite/collection-mgr-lite/discussions/categories/ideas
+    about: Not sure it is a feature yet? Start in Discussions (Ideas).
   - name: Report a security problem
     url: https://github.com/collection-manager-lite/collection-mgr-lite/security/advisories/new
     about: Please report security problems privately, never in a public issue. See SECURITY.md.
