@@ -4,6 +4,8 @@ A free, open source collection manager for small collections: local councils, in
 
 Large commercial collection management systems are powerful but complex and costly. Collection Mgr Lite aims to cover the essentials simply and cleanly, so a small team or a single volunteer can record, manage and share a collection without specialist training.
 
+[![Buy me a coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=coact&button_colour=BD5FFF&font_colour=ffffff&font_family=Poppins&outline_colour=000000&coffee_colour=FFDD00)](https://www.buymeacoffee.com/coact)
+
 ## What it does
 
 - Simple workflows inspired by Spectrum 5.1 procedures: object entry, acquisition and accessioning, location and movement control, cataloguing, object exit, loans in and out, and inventory (stocktake)
