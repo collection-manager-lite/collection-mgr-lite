@@ -308,3 +308,13 @@ Never use log only email on a server other people can reach. To test the phone c
 - [ ] Database backed up, then objects imported and the dry run reviewed
 - [ ] A full backup downloaded and stored away from the server
 - [ ] Website and open API left off until you are ready to share
+
+
+## Troubleshooting
+
+### Ports already in use
+- If the default dev server or API port is already occupied, stop the conflicting process or override the port in your local `.env` configuration before restarting.
+
+### Dependencies or database connection errors
+- Run `npm install` (or your package manager's install command) in the app directory after pulling new changes.
+- Verify your database service is running and that `DATABASE_URL` in `.env` matches your local credentials.
