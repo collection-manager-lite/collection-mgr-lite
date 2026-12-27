@@ -23,6 +23,13 @@ export interface ChangelogEntry {
 /** Every release so far, newest first. */
 export const changelog: ChangelogEntry[] = [
   {
+    versions: ["0.6.1"],
+    date: "2026-12-27",
+    title: "Security and reliability updates",
+    summary:
+      "This release updates the outside software components the app is built from, including a fix for known security flaws in a component used when your public website is published. It also fixes a problem when recording valuations: after you added one, the date was cleared and the next one could not be saved until you picked a date again. The date now stays filled in, so you can add several valuations in a row. We recommend that everyone updates.",
+  },
+  {
     versions: ["0.6.0"],
     date: "2026-12-13",
     title: "Hazard warnings for objects that need careful handling",
