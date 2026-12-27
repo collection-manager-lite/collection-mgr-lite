@@ -128,7 +128,7 @@ Pushing a version tag on a commit that is on `main` builds the Docker image and 
 
 To cut a release:
 
-1. Add a changelog entry for the new version at the top of `app/product-site/src/data/changelog.ts` (version, date, a short plain title and one paragraph for non technical readers), commit it to `main` and push. The product site's Changelog page shows it once Vercel rebuilds. See CLAUDE.md rule 14.
+1. Add a changelog entry for the new version at the top of `app/product-site/src/data/changelog.ts` (version, date, a short plain title and one paragraph for non technical readers), commit it to `main` and push. The product site's Changelog page shows it once Vercel rebuilds. See AGENTS.md rule 14.
 
 2. Make sure `main` is green in CI and you are on the commit you want to release:
 

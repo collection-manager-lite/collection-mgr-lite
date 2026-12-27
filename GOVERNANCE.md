@@ -11,7 +11,7 @@ Collection Manager Lite is a free, open source collection manager for small muse
 
 ## Roles
 
-The project names roles, not people. Credit in plans, docs and code goes to "the Team" (CLAUDE.md rule 12).
+The project names roles, not people. Credit in plans, docs and code goes to "the Team" (AGENTS.md rule 12).
 
 | Role | Who | What they can do |
 | --- | --- | --- |

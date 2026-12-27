@@ -5,7 +5,7 @@
  * Write for museum staff and volunteers, not developers: a short plain title and one paragraph
  * that says what changed for the people using the app. Patch releases that only fix small things
  * can share one entry (list every version in `versions`). Dates are YYYY-MM-DD, Sydney time.
- * CLAUDE.md rule 14 makes an entry part of every tagged release (the Team, 13 December 2026).
+ * AGENTS.md rule 14 makes an entry part of every tagged release (the Team, 13 December 2026).
  */
 
 /** One release, or a group of small releases that shipped together. */

@@ -46,11 +46,11 @@ Screenshots are WebP files in `public/screens/`: desktop shots cropped to 16:10 
 
 ## Keeping the Contribute page current
 
-`src/pages/contribute.astro` is the plain language version of [CONTRIBUTING.md](../../CONTRIBUTING.md) and [SECURITY.md](../../SECURITY.md) (CLAUDE.md rule 15). When either changes, update this page in the same commit. The repository link comes from `REPO_URL` in `src/data/nav.ts`.
+`src/pages/contribute.astro` is the plain language version of [CONTRIBUTING.md](../../CONTRIBUTING.md) and [SECURITY.md](../../SECURITY.md) (AGENTS.md rule 15). When either changes, update this page in the same commit. The repository link comes from `REPO_URL` in `src/data/nav.ts`.
 
 ## Adding a changelog entry
 
-Every tagged release gets an entry (CLAUDE.md rule 14). Add it at the top of `src/data/changelog.ts`: the version, the date (YYYY-MM-DD), a short plain title and one paragraph written for museum staff rather than developers. The Changelog page and `llms.txt` read from that file.
+Every tagged release gets an entry (AGENTS.md rule 14). Add it at the top of `src/data/changelog.ts`: the version, the date (YYYY-MM-DD), a short plain title and one paragraph written for museum staff rather than developers. The Changelog page and `llms.txt` read from that file.
 
 ## The contact form
 

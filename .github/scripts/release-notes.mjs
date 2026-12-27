@@ -2,7 +2,7 @@
  * Release notes for a GitHub Release, taken from the product site changelog.
  *
  * Purpose: one source of truth for release wording. The plain language entry in
- * app/product-site/src/data/changelog.ts (CLAUDE.md rule 14) becomes the GitHub
+ * app/product-site/src/data/changelog.ts (AGENTS.md rule 14) becomes the GitHub
  * Release text, followed by the image to pull and links for upgrading.
  *
  * Logic: find the entry whose `versions` lists the given version; print its title
@@ -23,7 +23,7 @@ if (!version) {
 const { changelog } = await import(pathToFileURL(resolve('app/product-site/src/data/changelog.ts')).href);
 const entry = changelog.find((e) => e.versions.includes(version));
 if (!entry) {
-	console.error(`No changelog entry lists ${version}. Add one to app/product-site/src/data/changelog.ts first (CLAUDE.md rule 14).`);
+	console.error(`No changelog entry lists ${version}. Add one to app/product-site/src/data/changelog.ts first (AGENTS.md rule 14).`);
 	process.exit(1);
 }
 const repo = 'collection-manager-lite/collection-mgr-lite';

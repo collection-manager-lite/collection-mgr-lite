@@ -1,6 +1,6 @@
 # Contributing to Collection Manager Lite
 
-Thank you for helping. This guide covers how to set up, how to make a change, and the code documentation standard that keeps the code base readable for the next person. The standing rules in [CLAUDE.md](CLAUDE.md) apply to everyone, people and AI coding assistants alike; this page explains how to follow them day to day.
+Thank you for helping. This guide covers how to set up, how to make a change, and the code documentation standard that keeps the code base readable for the next person. The standing rules in [AGENTS.md](AGENTS.md) apply to everyone, people and AI coding assistants alike; this page explains how to follow them day to day.
 
 Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). Questions are welcome in [Discussions](https://github.com/collection-manager-lite/collection-mgr-lite/discussions) (see [SUPPORT.md](SUPPORT.md)), and [GOVERNANCE.md](GOVERNANCE.md) explains who decides and how.
 
@@ -8,7 +8,7 @@ Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). Questi
 
 1. Read [ARCHITECTURE.md](ARCHITECTURE.md) for the map, then the [Architecture Decision Records](docs/adr/README.md) that touch your change.
 2. Set up a machine with [docs/development.md](docs/development.md) (Node 22.12 or newer, PostgreSQL 16, `npm install` in `/app`).
-3. If you are less than 95% sure what is wanted, ask the Team first (CLAUDE.md rule 7).
+3. If you are less than 95% sure what is wanted, ask the Team first (AGENTS.md rule 7).
 4. New here? Issues labelled [good first issue](https://github.com/collection-manager-lite/collection-mgr-lite/labels/good%20first%20issue) are small, well described and a good place to start.
 
 ## How a change reaches main
@@ -23,7 +23,7 @@ Collection Manager Lite takes community changes as pull requests. Nothing reache
 6. **Review.** The Team may comment, ask for changes or suggest a different approach. Push more commits to the same branch to answer; there is no need to open a new pull request.
 7. **Merge.** When the checks are green and the review is done, the Team merges with **Squash and merge**, so your change lands on `main` as one tidy commit. It ships in the next tagged release, and the Team writes the plain language changelog entry at release time, so you do not need to.
 
-The product site's [Contribute page](https://collection-mgr.dat3.app/contribute/) explains this flow for non developers; keep the two in step (CLAUDE.md rule 15).
+The product site's [Contribute page](https://collection-mgr.dat3.app/contribute/) explains this flow for non developers; keep the two in step (AGENTS.md rule 15).
 
 Found a security problem? Do not open an issue or pull request; follow [SECURITY.md](SECURITY.md) instead.
 
