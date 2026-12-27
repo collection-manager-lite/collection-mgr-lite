@@ -1,6 +1,6 @@
 # Dashboard mockup
 
-The first mockup of the staff dashboard for Collection Manager Lite. Original design: [Collection Manager Lite dashboard](https://claude.ai/artifact/KwCPK8wJ6W18cX4FQHBBMv) (3 December 2026).
+The first mockup of the staff dashboard for Collection Manager Lite. Original design: Collection Manager Lite dashboard (3 December 2026).
 
 All names and counts (Riverbend Shire Museum, Sam Taylor and so on) are invented sample data.
 

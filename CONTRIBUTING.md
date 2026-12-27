@@ -1,6 +1,6 @@
 # Contributing to Collection Manager Lite
 
-Thank you for helping. This guide covers how to set up, how to make a change, and the code documentation standard that keeps the code base readable for the next person. The standing rules in [CLAUDE.md](CLAUDE.md) apply to everyone, people and Claude alike; this page explains how to follow them day to day.
+Thank you for helping. This guide covers how to set up, how to make a change, and the code documentation standard that keeps the code base readable for the next person. The standing rules in [CLAUDE.md](CLAUDE.md) apply to everyone, people and AI coding assistants alike; this page explains how to follow them day to day.
 
 Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). Questions are welcome in [Discussions](https://github.com/collection-manager-lite/collection-mgr-lite/discussions) (see [SUPPORT.md](SUPPORT.md)), and [GOVERNANCE.md](GOVERNANCE.md) explains who decides and how.
 
@@ -44,7 +44,7 @@ It means you agree to the [Developer Certificate of Origin 1.1](https://develope
 ## Making a change
 
 - **Branches:** the Team commits straight to `main`. Everyone else sends changes as a pull request from a fork (see below).
-- **Commit messages:** say what changed and why, in plain words. No em dashes, and no `Co-Authored-By`, `Claude-Session` or other attribution lines.
+- **Commit messages:** say what changed and why, in plain words. No em dashes, and no `Co-Authored-By` or other attribution lines.
 - **Credit:** when a plan, doc, help topic or comment records a decision, write "the Team" (for example "(the Team, 5 December 2026)"), never a person's name.
 - **Help ships with the feature:** every user facing change updates its help topic in `app/collection-mgr/src/help/en`, its empty state text and its field hints in the same commit.
 - **Schema changes** update [plans/data-model.md](plans/data-model.md) in the same commit. **Design changes** update [plans/design-plan-v1.0.md](plans/design-plan-v1.0.md).

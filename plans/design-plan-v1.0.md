@@ -2,7 +2,7 @@
 
 Dec 3, 2026 · The Collection Mgr - Lite Team
 
-> Source: the [live design plan](https://claude.ai/artifact/6xB1AN1Ygz8DA68PDkARzF), exported to Markdown on 3 December 2026.
+> Source: the original design plan, exported to Markdown on 3 December 2026.
 
 ## Recommendation
 
@@ -508,7 +508,7 @@ Every design question raised has been answered; the table records each decision,
 
 **Connectors that would help**
 
-- **GitHub:** needed once a repository exists, to hold the code, issues and this plan. You can [connect GitHub](https://claude.ai/connect-github) when ready.
+- **GitHub:** needed once a repository exists, to hold the code, issues and this plan.
 - **Context7 (already connected):** gives current documentation for SvelteKit, shadcn-svelte, Better Auth, Drizzle and sharp during the build.
 - **Mermaid Chart (already connected):** useful for keeping the data model diagram in the repository as code.
 - **Neon (sign in expired):** could host a free development PostgreSQL database before the Docker image exists. Reconnect it under Settings, Connectors if you want this.

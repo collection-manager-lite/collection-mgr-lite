@@ -1,6 +1,6 @@
 # Stage pages mockup
 
-The first level page behind each dashboard card. Original design: [Collection Manager Lite dashboard](https://claude.ai/artifact/KwCPK8wJ6W18cX4FQHBBMv), "Stage pages" page (3 December 2026).
+The first level page behind each dashboard card. Original design: Collection Manager Lite dashboard, "Stage pages" page (3 December 2026).
 
 All names, objects and counts are invented sample data, matching the counts on the dashboard mockup.
 

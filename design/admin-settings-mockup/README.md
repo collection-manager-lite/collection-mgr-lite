@@ -1,6 +1,6 @@
 # Admin settings mockup
 
-Mockups of the Settings panels that only Admins can see. Original design: [Collection Manager Lite dashboard](https://claude.ai/artifact/KwCPK8wJ6W18cX4FQHBBMv), "Admin settings" page (3 December 2026).
+Mockups of the Settings panels that only Admins can see. Original design: Collection Manager Lite dashboard, "Admin settings" page (3 December 2026).
 
 All names and counts (Riverbend Shire Museum, Sam Taylor and so on) are invented sample data. Values shown are the defaults from the design plan.
 

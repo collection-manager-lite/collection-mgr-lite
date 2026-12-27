@@ -204,14 +204,14 @@ Ranked by how much each item raises security risk.
 
 **GitHub settings.** CodeQL code scanning, secret scanning and push protection are free on public repositories; on this private repository they need GitHub's paid security add-ons, so turn them on when the repository goes public.
 
-**MCP servers that would help Claude test the app later:**
+**MCP servers that would help AI assisted testing later:**
 
-- **Semgrep MCP** ([semgrep/mcp](https://github.com/semgrep/mcp), [announcement](https://semgrep.dev/blog/2026/semgrep-mcp-server)): lets Claude run Semgrep scans and write custom rules while reviewing changes. The most useful single addition.
+- **Semgrep MCP** ([semgrep/mcp](https://github.com/semgrep/mcp), [announcement](https://semgrep.dev/blog/2026/semgrep-mcp-server)): lets an AI coding assistant run Semgrep scans and write custom rules while reviewing changes. The most useful single addition.
 - **GitHub MCP** (already connected): can read Dependabot and code scanning alerts once those are on, so a thread can triage them.
 - **Trivy MCP** (Aqua Security's Trivy plugin, listed on [Glama](https://glama.ai/mcp/servers/integrations/aqua)): image and dependency scans from inside a conversation.
 - **OWASP ZAP MCP** (community, for example [mcp-server-zap](https://pypi.org/project/mcp-server-zap/)): drives ZAP spidering and active scans against a local container. Community maintained, so review it before use and only point it at test instances.
 - **Playwright** (already available in cloud sessions): was used for the H1 proof here and suits signed in multi role tests.
-- **Commercial, only if the Team wants outside testing:** the Claude connector directory lists Horizon3 NodeZero (automated pen tests) and Pi Security (design reviews). Neither is needed at this stage.
+- **Commercial, only if the Team wants outside testing:** MCP connector directories list Horizon3 NodeZero (automated pen tests) and Pi Security (design reviews). Neither is needed at this stage.
 
 A useful overview of code security MCP servers: [Code security MCP servers (DEV Community)](https://dev.to/grove_chatforest/code-security-mcp-servers-snyk-sonarqube-semgrep-trivy-codeql-and-beyond-4nln).
 

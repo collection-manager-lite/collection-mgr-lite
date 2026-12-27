@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Standing rules for anyone (people or Claude) working in this repository. Read this before making changes.
+Standing rules for anyone (people or AI coding assistants) working in this repository. Read this before making changes.
 
 ## What this is
 
@@ -58,6 +58,6 @@ AGPL-3.0-only, © 2026 The Collection Mgr - Lite Team. The full text is in [LICE
 
 - The Team commits straight to `main`. Community contributors send pull requests from a fork, signed off under the DCO (`git commit -s`), and the Team squash merges them after review; see [CONTRIBUTING.md](CONTRIBUTING.md) (the Team, 13 December 2026).
 - Write clear commit messages that say what changed and why.
-- **No co-author trailers.** Do not add `Co-Authored-By`, `Claude-Session` or any other Claude co-author or attribution lines to commits (the Team, 2026-12-03).
+- **No co-author trailers.** Do not add `Co-Authored-By`, session links or any other AI tool co-author or attribution lines to commits (the Team, 2026-12-03).
 - Built together by the Team as a project; no time estimates.
 - Units are metric and the project is based in Sydney, Australia.
