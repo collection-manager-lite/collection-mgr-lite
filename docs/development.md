@@ -57,6 +57,15 @@ TEST_DATABASE_URL=postgres://cml_app@localhost/collection?host=/var/run/postgres
 npm run build -w collection-mgr && npm run e2e:offline -w collection-mgr
 ```
 
+## Dependency overrides
+
+`overrides` in `app/package.json` and `app/product-site/package.json` force a fixed version of a package that another package still pins to a vulnerable one. Remove an entry once `npm ls <package>` shows the fixed version without it.
+
+- `css-select`, `css-what` and `domutils` (both files): Astro uses `svgo` 4.1.0, which asks for older versions with high severity advisories in `domutils` (fixed in 4.1.0). Drop them when `svgo` depends on `css-select` 7 or later.
+- `runed` (`app/package.json` only): stops it pulling in an old SvelteKit.
+
+After changing an override, run `npm update <package>` as well, because `npm install` can leave the old version in the lock file. CI fails on high or critical advisories (`npm audit --omit=dev --audit-level=high`).
+
 ## Database changes
 
 1. Edit `app/packages/db/src/schema.ts`.

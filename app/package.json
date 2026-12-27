@@ -23,7 +23,10 @@
   "overrides": {
     "runed": {
       "@sveltejs/kit": "^3.4.1"
-    }
+    },
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   },
   "devDependencies": {
     "eslint": "^10.17.0",
