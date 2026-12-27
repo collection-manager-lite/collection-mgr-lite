@@ -1,10 +1,12 @@
 /**
- * Walkthroughs: short captioned videos of the staff app, shown on /walkthroughs/.
+ * Walkthroughs: short narrated and captioned videos of the staff app, shown on /walkthroughs/.
  *
  * Each entry points at an MP4 and a poster image in public/videos/. The steps list repeats the
  * on-screen captions as text, so the page works without sound or video and search engines can
  * read it. Videos are recorded from the sample data (or an empty database for first-use setup) with Playwright and ffmpeg; the recording
- * script lives in the project files (videos/source), not in this package.
+ * script lives in the project files (videos/source), not in this package. The narration (the Team,
+ * 27 December 2026) is the Kokoro text to speech voice "bf_emma" (Apache 2.0) reading the captions;
+ * its scripts are in videos/source/narration, so a changed video can be narrated again.
  */
 
 /** One walkthrough video and its text version. */
@@ -33,7 +35,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Set up a fresh install, sign in for the first time, and get your branding, defaults, locations and staff ready.",
     video: "/videos/first-use-setup.mp4",
     poster: "/videos/first-use-setup-poster.webp",
-    duration: "2:32",
+    duration: "2:50",
     steps: [
       "A new install opens the setup wizard, which has four short steps.",
       "Organisation: enter the setup code, which whoever installed the app finds in the server log, and your organisation's name.",
@@ -55,7 +57,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Invite staff and volunteers, choose between the User, Admin and Staff roles, and give roster managers Manage Roster.",
     video: "/videos/users-roles.mp4",
     poster: "/videos/users-roles-poster.webp",
-    duration: "1:24",
+    duration: "1:51",
     feature: "/features/#staff",
     steps: [
       "Only people listed in Settings, Users can sign in. There are no passwords.",
@@ -79,7 +81,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Bring in a spreadsheet catalogue with a zip of photos, check the dry run, undo an import, and move a collection across from eHive.",
     video: "/videos/importing-records.mp4",
     poster: "/videos/importing-records-poster.webp",
-    duration: "2:04",
+    duration: "2:38",
     feature: "/features/#collection-management",
     steps: [
       "Already have a catalogue? Bring it in from Objects, with Import.",
@@ -114,7 +116,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Follow one object from the front desk to the collection: record its arrival, add photos and a deed of gift, approve it, accession it and give it a home.",
     video: "/videos/object-lifecycle.mp4",
     poster: "/videos/object-lifecycle-poster.webp",
-    duration: "2:22",
+    duration: "2:48",
     steps: [
       "Everything that comes through the door starts in Object entry. Press Record a new entry.",
       "Who brought it: their name, and optionally an email and phone number. Contact details stay private to staff.",
@@ -139,7 +141,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Group objects that came in together, add and remove them, and see how parts stay with their whole.",
     video: "/videos/collections-assemblies.mp4",
     poster: "/videos/collections-assemblies-poster.webp",
-    duration: "1:41",
+    duration: "2:03",
     feature: "/features/#collection-management",
     steps: [
       "A collection groups objects that came in together, such as one family's donation.",
@@ -167,7 +169,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Move an object and its parts, see its location history, and record an object leaving the collection in two steps.",
     video: "/videos/moving-exiting.mp4",
     poster: "/videos/moving-exiting-poster.webp",
-    duration: "1:31",
+    duration: "1:57",
     feature: "/features/#collection-management",
     steps: [
       "Every object always has one location. This tea set is on display, and it has three parts.",
@@ -192,7 +194,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Flag objects that can hurt the people who handle them, so everyone sees a warning on the record, in the list and on labels.",
     video: "/videos/hazards.mp4",
     poster: "/videos/hazards-poster.webp",
-    duration: "1:31",
+    duration: "1:53",
     feature: "/features/#collection-management",
     steps: [
       "Admins look after the list of hazards in Settings, Pick lists, Hazard types.",
@@ -217,7 +219,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Record what an object is worth, keep valuations up to date, retire a mistake and total them for a loan.",
     video: "/videos/valuations.mp4",
     poster: "/videos/valuations-poster.webp",
-    duration: "1:55",
+    duration: "2:16",
     feature: "/features/#collection-management",
     steps: [
       "Admins set the currency and how old a valuation can get in Settings, Defaults and numbering.",
@@ -242,7 +244,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Print barcode and QR code labels for bags, boxes and shelves on Avery sheets, one object or a whole list at a time.",
     video: "/videos/labels.mp4",
     poster: "/videos/labels-poster.webp",
-    duration: "1:22",
+    duration: "1:50",
     feature: "/features/#collection-management",
     steps: [
       "Every object has a barcode made from its object number. The number never changes.",
@@ -268,7 +270,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Add the staff app to your phone's home screen, then scan a stocktake in a store room with no signal.",
     video: "/videos/phone-app.mp4",
     poster: "/videos/phone-app-poster.webp",
-    duration: "1:12",
+    duration: "1:43",
     steps: [
       "Install the staff app on your phone so it opens like any other app.",
       "On iPhone, open the app in Safari, press Share, then Add to Home Screen.",
@@ -291,7 +293,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Check that the objects recorded in a store room are really there, by scanning labels with a phone or ticking a list.",
     video: "/videos/stocktake.mp4",
     poster: "/videos/stocktake-poster.webp",
-    duration: "1:37",
+    duration: "1:58",
     feature: "/features/#collection-management",
     steps: [
       "A stocktake checks one place, such as a store room, against your records. Open Stocktake and press New stocktake.",
@@ -313,7 +315,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Make an object Public, set the home page words, publish your website, preview it and switch it on.",
     video: "/videos/publish-website.mp4",
     poster: "/videos/publish-website-poster.webp",
-    duration: "1:26",
+    duration: "1:46",
     feature: "/features/#public-website",
     steps: [
       "Only Accessioned objects marked Public go on the website. Change a Private object's visibility to Public.",
@@ -333,7 +335,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Add a contact, lend two objects to a gallery and bring them home, then record objects you borrow.",
     video: "/videos/loans.mp4",
     poster: "/videos/loans-poster.webp",
-    duration: "2:41",
+    duration: "3:02",
     feature: "/features/#collection-management",
     steps: [
       "Loans start with a contact: the borrower or the lender. Contacts lists everyone your collection deals with: donors, lenders and borrowers.",
@@ -357,7 +359,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Add memories, oral history and research to your objects, and share them on your website.",
     video: "/videos/stories.mp4",
     poster: "/videos/stories-poster.webp",
-    duration: "1:36",
+    duration: "1:56",
     feature: "/features/#public-website",
     steps: [
       "A story adds the human side to a record. Open an object and choose Stories, then Add story.",
@@ -378,7 +380,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Add your own fields to objects, collections and stories, then fill them in on a record.",
     video: "/videos/user-fields.mp4",
     poster: "/videos/user-fields-poster.webp",
-    duration: "1:20",
+    duration: "1:39",
     feature: "/features/#user-fields",
     steps: [
       "An Admin opens Settings, User fields and presses Add field.",
@@ -398,7 +400,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Switch on the roster, add repeating duties, record unavailable time, download hours and give everyone a calendar link.",
     video: "/videos/roster.mp4",
     poster: "/videos/roster-poster.webp",
-    duration: "2:00",
+    duration: "2:21",
     feature: "/features/#staff",
     steps: [
       "The roster is optional. An Admin switches it on in Settings, Roster.",
@@ -421,7 +423,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "Set the nightly backup, back up before a big change, download a full backup, and restore one after a mistake.",
     video: "/videos/backups.mp4",
     poster: "/videos/backups-poster.webp",
-    duration: "1:09",
+    duration: "1:29",
     steps: [
       "Admins find backups in Settings, Backups.",
       "A nightly database backup is on from the start. Choose the hour and how many days to keep.",
@@ -444,7 +446,7 @@ export const walkthroughs: Walkthrough[] = [
     summary: "A short one for technical users: switch on the read only API, make keys, and see the JSON, IIIF and Dublin Core it serves.",
     video: "/videos/open-api.mp4",
     poster: "/videos/open-api-poster.webp",
-    duration: "1:04",
+    duration: "1:30",
     feature: "/features/#open-api",
     steps: [
       "The open API is read only and off at install. An Admin switches it on in Settings, Open API.",
